@@ -5206,6 +5206,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.main-container::-webkit-scrollb
 <style>
     #txModal.deposit-auto :is(#txAmt, #txHash, #subBtn) { display: none !important; }
     #depositListenerNotice { color: var(--success); margin: .6rem 0; }
+#depArea [hidden] { display: none !important; }
     @keyframes deposit-notice-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: no-preference) {
         #depositListenerNotice:not([hidden]) { animation: deposit-notice-in .25s ease-out; }
@@ -5289,6 +5290,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.main-container::-webkit-scrollb
                 <span class="addr-text" id="walletAddrText">Loading...</span>
                 <i id="depositCopyIcon" class="far fa-copy copy-trigger" aria-disabled="true" onclick="if (this.getAttribute('aria-disabled') !== 'true') window.copyToClipboardVisual(document.getElementById('walletAddrText').innerText, this)"></i>
             </div>
+            <p id="depositNetworkStatus" role="status" style="font-size:.82rem;line-height:1.5;margin:8px 0 14px;"></p>
             <div id="depositListenerNotice" role="status" hidden></div>
         </div>
 
@@ -9121,8 +9123,6 @@ window.applyDashboardSnapshot = data => {
     window.isWalletBound = window.RAM_STATE.security.isWallet;
     window.userWallets = { BEP20: user.Wallet_BEP20 || '', TRC20: user.Wallet_TRC20 || '' };
     window.userWalletDisplay = { BEP20: user.Wallet_BEP20_Display || '', TRC20: user.Wallet_TRC20_Display || '' };
-    window.userDepositWallets = { BEP20: user.Deposit_BEP20 || '', TRC20: user.Deposit_TRC20 || '' };
-    window.userDepositWalletOwner = uid;
     const text = (id, value) => {
         const element = document.getElementById(id);
         if (element) element.textContent = value;
@@ -13220,6 +13220,24 @@ module.exports = QRUtil;
 const loaded=Object.create(null);
 function load(name){if(name.slice(0,2)==='./')name=name.slice(2);if(!loaded[name]){const module={exports:{}};loaded[name]=module;if(!factories[name])throw Error('Unknown QR module');factories[name](load,module,module.exports);}return loaded[name].exports;}
 const QRCode=load('index'),level=load('QRErrorCorrectLevel');
+// Keep deposit addresses local when rendering QR codes.
+window.depositQrData = address => {
+    if (!/^(?:0x[a-fA-F0-9]{40}|T[1-9A-HJ-NP-Za-km-z]{33})$/.test(address)) throw Error('Invalid deposit address');
+    const code = new QRCode(-1, level.M);
+    code.addData(address);
+    code.make();
+    const size = code.getModuleCount(), scale = 5;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = (size + 8) * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000';
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        if (code.isDark(y, x)) ctx.fillRect((x + 4) * scale, (y + 4) * scale, scale, scale);
+    }
+    return canvas.toDataURL('image/png');
+};
 window.TCM2FAQR=Object.freeze({render(canvas,uri){
  if(typeof uri!=='string'||uri.length>512||!/^[\x20-\x7e]+$/.test(uri))throw Error('Invalid setup URI');
  const parsed=new URL(uri);
@@ -13583,8 +13601,8 @@ window.TCM2FAQR=Object.freeze({render(canvas,uri){
 
          if (window.txMode === 'Deposit') {
              btn.className = 'stealth-btn normal';
-             btn.innerHTML = 'Submit Deposit';
-             btn.disabled = window.depositAddressIsReady !== true;
+             if (!window.depositSubmitting) btn.textContent = 'Verify deposit';
+             btn.disabled = !!window.depositSubmitting || window.depositAddressIsReady !== true;
              return;
          }
 
@@ -13627,6 +13645,7 @@ window.TCM2FAQR=Object.freeze({render(canvas,uri){
      const notice = document.getElementById('depositListenerNotice');
      notice.hidden = true;
      notice.textContent = '';
+     if (type === 'Deposit') window.depositWalletSession = null;
      window.setDepositEntryMode(type === 'Deposit' ? 'auto' : 'manual');
      document.getElementById('healthPreviewPanel').hidden = type !== 'Withdraw';
      window.updateWithdrawalFeePreview();
@@ -13743,84 +13762,109 @@ window.TCM2FAQR=Object.freeze({render(canvas,uri){
 
          if (depArea) depArea.style.display = 'block';
          if (txHash) txHash.style.display = 'block';
-         if (txAmt) txAmt.style.display = 'block';
+         if (txAmt) txAmt.style.display = 'none';
          if (depNetSelect) depNetSelect.style.display = 'block';
          if (subBtn) subBtn.style.display = 'block';
 
          const uid = localStorage.getItem('uid');
          const token = localStorage.getItem('token');
-         if (window.userDepositWalletOwner !== uid) {
-             window.userDepositWallets = { BEP20: '', TRC20: '' };
-             window.userDepositWalletOwner = uid;
-         }
-         const missing = !window.userDepositWallets?.BEP20 || !window.userDepositWallets?.TRC20;
-         window.depositWalletStatus = missing ? 'Loading your deposit addresses...' : '';
+         // Revalidate the current user's allocation and provider status even
+         // when the dashboard cache already contains addresses.
+         window.depositWalletSession = null;
+         window.depositWalletStatus = 'Checking deposit addresses and network status…';
          window.updateDepositNetwork();
          window.applyStealthButtonLogic(100);
          window.openModal('txModal');
 
-         if (missing) {
-             let request = window.depositWalletRequest;
-             if (!request || request.uid !== uid || request.token !== token) {
-                 request = { uid, token, promise: window.fetchAPI('/finance/deposit-address', 'GET') };
-                 window.depositWalletRequest = request;
+         let request = window.depositWalletRequest;
+         if (!request || request.uid !== uid || request.token !== token) {
+             request = { uid, token, promise: window.fetchAPI('/finance/deposit-address', 'GET') };
+             window.depositWalletRequest = request;
+         }
+         try {
+             const result = await request.promise;
+             if (window.dashboardSession?.closed || window.dashboardSession?.blocked ||
+                 window.depositWalletRequest !== request || uid !== localStorage.getItem('uid') ||
+                 token !== localStorage.getItem('token')) return;
+             if (result.success === true && result.data?.BEP20 && result.data?.TRC20 && result.data.tracking) {
+                 window.depositWalletSession = { uid, token, wallets: result.data };
+                 window.depositWalletStatus = '';
+             } else {
+                 window.depositWalletStatus = result.message || 'Deposits are unavailable. Please try again later.';
              }
-             try {
-                 const result = await request.promise;
-                 if (uid !== localStorage.getItem('uid') || token !== localStorage.getItem('token')) return;
-                 if (result.success === true && result.data?.BEP20 && result.data?.TRC20) {
-                     window.userDepositWallets = { BEP20: result.data.BEP20, TRC20: result.data.TRC20 };
-                     window.userDepositWalletOwner = uid;
-                     window.depositWalletStatus = '';
-                 } else {
-                     window.depositWalletStatus = result.message ||
-                         'Deposit wallets are not configured yet. Please contact support.';
-                 }
-             } catch (error) {
-                 if (uid !== localStorage.getItem('uid') || token !== localStorage.getItem('token')) return;
-                 window.depositWalletStatus = 'Could not load deposit addresses. Close and reopen to retry.';
-             } finally {
-                 if (window.depositWalletRequest === request) window.depositWalletRequest = null;
-                 if (uid === localStorage.getItem('uid') && token === localStorage.getItem('token') &&
-                     window.txMode === 'Deposit' && document.getElementById('txModal')?.style.display !== 'none') {
-                     window.updateDepositNetwork();
-                 }
+         } catch {
+             if (window.depositWalletRequest === request) {
+                 window.depositWalletStatus = 'Could not check your deposit addresses. Close and reopen to retry.';
              }
+         } finally {
+             if (window.depositWalletRequest === request) window.depositWalletRequest = null;
+             if (window.txMode === 'Deposit') window.updateDepositNetwork();
          }
      }
  };
  window.openTx = window.openTxModal;
 
  window.updateDepositNetwork = () => {
+     if (window.txMode !== 'Deposit') return;
      const net = document.getElementById('depNetworkSelect').value;
-     const qrImg = document.getElementById('qrImg');
-     const addrText = document.getElementById('walletAddrText');
-     const copyIcon = document.getElementById('depositCopyIcon');
-     const walletAddress = window.userDepositWalletOwner === localStorage.getItem('uid')
-         ? window.userDepositWallets?.[net] || '' : '';
-     const valid = net === 'BEP20'
-         ? /^0x[0-9a-fA-F]{40}$/.test(walletAddress)
-         : net === 'TRC20' && /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(walletAddress);
-     window.depositAddressIsReady = valid;
-     if (addrText) addrText.textContent = valid ? walletAddress :
-         window.depositWalletStatus || 'Deposit wallets are not configured yet. Please contact support.';
-     if (qrImg) {
-         if (valid) {
-             qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(walletAddress)}`;
-             qrImg.style.display = 'block';
-         } else {
-             qrImg.removeAttribute('src');
-             qrImg.style.display = 'none';
-         }
+     const session = window.depositWalletSession;
+     const wallets = !window.dashboardSession?.closed && !window.dashboardSession?.blocked &&
+         session?.uid && session.token && session.uid === localStorage.getItem('uid') &&
+         session.token === localStorage.getItem('token') ? session.wallets : null;
+     const address = wallets?.[net] || '';
+     const valid = typeof address === 'string' && (net === 'BEP20' ? /^0x[0-9a-fA-F]{40}$/.test(address)
+         : net === 'TRC20' && /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address));
+     const state = valid ? wallets.tracking[net] : null;
+     const ready = state === 'READY';
+     const manual = document.getElementById('depositManualTab').getAttribute('aria-pressed') === 'true';
+     const busy = !!window.depositSubmitting;
+     window.depositAddressIsReady = ready || (manual && ['REGISTERING', 'DELAYED'].includes(state));
+     const status = document.getElementById('depositNetworkStatus');
+     const notices = {
+         SHADOW: 'Observation only. No balance credit. Do not send funds.',
+         RECONCILING: 'Checking deposit history. Please wait before sending funds.',
+         REGISTERING: 'Address registration is pending. Reopen to check again before sending funds.',
+         DELAYED: 'Automatic checks are delayed. If you already sent funds, enter the transaction hash.',
+         READY: manual ? 'Already sent USDT? Enter the transaction hash. The network receipt sets the amount.'
+             : 'Send only USDT on ' + net + '. Minimum 0.01 USDT. Credit follows on-chain verification.'
+     };
+     status.textContent = window.depositWalletStatus || notices[state] || 'Deposits are unavailable on this network. Do not send funds.';
+     status.style.color = ready ? 'var(--text-sub)' : 'var(--warning)';
+     const notice = document.getElementById('depositListenerNotice');
+     if (!wallets || notice.dataset.network !== net) {
+         notice.hidden = true;
+         notice.replaceChildren();
      }
-     if (copyIcon) {
-         copyIcon.setAttribute('aria-disabled', valid ? 'false' : 'true');
-         copyIcon.style.pointerEvents = valid ? 'auto' : 'none';
-         copyIcon.style.opacity = valid ? '1' : '0.45';
+     const addrText = document.getElementById('walletAddrText');
+     addrText.textContent = ready ? address : '';
+     addrText.parentElement.hidden = !ready;
+     const copyIcon = document.getElementById('depositCopyIcon');
+     copyIcon.setAttribute('aria-disabled', String(!ready));
+     copyIcon.style.pointerEvents = ready ? 'auto' : 'none';
+     const qrImg = document.getElementById('qrImg');
+     qrImg.parentElement.hidden = true;
+     qrImg.removeAttribute('src');
+     if (ready) {
+         try {
+             qrImg.src = window.depositQrData(address);
+             qrImg.alt = net + ' deposit address';
+             qrImg.parentElement.hidden = false;
+         } catch { /* The validated text address and copy action remain available. */ }
      }
      const btn = document.getElementById('subBtn');
-     if (btn && window.txMode === 'Deposit') btn.disabled = !valid;
+     btn.disabled = busy || !window.depositAddressIsReady;
+     if (!busy) btn.textContent = 'Verify deposit';
+     document.getElementById('txHash').disabled = busy || !window.depositAddressIsReady;
  };
+
+ window.addEventListener('storage', event => {
+     if (event.key === 'uid' || event.key === 'token' || event.key === null) {
+         window.depositWalletSession = null;
+         window.depositWalletRequest = null;
+         document.getElementById('txHash').value = '';
+         window.updateDepositNetwork();
+     }
+ });
 
  window.updateWithdrawNetwork = () => {
      const net = document.getElementById('wdNetwork').value;
@@ -13842,20 +13886,27 @@ window.TCM2FAQR=Object.freeze({render(canvas,uri){
      document.getElementById('txModal').classList.toggle('deposit-auto', auto);
      document.getElementById('depositAutoTab').setAttribute('aria-pressed', String(auto));
      document.getElementById('depositManualTab').setAttribute('aria-pressed', String(!auto));
+     if (window.txMode === 'Deposit') window.updateDepositNetwork();
  };
 
  window.handleDetectedDeposit = event => {
      if (!event || document.hidden || window.dashboardSession.closed || window.dashboardSession.blocked ||
          event.userUid !== localStorage.getItem('uid') || !/^(BEP20|TRC20)$/.test(event.network) ||
-         !/^(?:0x)?[a-f0-9]{64}$/.test(event.txHash) || !/^\d{1,12}\.\d{6}$/.test(event.amount) ||
+         typeof event.txHash !== 'string' || typeof event.amount !== 'string' ||
+         !(event.network === 'BEP20' ? /^0x[a-f0-9]{64}$/ : /^[a-f0-9]{64}$/).test(event.txHash) ||
+         !/^\d{1,12}\.\d{6}$/.test(event.amount) || Number(event.amount) < 0.01 ||
          !['CONFIRMED', 'CREDITED'].includes(event.status)) return;
      const modal = document.getElementById('txModal');
-     if (window.txMode !== 'Deposit' || modal.style.display !== 'flex') return;
+     if (window.txMode !== 'Deposit' || modal.style.display !== 'flex' ||
+         event.network !== document.getElementById('depNetworkSelect').value ||
+         window.depositWalletSession?.uid !== event.userUid ||
+         window.depositWalletSession?.token !== localStorage.getItem('token')) return;
      const key = [event.userUid, event.network, event.txHash, event.status].join(':');
      if (depositNoticesSeen.has(key)) return;
      depositNoticesSeen.add(key);
      if (depositNoticesSeen.size > 128) depositNoticesSeen.delete(depositNoticesSeen.values().next().value);
      const notice = document.getElementById('depositListenerNotice');
+     notice.dataset.network = event.network;
      if (event.status === 'CREDITED') {
          const amount=event.amount.replace(/(\.\d*?[1-9])0+$|\.0+$/, '$1');
          notice.replaceChildren();
@@ -13931,58 +13982,47 @@ window.withdrawalLimits = createWithdrawalLimits();
         if (!window.depositAddressIsReady) {
             return window.showToast(window.depositWalletStatus || 'Deposit address is unavailable.', true);
         }
-        const hash = document.getElementById('txHash').value;
-        if (!amt || !hash) return window.showToast("Please fill Amount and TxID!", true);
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
-        btn.disabled = true;
-
+        if (window.depositSubmitting || document.getElementById('depositManualTab').getAttribute('aria-pressed') !== 'true') return;
+        const network = document.getElementById('depNetworkSelect').value;
+        const hash = document.getElementById('txHash').value.trim();
+        const format = network === 'BEP20' ? /^0x[0-9a-fA-F]{64}$/ : /^(?:0x)?[0-9a-fA-F]{64}$/;
+        if (!format.test(hash)) return window.showToast('Enter a valid ' + network + ' transaction hash.', true);
+        const session = window.depositWalletSession;
+        window.depositSubmitting = true;
+        btn.textContent = 'Verifying…';
+        window.updateDepositNetwork();
         try {
-            const network = document.getElementById('depNetworkSelect').value;
             window.txIconFlight('Deposit', true, uid);
-            const result = await window.fetchAPI('/finance/deposit', 'POST', { uid, network, amount: amt, txid: hash })
-                .finally(() => window.txIconFlight('Deposit', false, uid));
-
+            const result = await window.fetchAPI('/finance/deposit', 'POST', { uid, network, txid: hash });
+            if (window.dashboardSession?.closed || window.dashboardSession?.blocked ||
+                window.txMode !== 'Deposit' || session !== window.depositWalletSession ||
+                session.uid !== localStorage.getItem('uid') || session.token !== localStorage.getItem('token') ||
+                network !== document.getElementById('depNetworkSelect').value) return;
             if (result.success) {
-                window.closeTx();
-                window.showSuccessOverlay("Deposit verified on-chain & credited!");
-
-                // 🚀 Server এর পাঠানো আসল Order_ID এবং Date ব্যবহার করা হচ্ছে
-                const sData = result.data || {};
-                const newTx = {
-                    id: sData.id || 'local_dep_' + Date.now(),
-                    UID: uid,
-                    Type: 'Deposit',
-                    Network: sData.Network || document.getElementById('depNetworkSelect').value,
-                    Amount: sData.Amount ?? amt,
-                    Amount_micro: sData.Amount_micro,
-                    TXID: sData.TXID || hash,
-                    Status: sData.Status || 'Success',
-                    status: sData.status || 'Success',
-                    Verified_OnChain: sData.Verified_OnChain === true,
-                    Debt_Recovered: sData.Debt_Recovered ?? 0,
-                    Net_Deposit_Credit: sData.Net_Deposit_Credit ?? (sData.Amount ?? amt),
-                    Sweep_Status: sData.Sweep_Status || 'Pending_Sweep',
-                    Date: sData.Date || new Date().toISOString(),
-                    timestamp: sData.timestamp || Date.now(),
-                    Order_ID: sData.Order_ID || 'DEP-' + Date.now() // সার্ভারের আসল আইডি
-                };
-
-                if (typeof window.forceInjectToHistory === 'function') {
-                    window.forceInjectToHistory(newTx);
+                const tx = result.data;
+                if (!tx?.id || tx.UID !== uid || tx.Network !== network || tx.Status !== 'Success' ||
+                    tx.Verified_OnChain !== true || tx.TXID !== (network === 'BEP20' ? hash : hash.replace(/^0x/, '')).toLowerCase() ||
+                    !Number.isFinite(tx.Amount) || tx.Amount < 0.01) {
+                    return window.showToast('Check transaction history before retrying this hash.', true);
                 }
-                window.observeTxIconRecords([newTx], true);
-                window.syncDashboardData?.();
+                window.closeTx();
+                window.showSuccessOverlay(tx.Amount + ' USDT credited.');
+                window.forceInjectToHistory?.(tx);
+                window.observeTxIconRecords([tx], true);
             } else if (['DELETION_IN_PROGRESS', 'DEPOSIT_FROZEN_PENDING_DELETION'].includes(result.code)) {
                 if (window.RAM_STATE?.user) window.RAM_STATE.user.Status = 'Pending_Deletion';
                 window.showDepositDeletionWarning();
+            } else if (result.code === 'DEPOSIT_ALREADY_CREDITED') {
+                window.showToast('This transaction was already processed. Check your history before contacting support.');
             } else {
-                window.showToast("Deposit Failed: " + result.message, true);
+                window.showToast(result.message || 'Check the transfer status and try the same hash again.', true);
             }
-        } catch (e) {
-            window.showToast("Error: " + e.message, true);
+        } catch {
+            window.showToast('Result unknown. Check your history and retry only the same transaction hash.', true);
         } finally {
-            btn.innerHTML = 'Submit Deposit';
-            btn.disabled = false;
+            window.depositSubmitting = false;
+            if (window.txMode === 'Deposit') window.updateDepositNetwork();
+            window.txIconFlight('Deposit', false, uid);
         }
     }
     else if (window.txMode === 'Withdraw') {

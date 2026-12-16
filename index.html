@@ -166,8 +166,11 @@
     </script>
 <script>
         (function() {
-            let uid = localStorage.getItem("uid");
-            let token = localStorage.getItem("token");
+            let uid, token;
+            try {
+                uid = localStorage.getItem("uid");
+                token = localStorage.getItem("token");
+            } catch (_) { return; }
             if (uid && token) {
                 window.location.replace("Dashboard.html"); 
             }
@@ -202,7 +205,7 @@
     </div>
 
     <header class="header-top">
-        <div class="logo-box" onclick="window.location.href='Signup.html'"><i class="fas fa-cube"></i> TCM NFT</div>
+        <div class="logo-box" onclick="window.location.href=document.getElementById('signupLink').href"><i class="fas fa-cube"></i> TCM NFT</div>
         <div class="crypto-ticker">
             <div class="ticker-track">
                 <div class="t-item">BTC <span style="color:#10b981">$64,230</span></div>
@@ -211,7 +214,7 @@
             </div>
         </div>
         <div style="display: flex; gap: 15px; align-items: center;">
-            <div class="header-login-txt" onclick="window.location.href='Signup.html'">
+            <div class="header-login-txt" onclick="window.location.href=document.getElementById('signupLink').href">
                 <span>S</span><span>I</span><span>G</span><span>N</span><span>U</span><span>P</span>
             </div>
             <i class="fas fa-bars-staggered" style="font-size:1.2rem; cursor:pointer; color: var(--primary);" onclick="toggleSidebar(true)"></i>
@@ -265,7 +268,7 @@
             </div>
 
             <span class="signup-link">
-                New to Ecosystem? <a href="Signup.html" style="color: var(--primary); text-decoration: none; font-weight: 800;">JOIN NOW</a>
+                New to Ecosystem? <a id="signupLink" href="Signup.html" style="color: var(--primary); text-decoration: none; font-weight: 800;">JOIN NOW</a>
             </span>
         </div>
     </div>
@@ -825,5 +828,15 @@ if (btnConfirmReset) {
     });
 }
 </script>
+    <script>
+        // Forward only the referral parameter, never the rest of a login URL.
+        (() => {
+            const values = new URLSearchParams(window.location.search).getAll('sponsor');
+            if (!values.length) return;
+            const query = new URLSearchParams();
+            for (const value of values) query.append('sponsor', value);
+            document.getElementById('signupLink').href = 'Signup.html?' + query.toString();
+        })();
+    </script>
 </body>
 </html>
