@@ -10570,7 +10570,7 @@ window.addEventListener('storage', event => {
 
                 'bulkDepositApprove': ['Approve All Deposits', 'This will approve all visible pending deposits and credit member balances.'],
 
-                'bulkWithdrawApprove': ['Approve All Withdrawals', 'This will mark all pending withdrawals as Success.'],
+                'bulkWithdrawApprove': ['Approve All Withdrawals', 'All eligible pending withdrawals will be Approved / Queued for Payout. Completion requires verified blockchain delivery.'],
 
                 'bulkWithdrawReject': ['Reject All Withdrawals', 'This will reject and refund all pending withdrawals.'],
 
@@ -12483,9 +12483,295 @@ window.addEventListener('storage', event => {
 
  }
 
- function table(records){const container=node('div'),wrap=node('div',{class:'r3-table-wrap'}),t=node('table',{class:'r3-table'}),thead=node('thead'),head=node('tr');for(const s of ['Time / Order','User / Transfer','Type / Network','Amount / Fee / Net','Status','Actions'])head.append(node('th',{},s));thead.append(head);t.append(thead);const body=node('tbody');
 
-  for(const r of records){trackAiRecord(r);const tr=node('tr'),id=node('td');id.append(node('div',{},when(r.date)));const ordLine=node('strong',{},show(r.orderId));const cpOrd=window.tcmCopyButton?.(r.orderId,'Order ID');if(cpOrd)ordLine.append(cpOrd);id.append(ordLine);tr.append(id);const user=node('td');user.append(node('div',{},show(r.name)));const uidLine=node('div',{},show(r.uid));const cpUid=window.tcmCopyButton?.(r.uid,'UID');if(cpUid)uidLine.append(cpUid);user.append(uidLine);if(r.sender||r.receiver)user.append(node('small',{},show(r.sender)+' → '+show(r.receiver)));tr.append(user);const type=node('td');type.append(node('div',{},show(r.type)),node('small',{},show(r.network)));tr.append(type);const amounts=node('td');amounts.append(node('strong',{},dollars(r.amount)),node('div',{},'Fee: '+dollars(r.fee)),node('small',{},'Net: '+dollars(r.net)));tr.append(amounts);const status=node('td');status.append(node('span',{class:'r3-status'},show(r.status)));if(r.archived)status.append(node('small',{},'Archived from action list; retained'));tr.append(status);const action=node('td');const actWrap=node('div',{class:'flex flex-wrap gap-1.5'});actWrap.append(detailsButton(r),askAiRowButton(r));action.append(actWrap);tr.append(action);body.append(tr);}
+ // Withdrawal actions share the authenticated admin bridge and the original payout queue.
+ const wdHours = ['1h','12h','24h','72h','96h'].map(key=>[key,key.toUpperCase()]);
+ const wdPolicyPath = '/api/admin/withdrawal-automation', wdReviewPath = '/api/admin/withdrawal-reconciliation';
+ const wdCurrent = () => {
+    const epoch=consolePageEpoch, generation=adminAuthState.generation;
+    return () => consoleViewCurrent(epoch) && generation===adminAuthState.generation && consoleCurrentPage==='withdrawals';
+ };
+ async function wdPost(path,payload) {
+    requireAdminSession();
+    const response=await adminApiFetch(path,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const result=await response.json();
+    if (!response.ok || result.success!==true) throw new Error(result.message||'No confirmation received. Refresh before taking another action.');
+    return result;
+ }
+ function withdrawalPolicy(shell) {
+    const form=node('form',{class:'r3-card'}), summary=node('strong'), switches=node('div',{class:'r3-filters'}),
+      limits=node('div',{class:'r3-filters'}), actions=node('div',{class:'r3-filters'}),
+      message=node('p',{class:'r3-notice',role:'status'}), fields={}, buttons={};
+    let version, canActivate=false, payoutEnabled=false, busy=false, sequence=0;
+    const save=node('button',{type:'submit',class:'r3-button'},'Save withdrawal policy');
+    const reload=button('Reload saved settings',()=>load());
+    const toggle = (control,value) => {
+      control.setAttribute('aria-checked',String(value));
+      control.setAttribute('aria-pressed',String(value));
+      control.textContent=control.getAttribute('aria-label')+(value?' · ON':' · OFF');
+    };
+    const enabled = key => buttons[key].getAttribute('aria-checked')==='true';
+    function changed() {
+      const shadow=enabled('shadowMode'), master=enabled('autoEnabled');
+      const selected=enabled('bep20AutoEnabled')||enabled('trc20AutoEnabled');
+      const live=master&&!shadow;
+      save.disabled=busy || version===undefined || (live&&(!canActivate||!payoutEnabled)) || ((master||shadow)&&!selected);
+      message.textContent = live&&!canActivate ? 'Only the designated Owner may save live auto-approval. You can switch the master off.' :
+        live&&!payoutEnabled ? 'The payout engine is disabled. Use shadow mode or switch off the master.' :
+        (master||shadow)&&!selected ? 'Select at least one network.' :
+        'Unsaved changes. '+(shadow ? 'Shadow mode simulates eligibility only.' :
+          master ? 'Saving can queue real withdrawals on selected networks.' : 'Automatic approval will be off.');
+    }
+    for(const [key,label] of [['autoEnabled','Master auto-approval'],['bep20AutoEnabled','BEP20'],['trc20AutoEnabled','TRC20'],['shadowMode','Shadow mode']]) {
+      const control=button(label,()=>{toggle(control,!enabled(key));changed();});
+      control.setAttribute('role','switch'); control.setAttribute('aria-label',label);
+      buttons[key]=control;toggle(control,false);switches.append(control);
+    }
+    for(const [key,label] of [['minUSDT','Minimum USDT'],['maxUSDT','Maximum USDT'],['dailyBudgetUSDT','Daily USDT per network'],['userDailyLimitUSDT','Daily USDT per user']]) {
+      const field=input('number',label);
+      field.name=key; field.required=true; field.min='0.000001'; field.step='0.000001'; field.inputMode='decimal';
+      fields[key]=field;
+    }
+    fields.windowHours=select(wdHours.map(([key,label])=>[key.slice(0,-1),label]));
+    fields.windowHours.setAttribute('aria-label','Maximum pending age');
+    for(const field of Object.values(fields)) {
+      const group=node('label',{class:'flex flex-col gap-1'});
+      group.append(node('small',{},field.getAttribute('aria-label')),field); limits.append(group);
+      field.addEventListener('input',changed);
+    }
+    actions.append(save,reload);
+    form.append(node('h3',{},'Withdrawal approval'),summary,
+      node('p',{class:'r3-notice'},'Shadow mode simulates selected networks even with the master off. Limits apply to gross USDT and reset daily in IST. The user limit spans both networks. Each save starts a new policy for new requests. Earlier pending requests need manual review. Switching off auto-approval preserves monitoring of signed payments.'),
+      switches,limits,actions,message);
+    shell.append(form);
+    function lock(value) {
+      busy=value;
+      for(const control of [...Object.values(buttons),...Object.values(fields),save])control.disabled=busy||version===undefined;
+      reload.disabled=busy;
+      if(!busy&&enabled('autoEnabled')&&!enabled('shadowMode')&&(!canActivate||!payoutEnabled))save.disabled=true;
+    }
+    function showPolicy(data) {
+      const cfg=data.config;
+      if(!Number.isSafeInteger(cfg?.version) || Object.keys(buttons).some(key=>typeof cfg[key]!=='boolean') ||
+         !wdHours.some(([key])=>key===cfg.windowHours+'h') || Object.keys(fields).some(key=>!(Number(cfg[key])>0))) {
+        throw new Error('Incomplete policy response. Reload saved settings.');
+      }
+      version=cfg.version; canActivate=data.canActivate===true; payoutEnabled=data.payoutEnabled===true;
+      for(const [key,control] of Object.entries(buttons))toggle(control,cfg[key]);
+      for(const [key,field] of Object.entries(fields))field.value=String(cfg[key]);
+      const networks=[cfg.bep20AutoEnabled&&'BEP20',cfg.trc20AutoEnabled&&'TRC20'].filter(Boolean).join(' + ');
+      const mode=cfg.shadowMode?'Shadow only':cfg.autoEnabled?'Auto-approval enabled':'Manual approval';
+      summary.textContent=mode+' · '+(networks||'No network selected')+' · Payout engine '+(data.payoutEnabled?'enabled':'disabled');
+      message.textContent='Saved policy v'+version+(canActivate?'':' · Live activation requires the designated Owner.');
+    }
+    async function load() {
+      const current=wdCurrent(), turn=++sequence;
+      version=undefined;lock(true);summary.textContent='Loading policy…';message.textContent='';
+      try {
+        const data=await read(wdPolicyPath);
+        if(current()&&sequence===turn)showPolicy(data);
+      } catch(e){if(current()&&sequence===turn){summary.textContent='Policy unavailable';message.textContent=e.message;}}
+      finally {if(current()&&sequence===turn)lock(false);}
+    }
+    form.addEventListener('submit',async ev=>{
+      ev.preventDefault();
+      if(busy||save.disabled||version===undefined)return;
+      const payload={version,windowHours:Number(fields.windowHours.value)};
+      for(const key of Object.keys(buttons))payload[key]=enabled(key);
+      for(const key of Object.keys(fields))if(key!=='windowHours')payload[key]=fields[key].value.trim();
+      const networks=[payload.bep20AutoEnabled&&'BEP20',payload.trc20AutoEnabled&&'TRC20'].filter(Boolean);
+      if(payload.autoEnabled&&!payload.shadowMode) {
+        if(!canActivate || !payoutEnabled || !networks.length)return;
+        if(!confirm('Enable live automatic approvals for '+networks.join(' and ')+'?\n'+
+          'Gross range '+payload.minUSDT+'–'+payload.maxUSDT+' USDT. Daily limits '+payload.dailyBudgetUSDT+' per network and '+payload.userDailyLimitUSDT+' per user across networks.\n'+
+          'Only new eligible requests under this saved policy can trigger real payments. Maximum pending age is '+payload.windowHours+' hours.'))return;
+        payload.confirmLive=true;
+      }
+      const current=wdCurrent(), turn=++sequence;lock(true);message.textContent='Saving policy…';
+      try {
+        const data=await wdPost(wdPolicyPath,payload);
+        if(current()&&sequence===turn)showPolicy(data);
+      } catch(e) {
+        if(current()&&sequence===turn){version=undefined;summary.textContent='Policy update unconfirmed';message.textContent=e.message+' Reload saved settings before retrying.';}
+      } finally {if(current()&&sequence===turn)lock(false);}
+    });
+    lock(true);return load;
+ }
+ function withdrawalBalances(panel,checked) {
+    const rows=node('div'), refresh=button('Refresh balances',()=>load(),'r3-button r3-small');
+    panel.append(node('small',{},'Payout wallets and gas stations'),rows,refresh);
+    let sequence=0;
+    async function load() {
+      const current=wdCurrent(),turn=++sequence;
+      rows.textContent='Checking balances…';checked.textContent='Checking…';refresh.disabled=true;
+      try {
+        const data=await read('/api/admin/payout-wallet-status');
+        if(!current()||turn!==sequence)return;
+        rows.replaceChildren();
+        for(const [key,symbol] of [['BEP20','BNB'],['TRC20','TRX']]) {
+          const account=data.networks?.[key];
+          const amount=(value,unit)=>value===undefined||value===null?'unavailable':String(value)+' '+unit;
+          rows.append(node('strong',{},key+' · '+(account?.ready?
+              amount(account.usdt,'USDT')+' / '+amount(account.native,symbol):'Unavailable')),
+            node('div',{},'Gas station · '+amount(account?.gasStationNative,symbol)));
+          if(account?.error)rows.append(node('div',{},account.error));
+        }
+        checked.textContent=when(data.checkedAt);
+      } catch(e) {
+        if(current()&&turn===sequence){rows.textContent=e.message;checked.textContent='Unavailable';}
+      } finally {if(current()&&turn===sequence)refresh.disabled=false;}
+    }
+    return load;
+ }
+ function withdrawalReview(shell) {
+    const panel=node('details',{class:'r3-card'}),message=node('p',{class:'r3-notice',role:'status'}),
+      refresh=button('Refresh review queue',()=>load()),results=node('div'),more=button('Load more',()=>load(true));
+    panel.append(node('summary',{},'Payout reconciliation'),node('p',{class:'r3-notice'},
+      'Check the recorded transaction hash for delivery. Resume only unsigned jobs after resolving the reported issue. These actions cannot issue refunds or replacement payments.'),
+      refresh,message,results,more);
+    shell.append(panel);more.hidden=true;
+    let busy=false, cursor=null, sequence=0;
+    const items=new Map();
+    function render() {
+      results.replaceChildren();
+      for(const item of items.values()) {
+        const card=node('section',{class:'r3-detail-section'});
+        card.append(grid([['Order ID',item.orderId],['UID',item.uid],['Network',item.network],['State',item.state],
+          ['Approval',item.approvalSource],['Reason',item.reason],['Saved transaction hash',item.txHash]]));
+        const actions=node('div',{class:'r3-filters'});
+        actions.append(detailsButton({source:'transactions',id:item.id}));
+        if((item.txHash && ['Review','Confirming'].includes(item.state)) || (!item.txHash && item.canResume===true)) {
+          actions.append(button(item.txHash?'Recheck saved hash':'Resume unsigned job',()=>resolve(item)));
+        }
+        card.append(actions);results.append(card);
+      }
+      more.hidden=!cursor;
+    }
+    function lock(value) {
+      busy=value;refresh.disabled=value;more.disabled=value;
+      for(const control of results.querySelectorAll('button'))control.disabled=value;
+    }
+    async function load(append=false) {
+      if(busy||append&&!cursor)return;
+      const current=wdCurrent(),turn=++sequence;
+      if(!append){items.clear();cursor=null;render();}
+      lock(true);message.textContent='Loading review queue…';
+      try {
+        const data=await read(wdReviewPath+(append?'?cursor='+encodeURIComponent(cursor):''));
+        if(!current()||turn!==sequence)return;
+        for(const item of data.items)items.set(item.id,item);
+        cursor=data.nextCursor;render();
+        message.textContent=items.size+' records loaded'+(cursor?' · More available':'');
+      } catch(e) {if(current()&&turn===sequence)message.textContent=e.message;}
+      finally {if(current()&&turn===sequence)lock(false);}
+    }
+    async function resolve(item) {
+      if(busy||!Number.isSafeInteger(item.revision))return;
+      const action=item.txHash?'recheck':'resume';
+      const note=prompt(action==='resume'?'Describe how you resolved the issue for '+item.orderId+' (required)':'Observe the saved hash for '+item.orderId+' only. No replacement or refund. Enter an optional note to continue.','');
+      if(note===null)return;
+      if(note.length>500){message.textContent='Use a note of 500 characters or fewer.';return;}
+      if(action==='resume'&&!note.trim()){message.textContent='A resolution note is required.';return;}
+      if(action==='resume'&&!confirm('Resume unsigned payout '+item.orderId+' for '+item.uid+' on '+item.network+'? This can sign and send a real payment.'))return;
+      const current=wdCurrent(),turn=++sequence;
+      lock(true);message.textContent='Checking the saved payment…';
+      try {
+        const result=await wdPost(wdReviewPath,{id:item.id,revision:item.revision,action,note:note.trim()});
+        if(!current()||turn!==sequence)return;
+        showToast(result.message||'Review action recorded. Check delivery status.');
+        lock(false);void load();void loadList('withdrawals');
+      } catch(e) {
+        if(current()&&turn===sequence) {
+          lock(false);items.clear();cursor=null;render();message.textContent=e.message+' Refresh the queue before taking further action.';
+        }
+      }
+    }
+    panel.addEventListener('toggle',()=>{if(panel.open)void load();});
+    return ()=>{++sequence;items.clear();cursor=null;render();lock(false);message.textContent='';if(panel.open)void load();};
+ }
+ function withdrawalFilters(s,shell,filters) {
+    const choices=[...wdHours,['all','All']];
+    const pills=node('div',{class:'r3-tabs',role:'group','aria-label':'Withdrawal window'});
+    s.hours=select(choices);s.hours.setAttribute('aria-label','Withdrawal time window');
+    s.mode.append(node('option',{value:'wallet'},'Wallet address'));
+    s.mode.value='uid';
+    const searchHint=()=>{
+      const hint='Exact '+s.mode.options[s.mode.selectedIndex].textContent;
+      s.q.placeholder=hint;s.q.setAttribute('aria-label',hint);
+    };
+    s.mode.addEventListener('change',searchHint);searchHint();
+    s.windowSummary=node('p',{class:'r3-notice',role:'status'});
+    s.selectWindow=(key,refresh=true)=>{
+      s.hours.value=key;
+      for(const el of pills.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.hours===key));
+      if(refresh){s.forceLegacy=false;renderMode(s);void loadList(s.page);}
+    };
+    for(const [key,label] of choices) {
+      const pill=button(label,()=>s.selectWindow(key));pill.dataset.hours=key;pills.append(pill);
+    }
+    s.hours.addEventListener('change',()=>s.selectWindow(s.hours.value));
+    pills.append(s.hours);s.selectWindow('24h',false);
+    s.bulk=button('All pending · bulk and vault tools',()=>{
+      s.tab='pending';s.forceLegacy=!s.forceLegacy;
+      renderMode(s);void loadList(s.page);
+    });
+    // Filters never imply that bulk approval is limited to the visible matches.
+    const tools=node('div');tools.append(pills,filters,s.windowSummary);
+    s.filterPanel=tools;shell.append(s.bulk,tools);
+ }
+ function withdrawalSummary(s,answer,append) {
+    const summary=answer.summary;
+    if(!summary){s.windowSummary.textContent='Window totals unavailable.';return;}
+    if(!append)s.metrics={unknownDates:0,unknownAmounts:0,full:summary.fullWindow};
+    const metrics=s.metrics;
+    metrics.unknownAmounts+=summary.unknownAmounts||0;
+    metrics.unknownDates+=summary.unknownDates||0;
+    let total=0n, invalid=false;
+    for(const row of s.rows.values()){
+      const parts=/^(\d+)(?:\.(\d{1,6}))?$/.exec(String(row.amount));
+      if(!parts){invalid=true;continue;}
+      total+=BigInt(parts[1])*1000000n+BigInt((parts[2]||'').padEnd(6,'0'));
+    }
+    const value=String(total/1000000n)+'.'+String(total%1000000n).padStart(6,'0');
+    const full=metrics.full;
+    const partial=(!full&&!!s.cursor)||invalid||metrics.unknownAmounts||metrics.unknownDates;
+    s.windowSummary.textContent=(summary.window||s.hours.value).toUpperCase()+' · '+s.tab+' · '+
+      (full?.count??s.rows.size)+' withdrawals · '+dollars(full?.totalUSDT??value)+' gross'+
+      (partial?' · Partial totals':' · Filtered total')+
+      (s.cursor&&!full?' · Load more to continue':'')+
+      (invalid||metrics.unknownAmounts||metrics.unknownDates?' · Some amounts or dates unavailable':'')+
+      ' · As of '+when(summary.asOf);
+ }
+ function withdrawalRow(r,status,actions,allowActions) {
+    if(!/^withdraw(al)?$/i.test(r.type||''))return;
+    for(const value of [r.approvalSource,r.automationReason,r.reconciliationState])if(value)status.append(node('div',{},value));
+    if(!allowActions||r.rawStatus!=='Pending'||r.type!=='Withdraw'||r.payoutVersion||r.hash||r.archived)return;
+    const manual=async action=>{
+      if(window.bulkWithdrawalRunning)return;
+      const current=wdCurrent(), s=states.get('withdrawals');
+      const sequence=s.sequence;
+      const label=r.orderId+' · '+r.uid+' · '+dollars(r.amount)+' gross · '+show(r.network);
+      let note='';
+      if(action==='approve'){
+        if(!confirm('Approve and queue '+label+'?\nNet '+dollars(r.net)+' to '+show(r.wallet)))return;
+      }else{
+        note=prompt('Reject '+label+' and lock the refund for 24 hours? Enter a reason.');
+        if(!note?.trim())return;
+      }
+      for(const control of actions.querySelectorAll('button'))control.disabled=true;
+      try{
+        const response=await adminWithdrawalAction(action,r.id,note.trim());
+        if(current())showToast(response.message);
+      }catch(e){if(current())showToast(e.message,true);}
+      finally{if(current()&&s.sequence===sequence)void loadList(s.page);}
+    };
+    actions.append(button('Approve',()=>manual('approve'),'r3-button r3-small'),
+      button('Reject',()=>manual('reject'),'r3-button r3-small'));
+ }
+
+ function table(records,allowWithdrawalActions=false){const container=node('div'),wrap=node('div',{class:'r3-table-wrap'}),t=node('table',{class:'r3-table'}),thead=node('thead'),head=node('tr');for(const s of ['Time / Order','User / Transfer','Type / Network','Amount / Fee / Net','Status','Actions'])head.append(node('th',{},s));thead.append(head);t.append(thead);const body=node('tbody');
+
+  for(const r of records){trackAiRecord(r);const tr=node('tr'),id=node('td');id.append(node('div',{},when(r.date)));const ordLine=node('strong',{},show(r.orderId));const cpOrd=window.tcmCopyButton?.(r.orderId,'Order ID');if(cpOrd)ordLine.append(cpOrd);id.append(ordLine);tr.append(id);const user=node('td');user.append(node('div',{},show(r.name)));const uidLine=node('div',{},show(r.uid));const cpUid=window.tcmCopyButton?.(r.uid,'UID');if(cpUid)uidLine.append(cpUid);user.append(uidLine);if(r.sender||r.receiver)user.append(node('small',{},show(r.sender)+' → '+show(r.receiver)));tr.append(user);const type=node('td');type.append(node('div',{},show(r.type)),node('small',{},show(r.network)));tr.append(type);const amounts=node('td');amounts.append(node('strong',{},dollars(r.amount)),node('div',{},'Fee: '+dollars(r.fee)),node('small',{},'Net: '+dollars(r.net)));tr.append(amounts);const status=node('td');status.append(node('span',{class:'r3-status'},show(r.status)));if(r.archived)status.append(node('small',{},'Archived from action list; retained'));tr.append(status);const action=node('td');const actWrap=node('div',{class:'flex flex-wrap gap-1.5'});actWrap.append(detailsButton(r),askAiRowButton(r));withdrawalRow(r,status,actWrap,allowWithdrawalActions);action.append(actWrap);tr.append(action);body.append(tr);}
 
   if(!records.length){const tr=node('tr');tr.append(node('td',{colspan:'6',class:'r3-empty'},'No matching records in this page.'));body.append(tr);}t.append(body);wrap.append(t);container.append(wrap);if(records.length)container.append(computeLoadedTotals(records));return container;
 
@@ -12497,7 +12783,7 @@ window.addEventListener('storage', event => {
 
   const shell=node('div',{class:'r3-shell'}),tabs=node('div',{class:'r3-tabs',role:'group','aria-label':'Transaction statuses'}),filters=node('form',{class:'r3-filters'}),mode=select([['order','Order ID'],['uid','UID'],['hash','Transaction hash']]),q=input('text','Exact search value'),network=select([['','All networks'],['BEP20','BEP20'],['TRC20','TRC20']]),from=input('date','From date (IST)'),to=input('date','To date (IST)'),apply=node('button',{type:'submit',class:'r3-button'},'Search / Refresh'),notice=node('p',{class:'r3-notice',role:'status','aria-live':'polite'}),results=node('div'),more=button('Load more',()=>loadList(page,true));
 
-  let payoutStrip=null,payoutRefreshNode=null;
+  let payoutStrip=null,payoutRefreshNode=null,wdBalances=null;
 
   if(page==='withdrawals'){
 
@@ -12505,11 +12791,11 @@ window.addEventListener('storage', event => {
 
    const c1=node('div');c1.append(node('small',{},'Payout Pipeline Stages'),node('strong',{},'Pending → Approved/Queued → Processing → Verified Completed / Failed'));
 
-   const c2=node('div');c2.append(node('small',{},'Hot Wallet USDT / Gas Balance'),node('strong',{},'Not recorded (Authorized backend API required)'));
+   const c2=node('div'),checked=node('strong',{},'Awaiting refresh');wdBalances=withdrawalBalances(c2,checked);
 
    const c3=node('div');payoutRefreshNode=node('strong',{},'Not refreshed yet');c3.append(node('small',{},'Last Data Refresh (IST)'),payoutRefreshNode);
 
-   payoutStrip.append(c1,c2,c3);
+   c3.append(node('small',{},'Wallet check (IST)'),checked);payoutStrip.append(c1,c2,c3);
 
   }
 
@@ -12517,31 +12803,35 @@ window.addEventListener('storage', event => {
 
   for(const[value,label]of cfg.tabs){const b=button(label,()=>{state.tab=value;state.forceLegacy=false;renderMode(state);void loadList(page);});b.dataset.r3Status=value;tabs.append(b);}state.tabs=tabs;
 
-  const clear=button('Clear filters',()=>{q.value='';network.value='';from.value='';to.value='';state.forceLegacy=false;renderMode(state);void loadList(page);});filters.append(mode,q,network,from,to,apply,clear);
+  const clear=button('Clear filters',()=>{q.value='';network.value='';from.value='';to.value='';state.selectWindow?.('all',false);state.forceLegacy=false;renderMode(state);void loadList(page);});filters.append(mode,q,network,from,to,apply,clear);
 
   filters.addEventListener('submit',e=>{e.preventDefault();state.forceLegacy=false;renderMode(state);void loadList(page);});
 
-  if(payoutStrip)shell.append(payoutStrip);
-
-  shell.append(tabs,filters,notice,results,more);if(page==='rejected')shell.append(button('Existing archive actions',()=>{state.forceLegacy=true;renderMode(state);void m1LoadTerminalPage('archive');}));
+  if(payoutStrip){
+    const reloadPolicy=withdrawalPolicy(shell);shell.append(payoutStrip);
+    const reloadReview=withdrawalReview(shell);
+    state.enterWithdrawals=()=>{void reloadPolicy();void wdBalances();reloadReview();};
+    shell.append(tabs);withdrawalFilters(state,shell,filters);
+  }else shell.append(tabs,filters);
+  shell.append(notice,results,more);if(page==='rejected')shell.append(button('Existing archive actions',()=>{state.forceLegacy=true;renderMode(state);void m1LoadTerminalPage('archive');}));
 
   section.prepend(shell);state.shell=shell;renderMode(state);
 
  }
 
- function legacyMode(s){return s.forceLegacy||(['deposits','withdrawals'].includes(s.page)&&s.tab==='pending'&&!s.q.value.trim()&&!s.network.value&&!s.from.value&&!s.to.value);}
+ function legacyMode(s){return s.forceLegacy||(s.page==='deposits'&&s.tab==='pending'&&!s.q.value.trim()&&!s.network.value&&!s.from.value&&!s.to.value);}
 
- function renderMode(s){const legacy=legacyMode(s);s.legacy.hidden=!legacy;s.results.hidden=legacy;s.more.hidden=true;s.tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r3Status===s.tab)));s.notice.textContent=legacy?'Existing pending/action workflow. Search filters show saved records with Details.':'Saved records only. Up to 20 results per page; dates use DD-MM-YYYY (IST).';}
+ function renderMode(s){const legacy=legacyMode(s);if(s.filterPanel){s.filterPanel.hidden=legacy;s.bulk.textContent=legacy?'Back to filtered withdrawal records':'All pending · bulk and vault tools';}s.legacy.hidden=!legacy;s.results.hidden=legacy;s.more.hidden=true;s.tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r3Status===s.tab)));s.notice.textContent=legacy?(s.hours?'Bulk actions apply to all pending withdrawals across every time window.':'Existing pending/action workflow. Search filters show saved records with Details.'):'Saved records only. Up to 20 results per page; dates use DD-MM-YYYY (IST).';}
 
  window.adminRecordsPendingVisible=kind=>{const page={deposit:'deposits',withdraw:'withdrawals',archive:'rejected'}[kind],s=states.get(page);return !s||legacyMode(s);};
 
  async function loadList(page,append=false){const s=states.get(page);if(!s||consoleCurrentPage!==page)return;s.controller?.abort();const sequence=++s.sequence;s.controller=new AbortController();if(legacyMode(s)){if(s.payoutRefreshNode)s.payoutRefreshNode.textContent=when(Date.now());const kind=s.cfg.kind==='archive'?'archive':s.cfg.kind;void m1LoadTerminalPage(kind);return;}
 
-  if(append&&!s.cursor)return;if(!append){s.rows.clear();s.cursor=null;s.results.replaceChildren();}s.more.disabled=true;s.notice.textContent='Loading saved records…';
+  if(append&&!s.cursor)return;if(!append){if(s.windowSummary)s.windowSummary.textContent='Updating window totals…';s.rows.clear();s.cursor=null;s.results.replaceChildren();}s.more.disabled=true;s.notice.textContent='Loading saved records…';
 
-  try{const params=new URLSearchParams({kind:s.cfg.kind,status:s.tab,mode:s.mode.value,q:s.q.value.trim(),network:s.network.value,from:s.from.value,to:s.to.value});if(append)params.set('cursor',s.cursor);const answer=await read('/api/admin/records?'+params,s.controller.signal);if(sequence!==s.sequence||consoleCurrentPage!==page)return;for(const r of answer.items)s.rows.set(r.source+':'+r.id,r);s.cursor=answer.nextCursor;s.results.replaceChildren(table([...s.rows.values()]));s.more.hidden=!s.cursor;const refreshedAt=when(Date.now());if(s.payoutRefreshNode)s.payoutRefreshNode.textContent=refreshedAt;s.notice.textContent=`${s.rows.size} loaded (Refreshed: ${refreshedAt}). This request inspected ${answer.scanned} records (maximum 60). Document order; Load more continues the selected filters.`;if(page==='withdrawals'&&s.tab==='completed')s.notice.textContent+=' Verified payout completion requires confirmed on-chain delivery; approval alone is excluded.';
+  try{const params=new URLSearchParams({kind:s.cfg.kind,status:s.tab,mode:s.mode.value,q:s.q.value.trim(),network:s.network.value,from:s.from.value,to:s.to.value});if(s.hours){params.set('window',s.hours.value);if(append&&s.lastFilters!==params.toString())return loadList(page);s.lastFilters=params.toString();}if(append)params.set('cursor',s.cursor);const answer=await read('/api/admin/records?'+params,s.controller.signal);if(sequence!==s.sequence||consoleCurrentPage!==page)return;for(const r of answer.items)s.rows.set(r.source+':'+r.id,r);s.cursor=answer.nextCursor;s.results.replaceChildren(table([...s.rows.values()],!!s.hours));if(s.hours)withdrawalSummary(s,answer,append);s.more.hidden=!s.cursor;const refreshedAt=when(Date.now());if(s.payoutRefreshNode)s.payoutRefreshNode.textContent=refreshedAt;s.notice.textContent=`${s.rows.size} loaded (Refreshed: ${refreshedAt}). This request inspected ${answer.scanned} records (maximum 60). Document order; Load more continues the selected filters.`;if(s.hours)s.notice.textContent=s.rows.size+' loaded · '+(answer.order==='date-desc-then-legacy'?'Newest requests first, followed by legacy records':'Document order')+' · Updated '+refreshedAt;if(page==='withdrawals'&&s.tab==='completed')s.notice.textContent+=' Verified payout completion requires confirmed on-chain delivery; approval alone is excluded.';
 
-  }catch(e){if(e.name!=='AbortError'&&sequence===s.sequence){if(s.payoutRefreshNode)s.payoutRefreshNode.textContent='Unavailable ('+when(Date.now())+')';s.notice.textContent=errorText(e);}}finally{if(sequence===s.sequence)s.more.disabled=false;}
+  }catch(e){if(e.name!=='AbortError'&&sequence===s.sequence){if(s.windowSummary)s.windowSummary.textContent='Window totals unavailable.';if(s.payoutRefreshNode)s.payoutRefreshNode.textContent='Unavailable ('+when(Date.now())+')';s.notice.textContent=errorText(e);}}finally{if(sequence===s.sequence)s.more.disabled=false;}
 
  }
 
@@ -12587,7 +12877,7 @@ window.addEventListener('storage', event => {
 
   const finance=section('Saved financial values');finance.append(grid([['Amount',dollars(r.amount)],['Principal',dollars(r.principal)],['Profit',dollars(r.profit)],['Fee',dollars(r.fee)],['Net amount',dollars(r.net)],['Balance before',dollars(r.oldBalance)],['Balance after',dollars(r.newBalance)],['Snapshot source',r.balanceSource],['Saved fee rate',r.feeRate],['Saved fee version',r.feeVersion],['Refund state',r.refundState],['Refund destination',r.refundDestination],['Refunded at',when(r.refundedAt)],['Deposit wallet credit',dollars(r.depositCredit)],['Debt recovered',dollars(r.debtRecovered)],['Main ledger entry',r.ledgerEntry]]));detailBody.append(finance);
 
-  const chain=section('Transfer references & Payout monitoring');chain.append(grid([['Network',r.network],['Wallet / destination',r.wallet],['Saved transaction hash',r.hash],['Confirmations',r.confirmations],['Recorded block',r.blockNumber],['Deposit on-chain verification',r.onchainDepositVerified?'Recorded verified':'Not recorded'],['Payout state',r.payoutState],['Payout delivery',r.deliveryVerified?'Verified completed':'Not verified'],['Payout attempts',r.attempts??r.payoutAttempts??'Not recorded'],['Native gas paid',r.gasNative===null||r.gasNative===undefined?null:r.gasNative+' '+(r.network==='BEP20'?'BNB':'TRX')],['Sender',r.sender],['Receiver',r.receiver],['NFT ID',r.nftId],['Mint transaction',r.mintHash],['Last error',r.error],['Remarks',r.note]]));if(r.mintHash&&/^0x[0-9a-fA-F]{64}$/.test(r.mintHash)&&[56,'56'].includes(r.mintChain)){const a=node('a',{href:'https://bscscan.com/tx/'+r.mintHash,target:'_blank',rel:'noopener noreferrer'},'Mint Transaction ↗');chain.append(a);}if(r.type==='Withdraw'){const url=r.network==='BEP20'&&/^0x[a-fA-F0-9]{64}$/.test(r.hash||'')?'https://bscscan.com/tx/'+r.hash:r.network==='TRC20'&&/^[a-fA-F0-9]{64}$/.test(r.hash||'')?'https://tronscan.org/#/transaction/'+r.hash:'';if(url)chain.append(node('a',{href:url,target:'_blank',rel:'noopener noreferrer'},r.deliveryVerified?'Verified payout transaction':'Track payout transaction'));}chain.append(node('p',{class:'r3-notice'},'Mint references do not establish a user ownership transfer. Withdrawal approval is separate from blockchain payout.'));detailBody.append(chain);
+  const chain=section('Transfer references & Payout monitoring');chain.append(grid([...(r.type==='Withdraw'||r.type==='Withdrawal'?[['Approval source',r.approvalSource],['Routing reason',r.automationReason],['Reconciliation',r.reconciliationState]]:[]),['Network',r.network],['Wallet / destination',r.wallet],['Saved transaction hash',r.hash],['Confirmations',r.confirmations],['Recorded block',r.blockNumber],['Deposit on-chain verification',r.onchainDepositVerified?'Recorded verified':'Not recorded'],['Payout state',r.payoutState],['Payout delivery',r.deliveryVerified?'Verified completed':'Not verified'],['Payout attempts',r.attempts??r.payoutAttempts??'Not recorded'],['Native gas paid',r.gasNative===null||r.gasNative===undefined?null:r.gasNative+' '+(r.network==='BEP20'?'BNB':'TRX')],['Sender',r.sender],['Receiver',r.receiver],['NFT ID',r.nftId],['Mint transaction',r.mintHash],['Last error',r.error],['Remarks',r.note]]));if(r.mintHash&&/^0x[0-9a-fA-F]{64}$/.test(r.mintHash)&&[56,'56'].includes(r.mintChain)){const a=node('a',{href:'https://bscscan.com/tx/'+r.mintHash,target:'_blank',rel:'noopener noreferrer'},'Mint Transaction ↗');chain.append(a);}if(r.type==='Withdraw'){const url=r.network==='BEP20'&&/^0x[a-fA-F0-9]{64}$/.test(r.hash||'')?'https://bscscan.com/tx/'+r.hash:r.network==='TRC20'&&/^[a-fA-F0-9]{64}$/.test(r.hash||'')?'https://tronscan.org/#/transaction/'+r.hash:'';if(url)chain.append(node('a',{href:url,target:'_blank',rel:'noopener noreferrer'},r.deliveryVerified?'Verified payout transaction':'Track payout transaction'));}chain.append(node('p',{class:'r3-notice'},'Mint references do not establish a user ownership transfer. Withdrawal approval is separate from blockchain payout.'));detailBody.append(chain);
 
   for(const group of data.related){const s=section('Linked '+titles[group.source]);s.append(table(group.items));if(group.hasMore)s.append(node('p',{},'More linked records exist. Search this Order ID in Order Tracking to continue.'));detailBody.append(s);}
 
@@ -12607,7 +12897,7 @@ window.addEventListener('storage', event => {
 
  }
 
- window.adminRecordsEnter=page=>{if(states.has(page)){renderMode(states.get(page));void loadList(page);return true;}return false;};
+ window.adminRecordsEnter=page=>{if(states.has(page)){states.get(page).enterWithdrawals?.();renderMode(states.get(page));void loadList(page);return true;}return false;};
 
  document.addEventListener('tcm:admin-page-leave',()=>{for(const s of states.values()){s.sequence++;s.controller?.abort();}lookupSequence++;lookupController?.abort();closeDetails();});
 

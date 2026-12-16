@@ -7968,10 +7968,11 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
                     </span>
                 </div>`;
 
-                if (isWd) {
-                    let targetId = (tx.id && tx.id !== 'undefined') ? tx.id : tx.Order_ID;
+                if (isWd && window.isWithdrawalDocumentId(tx.id) && tx.id !== tx.Order_ID &&
+                    !tx.Payout_Version && !tx.Payout_TxHash && Number.isFinite(Number(tx.Amount)) && Number(tx.Amount) > 0) {
+                    const targetId = tx.id;
                     interactiveBadgeHtml = `
-                    <div class="flip-btn-container" onclick="event.stopPropagation(); if(!this.classList.contains('flipped')){ document.querySelectorAll('.flip-btn-container').forEach(b => b.classList.remove('flipped')); this.classList.add('flipped'); } else { window.requestCancelWithdrawal('${targetId}', ${tx.Amount}); }">
+                    <div class="flip-btn-container" onclick="event.stopPropagation(); if(!this.classList.contains('flipped')){ document.querySelectorAll('.flip-btn-container').forEach(b => b.classList.remove('flipped')); this.classList.add('flipped'); } else { window.requestCancelWithdrawal('${targetId}', ${Number(tx.Amount)}); }">
                         <div class="flip-track">
                             <div class="flip-face face-pending">PENDING</div>
                             <div class="flip-face face-cancel">CANCEL</div>
@@ -8671,6 +8672,8 @@ window.mergeDashboardHistory = (records, replace = false) => {
 
 /* JS 11 | SECURE API CALL HANDLER (Fetch Wrapper) | END */
 // WITHDRAWAL PAYOUT UI START — authoritative status only; balances remain snapshot-owned.
+window.isWithdrawalDocumentId = id => typeof id==='string' && /^[A-Za-z0-9_-]{1,180}$/.test(id) &&
+    !/^(?:WD-|local_|P2P_|undefined$|null$)/i.test(id);
 window.withdrawalDeliveryVerified = row => row?.Type==='Withdraw' && row.Payout_Version===1 &&
     row.Payout_Verified===true && row.Payout_State==='Completed' && row.Status==='Success' &&
     (row.Network==='BEP20'?/^0x[a-fA-F0-9]{64}$/:row.Network==='TRC20'?/^[a-fA-F0-9]{64}$/:/a^/).test(row.Payout_TxHash||'');
@@ -9261,7 +9264,7 @@ window.syncDashboardState = (followUp = false) => {
         }
         if (version !== state.version || invalidationVersion !== (state.invalidationVersion || 0) || freshVersion !== (state.freshVersion || 0)) {
             state.dirty = true;
-            return { success: false, status: 409, message: 'Newer wallet activity is pending.' };
+            return { success: false, status: 409, message: 'Your wallet is updating. Please wait a moment.' };
         }
         if (result.success) {
             window.applyDashboardSnapshot(result.data);
@@ -10506,7 +10509,17 @@ window.renderNFTBlockchainReference = raw => {
      window.closeModal('confirmModal');
  };
 
+ function pendingWithdrawalById(txId) {
+     if (!window.isWithdrawalDocumentId(txId)) return false;
+     const uid = localStorage.getItem('uid');
+     const row = (window.allTransactions || []).find(item => item.id === txId && item.UID === uid);
+     return row?.Type === 'Withdraw' && row.Status === 'Pending' && row.Order_ID !== txId &&
+         !row.Payout_Version && !row.Payout_TxHash;
+ }
+
  window.requestCancelWithdrawal = (txId, amount) => {
+     if (!pendingWithdrawalById(txId) || !Number.isFinite(amount) || amount <= 0)
+         return window.showToast('Refresh your withdrawal history before cancelling.', true);
      const modal = document.getElementById('confirmModal');
      const confirmBtn = document.getElementById('confirmYesBtn');
      if (modal && confirmBtn) {
@@ -10517,6 +10530,10 @@ window.renderNFTBlockchainReference = raw => {
  };
 
  window.executeCancelWithdraw = async (txId, amount) => {
+     if (!pendingWithdrawalById(txId)) {
+         window.closeConfirmModal();
+         return window.showToast('Withdrawal status changed. Refresh your history.', true);
+     }
      const btn = document.getElementById('confirmYesBtn');
      const uid = localStorage.getItem('uid');
 
@@ -10530,7 +10547,7 @@ window.renderNFTBlockchainReference = raw => {
 
          if (result.success) {
              sessionStorage.removeItem(key);
-             window.showToast("Withdrawal Cancelled & Refunded!");
+             window.showToast("Withdrawal cancelled. Your refund is locked for 24 hours.");
              window.closeConfirmModal();
 
              // The shared refresh supplies the exact lock array and ledger status.
@@ -14052,30 +14069,23 @@ window.withdrawalLimits = createWithdrawalLimits();
 
             if (result.success) {
                 window.closeTx();
-                window.showSuccessOverlay("Withdrawal request secured!");
-
-                // fetchAPI already reconciled the committed wallet; no local debit.
-
-                // 🚀 Server এর পাঠানো আসল Order_ID এবং Date ব্যবহার করা হচ্ছে
-                const sData = result.data || {};
-                const newTx = {
-                    id: sData.id || 'local_wd_' + Date.now(),
-                    UID: uid,
-                    Type: 'Withdraw',
-                    Fee: sData.Fee, Net_Amount: sData.Net_Amount, Fee_Rate_Pct: sData.Fee_Rate_Pct,
-                    Fee_Config_Version: sData.Fee_Config_Version,
-                    Amount: amt,
-                    Network: net,
-                    Status: 'Pending',
-                    Date: sData.Date || new Date().toISOString(),
-                    timestamp: Date.now(),
-                    Order_ID: sData.Order_ID || 'WD-' + Date.now() // সার্ভারের আসল আইডি
-                };
-
-                if (!result.financialRetry && typeof window.forceInjectToHistory === 'function' &&
-                    !(window.allTransactions || []).some(row => row.id === newTx.id && row.UID === uid)) {
-                    window.forceInjectToHistory(newTx);
+                const saved = result.data || {};
+                if (saved.outcome === 'DEBT_REPAYMENT_ONLY' || saved.Type === 'Withdrawal_Collateral_Sweep') {
+                    window.showSuccessOverlay('Debt repayment recorded. No payout required.');
+                    return;
                 }
+                // The server owns the debit, request ID and delivery state. Never invent an order or overwrite a newer event.
+                if (window.isWithdrawalDocumentId(saved.id) && (!saved.UID || saved.UID === uid) &&
+                    (!saved.Type || saved.Type === 'Withdraw')) {
+                    const newTx = { ...saved, UID: uid, Type: 'Withdraw', Amount: saved.Amount ?? amt,
+                        Network: saved.Network || net, Status: saved.Status || saved.status || 'Pending' };
+                    const existing = (window.allTransactions || []).find(row => row.id === saved.id && row.UID === uid);
+                    if (!result.financialRetry && (!existing || newTx.Payout_Revision > (existing.Payout_Revision || 0))) {
+                        window.applyWithdrawalPayoutRecord(newTx);
+                    }
+                }
+                window.showSuccessOverlay('Withdrawal request received. Check history for delivery status.');
+                void window.refreshWithdrawalPayoutStatus?.();
             } else {
                 window.showToast(result.message, true);
                 const healthScore = window.RAM_STATE && window.RAM_STATE.balances ? window.healthDisplayValue(window.RAM_STATE.balances.Health_Score) : null;
