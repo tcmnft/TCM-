@@ -9051,9 +9051,8 @@ window.triggerAdminRecovery = async function () {
                         ['p2pEnabled','P2P transfers'],['stakingEnabled','Staking'],['nftTradingEnabled','NFT trading'],['maintenanceMode','Maintenance mode']])
                         add(access,key,title,'toggle');
                     add(access,'maintenanceMessage','Maintenance notice · up to 240 characters','message');
-                    const dep=group('Deposits & activation','One settled deposit is checked against the deposit limits. The activation threshold also sets the verified P2P minimum. Leave optional caps blank for no cap.');
+                    const dep=group('Deposits & activation','The minimum applies to each settled BEP20 or TRC20 deposit. No upper limit per transfer. The activation threshold also sets the verified P2P minimum.');
                     add(dep,'minDepositUsdt','Minimum deposit');
-                    add(dep,'maxSingleDepositUsdt','Maximum per deposit','USDT',.001,1e9,true);
                     add(dep,'activationThresholdUsdt','Activation threshold','USDT',50);
                     const wd=group('Withdrawals & payout fees',(p.version===0?'Network-specific fees are active'+(legacyWithdrawalRates?' · BEP20 '+legacyWithdrawalRates.BEP20+'% · TRC20 '+legacyWithdrawalRates.TRC20+'%':'')+'. The first save or reset applies one standard rate to both networks. ':'')+
                         'Level 0 uses its exit tax without a flat fee. Debt-only repayment stays fee-free. Level limits apply before fees.');
@@ -9085,7 +9084,7 @@ window.triggerAdminRecovery = async function () {
                         return null;
                     }
                     function policy(){
-                        const next={maxWithdrawalByLevel:{}};
+                        const next={maxWithdrawalByLevel:{},maxSingleDepositUsdt:null};
                         for(const f of inputs){
                             const {input,unit,key,min,max}=f;
                             const value=input.value.trim();
@@ -9106,9 +9105,8 @@ window.triggerAdminRecovery = async function () {
                             else next[name]=normalized;
                         }
                         if(next.maintenanceMode&&!next.maintenanceMessage)return reject(groups.maintenanceMessage,'Enter a notice before pausing.');
-                        for(const [low,high] of [['minDepositUsdt','maxSingleDepositUsdt'],['minStakeUsdt','maxStakeUsdt']]){
-                            if(next[high]!==null && Number(next[low])>Number(next[high]))return reject(groups[high],'Set the cap at or above the minimum.');
-                        }
+                        if(next.maxStakeUsdt!==null && Number(next.minStakeUsdt)>Number(next.maxStakeUsdt))
+                            return reject(groups.maxStakeUsdt,'Set the cap at or above the minimum.');
                         for(let n=1;n<=6;n++) if(Number(next.maxWithdrawalByLevel[n])<Number(next.minWithdrawalUsdt))
                             return reject(groups['maxWithdrawalByLevel.'+n],'Set the limit at or above the minimum.');
                         return next;
@@ -9118,6 +9116,7 @@ window.triggerAdminRecovery = async function () {
                         const next=isReset?defaults:policy();
                         if(!next)return;
                         const prompt=(isReset?'Restore all economy defaults?':'Apply this policy now?')+
+                            '\nMinimum deposit · '+next.minDepositUsdt+' USDT · No upper limit per transfer'+
                             '\nBEP20 and TRC20 standard fee · '+next.standardWithdrawalFeePercent+'% + '+next.flatWithdrawalFeeUsdt+
                             ' USDT\nMaintenance · '+describe(next.maintenanceMode)+'\nAutomatic payouts · '+describe(next.autoPayoutEnabled);
                         if(!confirm(prompt)||!current())return;

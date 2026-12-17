@@ -166,6 +166,7 @@
         .sb-profile p { font-size: 0.75rem; color: var(--text-sub); font-family: monospace; }
         .sb-item { display: flex; align-items: center; gap: 15px; padding: 14px; border-radius: 12px; color: var(--text-main); text-decoration: none; font-weight: 600; font-size: 0.9rem; margin-bottom: 8px; transition: 0.2s; cursor: pointer; border: 1px solid transparent; }
         .sb-item:hover { background: var(--bg-main); border-color: var(--border); color: var(--primary); transform: translateX(5px); }
+        .sb-item.logout-action { color:var(--error); margin-top:auto; background:transparent; font-family:inherit; touch-action:manipulation; transform:none; }
 
         .bottom-nav { position: fixed; bottom: calc(env(safe-area-inset-bottom) + 12px); width: calc(100% - 30px); max-width: 470px; height: 65px; background: var(--bg-card); display: flex; justify-content: space-around; align-items: center; border-radius: 22px; border: 1px solid var(--border); z-index: var(--z-overlay); box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin: 0 auto; left: 0; right: 0; }
         .nav-link { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-sub); text-decoration: none; font-weight: 600; font-size: 0.65rem; transition: 0.3s; }
@@ -1884,7 +1885,7 @@
         #feedTrack .feed-meta > *, #feedTrack [data-feed=type] {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         #feedTrack time {color:#fecaca;text-align:left}
         #feedTrack .feed-meta :is(a,code) {grid-column:2;justify-self:end;max-width:100%;text-align:right;color:#fff;font:inherit;font-weight:600}
-        #feedTrack .feed-meta a {text-decoration:underline;text-underline-offset:2px;text-decoration-color:#ffffff80;touch-action:manipulation}
+        #feedTrack .feed-meta a {text-decoration:none;touch-action:manipulation}
         #feedTrack .feed-meta code {user-select:all;-webkit-user-select:all}
         [data-theme="dark"] #feedTrack time {color:#a5b4cb}
         #feedTrack :focus-visible {outline:2px solid #67e8f9;outline-offset:-2px}
@@ -2985,6 +2986,7 @@
         #settingsWipeArea :is(.item-1, .item-2) .horiz-inner:active i {
             animation: settings-action-bounce .24s ease-out;
         }
+        #settingsWipeArea .horiz-logout .horiz-inner:is(:active,:hover) { transform: none; }
         #settingsWipeArea .horiz-logout .horiz-inner:active i {
             filter: drop-shadow(0 0 4px rgba(239, 68, 68, .4));
             animation: settings-action-bounce .24s ease-out;
@@ -3520,7 +3522,8 @@
         .card-diamond .engraved-tx-badge { background: rgba(0, 0, 0, 0.6); border-top: 1px solid rgba(0, 0, 0, 0.9); border-bottom: 1px solid rgba(0, 245, 255, 0.5); box-shadow: inset 1px 2px 8px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 245, 255, 0.2); color: var(--primary); text-shadow: 0 0 8px rgba(0, 245, 255, 0.6); }
         .card-diamond .engraved-tx-badge .tx-num { color: #ffffff; font-size: 0.9rem; font-weight: 900; }
     /* CSS 15 | 3D ATM CARD & CINEMA MODE | END */
-</style>
+    #appDownloadModal [hidden] { display:none !important; }
+    </style>
 <style id="tcm-module15-styles">
 
     /* Layout & Scroll Fixes */
@@ -6026,29 +6029,12 @@ window.DashboardMotion = (() => {
                 <i class="fas fa-cloud-download-alt" style="font-size: 2rem; color: var(--primary);"></i>
             </div>
             <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; color: var(--text-main);">Download TCM NFT App</h2>
-            <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 25px; line-height: 1.4;">Get the official Android APK for a faster and smoother experience. Do you want to proceed?</p>
-            <div style="display: flex; gap: 10px;">
-                <button class="btn-modal-cancel" onclick="closeModal('appDownloadModal')" style="flex: 1; padding: 12px;">Cancel</button>
-                <button class="act-btn btn-dep" onclick="window.startAppDownloadProgress()" style="flex: 1; padding: 12px; margin: 0;"><i class="fas fa-download"></i> Yes, Download</button>
+            <p id="apkStatus" role="status" style="color:var(--text-sub);margin-bottom:20px;line-height:1.5;">Checking Android release…</p>
+            <div style="display:flex;align-items:center;gap:10px">
+                <button type="button" class="btn-modal-cancel" onclick="closeModal('appDownloadModal')" style="flex:1;padding:12px;">Close</button>
+                <button type="button" class="act-btn btn-dep" id="apkRetry" style="flex:1.5;margin:0;padding:12px;" hidden>Retry</button>
+                <a id="apkDownload" class="act-btn btn-dep" style="flex:1.5;padding:12px 6px;margin:0;text-align:center;text-decoration:none;" referrerpolicy="no-referrer" hidden>Yes, Download</a>
             </div>
-        </div>
-
-        <div id="dl-state-2" style="display: none;">
-            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 15px;">Downloading Assets...</h3>
-            <div style="width: 100%; height: 14px; background: var(--bg-main); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); position: relative;">
-                <div id="dl-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #10b981, #34d399); transition: width 0.2s linear; box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);"></div>
-            </div>
-            <p id="dl-progress-text" style="font-size: 1.1rem; font-weight: 800; color: var(--success); margin-top: 10px; font-family: 'Space Grotesk', sans-serif;">0%</p>
-            <p style="font-size: 0.75rem; color: var(--text-sub); margin-top: 5px;">Please do not close this window.</p>
-        </div>
-
-        <div id="dl-state-3" style="display: none;">
-            <div style="width: 70px; height: 70px; background: rgba(16, 185, 129, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; border: 2px solid var(--success); box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);">
-                <i class="fas fa-check" style="font-size: 2.5rem; color: var(--success);"></i>
-            </div>
-            <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; color: var(--text-main);">Download Complete!</h2>
-            <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 25px;">The APK package is ready. Click install to setup the app on your device.</p>
-            <button class="act-btn" style="width: 100%; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 800; padding: 14px; border: none; letter-spacing: 1px;" onclick="window.triggerFinalInstall()"><i class="fab fa-android" style="font-size: 1.2rem;"></i> INSTALL APP</button>
         </div>
     </div>
 </div>
@@ -6474,9 +6460,9 @@ window.DashboardMotion = (() => {
     <a href="#" class="sb-item" onclick="window.openDownloadModal()">
         <i class="fas fa-download"></i> Download App
     </a>
-    <div class="sb-item" style="color:var(--error); margin-top:auto;" onclick="logout()">
-        <i class="fas fa-power-off"></i> Secure Logout
-    </div>
+    <button type="button" class="sb-item logout-action" onclick="window.logout()">
+        <i class="fas fa-power-off" aria-hidden="true"></i> Secure Logout
+    </button>
 </div>
 
 <!-- HTML 15 | SIDEBAR SYSTEM MENU | END
@@ -8115,17 +8101,36 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
     };
 
     /* Smart Logout */
+    let logoutStarted = false;
+    function clearDashboardCredentials() {
+        // Keep the remembered UID, preferences, drafts and operation request IDs.
+        for (const store of ['localStorage', 'sessionStorage']) {
+            for (const key of ['token', 'uid', 'name', 'email', 'tcm_userData', 'tcm_static_user', 'tcm_user_dp', 'password', 'tcm_rem_pass']) {
+                try { window[store].removeItem(key); } catch { /* Other keys or stores may still be accessible. */ }
+            }
+        }
+    }
     window.logout = () => {
-        const token = localStorage.getItem('token');
-        if (token) {
-            fetch(API_BASE_URL + '/auth/logout', {
+        if (logoutStarted) return;
+        logoutStarted = true;
+        let bearer = token;
+        try { bearer = localStorage.getItem('token') || bearer; } catch {}
+        // A failed UI cleanup hook or an offline request must never trap the user here.
+        clearDashboardCredentials();
+        if (window.dashboardSession) {
+            window.dashboardSession.closed = true;
+            window.dashboardSession.verified = false;
+        }
+        try {
+            if (bearer) fetch(API_BASE_URL + '/auth/logout', {
                 method: 'POST',
-                headers: { Authorization: 'Bearer ' + token },
+                headers: { Authorization: 'Bearer ' + bearer },
                 keepalive: true
             }).catch(() => {});
-        }
-        window.clearDashboardSession();
-        window.location.replace('index.html');
+        } catch { /* WebViews may reject keepalive synchronously. */ }
+        try { window.clearDashboardSession?.(); }
+        catch { /* Navigation disposes the remaining UI. */ }
+        finally { window.location.replace('index.html'); }
     };
 
     /* JS 05 | UI ROUTER & MODAL ENGINE | END */
@@ -9179,10 +9184,7 @@ window.clearDashboardSession = () => {
     window.historyNextId = '';
     window.isFetchingMoreTx = false;
     if (window.stakingDeadlineState) { clearTimeout(window.stakingDeadlineState.timer); window.stakingDeadlineState.timer = null; window.stakingDeadlineState.signature = null; window.stakingDeadlineState.deferred = false; }
-    // Never clear unrelated preferences, drafts or operation request IDs.
-    for (const key of ['token', 'uid', 'tcm_userData', 'tcm_static_user', 'tcm_user_dp']) {
-        localStorage.removeItem(key);
-    }
+    if (!logoutStarted) clearDashboardCredentials();
     window.partnerDisplay?.clear();
     window.dashboardSession.closed = true;
     window.dashboardSession.verified = false;
@@ -10138,7 +10140,7 @@ window.economyDisplay = (() => {
         if(hold) {text.textContent=hold;return;}
         if(type==='Deposit'){
             const limits=snapshot.deposit ?? p;
-            text.textContent='Min '+money(limits.minDepositUsdt)+' USDT · '+maximum(limits.maxSingleDepositUsdt)+' per transfer';
+            text.textContent='Min '+money(limits.minDepositUsdt)+' USDT · '+maximum(limits.maxSingleDepositUsdt);
             return;
         }
         const q=window.walletSource?.current(),net=get('wdNetwork').value;
@@ -15443,9 +15445,9 @@ window.TCM2FAQR=Object.freeze({render(canvas,uri){
          SHADOW: 'Observation only. No balance credit. Do not send funds.',
          RECONCILING: 'Checking deposit history. Please wait before sending funds.',
          REGISTERING: 'Address registration is pending. Reopen to check again before sending funds.',
-         DELAYED: 'Automatic checks are delayed. If you already sent funds, enter the transaction hash.',
-         READY: manual ? 'Already sent USDT? Enter the transaction hash. The network receipt sets the amount.'
-             : 'Send only USDT on ' + net + '. Credit follows on-chain verification.'
+         DELAYED: 'Auto checks delayed. Already sent? Paste TxID to verify.',
+         READY: manual ? 'Already sent? Paste TxID to verify.'
+             : 'Send only USDT on ' + net + '. Credited after verification.'
      };
      status.textContent = window.depositWalletStatus || notices[state] || 'Deposits are unavailable on this network. Do not send funds.';
      status.style.color = ready ? 'var(--text-sub)' : 'var(--warning)';
@@ -17351,6 +17353,12 @@ window.withdrawalLimits = createWithdrawalLimits();
     const timeFormat = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',
         hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
     const amountOK = value => typeof value === 'string' && /^\d{1,10}\.\d{6}$/.test(value);
+    // Full-feed amounts are already verified six-place strings. Preserve every significant micro.
+    function feedAmount(value) {
+        const [whole, fraction] = value.split('.');
+        const significant = fraction.replace(/0+$/, '');
+        return significant ? whole + '.' + significant.padEnd(2, '0') : whole;
+    }
     const stamp = row => Number.isSafeInteger(row.timestampMs) && row.timestampMs > 0 && row.timestampMs <= 8640000000000000 ? row.timestampMs : 0;
     function projectDetails(result) {
         forgetDetails();
@@ -17463,7 +17471,7 @@ window.withdrawalLimits = createWithdrawalLimits();
         const tx = window.globalLiveTransactions[window.currentLiveTxIndex++];
         const detail = details.get(tx.activityId);
         const uid = detail?.uid ?? 'Member ••••', type = tx.type, status = tx.status;
-        const amount = (detail?.net ? 'Net '+detail.net : detail?.amount ?? tx.band) + ' ₮';
+        const amount = (detail?.net ? 'Net '+feedAmount(detail.net) : detail ? feedAmount(detail.amount) : tx.band) + ' ₮';
         const color = type === 'Deposit' ? '#6ee7b7' : type === 'Withdraw' ? '#fda4af' : '#93c5fd';
         const avatar = detail?.avatar ?? fallback, sig = tx.activityId;
         if (signature === sig) return;
@@ -19105,87 +19113,49 @@ window.TCMSupportPending = function(validate) {
     };
 
     window.APK_DOWNLOAD_URL = "/downloads/tcm_nft_app.apk";
-    window.downloadedApkBlob = null;
-
+    let apkProbe;
+    async function checkAndroidDownload() {
+        apkProbe?.abort();
+        const controller = new AbortController();
+        apkProbe = controller;
+        const message = document.getElementById('apkStatus');
+        const download = document.getElementById('apkDownload');
+        const retry = document.getElementById('apkRetry');
+        download.hidden = retry.hidden = true;
+        download.removeAttribute('href');
+        message.textContent = 'Checking Android release…';
+        const timer = setTimeout(() => controller.abort(), 12000);
+        try {
+            const response = await fetch('https://tcm-bakend.onrender.com/api/auth/android-apk',
+                {cache:'no-store', credentials:'omit', signal:controller.signal});
+            if (!response.ok) throw new Error();
+            const data = await response.json();
+            if (apkProbe !== controller) return;
+            if (typeof data.available !== 'boolean') throw new Error();
+            if (!data.available) {
+                message.textContent = 'Release APK not available yet';
+                retry.hidden = false;
+                return;
+            }
+            // Real user-initiated HTTPS navigation. The browser handles progress and installation.
+            download.href = new URL(window.APK_DOWNLOAD_URL, 'https://tcm-bakend.onrender.com').href;
+            download.hidden = false;
+            message.textContent = 'Your browser will download the Android APK.';
+        } catch (_) {
+            if (apkProbe !== controller) return;
+            message.textContent = 'Could not check the Android release. Check your connection and retry.';
+            retry.hidden = false;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
     window.openDownloadModal = () => {
         window.closeAllModals();
-
-        document.getElementById('appDownloadModal').classList.remove('dm-busy');
-        document.getElementById('dl-state-1').style.display = 'block';
-        document.getElementById('dl-state-2').style.display = 'none';
-        document.getElementById('dl-state-3').style.display = 'none';
-
-        document.getElementById('dl-progress-bar').style.width = '0%';
-        document.getElementById('dl-progress-text').innerText = '0%';
-
-        window.downloadedApkBlob = null;
-
-        setTimeout(() => { window.openModal('appDownloadModal'); }, 200);
+        checkAndroidDownload();
+        setTimeout(() => window.openModal('appDownloadModal'), 200);
     };
-
-    window.startAppDownloadProgress = () => {
-        document.getElementById('appDownloadModal').classList.add('dm-busy');
-        document.getElementById('dl-state-1').style.display = 'none';
-        document.getElementById('dl-state-2').style.display = 'block';
-
-        const progressBar = document.getElementById('dl-progress-bar');
-        const progressText = document.getElementById('dl-progress-text');
-
-        const xhr = new XMLHttpRequest();
-        xhr.open("GET", window.APK_DOWNLOAD_URL, true);
-        xhr.responseType = "blob";
-
-        xhr.onprogress = function(event) {
-            if (event.lengthComputable) {
-                const percentComplete = Math.floor((event.loaded / event.total) * 100);
-                progressBar.style.width = percentComplete + '%';
-                progressText.innerText = percentComplete + '%';
-            }
-        };
-
-        xhr.onload = function() {
-            if (xhr.status === 200) {
-                window.downloadedApkBlob = xhr.response;
-
-                setTimeout(() => {
-                    document.getElementById('dl-state-2').style.display = 'none';
-                    document.getElementById('dl-state-3').style.display = 'block';
-                    document.getElementById('appDownloadModal').classList.remove('dm-busy');
-                }, 500);
-            } else {
-                window.showToast("Failed to download file from server!", true);
-                window.openDownloadModal();
-            }
-        };
-
-        xhr.onerror = function() {
-            window.showToast("Network error or CORS issue. Download failed!", true);
-            window.openDownloadModal();
-        };
-
-        xhr.send();
-    };
-
-    window.triggerFinalInstall = () => {
-        if (!window.downloadedApkBlob) {
-            window.showToast("File not found! Please download again.", true);
-            return;
-        }
-
-        const objectUrl = window.URL.createObjectURL(window.downloadedApkBlob);
-
-        const a = document.createElement('a');
-        a.href = objectUrl;
-        a.download = "TCM_NFT_Official_App.apk";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-
-        setTimeout(() => { window.URL.revokeObjectURL(objectUrl); }, 1000);
-
-        window.closeModal('appDownloadModal');
-        window.showToast("Opening Package Installer...");
-    };
+    document.getElementById('apkRetry').addEventListener('click', checkAndroidDownload);
+    document.getElementById('apkDownload').addEventListener('click', () => window.closeModal('appDownloadModal'));
 
     /* JS 26 | APP DOWNLOAD & REFERRAL SYSTEM | END */
 /* JS 27 | ASSET ANALYTICS & RADAR CHARTS | START */

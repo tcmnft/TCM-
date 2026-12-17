@@ -177,6 +177,21 @@
             border-radius:11px; border:1px solid var(--outline); box-shadow:none; text-transform:uppercase; }
         #captchaAnswer:focus { border-color:var(--icon); box-shadow:0 0 0 3px var(--focus); }
         #captchaAnswer::placeholder { text-transform:none; letter-spacing:normal; font-size:13px; font-weight:400; }
+        /* This check means format-ready only. The server verifies the code. */
+        .auth-challenge:not(.format-ready) .left-i {
+            background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 32 36'%3E%3Cpath d='M16 2C12 5 7 6 3 6v9c0 9 5 15 13 19 8-4 13-10 13-19V6c-4 0-9-1-13-4Z' fill='none' stroke='%238997a7' stroke-width='2.8'/%3E%3C/svg%3E");
+        }
+        #captchaAnswer[aria-invalid="true"] {
+            border:2px solid var(--error); box-shadow:0 0 0 2px rgba(220,38,38,.12);
+            animation:code-shake 310ms ease-out;
+        }
+        @keyframes code-shake {
+            0%,100% { transform:translateX(0); }
+            20%,60% { transform:translateX(-4px); }
+            40%,80% { transform:translateX(4px); }
+        }
+        #captchaError { grid-column:1/-1; color:var(--error); font-size:13px; font-weight:600; }
+        #captchaError:empty { display:none; }
         #captchaAnswer:disabled { opacity:1; }
         #errorTxt { color:var(--error) !important; line-height:1.4; overflow-wrap:anywhere; }
         .btn-login, .btn-register { display:block; width:100%; height:48px; border-radius:30px;
@@ -306,6 +321,7 @@
         .sb-item .fa-download { --mark:url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M10 1h4v10h5l-7 7-7-7h5zM2 16h3v4h14v-4h3v7H2z'/%3E%3C/svg%3E"); }
         .f-brand .fa-facebook { --mark:url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M10 22a10 10 0 1 1 4 0v-8h3l.6-3H14V9q0-2 2-2h2V4h-3q-5 0-5 5v2H7v3h3z'/%3E%3C/svg%3E"); }
         .copy-uid-btn .fa-copy { --mark:url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M1 6h3v14h11v3H1zM6 1h12l4 4v13H6zm3 3v11h10V6l-2-2z'/%3E%3C/svg%3E"); }
+        #appDownloadModal [hidden] { display:none !important; }
     </style>
 <!-- 🚀 Memo 03: Permanent Login Auto-Redirect -->
         <script>
@@ -444,8 +460,9 @@
                 </div>
                 <div class="input-wrapper">
                     <i class="fas fa-shield-alt left-i" aria-hidden="true"></i>
-                    <input type="text" id="captchaAnswer" autocomplete="off" maxlength="12" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Enter 6 chars" required disabled>
+                    <input type="text" id="captchaAnswer" aria-describedby="captchaError" autocomplete="off" maxlength="12" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Enter 6 chars" required disabled>
                 </div>
+                <span id="captchaError" role="alert"></span>
             </section>
             <div class="input-wrapper"><i class="fas fa-lock left-i"></i><input type="password" id="regPass" placeholder="Secure Password">
                 <div class="eye-btn" onclick="togglePassword()"><i class="far fa-eye" id="eyeIcon" style="color:var(--text-sub);"></i></div>
@@ -498,29 +515,12 @@
                     <i class="fas fa-cloud-download-alt" style="font-size: 2rem; color: var(--primary);"></i>
                 </div>
                 <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; color: var(--text-main);">Download TCM NFT App</h2>
-                <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 25px; line-height: 1.4;">Get the official Android APK for a faster and smoother experience. Do you want to proceed?</p>
-                <div style="display: flex; gap: 10px;">
-                    <button class="btn-modal-cancel" onclick="closeModal('appDownloadModal')" style="flex: 1; padding: 12px;">Cancel</button>
-                    <button class="act-btn btn-dep" onclick="window.startAppDownloadProgress()" style="flex: 1; padding: 12px; margin: 0;"><i class="fas fa-download"></i> Yes, Download</button>
+                <p id="apkStatus" role="status" style="color:var(--text-sub);margin-bottom:20px;line-height:1.5;">Checking Android release…</p>
+                <div style="display:flex;align-items:center;gap:10px">
+                    <button type="button" class="btn-modal-cancel" onclick="closeModal('appDownloadModal')" style="flex:1;padding:12px;">Close</button>
+                    <button type="button" class="act-btn btn-dep" id="apkRetry" style="flex:1.5;margin:0;padding:12px;" hidden>Retry</button>
+                    <a id="apkDownload" class="act-btn btn-dep" style="flex:1.5;padding:12px 6px;margin:0;text-align:center;text-decoration:none;" referrerpolicy="no-referrer" hidden>Yes, Download</a>
                 </div>
-            </div>
-
-            <div id="dl-state-2" style="display: none;">
-                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 15px;">Downloading Assets...</h3>
-                <div style="width: 100%; height: 14px; background: rgba(0,0,0,0.5); border-radius: 10px; overflow: hidden; border: 1px solid var(--border-light); position: relative;">
-                    <div id="dl-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #10b981, #34d399); transition: width 0.2s linear; box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);"></div>
-                </div>
-                <p id="dl-progress-text" style="font-size: 1.1rem; font-weight: 800; color: var(--success); margin-top: 10px; font-family: 'Space Grotesk', sans-serif;">0%</p>
-                <p style="font-size: 0.75rem; color: var(--text-sub); margin-top: 5px;">Please do not close this window.</p>
-            </div>
-
-            <div id="dl-state-3" style="display: none;">
-                <div style="width: 70px; height: 70px; background: rgba(16, 185, 129, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; border: 2px solid var(--success); box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);">
-                    <i class="fas fa-check" style="font-size: 2.5rem; color: var(--success);"></i>
-                </div>
-                <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; color: var(--text-main);">Download Complete!</h2>
-                <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 25px;">The APK package is ready. Click install to setup the app on your device.</p>
-                <button class="act-btn" style="width: 100%; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 800; padding: 14px; border: none; letter-spacing: 1px;" onclick="window.triggerFinalInstall()"><i class="fab fa-android" style="font-size: 1.2rem;"></i> INSTALL APP</button>
             </div>
         </div>
     </div>
@@ -536,7 +536,8 @@ window.showToast = (msg, isErr = false) => {
     const iconClass = isErr ? 'fas fa-exclamation-circle' : 'fas fa-check-circle';
     
     t.innerHTML = `<i class="${iconClass}" style="color: ${iconColor}; font-size: 1.3rem;"></i>
-                   <span style="color: #ffffff; font-weight: 500; font-size: 0.95rem; letter-spacing: 0.3px;">${msg}</span>`;
+                   <span style="color: var(--text-main); font-weight: 500; font-size: 0.95rem; letter-spacing: 0.3px;"></span>`;
+    t.querySelector("span").textContent = String(msg);
     
     t.style.borderLeft = `4px solid ${iconColor}`;
     t.style.display = 'flex';
@@ -602,82 +603,49 @@ window.toggleTheme = () => {
 // 📱 APP DOWNLOAD ENGINE (REAL DOWNLOAD PROGRESS)
 // ==============================================================
 window.APK_DOWNLOAD_URL = "/downloads/tcm_nft_app.apk";
-window.downloadedApkBlob = null; 
-
-window.openDownloadModal = () => {
-    window.toggleSidebar(false); // Close sidebar first
-    
-    document.getElementById('dl-state-1').style.display = 'block';
-    document.getElementById('dl-state-2').style.display = 'none';
-    document.getElementById('dl-state-3').style.display = 'none';
-    
-    document.getElementById('dl-progress-bar').style.width = '0%';
-    document.getElementById('dl-progress-text').innerText = '0%';
-    
-    window.downloadedApkBlob = null;
-    
-    setTimeout(() => { window.openModal('appDownloadModal'); }, 200);
-};
-
-window.startAppDownloadProgress = () => {
-    document.getElementById('dl-state-1').style.display = 'none';
-    document.getElementById('dl-state-2').style.display = 'block';
-    
-    const progressBar = document.getElementById('dl-progress-bar');
-    const progressText = document.getElementById('dl-progress-text');
-    
-    const xhr = new XMLHttpRequest();
-    xhr.open("GET", window.APK_DOWNLOAD_URL, true);
-    xhr.responseType = "blob"; 
-    
-    xhr.onprogress = function(event) {
-        if (event.lengthComputable) {
-            const percentComplete = Math.floor((event.loaded / event.total) * 100);
-            progressBar.style.width = percentComplete + '%';
-            progressText.innerText = percentComplete + '%';
+let apkProbe;
+async function checkAndroidDownload() {
+    apkProbe?.abort();
+    const controller = new AbortController();
+    apkProbe = controller;
+    const message = document.getElementById('apkStatus');
+    const download = document.getElementById('apkDownload');
+    const retry = document.getElementById('apkRetry');
+    download.hidden = retry.hidden = true;
+    download.removeAttribute('href');
+    message.textContent = 'Checking Android release…';
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+        const response = await fetch('https://tcm-bakend.onrender.com/api/auth/android-apk',
+            {cache:'no-store', credentials:'omit', signal:controller.signal});
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (apkProbe !== controller) return;
+        if (typeof data.available !== 'boolean') throw new Error();
+        if (!data.available) {
+            message.textContent = 'Release APK not available yet';
+            retry.hidden = false;
+            return;
         }
-    };
-    
-    xhr.onload = function() {
-        if (xhr.status === 200) {
-            window.downloadedApkBlob = xhr.response;
-            setTimeout(() => {
-                document.getElementById('dl-state-2').style.display = 'none';
-                document.getElementById('dl-state-3').style.display = 'block';
-            }, 500);
-        } else {
-            window.showToast("Failed to download file from server!", true);
-            window.openDownloadModal(); 
-        }
-    };
-    
-    xhr.onerror = function() {
-        window.showToast("Network error or CORS issue. Download failed!", true);
-        window.openDownloadModal(); 
-    };
-    
-    xhr.send(); 
-};
-
-window.triggerFinalInstall = () => {
-    if (!window.downloadedApkBlob) {
-        window.showToast("File not found! Please download again.", true);
-        return;
+        // Real user-initiated HTTPS navigation. The browser handles progress and installation.
+        download.href = new URL(window.APK_DOWNLOAD_URL, 'https://tcm-bakend.onrender.com').href;
+        download.hidden = false;
+        message.textContent = 'Your browser will download the Android APK.';
+    } catch (_) {
+        if (apkProbe !== controller) return;
+        message.textContent = 'Could not check the Android release. Check your connection and retry.';
+        retry.hidden = false;
+    } finally {
+        clearTimeout(timer);
     }
-    
-    const objectUrl = window.URL.createObjectURL(window.downloadedApkBlob);
-    const a = document.createElement('a');
-    a.href = objectUrl;
-    a.download = "TCM_NFT_Official_App.apk"; 
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    
-    setTimeout(() => { window.URL.revokeObjectURL(objectUrl); }, 1000);
-    
-    window.closeModal('appDownloadModal');
-    window.showToast("Downloading Package Installer...");
+}
+window.openDownloadModal = () => {
+    window.toggleSidebar(false);
+    checkAndroidDownload();
+    setTimeout(() => window.openModal('appDownloadModal'), 200);
 };
+document.getElementById('apkRetry').addEventListener('click', checkAndroidDownload);
+document.getElementById('apkDownload').addEventListener('click', () => window.closeModal('appDownloadModal'));
 
 
 // ==============================================================
@@ -766,7 +734,11 @@ async function postSignup(suffix, data) {
             body: JSON.stringify(data), signal: controller.signal
         });
         const result = await response.json();
-        if (!response.ok || result.success !== true) throw new Error(result.message || 'Please try again later.');
+        if (!response.ok || result.success !== true) {
+            const error = new Error(result.message || 'Please try again later.');
+            error.code = result.code;
+            throw error;
+        }
         return result;
     } finally {
         clearTimeout(timeout);
@@ -831,6 +803,23 @@ function createAuthChallenge(purpose, validate) {
     const status = document.getElementById('captchaStatus');
     const refreshButton = document.getElementById('captchaRefresh');
     let token = '', loading = false, busy = false;
+    const challenge = document.getElementById('authChallenge');
+    const feedback = document.getElementById('captchaError');
+    const ready = () => !!token && /^[a-zA-Z0-9]{6}$/.test(input.value.trim());
+    function inputChanged() {
+        feedback.textContent = '';
+        challenge.classList.toggle('format-ready', ready());
+        validate();
+    }
+    async function rejected() {
+        token = '';
+        challenge.classList.remove('format-ready');
+        input.setAttribute('aria-invalid', 'true');
+        feedback.textContent = 'Incorrect or expired security code. Enter the new code.';
+        challenge.scrollIntoView?.({block:'nearest'});
+        // Keep submission locked until the one-use challenge can be replaced.
+        await new Promise(resolve => setTimeout(resolve, 850));
+    }
     function setBusy(active) {
         busy = active;
         input.disabled = busy || !token;
@@ -841,6 +830,8 @@ function createAuthChallenge(purpose, validate) {
         loading = true;
         token = '';
         input.value = '';
+        input.removeAttribute('aria-invalid');
+        challenge.classList.remove('format-ready');
         image.removeAttribute('src');
         status.textContent = 'Loading code…';
         setBusy(false);
@@ -873,11 +864,10 @@ function createAuthChallenge(purpose, validate) {
         }
     }
     refreshButton.addEventListener('click', refresh);
-    input.addEventListener('input', validate);
-    input.addEventListener('change', validate);
+    input.addEventListener('input', inputChanged);
+    input.addEventListener('change', inputChanged);
     return {
-        refresh, setBusy,
-        ready: () => !!token && /^[a-zA-Z0-9]{6}$/.test(input.value.trim()),
+        refresh, setBusy, rejected, ready,
         fields: () => ({ captchaToken: token, captchaAnswer: input.value.trim().toUpperCase() })
     };
 }
@@ -1022,7 +1012,8 @@ regBtn.addEventListener('click', async (event) => {
             throw new Error('Incomplete response. Retry with the same details or log in.');
         completed = true;
     } catch (error) {
-        signupMessage(error instanceof TypeError || error.name === 'AbortError' || error instanceof SyntaxError
+        if (error.code === 'CAPTCHA_REQUIRED') await authChallenge.rejected();
+        else signupMessage(error instanceof TypeError || error.name === 'AbortError' || error instanceof SyntaxError
             ? 'Registration result unknown. Retry with the same details. If you left this page, log in or select Resume unfinished signup and request a new code.'
             : error.message);
         return;
