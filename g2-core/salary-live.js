@@ -6,6 +6,16 @@
     let burstTimer = null, expiryTimer = null, wakeTimer = null;
     const MAX_REQUESTS = 12, MAX_BURST_MS = 20000, CLAIM_PREVIEW_MS = 60000;
 
+    function istMonth(offset = 0) {
+        const parts = new Intl.DateTimeFormat('en', {
+            timeZone: 'Asia/Kolkata',
+            year: 'numeric',
+            month: '2-digit'
+        }).formatToParts(new Date());
+        const year = Number(parts.find(x => x.type === 'year').value);
+        const month = Number(parts.find(x => x.type === 'month').value);
+        return new Date(Date.UTC(year, month - 1 + offset, 1)).toISOString().slice(0,7);
+    }
     function context() {
         const uid = window.RAM_STATE?.user?.UID, session = window.dashboardSession;
         const localUid = localStorage.getItem('uid'), token = localStorage.getItem('token');
@@ -402,14 +412,7 @@
             armExpiry();
             return;
         }
-        const parts = new Intl.DateTimeFormat('en', {
-            timeZone: 'Asia/Kolkata',
-            year: 'numeric',
-            month: '2-digit'
-        }).formatToParts(new Date());
-        const year = Number(parts.find(x => x.type === 'year').value);
-        const month = Number(parts.find(x => x.type === 'month').value);
-        const period = new Date(Date.UTC(year, month - 2, 1)).toISOString().slice(0,7);
+        const period = istMonth(-1); // Claims still use the previous completed month.
         if (record && record.data.period !== period) {
             record = null;
             revision = -1;
@@ -526,7 +529,8 @@
             selection = null;
             window.showToast?.(res.alreadyClaimed || res.replayed ? 'Claim already recorded.' : 'Claim recorded. Check Salary History for payment status.');
             record = null;
-            window.scrollToSalaryHistory();
+            // History is indexed by earning period. Keep this receipt visible after a claim.
+            window.scrollToSalaryHistory(order.data.period);
 
             start(true);
         } catch {
@@ -608,11 +612,15 @@
         if (historyLoaded) window.applySalaryHistoryFilter();
         else text('salaryHistoryBox','History unavailable. Tap Refresh to try again.');
     };
-    window.scrollToSalaryHistory = () => {
+    window.scrollToSalaryHistory = period => {
+        const month = byId('salaryMonthYear');
+        if (month && /^\d{4}-(0[1-9]|1[0-2])$/.test(period)) month.value = period;
         byId('salaryHistoryPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
         return window.fetchSalaryHistory();
     };
     function install() {
+        const month = byId('salaryMonthYear');
+        if (month && !month.value) month.value = istMonth();
         for (const radio of document.querySelectorAll('input[name="salaryChainSelect"]')) radio.onchange=choose;
         clear();
         const snapshot = window.applyDashboardSnapshot;

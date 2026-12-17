@@ -4947,10 +4947,10 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 .ec-grid .ec-span{grid-column:1/-1}
 .ec-switch{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;padding:6px 0;cursor:pointer}
 .ec-switch small{display:block;margin-top:3px}
-#oEconomy .ec-switch input{appearance:none;padding:0;position:relative;border-radius:24px;min-width:44px;width:44px;height:26px;cursor:pointer;background:#6b8196;border:0}
-#oEconomy .ec-switch input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 2px #1234}
-#oEconomy .ec-switch input:checked{background:#0369a1}
-#oEconomy .ec-switch input:checked::after{left:21px}
+:is(#oEconomy,#oLiveFeed) .ec-switch input{appearance:none;padding:0;position:relative;border-radius:24px;min-width:44px;width:44px;height:26px;cursor:pointer;background:#6b8196;border:0}
+:is(#oEconomy,#oLiveFeed) .ec-switch input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 2px #1234}
+:is(#oEconomy,#oLiveFeed) .ec-switch input:checked{background:#0369a1}
+:is(#oEconomy,#oLiveFeed) .ec-switch input:checked::after{left:21px}
 .ec-footer{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:16px 0 0}
 .ec-footer .o-notice{flex:1 1 180px;margin:0}
 #oEconomy .ec-group .o-note{padding:0 16px 14px;line-height:1.6}
@@ -6341,6 +6341,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
     <div id="oKyc" class="o-card o-work"></div>
 </div>
 <div id="section-treasury" class="admin-section hidden fade-in">
+                <div id="oLiveFeed" class="o-card o-work"></div>
                 <div id="oEconomy" class="o-card o-work"></div>
                 <div class="glass-card overflow-hidden mt-6">
 
@@ -6928,6 +6929,9 @@ function askForAdminFactors(target, payload, signal) {
             <button type="submit" style="background:#0369a1;color:white;border-radius:9px;padding:10px 16px">Confirm once</button></div>
         </form>`;
         dialog.querySelector('strong').textContent = target.split('/').slice(2).join(' / ').replaceAll('-', ' ');
+        if (target === '/admin/live-feed') dialog.querySelector('strong').textContent = payload.show_full_live_feed === true
+            ? 'Enable full Global Live Feed? All signed-in members will see member UIDs, avatars and exact transaction amounts.'
+            : 'Mask the Global Live Feed? Members will see anonymous activity and amount ranges.'
         dialog.querySelector('pre').textContent = JSON.stringify(payload,(key,value) =>
             /password|secret|token|emergencyKey/i.test(key) ? '[hidden]' : value,2);
         const [password, code] = dialog.querySelectorAll('input');
@@ -8901,6 +8905,46 @@ window.triggerAdminRecovery = async function () {
                 return select;
             }
 
+            function liveFeed() {
+                const root = byId('oLiveFeed'), active = page('treasury',root);
+                if (!active() || adminAuthState.isOwner !== true) return;
+                const note = status(), refresh = button('Refresh',() => sync(),'o-text');
+                const header = heading('Global Live Feed',refresh);
+                const current = () => active() && adminAuthState.isOwner === true && note.isConnected;
+                root.replaceChildren(header,note);
+                document.addEventListener('tcm:admin-page-leave',() => root.replaceChildren(),{once:true});
+                async function sync(change, unconfirmed = false) {
+                    if (!current()) return;
+                    refresh.disabled = true;
+                    root.replaceChildren(header,note);
+                    message(note,change ? 'Waiting for Owner confirmation…' : 'Checking feed visibility…');
+                    try {
+                        const {show_full_live_feed:full,version} = await api('live-feed',change);
+                        if (!current()) return;
+                        if (typeof full !== 'boolean' || !Number.isSafeInteger(version) || version < 0 ||
+                            (change && (full !== change.show_full_live_feed || version <= change.expectedVersion))) throw Error();
+                        const label = el('label','ec-switch'), toggle = el('input');
+                        toggle.id = 'show_full_live_feed';
+                        toggle.type = 'checkbox';
+                        toggle.setAttribute('role','switch');
+                        toggle.checked = full;
+                        toggle.onchange = () => {
+                            if (toggle.isConnected && toggle.checked !== full) void sync({show_full_live_feed:toggle.checked,expectedVersion:version});
+                        };
+                        label.append(toggle,el('span','','Show member UIDs, avatars and exact amounts to all signed-in members'));
+                        root.replaceChildren(header,label,note);
+                        const state = full ? 'Full view is on.' : 'Masked view is on. Members see anonymous activity and amount ranges.';
+                        message(note,(unconfirmed ? 'Change unconfirmed. Current setting reloaded. ' : change ? 'Saved. ' : '') + state,unconfirmed);
+                    } catch {
+                        if (!current()) return;
+                        if (change) return sync(null,true);
+                        message(note,'Feed visibility is unknown. Refresh to check the current setting.',true);
+                    }
+                    refresh.disabled = false;
+                }
+                return sync();
+            }
+
             let economySnapshot;
             function cacheEconomy(result){
                 economySnapshot={data:result,generation:adminAuthState.generation,until:Date.now()+45000};
@@ -9333,7 +9377,7 @@ window.triggerAdminRecovery = async function () {
                 };
             }
 
-            return {overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,economy,readEconomy};
+            return {overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,economy,readEconomy};
         })();
 
         /* NFT base price reset — every confirmation is bound to one server preview. */
@@ -9492,6 +9536,7 @@ window.triggerAdminRecovery = async function () {
 
             const page = consoleCurrentPage;
 
+            if (page === 'treasury' && adminAuthState.isOwner === true) void oceanAdmin.liveFeed();
             if (page === 'treasury') void oceanAdmin.economy();
             if (page === 'salary') return oceanAdmin.salaries();
             if (page === 'members' && adminAuthState.isOwner) oceanAdmin.vaultEditor();

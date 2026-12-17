@@ -1942,6 +1942,25 @@
             white-space: nowrap;
             text-align: left;
         }
+        #salaryHistoryPanel #salaryMonthYear {
+            flex: 0 0 auto;
+            width: 12.5rem !important;
+            min-width: 0 !important;
+            max-width: 100%;
+            min-height: 42px;
+            font-size: .875rem !important;
+            color: var(--text-main);
+            -webkit-text-fill-color: currentColor;
+        }
+        #salaryMonthYear::-webkit-datetime-edit,
+        #salaryMonthYear::-webkit-date-and-time-value {
+            color: inherit;
+            -webkit-text-fill-color: currentColor;
+        }
+        #salaryMonthYear:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        @media (max-width: 440px) {
+            #salaryHistoryPanel #salaryMonthYear { width: 100% !important; margin-inline-start: 0; }
+        }
         .tx-scroll-box { max-height: 380px; overflow-y: auto; padding-right: 5px; scrollbar-width: none; }
         #txHistoryBox, #ordersContentBox, #teamBonusHistoryBox, #p2pHistoryBox {
             scroll-behavior: smooth;
@@ -6630,7 +6649,7 @@ window.DashboardMotion = (() => {
 
     <!-- 🟢 Stake View -->
     <div id="view-stake" class="app-view">
-        <p id="economyStakeTerms" role="status" style="margin:12px 18px;line-height:1.55;font-size:.83rem;overflow-wrap:anywhere">Checking staking limits…</p>
+        <p id="economyStakeTerms" hidden role="status" style="margin:12px 18px;line-height:1.55;font-size:.83rem;overflow-wrap:anywhere">Checking staking limits…</p>
         <div class="portfolio-hero" style="background: linear-gradient(135deg, #0f172a, #064e3b); border-color: rgba(16, 185, 129, 0.3);">
             <p class="ph-title">Total Active Stake</p>
             <h1 class="ph-value" id="stakeTotalValue">0.00 <span style="font-size:1.4rem; color:var(--success);">₮</span></h1>
@@ -7706,6 +7725,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
             let autoBtn = document.querySelector(`[onclick*="('${targetId}'"]`);
             if(autoBtn) autoBtn.classList.add('active');
         }
+        window.syncLiveFeedView?.();
         // View switch scroll fix: Always start from top when changing views
         if (window.modalScrollSnapshot) window.modalScrollSnapshot.y = 0;
         window.scrollTo(0, 0);
@@ -9044,6 +9064,7 @@ const referralStakingTracker = (() => {
 })();
 
 window.clearDashboardSession = () => {
+    window.clearLiveGlobalFeed?.();
     window.economyDisplay?.clear();
     window.depositWalletSession=null;
     referralStakingTracker.draw(null);
@@ -9078,6 +9099,7 @@ window.handleDashboardAccess = (status, message, code) => {
         const accountBlocked = code === 'ACCOUNT_BLOCKED' || message === 'Account access is blocked.';
         if (accountBlocked) {
             window.dashboardSession.blocked = true;
+            window.clearLiveGlobalFeed?.();
             referralStakingTracker.draw(null);
             window.TCMAnnouncements?.dispose();
             window.dashboardSession.verified = false;
@@ -10035,6 +10057,8 @@ window.economyDisplay = (() => {
         }
         for(const text of [get('economyStakeTerms'),cinema]) {
             if(!text) continue;
+            // Keep plan terms in the dialog. Only actionable warnings belong above the hero.
+            if (text !== cinema) text.hidden = !lock;
             const floor=p?stakeFloor(text.dataset.days || 7,p):'';
             const range=text===cinema?'Min '+floor+' USDT':'Plans from '+floor+' USDT';
             text.textContent=lock || (range+' · '+maximum(p.maxStakeUsdt)+' · '+p.stakeMaturityCooldownMinutes+' min cooldown');
@@ -17049,23 +17073,68 @@ window.withdrawalLimits = createWithdrawalLimits();
     const job = 'liveFeedInterval';
     const fallback = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwZjVmZiIgb3BhY2l0eT0iMC40IiBkPSJNMTIgMkM5LjI0MyAyIDcgNC4yNDMgNyA3czIuMjQzIDUgNSA1IDUtMi4yNDMgNS01LTIuMjQzLTUtNS01eiIvPjxwYXRoIGZpbGw9IiMwMGY1ZmYiIGQ9Ik0xMiAxNGMtNC40MTggMC04IDMuMTM0LTggN3YxaDE2di0xYzAtMy44NjYtMy41ODItNy04LTd6Ii8+PC9zdmc+";
     let owner = '', epoch = 0, flight = null, lastFetch = 0, socket = null, refs = null;
-    let timer = null, frame = 0, signature = '', arrivals = [];
+    let timer = null, frame = 0, signature = '', arrivals = [], expiry = null;
+    // Identifying fields are opt-in HTTP projections only, never cached in global/socket rows.
+    const details = new Map();
     window.globalLiveTransactions = [];window.currentLiveTxIndex = 0;window.liveFeedInterval = null;
     const identity = () => JSON.stringify([localStorage.getItem('uid'), localStorage.getItem('token'), window.dashboardSession?.epoch || 0]);
-    const allowed = () => !document.hidden && !!localStorage.getItem('uid') && !!localStorage.getItem('token') &&
+    const onFeedView = () => document.getElementById('view-my')?.style.display !== 'none';
+    const allowed = () => !document.hidden && onFeedView() && !!localStorage.getItem('uid') && !!localStorage.getItem('token') &&
         !window.dashboardSession?.closed && !window.dashboardSession?.blocked;
     function cancelTransition() {
         clearTimeout(timer);timer = null;cancelAnimationFrame(frame);frame = 0;
         if (refs) { refs.track.style.transform = 'translateY(0)';refs.track.style.opacity = '1'; }
     }
     function stop() { cancelTransition();window.MasterClockDispatcher.unregister(job);window.liveFeedInterval = null; }
-    function reset() { ++epoch;flight = null;lastFetch = 0;arrivals = [];signature = '';stop();window.globalLiveTransactions = [];window.currentLiveTxIndex = 0; }
+    function forgetDetails() {
+        clearTimeout(expiry);expiry = null;details.clear();
+        cancelTransition();signature = '';
+        if (refs) {
+            refs.uid.textContent = 'Member ••••';refs.amount.textContent = '';
+            refs.avatar.src = fallback;
+        }
+    }
+    function reset() {
+        ++epoch;flight = null;lastFetch = 0;arrivals = [];stop();forgetDetails();
+        window.globalLiveTransactions = [];window.currentLiveTxIndex = 0;
+    }
+    window.clearLiveGlobalFeed = () => { reset();owner = ''; };
+    window.syncLiveFeedView = () => {
+        if (!onFeedView()) {
+            if (details.size || flight) reset();
+            else stop();
+        } else if (allowed()) {
+            if (window.globalLiveTransactions.length) start();
+            else void window.initLiveGlobalFeed();
+        }
+    };
+    function refreshPolicy() {
+        // Keep anonymous activity visible while replacing an expired projection.
+        const masked = owner === identity() && allowed() ? window.globalLiveTransactions : [];
+        reset();
+        window.globalLiveTransactions = masked;
+        if (allowed()) void window.initLiveGlobalFeed();
+    }
+    function projectDetails(result) {
+        forgetDetails();
+        if (result.show_full_live_feed !== true) return;
+        for (const row of result.data.slice(0,20)) {
+            if (!row || typeof row.uid !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(row.uid) ||
+                typeof row.amount !== 'string' || !/^\d{1,10}\.\d{6}$/.test(row.amount)) continue;
+            const avatar = typeof row.avatar === 'string' && row.avatar.length <= 300000 &&
+                /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(row.avatar) ? row.avatar : fallback;
+            details.set(row.activityId, { uid: row.uid, amount: row.amount, avatar });
+        }
+        // Limit exposure if a socket notification is missed. Never poll the default masked feed.
+        if (details.size) expiry = setTimeout(refreshPolicy, 60000);
+    }
     function ensure() {
         const container = document.getElementById('liveFeedContainer');if (!container) return null;
         if (refs?.track.isConnected && refs.track.parentElement.parentElement === container) return refs;
         container.innerHTML = '<div class="feed-track-wrapper" style="width:100%;height:100%;position:relative;overflow:hidden"><div class="feed-track" style="display:flex;align-items:center;width:100%;height:100%;transition:all .4s cubic-bezier(.34,1.56,.64,1)" id="feedTrack"><div style="display:flex;justify-content:space-between;align-items:center;width:100%"><div style="display:flex;gap:12px;align-items:center;flex:1;min-width:0"><div class="feed-avatar-box"><img data-feed="avatar" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;opacity:.9"></div><div style="display:flex;flex-direction:column;overflow:hidden;gap:2px"><span class="feed-uid-text" data-feed="uid"></span><span style="font-size:.65rem;color:#94a3b8;font-family:monospace;display:flex;align-items:center;gap:6px;white-space:nowrap"><span data-feed="type" style="font-weight:700"></span></span></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;padding-left:10px"><span data-feed="amount" style="font-size:.95rem;font-weight:800"></span><div style="display:flex;align-items:center;gap:5px;margin-top:4px"><div data-feed="dot" style="width:6px;height:6px;border-radius:50%;animation:blinkRed 1.5s infinite"></div><span data-feed="status" style="font-size:.6rem;font-weight:800;text-transform:uppercase"></span></div></div></div></div></div>';
         refs = { track: container.querySelector('#feedTrack') };
         for (const el of container.querySelectorAll('[data-feed]')) refs[el.dataset.feed] = el;
+        refs.avatar.onerror = () => { if (refs && refs.avatar.getAttribute('src') !== fallback) refs.avatar.src = fallback; };
         signature = '';return refs;
     }
     function merge(items) {
@@ -17086,9 +17155,11 @@ window.withdrawalLimits = createWithdrawalLimits();
         const r = ensure();if (!r) return;
         if (window.currentLiveTxIndex >= window.globalLiveTransactions.length) window.currentLiveTxIndex = 0;
         const tx = window.globalLiveTransactions[window.currentLiveTxIndex++];
-        const uid = 'Member ••••', type = tx.type, status = tx.status, amount = tx.band + ' ₮';
+        const detail = details.get(tx.activityId);
+        const uid = detail?.uid ?? 'Member ••••', type = tx.type, status = tx.status;
+        const amount = (detail?.amount ?? tx.band) + ' ₮';
         const color = type === 'Deposit' ? 'var(--success)' : type === 'Withdraw' ? 'var(--error)' : 'var(--primary)';
-        const statusColor = 'var(--success)', avatar = fallback, sig = tx.activityId;
+        const statusColor = 'var(--success)', avatar = detail?.avatar ?? fallback, sig = tx.activityId;
         if (signature === sig) return;
         cancelTransition();const generation = epoch,identityAtStart = owner;
         const paint = () => {
@@ -17115,10 +17186,18 @@ window.withdrawalLimits = createWithdrawalLimits();
         window.globalLiveTransactions = merge([tx, ...window.globalLiveTransactions]);
         if (allowed()) start();
     }
+    function unbind() {
+        socket?.off?.('global_transaction', receive);
+        socket?.off?.('global_feed_policy_changed', refreshPolicy);
+        socket?.off?.('connect', refreshPolicy);
+        socket = null;
+    }
     function bind() {
         if (socket === window.socket) return;
-        socket?.off?.('global_transaction', receive);
-        socket = window.socket;socket?.on?.('global_transaction', receive);
+        unbind();socket = window.socket;
+        socket?.on?.('global_transaction', receive);
+        socket?.on?.('global_feed_policy_changed', refreshPolicy);
+        socket?.on?.('connect', refreshPolicy);
     }
     window.startLiveFeedCarousel = start;
     window.initLiveGlobalFeed = () => {
@@ -17130,23 +17209,30 @@ window.withdrawalLimits = createWithdrawalLimits();
         const generation = epoch,ctx = owner;arrivals = [];
         const pending = (async () => {
             try {
-                const result = await Promise.resolve().then(() => window.fetchAPI('/feed/global'));
+                const result = await Promise.resolve().then(() => window.fetchAPI('/feed/global?view=policy'));
                 if (!allowed() || ctx !== identity() || generation !== epoch) return;
                 if (result.success && Array.isArray(result.data)) {
-                    window.globalLiveTransactions = merge([...arrivals, ...result.data]);lastFetch = Date.now();start();
+                    projectDetails(result);
+                    window.globalLiveTransactions = merge([...arrivals, ...result.data]);
+                    window.currentLiveTxIndex = 0;lastFetch = Date.now();start();
                     if (!window.globalLiveTransactions.length) {
                         stop();const container=document.getElementById('liveFeedContainer');
                         if(container&&!container.querySelector('[data-feed-empty]'))container.innerHTML='<div data-feed-empty style="padding:0 15px;color:var(--text-sub);font-size:.8rem;text-align:center;display:flex;align-items:center;justify-content:center;height:100%">No recent global transactions.</div>';
                         refs=null;signature='';
                     }
-                }
-            } catch (_) { /* Keep the last visible feed; retry on an explicit lifecycle event. */ }
+                } else { forgetDetails();start(); }
+            } catch (_) { if (generation === epoch) { forgetDetails();start(); } }
             finally { if (flight === pending) flight = null; }
         })();
         flight = pending;return pending;
     };
-    document.addEventListener('visibilitychange', () => { if (document.hidden) cancelTransition(); });
-    window.addEventListener('pagehide', () => { reset();socket?.off?.('global_transaction', receive);socket=null; });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            if (details.size || flight) reset();
+            else cancelTransition();
+        }
+    });
+    window.addEventListener('pagehide', () => { reset();unbind(); });
     window.addEventListener('pageshow', event => { if (event.persisted) void window.initLiveGlobalFeed(); });
     window.addEventListener('storage', event => { if (event.key === null || ['uid','token'].includes(event.key)) { reset();owner=''; } });
     setTimeout(() => { void window.initLiveGlobalFeed(); },3500);
