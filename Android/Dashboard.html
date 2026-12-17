@@ -1868,32 +1868,36 @@
             box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.5), -2px -2px 6px rgba(239, 68, 68, 0.25);
         }
 
-        #liveFeedContainer {height:auto; min-height:85px; padding:12px 14px}
-        #liveFeedContainer.has-receipts {min-height:158px}
+        #liveFeedContainer {height:auto;min-height:85px;padding:10px 14px}
         #liveFeedContainer .feed-track-wrapper {height:auto}
-        #feedTrack {transition:opacity .18s ease,transform .18s ease;gap:7px;align-items:stretch;height:auto}
+        #feedTrack {transition:opacity .18s ease,transform .18s ease;gap:6px;align-items:stretch;height:auto}
         #feedTrack [hidden] {display:none !important}
-        #feedTrack .feed-identity {display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:9px}
-        #feedTrack .feed-avatar-box {width:36px;height:36px}
+        #feedTrack .feed-identity {display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:2px 9px}
+        #feedTrack .feed-avatar-box {grid-row:1 / 3;width:36px;height:36px}
         #feedTrack img {width:100%;height:100%;object-fit:cover;border-radius:50%}
-        #feedTrack .feed-member {min-width:0;display:grid;gap:1px;text-align:left}
+        #feedTrack .feed-line {min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;line-height:1.2}
+        #feedTrack .feed-line > :last-child {flex:none;text-align:right;font-variant-numeric:tabular-nums}
         #feedTrack [data-feed=type], #feedTrack [data-feed=status] {font-weight:700;font-size:.7rem}
-        #feedTrack .feed-money {text-align:right;font-variant-numeric:tabular-nums;display:grid;gap:1px}
-        #feedTrack [data-feed=amount] {font-size:clamp(.72rem,3.2vw,.95rem);font-weight:800;color:#fff}
-        #feedTrack time {font-size:.7rem;letter-spacing:.02em;color:#fecaca;text-align:left}
-        #feedTrack .feed-proof {border-top:1px solid #ffffff28;padding-top:5px;display:grid;gap:3px}
-        #feedTrack .feed-ref {display:flex;gap:8px;align-items:center;font-size:.71rem;color:#fee2e2;max-width:100%;min-width:0}
-        #feedTrack .feed-ref :is(code,a) {min-width:0;flex:1;font:600 .7rem/1.5 ui-monospace,monospace;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-        #feedTrack .feed-ref a {text-underline-offset:3px}
-        #feedTrack button {color:#fff;background:rgba(255,255,255,.105);border:1px solid #ffffff38;padding:5px 10px;border-radius:9px;font-size:.7rem;font-weight:700;min-height:32px;cursor:pointer;white-space:nowrap}
-        #feedTrack button:active {background:#ffffff36}
-        [data-theme="dark"] #feedTrack :is(time,.feed-ref){color:#a5b4cb}
+        #feedTrack [data-feed=amount] {font-size:clamp(.72rem,3.2vw,.95rem);font-weight:800;color:#fff;white-space:nowrap}
+        #feedTrack .feed-meta {display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);align-items:center;gap:6px;
+            min-width:0;border-top:1px solid #ffffff24;padding-top:4px;font-size:.69rem;line-height:1.45;font-variant-numeric:tabular-nums}
+        #feedTrack .feed-meta > *, #feedTrack [data-feed=type] {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        #feedTrack time {color:#fecaca;text-align:left}
+        #feedTrack .feed-meta :is(a,code) {grid-column:2;justify-self:end;max-width:100%;text-align:right;color:#fff;font:inherit;font-weight:600}
+        #feedTrack .feed-meta a {text-decoration:underline;text-underline-offset:2px;text-decoration-color:#ffffff80;touch-action:manipulation}
+        #feedTrack .feed-meta code {user-select:all;-webkit-user-select:all}
+        [data-theme="dark"] #feedTrack time {color:#a5b4cb}
         #feedTrack :focus-visible {outline:2px solid #67e8f9;outline-offset:-2px}
         @media(max-width:375px) {
             #liveFeedContainer {padding-inline:10px}
-            #feedTrack .feed-identity {grid-template-columns:30px minmax(0,1fr) auto;gap:6px}
+            #feedTrack .feed-identity {grid-template-columns:30px minmax(0,1fr);column-gap:6px}
             #feedTrack .feed-avatar-box {width:30px;height:30px}
             #feedTrack .feed-uid-text {font-size:.77rem}
+            #feedTrack .feed-meta {font-size:.64rem}
+        }
+        @media(max-width:340px) {
+            #feedTrack .feed-meta {font-size:.6rem;gap:4px}
+            #feedTrack [data-feed=type], #feedTrack [data-feed=amount] {font-size:.64rem}
         }
         @media(prefers-reduced-motion:reduce){#feedTrack {transition:none}}
         .feed-uid-text { font-size: 0.9rem; font-weight: 800; color: #ffffff; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
@@ -17321,7 +17325,6 @@ window.withdrawalLimits = createWithdrawalLimits();
             refs.uid.textContent = 'Member ••••';refs.amount.textContent = '';
             refs.avatar.src = fallback;
             clearReceipt(refs);
-            refs.track.parentElement?.parentElement?.classList.remove('has-receipts');
         }
     }
     function reset() {
@@ -17380,54 +17383,57 @@ window.withdrawalLimits = createWithdrawalLimits();
         return rows;
     }
     function clearReceipt(r) {
-        r.time.hidden = r.proof.hidden = r.txRow.hidden = r.orderRow.hidden = true;
-        r.time.textContent = r.hash.textContent = r.order.textContent = '';
+        r.meta.hidden = r.time.hidden = r.hash.hidden = r.order.hidden = true;
+        r.network.textContent = r.time.textContent = r.hash.textContent = r.order.textContent = '';
         r.time.removeAttribute('datetime');
+        for (const el of [r.hash, r.order]) {
+            el.removeAttribute('title');
+            el.removeAttribute('aria-label');
+        }
         r.hash.removeAttribute('href');
-        r.hash.removeAttribute('title');
-        r.hash.removeAttribute('aria-label');
-        r.copyTx.onclick = r.copyOrder.onclick = null;
     }
     function receipt(r, d) {
         clearReceipt(r);
         if (!d) return;
+        if (d.network) r.network.textContent = ' · '+d.network;
+        r.meta.hidden = !(d.time || d.hash || d.order);
         if (d.time) {
             r.time.hidden = false;
             r.time.dateTime = new Date(d.time).toISOString();
-            r.time.textContent = timeFormat.format(d.time)+' IST'+(d.network ? ' · '+d.network : '');
-        }
-        function copy(value) {
-            if (allowed() && owner === identity() && details.get(signature) === d) window.copyText(value);
+            r.time.textContent = timeFormat.format(d.time)+' IST';
         }
         if (d.hash) {
-            r.proof.hidden = r.txRow.hidden = false;
+            r.hash.hidden = false;
             r.hash.href = d.link;
             r.hash.title = d.hash;
             r.hash.textContent = d.hash.slice(0,9)+'…'+d.hash.slice(-7)+' ↗';
             r.hash.setAttribute('aria-label','View transfer on '+(d.network === 'BEP20' ? 'BscScan' : 'TronScan'));
-            r.copyTx.onclick = () => copy(d.hash);
-        }
-        if (d.order) {
-            r.proof.hidden = r.orderRow.hidden = false;
-            r.order.textContent = d.order;
-            r.copyOrder.onclick = () => copy(d.order);
+        } else if (d.order) {
+            r.order.hidden = false;
+            r.order.title = r.order.textContent = d.order;
+            r.order.setAttribute('aria-label','Order ID '+d.order);
         }
     }
     let holdUntil = 0;
     function ensure() {
         const container = document.getElementById('liveFeedContainer');if (!container) return null;
-        container.classList.toggle('has-receipts', [...details.values()].some(d=>d.hash || d.order));
         if (refs?.track.isConnected && refs.track.parentElement.parentElement === container) return refs;
         container.innerHTML = `<div class="feed-track-wrapper"><div class="feed-track active" id="feedTrack">
             <div class="feed-identity">
                 <div class="feed-avatar-box"><img alt="" data-feed="avatar"></div>
-                <div class="feed-member"><span class="feed-uid-text" data-feed="uid"></span><span data-feed="type"></span></div>
-                <div class="feed-money"><span data-feed="amount"></span><span data-feed="status"></span></div>
+                <div class="feed-line">
+                    <span class="feed-uid-text" data-feed="uid"></span>
+                    <span data-feed="amount"></span>
+                </div>
+                <div class="feed-line">
+                    <span data-feed="type"><span data-feed="kind"></span><span data-feed="network"></span></span>
+                    <span data-feed="status"></span>
+                </div>
             </div>
-            <time data-feed="time" hidden></time>
-            <div class="feed-proof" data-feed="proof" hidden>
-                <div class="feed-ref" data-feed="txRow" hidden>TxID <a data-feed="hash" rel="noopener noreferrer" target="_blank"></a><button type="button" aria-label="Copy TxID" data-feed="copyTx">Copy</button></div>
-                <div class="feed-ref" data-feed="orderRow" hidden>Order ID <code data-feed="order"></code><button type="button" aria-label="Copy Order ID" data-feed="copyOrder">Copy</button></div>
+            <div class="feed-meta" data-feed="meta" hidden>
+                <time data-feed="time" hidden></time>
+                <a data-feed="hash" rel="noopener noreferrer" target="_blank" hidden></a>
+                <code data-feed="order" hidden></code>
             </div>
         </div></div>`;
         refs = { track: container.querySelector('#feedTrack') };
@@ -17464,7 +17470,7 @@ window.withdrawalLimits = createWithdrawalLimits();
         cancelTransition();const generation = epoch,identityAtStart = owner;
         const paint = () => {
             if (!allowed() || generation !== epoch || identityAtStart !== identity() || !r.track.isConnected) return;
-            r.uid.textContent = uid;r.type.textContent = type;r.amount.textContent = amount;r.status.textContent = status;
+            r.uid.textContent = uid;r.kind.textContent = type;r.amount.textContent = amount;r.status.textContent = status;
             r.type.style.color = color;r.status.style.color = '#6ee7b7';
             receipt(r,detail);
             if (r.avatar.getAttribute('src') !== avatar) r.avatar.src = avatar;

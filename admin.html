@@ -5434,7 +5434,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
                     <button onclick="openConfirmModal('bulkDepositApprove')" class="cyber-btn bg-emerald-500 hover:bg-emerald-400 text-black px-4 py-2 rounded-lg shadow-lg shadow-emerald-500/20">
 
-                        <i class="fa-solid fa-check-double"></i> Approve All Deposits
+                        <i class="fa-solid fa-check-double"></i> Approve displayed deposits
 
                     </button>
 
@@ -5854,7 +5854,9 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
                 </h3>
 
-                <p class="text-xs text-slate-400 mb-4">Roll back accidental airdrop disbursements for an entire membership tier.</p>
+                <p class="text-xs text-slate-400 mb-4">Enter a completed distribution's operation ID. Preview only its successful, unreversed credits for members still in the selected original level.</p>
+                <label for="airdropDistributionId" class="block text-xs font-bold mb-1">Original airdrop operation ID</label>
+                <input id="airdropDistributionId" type="text" maxlength="80" autocomplete="off" placeholder="Operation ID from the distribution receipt" class="text-sm mb-4">
 
                 <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
 
@@ -6290,11 +6292,11 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
                 </div>
 
-                <p class="text-xs text-slate-400 mb-4">Set percentage-based vault locks. Members need sufficient main balance. This action does not create debt.</p>
+                <p class="text-xs text-slate-400 mb-4">Choose up to 100% across levels. Each level's share is divided equally among its active members. Unfunded shares are skipped without redistribution or debt.</p>
 
 
 
-                <div class="grid grid-cols-1 md:grid-cols-7 gap-3 mb-4">
+                <div class="grid grid-cols-1 md:grid-cols-8 gap-3 mb-4">
 
                     <div class="md:col-span-2">
 
@@ -6312,7 +6314,8 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
                     <div><label class="block text-[10px] uppercase font-bold text-sky-400 mb-1">LV 4 (%)</label><input type="number" id="vLvl4" placeholder="0" class="text-center"></div>
 
-                    <div><label class="block text-[10px] uppercase font-bold text-sky-400 mb-1">LV 5-6 (%)</label><input type="number" id="vLvl5" placeholder="0" class="text-center"></div>
+                    <div><label class="block text-[10px] uppercase font-bold text-sky-400 mb-1">LV 5 (%)</label><input type="number" id="vLvl5" placeholder="0" class="text-center"></div>
+                    <div><label class="block text-[10px] uppercase font-bold text-sky-400 mb-1">LV 6 (%)</label><input type="number" id="vLvl6" placeholder="0" class="text-center"></div>
 
                 </div>
 
@@ -11145,6 +11148,7 @@ window.triggerAdminRecovery = async function () {
         async function m1LoadTerminalPage(kind, append = false, force = false) {
             if (!adminSecurityUI.allows('deposits')) return;
 
+            if (kind === 'deposit' && window.bulkDepositApprovalRunning) return;
             if (window.adminRecordsPendingVisible && !window.adminRecordsPendingVisible(kind)) return;
 
             if (!adminAuthState.ready || ({ deposit: 'deposits', withdraw: 'withdrawals', archive: 'rejected' })[kind] !== consoleCurrentPage || document.visibilityState !== 'visible') return;
@@ -11158,7 +11162,7 @@ window.triggerAdminRecovery = async function () {
             page.busy = true;
 
             const sequence = ++page.sequence;
-
+            if (kind === 'deposit') page.depositReady = false;
             const generation = adminAuthState.generation;
 
             const more = document.getElementById('m1-' + kind + '-more');
@@ -11182,7 +11186,7 @@ window.triggerAdminRecovery = async function () {
                 // The event stream owns global counters; a delayed page cannot roll them back.
 
                 m1RenderTransactions(kind);
-
+                if (kind === 'deposit') page.depositReady = true;
             } catch (error) {
 
                 if (error.name === 'AbortError') return;
@@ -11511,6 +11515,7 @@ window.triggerAdminRecovery = async function () {
 
 
         async function m1PendingBulkSnapshot(kind) {
+            if (kind !== 'withdraw') throw new Error('Full deposit queue snapshots are prohibited.');
 
             const docs = [];
 
@@ -11712,6 +11717,7 @@ window.triggerAdminRecovery = async function () {
 
             if (!adminAuthState.ready || !adminSecurityUI.allows(consoleCurrentPage)) return;
 
+            if (path === '/api/admin/deposit-action' && window.bulkDepositApprovalRunning) return;
             if (path === '/api/admin/withdrawal-action' && window.bulkWithdrawalRunning) return;
             if (summarySignal) m1QueueSummaryRefresh(true);
 
@@ -12398,6 +12404,32 @@ window.triggerAdminRecovery = async function () {
 
         const admS2Busy = new Set();
 
+        function adminMicroText(value) {
+            const micro = BigInt(value);
+            return (micro / 1000000n) + '.' + String(micro % 1000000n).padStart(6, '0') + ' USDT';
+        }
+
+        async function adminScopePreview(family, saved, token) {
+            const query = new URLSearchParams({ requestId: saved.requestId, payload: saved.payloadText });
+            const response = await fetch(`/api/admin/${family}-preview?${query}`, {
+                cache: 'no-store', headers: { Authorization: `Bearer ${token}` }
+            });
+            const { data, success, message } = await response.json();
+            if (!response.ok || !success || !/^[0-9a-f]{64}$/.test(data?.scopeHash) ||
+                !Number.isSafeInteger(data.total) || data.total < 1) {
+                throw new Error(message || 'The server could not confirm the affected accounts.');
+            }
+            const payload = JSON.parse(saved.payloadText);
+            const description = family === 'vault'
+                ? `Lock up to ${payload.pool} USDT across the selected levels? Unfunded shares will be skipped.`
+                : `Reverse only distribution ${payload.distributionId}, level ${payload.level}? Unrecoverable credits can create debt.`;
+            const progress = data.processed
+                ? `\nProcessed ${data.processed} of ${data.total}. Applied ${adminMicroText(data.appliedMicro)}. Remaining maximum ${adminMicroText(data.remainingMicro)}.`
+                : '';
+            return { hash: data.scopeHash,
+                text: `${description}\n${data.total} planned entries · Combined total ${adminMicroText(data.combinedMicro)}.${progress}\nChanges during processing can reduce the applied total.` };
+        }
+
         async function runAdminFinancialOperation(family, payload) {
 
             const consoleView = consolePageEpoch;
@@ -12436,14 +12468,19 @@ window.triggerAdminRecovery = async function () {
 
                 saved = { requestId, payloadText };
 
-                sessionStorage.setItem(key, JSON.stringify(saved));
-
             }
 
             admS2Busy.add(key);
 
             try {
-
+                let scopeHash;
+                if (payload.action === 'reverse-level' || payload.action === 'mass-lock') {
+                    const preview = await adminScopePreview(family, saved, token);
+                    if (!consoleViewCurrent(consoleView) || token !== adminAuthState.token ||
+                        document.visibilityState !== 'visible' || !window.confirm(preview.text)) return;
+                    scopeHash = preview.hash;
+                }
+                sessionStorage.setItem(key, JSON.stringify(saved));
                 while (true) {
 
                     const response = await fetch(`/api/admin/${family}-action`, {
@@ -12452,7 +12489,7 @@ window.triggerAdminRecovery = async function () {
 
                         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
 
-                        body: JSON.stringify({ ...payload, requestId: saved.requestId })
+                        body: JSON.stringify({ ...payload, requestId: saved.requestId, scopeHash })
 
                     });
 
@@ -12476,7 +12513,10 @@ window.triggerAdminRecovery = async function () {
 
                         sessionStorage.removeItem(key);
 
-                        consoleToastFor(consoleView, `Applied: ${result.data.applied}; skipped: ${result.data.skipped}. Operation: ${saved.requestId}`, result.data.skipped > 0);
+                        if (family === 'airdrop' && payload.action !== 'reverse-level' && consoleViewCurrent(consoleView)) {
+                            document.getElementById('airdropDistributionId').value = saved.requestId;
+                        }
+                        consoleToastFor(consoleView, `Applied: ${result.data.applied} (${adminMicroText(result.data.appliedMicro)}). Skipped: ${result.data.skipped}. Operation: ${saved.requestId}`, result.data.skipped > 0);
 
                         return result.data;
 
@@ -12498,7 +12538,7 @@ window.triggerAdminRecovery = async function () {
 
             for (let level = 1; level <= 6; level++) {
 
-                const id = prefix === 'vLvl' && level === 6 ? 'vLvl5' : prefix + level;
+                const id = prefix + level;
 
                 percentages[level] = document.getElementById(id).value.trim() || '0';
 
@@ -12642,7 +12682,9 @@ window.triggerAdminRecovery = async function () {
 
             try {
 
-                await runAdminFinancialOperation('airdrop', { action: 'reverse-level', level });
+                const distributionId = document.getElementById('airdropDistributionId').value.trim();
+                if (!/^[A-Za-z0-9_-]{16,80}$/.test(distributionId)) throw new Error('Enter the original airdrop operation ID.');
+                await runAdminFinancialOperation('airdrop', { action: 'reverse-level', level, distributionId });
 
             } catch (error) {
 
@@ -12899,6 +12941,13 @@ window.triggerAdminRecovery = async function () {
         // 🗂️ MODAL CONFIRMATION DIALOG
 
         function openConfirmModal(context, extra = null) {
+            if (context === 'vaultMassLock') return executeVaultMassLock();
+            if (context === 'airdropRev') return reverseLevelAirdrop(extra);
+            if (context === 'bulkDepositApprove') {
+                if (window.bulkDepositApprovalRunning) return showToast('Deposit approvals are already running.', true);
+                extra = window.depositApprovalScope?.();
+                if (!extra?.docs.length) return showToast('Refresh the pending deposits and check the displayed results first.', true);
+            }
 
             if (context === 'bulkWithdrawApprove' || context === 'bulkWithdrawReject') {
 
@@ -12946,7 +12995,7 @@ window.triggerAdminRecovery = async function () {
 
             const textMap = {
 
-                'bulkDepositApprove': ['Approve All Deposits', 'This will approve all visible pending deposits and credit member balances.'],
+                'bulkDepositApprove': ['Approve displayed deposits', `Approve exactly ${extra?.docs?.length || 0} pending deposit(s) shown here and credit their balances? Unloaded rows will not be processed.`],
 
                 'bulkWithdrawApprove': ['Approve All Withdrawals', 'All eligible pending withdrawals will be Approved / Queued for Payout. Completion requires verified blockchain delivery.'],
 
@@ -12954,15 +13003,11 @@ window.triggerAdminRecovery = async function () {
 
                 'clearAllArchived': ['Hide Archive Entries', 'Process up to 500 entries. Financial records will be retained.'],
 
-                'vaultMassLock': ['Execute Vault Auto-Lock', 'Lock funds network-wide based on membership tier percentages.'],
-
                 'vaultMassUnlock': [`Unlock Level ${extra} Vaults`, `Release admin-locked balances for Level ${extra}. Debt stays unchanged.`],
 
                 'airdropSingle': ['Dispatch Airdrop', 'Confirm direct USDT balance credit to member.'],
 
-                'airdropMass': ['Distribute Pool Airdrop', 'Distribute bonus pool across active tiers according to percentages.'],
-
-                'airdropRev': [`Reverse Level ${extra} Airdrop`, `Revert bonus balances for tier Level ${extra}.`]
+                'airdropMass': ['Distribute Pool Airdrop', 'Distribute bonus pool across active tiers according to percentages.']
 
             };
 
@@ -13030,7 +13075,8 @@ window.triggerAdminRecovery = async function () {
 
                 try {
 
-                    const snap = await m1PendingBulkSnapshot('deposit');
+                    const snap = window.depositApprovalScope();
+                    if (!snap || JSON.stringify(snap) !== JSON.stringify(extra)) throw new Error('The list changed. Review it before confirming again.');
 
 
 
@@ -13041,11 +13087,8 @@ window.triggerAdminRecovery = async function () {
 
 
                     for (const doc of snap.docs) {
-
-                        if (!consoleViewCurrent(consoleView)) break;
-
+                        if (!consoleViewCurrent(consoleView) || !window.depositApprovalStillVisible(snap, doc)) break;
                         try {
-
                             await adminDepositAction('approve', doc.id);
 
                             approved++;
@@ -13072,9 +13115,8 @@ window.triggerAdminRecovery = async function () {
 
                     consoleToastFor(consoleView, 
 
-                        `Deposit approvals: ${approved} successful, ${failed} failed.`,
-
-                        failed > 0
+                        `Deposit approvals: ${approved} successful, ${failed} failed, ${snap.docs.length - approved - failed} unprocessed.`,
+                        approved !== snap.docs.length
 
                     );
 
@@ -13093,6 +13135,10 @@ window.triggerAdminRecovery = async function () {
                 } finally {
 
                     window.bulkDepositApprovalRunning = false;
+                    if (consoleViewCurrent(consoleView)) {
+                        scheduleAdminCommittedRefresh('/api/admin/deposit-action');
+                        if (extra?.filtered && consoleCurrentPage === 'deposits') window.adminRecordsEnter?.('deposits');
+                    }
 
                 }
 
@@ -13208,15 +13254,12 @@ window.triggerAdminRecovery = async function () {
 
                 catch (error) { consoleToastFor(consoleView, error.message, true); }
 
-            } else if (ctx === 'vaultMassLock') executeVaultMassLock();
-
-            else if (ctx === 'vaultMassUnlock') massVaultUnlock(extra);
+            } else if (ctx === 'vaultMassUnlock') massVaultUnlock(extra);
 
             else if (ctx === 'airdropSingle') executeSingleAirdrop();
 
             else if (ctx === 'airdropMass') executeMassAirdrop();
 
-            else if (ctx === 'airdropRev') reverseLevelAirdrop(extra);
 
         });
 
@@ -15441,6 +15484,10 @@ window.triggerAdminRecovery = async function () {
  function table(records,allowWithdrawalActions=false){const container=node('div'),wrap=node('div',{class:'r3-table-wrap'}),t=node('table',{class:'r3-table'}),thead=node('thead'),head=node('tr');for(const s of ['Time / Order','User / Transfer','Type / Network','Amount / Fee / Net','Status','Actions'])head.append(node('th',{},s));thead.append(head);t.append(thead);const body=node('tbody');
 
   for(const r of records){trackAiRecord(r);const tr=node('tr'),id=node('td');id.append(node('div',{},when(r.date)));const ordLine=node('strong',{},show(r.orderId));const cpOrd=window.tcmCopyButton?.(r.orderId,'Order ID');if(cpOrd)ordLine.append(cpOrd);id.append(ordLine);tr.append(id);const user=node('td');const isDeposit=/^deposit$/i.test(r.type||'');
+    if (isDeposit && r.source === 'transactions' && r.bucket === 'pending') {
+        tr.dataset.m1Id = r.id;
+        tr.dataset.m1Signature = JSON.stringify(r);
+    }
     if(isDeposit)depositIdentity(user,r);
     else user.append(node('div',{},show(r.name)));
     const uidLine=node('div',{},isDeposit && !r.uid?'':show(r.uid));const cpUid=window.tcmCopyButton?.(r.uid,'UID');if(cpUid)uidLine.append(cpUid);user.append(uidLine);if(!isDeposit && (r.sender||r.receiver))user.append(node('small',{},show(r.sender)+' → '+show(r.receiver)));tr.append(user);const type=node('td');type.append(node('div',{},show(r.type)),node('small',{},show(r.network)));tr.append(type);const amounts=node('td');amounts.append(node('strong',{},dollars(r.amount)),node('div',{},'Fee: '+dollars(r.fee)),node('small',{},'Net: '+dollars(r.net)));tr.append(amounts);const status=node('td');status.append(node('span',{class:'r3-status'},show(r.status)));if(r.archived)status.append(node('small',{},'Archived from action list; retained'));tr.append(status);const action=node('td');const actWrap=node('div',{class:'flex flex-wrap gap-1.5'});actWrap.append(detailsButton(r));if(adminSecurityUI.allows('support'))actWrap.append(askAiRowButton(r));withdrawalRow(r,status,actWrap,allowWithdrawalActions);action.append(actWrap);tr.append(action);body.append(tr);}
@@ -15479,6 +15526,10 @@ window.triggerAdminRecovery = async function () {
 
   filters.addEventListener('submit',e=>{e.preventDefault();state.forceLegacy=false;renderMode(state);void loadList(page);});
 
+  if (page === 'deposits') {
+      state.depositApprove = button('Approve displayed pending deposits', () => openConfirmModal('bulkDepositApprove'));
+      filters.append(state.depositApprove);
+  }
   if(payoutStrip){
     const reloadPolicy=withdrawalPolicy(shell);
     shell.lastElementChild.setAttribute('data-as-owner-policy','');
@@ -15496,15 +15547,56 @@ window.triggerAdminRecovery = async function () {
 
  function legacyMode(s){return s.forceLegacy||(s.page==='deposits'&&s.tab==='pending'&&!s.q.value.trim()&&!s.network.value&&!s.from.value&&!s.to.value);}
 
- function renderMode(s){const legacy=legacyMode(s);if(s.filterPanel){s.filterPanel.hidden=legacy;s.bulk.textContent=legacy?'Back to filtered withdrawal records':'All pending · bulk and vault tools';}s.legacy.hidden=!legacy;s.results.hidden=legacy;s.more.hidden=true;s.tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r3Status===s.tab)));s.notice.textContent=legacy?(s.hours?'Bulk actions apply to all pending withdrawals across every time window.':'Existing pending/action workflow. Search filters show saved records with Details.'):'Saved records only. Up to 20 results per page; dates use DD-MM-YYYY (IST).';}
+ function renderMode(s){const legacy=legacyMode(s);if(s.depositApprove)s.depositApprove.hidden=legacy||s.tab!=='pending';if(s.filterPanel){s.filterPanel.hidden=legacy;s.bulk.textContent=legacy?'Back to filtered withdrawal records':'All pending · bulk and vault tools';}s.legacy.hidden=!legacy;s.results.hidden=legacy;s.more.hidden=true;s.tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r3Status===s.tab)));s.notice.textContent=legacy?(s.hours?'Bulk actions apply to all pending withdrawals across every time window.':'Existing pending/action workflow. Search filters show saved records with Details.'):'Saved records only. Up to 20 results per page; dates use DD-MM-YYYY (IST).';}
 
+ function depositFilters(s) {
+     return JSON.stringify([s.mode.value, s.q.value.trim(), s.network.value, s.from.value, s.to.value]);
+ }
+ function depositView() {
+     const s = states.get('deposits'), page = m1Terminal.pages.deposit;
+     if (!s || !consoleViewCurrent(consolePageEpoch) || !adminSecurityUI.allows('deposits') ||
+         consoleCurrentPage !== 'deposits' || document.visibilityState !== 'visible' || s.tab !== 'pending') return null;
+     const filtered = !legacyMode(s), filters = depositFilters(s);
+     if (filtered ? (s.results.hidden || s.more.disabled || s.depositFilters !== filters)
+                  : (s.legacy.hidden || page.busy || page.reload || !page.depositReady)) return null;
+     const container = filtered ? s.results : document.getElementById('deposit-tbody');
+     const rows = filtered ? s.rows : page.items;
+     const stamp = JSON.stringify([consolePageEpoch, adminAuthState.generation, s.sequence, filtered ? null : page.sequence, filters]);
+     return { container, filtered, rows, stamp };
+ }
+ function depositRowVisible(view, tr) {
+     const id = tr.dataset.m1Id;
+     const row = view.rows.get(view.filtered ? 'transactions:' + id : id);
+     return id && row?.id === id && /^deposit$/i.test(row.type) && /^pending$/i.test(row.status) &&
+         tr.dataset.m1Signature === JSON.stringify(row) && !tr.closest('[hidden]') &&
+         tr.getClientRects().length > 0 && getComputedStyle(tr).visibility === 'visible';
+ }
+ window.depositApprovalScope = function depositApprovalScope() {
+     const view = depositView();
+     if (!view?.container) return null;
+     const docs = [], ids = new Set();
+     for (const tr of view.container.querySelectorAll('tr[data-m1-id]')) {
+         if (!depositRowVisible(view, tr)) continue;
+         const id = tr.dataset.m1Id;
+         if (ids.has(id)) return null;
+         ids.add(id);
+         docs.push({ id, signature: tr.dataset.m1Signature });
+     }
+     return { stamp: view.stamp, filtered: view.filtered, docs };
+ };
+ window.depositApprovalStillVisible = (snap, doc) => {
+     const view = depositView();
+     if (!view?.container || view.stamp !== snap.stamp) return false;
+     const tr = view.container.querySelector('tr[data-m1-id="' + CSS.escape(doc.id) + '"]');
+     return !!tr && tr.dataset.m1Signature === doc.signature && depositRowVisible(view, tr);
+ };
  window.adminRecordsPendingVisible=kind=>{const page={deposit:'deposits',withdraw:'withdrawals',archive:'rejected'}[kind],s=states.get(page);return !s||legacyMode(s);};
 
  async function loadList(page,append=false){const s=states.get(page);if(!s||consoleCurrentPage!==page)return;s.controller?.abort();const sequence=++s.sequence;s.controller=new AbortController();if(legacyMode(s)){if(s.payoutRefreshNode)s.payoutRefreshNode.textContent=when(Date.now());const kind=s.cfg.kind==='archive'?'archive':s.cfg.kind;void m1LoadTerminalPage(kind);return;}
 
   if(append&&!s.cursor)return;if(!append){if(s.windowSummary)s.windowSummary.textContent='Updating window totals…';s.rows.clear();s.cursor=null;s.results.replaceChildren();}s.more.disabled=true;s.notice.textContent='Loading saved records…';
 
-  try{const params=new URLSearchParams({kind:s.cfg.kind,status:s.tab,mode:s.mode.value,q:s.q.value.trim(),network:s.network.value,from:s.from.value,to:s.to.value});if(s.hours){params.set('window',s.hours.value);if(append&&s.lastFilters!==params.toString())return loadList(page);s.lastFilters=params.toString();}if(append)params.set('cursor',s.cursor);const answer=await read('/api/admin/records?'+params,s.controller.signal);if(sequence!==s.sequence||consoleCurrentPage!==page)return;for(const r of answer.items)s.rows.set(r.source+':'+r.id,r);s.cursor=answer.nextCursor;s.results.replaceChildren(table([...s.rows.values()],!!s.hours));if(s.hours)withdrawalSummary(s,answer,append);s.more.hidden=!s.cursor;const refreshedAt=when(Date.now());if(s.payoutRefreshNode)s.payoutRefreshNode.textContent=refreshedAt;s.notice.textContent=`${s.rows.size} loaded (Refreshed: ${refreshedAt}). This request inspected ${answer.scanned} records (maximum 60). Document order; Load more continues the selected filters.`;if(s.hours)s.notice.textContent=s.rows.size+' loaded · '+(answer.order==='date-desc-then-legacy'?'Newest requests first, followed by legacy records':'Document order')+' · Updated '+refreshedAt;if(page==='withdrawals'&&s.tab==='completed')s.notice.textContent+=' Verified payout completion requires confirmed on-chain delivery; approval alone is excluded.';
+  try{const params=new URLSearchParams({kind:s.cfg.kind,status:s.tab,mode:s.mode.value,q:s.q.value.trim(),network:s.network.value,from:s.from.value,to:s.to.value});if(s.hours){params.set('window',s.hours.value);if(append&&s.lastFilters!==params.toString())return loadList(page);s.lastFilters=params.toString();}if(page==='deposits'){if(append&&s.depositFilters!==depositFilters(s))return loadList(page);s.depositFilters=depositFilters(s);}if(append)params.set('cursor',s.cursor);const answer=await read('/api/admin/records?'+params,s.controller.signal);if(sequence!==s.sequence||consoleCurrentPage!==page)return;for(const r of answer.items)s.rows.set(r.source+':'+r.id,r);s.cursor=answer.nextCursor;s.results.replaceChildren(table([...s.rows.values()],!!s.hours));if(s.hours)withdrawalSummary(s,answer,append);s.more.hidden=!s.cursor;const refreshedAt=when(Date.now());if(s.payoutRefreshNode)s.payoutRefreshNode.textContent=refreshedAt;s.notice.textContent=`${s.rows.size} loaded (Refreshed: ${refreshedAt}). This request inspected ${answer.scanned} records (maximum 60). Document order; Load more continues the selected filters.`;if(s.hours)s.notice.textContent=s.rows.size+' loaded · '+(answer.order==='date-desc-then-legacy'?'Newest requests first, followed by legacy records':'Document order')+' · Updated '+refreshedAt;if(page==='withdrawals'&&s.tab==='completed')s.notice.textContent+=' Verified payout completion requires confirmed on-chain delivery; approval alone is excluded.';
 
   }catch(e){if(e.name!=='AbortError'&&sequence===s.sequence){if(s.windowSummary)s.windowSummary.textContent='Window totals unavailable.';if(s.payoutRefreshNode)s.payoutRefreshNode.textContent='Unavailable ('+when(Date.now())+')';s.notice.textContent=errorText(e);}}finally{if(sequence===s.sequence)s.more.disabled=false;}
 
