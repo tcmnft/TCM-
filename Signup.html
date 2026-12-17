@@ -141,6 +141,21 @@
         .copy-uid-btn.success { background: var(--success); color: #000; border-color: var(--success); box-shadow: 0 0 15px rgba(16, 185, 129, 0.6); }
 
         @media (max-width: 450px) { .logo-box { font-size: 0.95rem; } .header-login-txt { font-size: 0.75rem; margin-right: 10px; } .f-brand { font-size: 0.75rem; } }
+        .auth-challenge { margin-bottom: 20px; text-align: left; }
+        .auth-caption { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 0 6px 8px; font-size: 0.84rem; font-weight: 600; }
+        .auth-caption small { color: #b0c0d6; font-weight: 400; font-size: 0.75rem; }
+        .challenge-row { display: grid; grid-template-columns: minmax(0,1fr) 52px; align-items: stretch; overflow: hidden; margin-bottom: 10px; border: 1px solid rgba(0,245,255,.38); border-radius: 16px; background: #0b2433; }
+        .challenge-image { position: relative; display: grid; place-items: center; min-height: 58px; background: #f2fbff; }
+        .challenge-image img { display: block; width: 100%; height: 66px; object-fit: contain; }
+        .challenge-image img:not([src]) { visibility: hidden; }
+        .challenge-image span { position: absolute; padding: 0 10px; font-size: 0.8rem; line-height: 1.3; font-weight: 600; color: #113453; text-align: center; }
+        #captchaRefresh { min-height: 48px; cursor: pointer; background: transparent; border: none; font-size: 1.8rem; color: var(--primary); line-height: 1; touch-action: manipulation; }
+        #captchaRefresh:active { background: #0e4254; }
+        #captchaRefresh:disabled { opacity: .5; cursor: wait; }
+        #captchaRefresh:focus-visible { outline: 2px solid var(--primary); outline-offset: -4px; }
+        #captchaAnswer { font-size: 1rem; text-transform: uppercase; letter-spacing: .18em; }
+        #captchaAnswer::placeholder { text-transform: none; letter-spacing: normal; font-size: .9rem; }
+        .auth-challenge .input-wrapper { margin-bottom: 0; }
     </style>
 <!-- 🚀 Memo 03: Permanent Login Auto-Redirect -->
         <script>
@@ -246,6 +261,10 @@
             </button>
         </div>
 
+        <label style="display:flex;align-items:center;gap:10px;margin-bottom:20px;color:var(--text-sub);cursor:pointer;">
+            <input type="checkbox" id="resumeSignup" style="width:18px;height:18px;accent-color:var(--primary)">
+            Resume unfinished signup
+        </label>
         <div class="grid-phone">
                 <div class="input-wrapper grid-item"><i class="fas fa-globe left-i" style="left: 12px;"></i>
                     <select id="countryCode" class="code-select" required><option value="+91" selected>🇮🇳 +91</option><option value="+880">🇧🇩 +880</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option></select><i class="fas fa-chevron-down right-i"></i>
@@ -263,6 +282,20 @@
             </div>
 
             <div class="input-wrapper"><i class="fas fa-users left-i"></i><input type="text" id="regSponsor" placeholder="Sponsor UID (Optional)" autocomplete="off"></div>
+            <section id="authChallenge" class="auth-challenge" aria-label="Image verification">
+                <label for="captchaAnswer" class="auth-caption">Security code <small>Case insensitive</small></label>
+                <div class="challenge-row">
+                    <div class="challenge-image">
+                        <img id="captchaImage" alt="Six characters to enter below">
+                        <span id="captchaStatus" role="status">Loading code…</span>
+                    </div>
+                    <button id="captchaRefresh" type="button" title="Refresh security code" aria-label="Refresh security code">↻</button>
+                </div>
+                <div class="input-wrapper">
+                    <i class="fas fa-shield-alt left-i" aria-hidden="true"></i>
+                    <input type="text" id="captchaAnswer" autocomplete="off" maxlength="12" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Enter the 6 characters" required disabled>
+                </div>
+            </section>
             <div class="input-wrapper"><i class="fas fa-lock left-i"></i><input type="password" id="regPass" placeholder="Secure Password">
                 <div class="eye-btn" onclick="togglePassword()"><i class="far fa-eye" id="eyeIcon" style="color:var(--text-sub);"></i></div>
             </div>
@@ -417,7 +450,7 @@ window.toggleTheme = () => {
 // ==============================================================
 // 📱 APP DOWNLOAD ENGINE (REAL DOWNLOAD PROGRESS)
 // ==============================================================
-window.APK_DOWNLOAD_URL = "http://127.0.0.1:5000/downloads/tcm_nft_app.apk"; 
+window.APK_DOWNLOAD_URL = "/downloads/tcm_nft_app.apk";
 window.downloadedApkBlob = null; 
 
 window.openDownloadModal = () => {
@@ -609,9 +642,9 @@ window.sendSignupOTP = async () => {
         regOTP.value = '';
         const result = await postSignup('/send-otp', { email, name: regName.value.trim() || 'New Citizen' });
         if (!result.challengeId) throw new Error('No email challenge received. Request another code.');
-        saveSignupProof({ ...proof, challengeId: result.challengeId, resumePending: result.resumePending === true });
+        saveSignupProof({ ...proof, challengeId: result.challengeId });
         signupMessage('');
-        window.showToast('Check your email for the new code.');
+        window.showToast('If registration can continue, check your email for a code.');
         cooling = true;
         let seconds = 60;
         btn.textContent = 'Resend in 60s';
@@ -638,7 +671,68 @@ const profileInputs = [regName, regPhone, countryCode, regCountry, regReligion, 
 function signupPhone() {
     return countryCode.value + regPhone.value.replace(/[\s().-]/g, '');
 }
+const resumeSignup = document.getElementById('resumeSignup');
 let lastEmail = regEmail.value.trim().toLowerCase();
+// The challenge is transient. It must never become part of a saved login or signup intent.
+function createAuthChallenge(purpose, validate) {
+    const image = document.getElementById('captchaImage');
+    const input = document.getElementById('captchaAnswer');
+    const status = document.getElementById('captchaStatus');
+    const refreshButton = document.getElementById('captchaRefresh');
+    let token = '', loading = false, busy = false;
+    function setBusy(active) {
+        busy = active;
+        input.disabled = busy || !token;
+        refreshButton.disabled = busy || loading;
+    }
+    async function refresh() {
+        if (busy || loading) return;
+        loading = true;
+        token = '';
+        input.value = '';
+        image.removeAttribute('src');
+        status.textContent = 'Loading code…';
+        setBusy(false);
+        validate();
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 20000);
+        try {
+            const response = await fetch('https://tcm-bakend.onrender.com/api/auth/captcha?purpose=' + purpose,
+                { cache: 'no-store', signal: controller.signal });
+            if (response.status === 429) {
+                status.textContent = 'Refresh in one minute.';
+                return;
+            }
+            if (!response.ok) throw Error();
+            const data = await response.json();
+            if (data.success !== true || typeof data.captchaToken !== 'string' || !data.captchaToken ||
+                typeof data.image !== 'string' || !data.image.startsWith('data:image/svg+xml;base64,')) throw Error();
+            image.src = data.image;
+            await image.decode();
+            token = data.captchaToken;
+            status.textContent = '';
+        } catch (_) {
+            image.removeAttribute('src');
+            status.textContent = 'Code unavailable. Tap ↻ to retry.';
+        } finally {
+            clearTimeout(timeout);
+            loading = false;
+            setBusy(false);
+            validate();
+        }
+    }
+    refreshButton.addEventListener('click', refresh);
+    input.addEventListener('input', validate);
+    input.addEventListener('change', validate);
+    return {
+        refresh, setBusy,
+        ready: () => !!token && /^[a-zA-Z0-9]{6}$/.test(input.value.trim()),
+        fields: () => ({ captchaToken: token, captchaAnswer: input.value.trim().toUpperCase() })
+    };
+}
+const authChallenge = createAuthChallenge('signup', validateForm);
+authChallenge.refresh();
+
 function validateForm() {
     const email = regEmail.value.trim().toLowerCase();
     if (email !== lastEmail) {
@@ -649,19 +743,21 @@ function validateForm() {
     let proof;
     try { proof = c03Read(); } catch (error) { signupMessage(error.message); }
     const matched = proof && proof.email === email && proof.challengeId && proof.requestId && proof.resumeToken;
-    const recover = !!matched && proof.resumePending === true;
+    const recover = resumeSignup.checked;
     const sponsor = regSponsor.value.trim().toUpperCase();
     const badSponsor = !!sponsor && (!/^[A-Z0-9_-]{1,128}$/.test(sponsor) || sponsor === 'SYSTEM' || /^__.*__$/.test(sponsor));
     const validProfile = !avatarPending && regName.value.trim().length >= 3 && regName.value.trim().length <= 120 &&
         /^\+[1-9]\d{7,14}$/.test(signupPhone()) &&
         regCountry.value !== '' && regReligion.value !== '' && !badSponsor;
     const busy = submitting || completed;
-    const valid = !!matched && !busy && !sending && /^\d{6}$/.test(regOTP.value) &&
+    authChallenge.setBusy(busy);
+    const valid = authChallenge.ready() && !!matched && !busy && !sending && /^\d{6}$/.test(regOTP.value) &&
         regPass.value.length >= 6 && regPass.value.length <= 1024 && (recover || validProfile);
     for (const el of profileInputs) el.disabled = busy || recover;
     regEmail.disabled = busy || sending;
     regOTP.disabled = busy || sending;
     regPass.disabled = busy;
+    resumeSignup.disabled = busy || sending;
     document.getElementById('btnSendOTP').disabled = busy || sending || cooling;
     document.getElementById('btnText').textContent = completed ? 'ACCOUNT CREATED' :
         submitting ? 'Processing...' : recover ? 'FINISH SIGNUP' : 'JOIN ECOSYSTEM';
@@ -676,6 +772,7 @@ function validateForm() {
     return valid;
 }
 
+resumeSignup.addEventListener('change', validateForm);
 for (const el of [...profileInputs, regEmail, regOTP, regPass]) {
     el.addEventListener('input', validateForm);
     el.addEventListener('change', validateForm);
@@ -753,8 +850,8 @@ regBtn.addEventListener('click', async (event) => {
     if (!validateForm()) return;
     const proof = c03Read();
     const payload = { email: proof.email, requestId: proof.requestId, challengeId: proof.challengeId,
-        resumeToken: proof.resumeToken, resumePending: proof.resumePending === true,
-        password: regPass.value, otp: regOTP.value };
+        resumeToken: proof.resumeToken, resumePending: resumeSignup.checked,
+        password: regPass.value, otp: regOTP.value, ...authChallenge.fields() };
     if (!payload.resumePending) Object.assign(payload, {
         name: regName.value.trim(),
         phone: signupPhone(),
@@ -775,12 +872,13 @@ regBtn.addEventListener('click', async (event) => {
         completed = true;
     } catch (error) {
         signupMessage(error instanceof TypeError || error.name === 'AbortError' || error instanceof SyntaxError
-            ? 'Registration result unknown. Retry with the same details. If you left this page, log in or request a new signup code.'
+            ? 'Registration result unknown. Retry with the same details. If you left this page, log in or select Resume unfinished signup and request a new code.'
             : error.message);
         return;
     } finally {
         submitting = false;
         validateForm();
+        if (!completed) authChallenge.refresh();
     }
 
     regOTP.value = '';

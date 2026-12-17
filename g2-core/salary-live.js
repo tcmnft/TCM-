@@ -4,7 +4,7 @@
     let owner = null, revision = -1, generation = 0, task = null, flight = false;
     let budget = null, record = null, message = '', cooldownUntil = 0;
     let burstTimer = null, expiryTimer = null, wakeTimer = null;
-    const MAX_REQUESTS = 12, MAX_BURST_MS = 20000;
+    const MAX_REQUESTS = 12, MAX_BURST_MS = 20000, CLAIM_PREVIEW_MS = 60000;
 
     function context() {
         const uid = window.RAM_STATE?.user?.UID, session = window.dashboardSession;
@@ -16,7 +16,7 @@
         return !!a && !!b && a.uid === b.uid && a.epoch === b.epoch && a.token === b.token;
     }
     function visible() {
-        const view = byId('view-rewards');
+        const view = (byId('view-rewards') || byId('view-earn'));
         return !document.hidden && !!view && getComputedStyle(view).display !== 'none' &&
             getComputedStyle(view).visibility !== 'hidden';
     }
@@ -42,6 +42,7 @@
         message = '';
         cooldownUntil = 0;
         window.G2SalaryClaim?.clear();
+        resetClaims();
         draw();
     }
     function text(id, value) {
@@ -81,6 +82,7 @@
             revision = -1;
             cooldownUntil = 0;
             window.G2SalaryClaim?.clear();
+            resetClaims();
             message = 'Account changed; verification required.';
         }
         const level = byId('userSalaryLevel');
@@ -99,12 +101,12 @@
         const kind = display && display.expiresAt !== null && !live
             ? 'stale' : display?.kind || 'incomplete';
         const names = {
-            complete: 'Membership verified · payment disabled',
-            partial: 'Partial verified subtotal',
-            'review-required': 'Review required · partial subtotal',
-            paused: 'Paused · partial subtotal only',
-            stale: 'Stale · verification expired',
-            incomplete: 'Verification incomplete'
+            complete: 'Verified',
+            partial: 'Partial',
+            'review-required': 'Review needed',
+            paused: 'Paused',
+            stale: 'Expired',
+            incomplete: 'Checking'
         };
         text('salaryStatusBadge', cooldownUntil > Date.now() ? 'Paused · cooldown' : names[kind]);
         text('userSalaryLevel', data?.salary?.level
@@ -114,14 +116,16 @@
 
         for (const [prefix, key] of [['aHand', 'a'], ['bcHand', 'bc']]) {
             const count = display?.verifiedQualifyingSubtotals?.[key];
-            const target = data?.salary?.targets?.[key];
-            const countValid = Number.isSafeInteger(count) && count >= 0;
+            const target = display?.progressTargets?.[key] ?? data?.salary?.targets?.[key];
+            const countValid = live && Number.isSafeInteger(count) && count >= 0;
             const targetValid = Number.isSafeInteger(target) && target > 0;
             const valid = countValid && targetValid;
-            const label = countValid
-                ? count + (targetValid ? ' / ' + target : ' · target unavailable') +
-                    (display.countsAreComplete ? '' : ' · partial')
-                : kind === 'stale' ? 'Unavailable · expired' : 'Unavailable';
+            const label = countValid ? count + (targetValid ? ' / ' + target : '') : '—';
+            const milestone = targetValid && display?.progressTargetLevel === 'L2' &&
+                data?.salary?.level === 'L1' ? ' · L2 milestone' : '';
+            const description = countValid
+                ? label + milestone + (display.countsAreComplete ? '' : ' · partial')
+                : kind === 'stale' ? 'Verification expired' : 'Unavailable';
             text(prefix + 'Count', label);
             const bar = byId(prefix + 'Bar');
             if (bar) {
@@ -129,37 +133,73 @@
                 bar.parentElement.setAttribute('role', 'progressbar');
                 bar.parentElement.setAttribute('aria-label',
                     key === 'a' ? 'A-Hand membership' : 'B+C membership');
-                bar.parentElement.setAttribute('aria-valuetext', label);
+                bar.parentElement.setAttribute('aria-valuetext', description);
             }
         }
 
-        let detail = 'Membership progress does not authorize salary payment.';
-        if (display) {
-            detail += ' Unresolved members: ' + display.unresolvedMembers +
-                '; remaining known members: ' + display.remainingKnownMembers +
-                '; expired assessments: ' + display.expiredVerifiedMembers + '.';
-            if (!display.rosterEnumerationComplete) detail += ' Roster enumeration is unfinished.';
-            if (live && display.oldestFreshMemberObservationAt !== null) {
-                const age = Math.max(0, Math.ceil((display.serverNowMs -
-                    display.oldestFreshMemberObservationAt + elapsed(record)) / 1000));
-                detail += ' Oldest displayed member observation: approximately ' +
-                    age + ' seconds at this update.';
-            }
-            if (kind === 'stale') detail += ' Previously displayed evidence has expired.';
-            if (data.coverage.explicitRestartRequired) {
-                detail += ' Review/pause requires an explicit restart after the cause is addressed.';
+        const milestoneNote = data?.salary?.level === 'L1' &&
+            display?.progressTargetLevel === 'L2' ? 'L2 milestone.' : '';
+        const detail = data?.coverage?.explicitRestartRequired ? 'Review needed. Restart when ready.' :
+            kind === 'stale' ? 'Progress expired. Resume to refresh.' :
+            cooldownUntil > Date.now() ? 'Temporarily paused.' :
+            task ? 'Checking team progress…' :
+            kind === 'complete' ? 'Team progress verified.' :
+            message ? 'Resume to check progress.' :
+            live ? 'Partial team progress.' : 'Team progress unavailable.';
+        reason.textContent = [milestoneNote, detail].filter(Boolean).join(' ');
+
+        // Server entitlement is the only claim authority, including for staff.
+        const settlement = data?.settlement;
+        // Team display samples can expire before a member enters their authenticator code.
+        // Server-side settlement independently rechecks the funded entitlement on every claim.
+        const previewLive = !!record && elapsed(record) < CLAIM_PREVIEW_MS;
+        const ready = previewLive && !task?.restart &&
+            settlement?.enabled === true && settlement.windowOpen === true &&
+            settlement.period === data.period && settlement.canClaim === true;
+        const escrows = byId('salaryEscrows');
+        if (escrows) {
+            escrows.replaceChildren();
+            if (previewLive && settlement?.enabled && Array.isArray(settlement.upgradeEscrows)) {
+                for (const offer of settlement.upgradeEscrows) {
+                    const btn = node('button',offer.period+' · '+offer.grossUSDT+' USDT · '+
+                        (offer.canClaim === true ? 'Release upgrade escrow to Main' : 'Upgrade escrow held'),'salary-link');
+                    btn.type='button';
+                    btn.disabled=busy || offer.canClaim!==true;
+                    btn.onclick=async()=>{
+                        if (busy || btn.disabled || data!==record?.data || elapsed(record)>=CLAIM_PREVIEW_MS || !same(owner,context()) ||
+                            !visible() || !confirm('Release '+offer.period+' salary to Main Balance after debt settlement?')) return;
+                        const session=context();
+                        busy=btn.disabled=true;
+                        try {
+                            const response=await window.fetchAPI('/phase3/salary/claim','POST',{period:offer.period,choice:'MAIN',forceWindow:false});
+                            if (!same(session,context())) return;
+                            window.showToast?.(response?.success ? 'Escrow release recorded.' : 'Check salary history before retrying.',!response?.success);
+                            void window.fetchSalaryHistory();
+                            start(true);
+                        } finally {busy=false;draw();}
+                    };
+                    escrows.append(btn);
+                }
             }
         }
-        reason.textContent = (message ? message + ' ' : '') + detail;
-
         const button = byId('salaryClaimButton');
         if (button) {
-            button.disabled = true;
+            button.disabled = !ready || busy;
+            button.onclick = ready ? () => window.openSalaryClaimDialog(data) : null;
+        }
+        if (previewLive && settlement && settlement.period === data.period) {
+            text('userSalaryLevel',[settlement.level, settlement.capUSDT != null && 'cap '+settlement.capUSDT+' USDT'].filter(Boolean).join(' · ') || 'No level');
+            text('userSalaryAmount',settlement.grossUSDT == null ? '—' : settlement.grossUSDT + ' USDT');
+            text('salaryStatusBadge', ready ? 'Ready to claim' : !settlement.enabled ? 'Paused' :
+                human(settlement.status) || names[kind]);
+            reason.textContent = [data.period, detail,
+                settlement.volumeUSDT != null && 'Volume '+settlement.volumeUSDT+' USDT',
+                settlement.windowOpen ? 'Claim window open' : 'Claims open 1–5 IST'].filter(Boolean).join(' · ');
         }
         const receipt = byId('salaryReceiptButton');
         if (receipt) {
-            receipt.disabled = true;
-            receipt.onclick = null;
+            receipt.disabled = false;
+            receipt.onclick = () => window.scrollToSalaryHistory?.();
         }
 
         const box = readControls(reason);
@@ -176,16 +216,16 @@
     function armExpiry() {
         clearTimeout(expiryTimer);
         expiryTimer = null;
-        if (!record || !visible() ||
-            record.data.membershipDisplay.expiresAt === null) return;
-        const shown = record, remaining = shown.ttl - elapsed(shown);
-        if (remaining <= 0) {
-            draw();
-            return;
-        }
+        if (!record || !visible()) return;
+        const shown = record, age=elapsed(shown);
+        const next = [shown.ttl,CLAIM_PREVIEW_MS].filter(n=>n>age);
+        if (!next.length) { draw(); return; }
         expiryTimer = setTimeout(() => {
-            if (record === shown && same(owner, context()) && visible()) draw();
-        }, Math.ceil(remaining) + 1);
+            if (record === shown && same(owner, context()) && visible()) {
+                draw();
+                armExpiry();
+            }
+        }, Math.ceil(Math.min(...next) - age) + 1);
     }
     function pause(reason, seconds = 0) {
         cancelTask();
@@ -211,9 +251,9 @@
         const m = data?.membershipDisplay, c = data?.coverage;
         if (!data || data.uid !== t.context.uid || data.period !== t.period ||
             data.schemaVersion !== 1 ||
-            data.sourceContractVersion !== 'salary-membership-v3' ||
+            data.sourceContractVersion !== 'salary-membership-v4' ||
             !Number.isSafeInteger(data.revision) || data.revision < revision ||
-            data.receipt !== null || !m || m.contractVersion !== 1 || !c ||
+            !m || m.contractVersion !== 1 || !c ||
             !['complete', 'partial', 'review-required', 'paused', 'stale', 'incomplete'].includes(m.kind) ||
             typeof m.countsAreComplete !== 'boolean' ||
             m.countsAreComplete !== c.complete ||
@@ -258,7 +298,7 @@
             if (status === 429 || status === 503) {
                 const own = result?.uid === t.context.uid &&
                     result?.period === t.period &&
-                    result?.sourceContractVersion === 'salary-membership-v3';
+                    result?.sourceContractVersion === 'salary-membership-v4';
                 const seconds = own && Number.isSafeInteger(result.retryAfterSeconds) &&
                     result.retryAfterSeconds > 0 && result.retryAfterSeconds <= 300
                     ? result.retryAfterSeconds : status === 429 ? 60 : 30;
@@ -367,8 +407,14 @@
             year: 'numeric',
             month: '2-digit'
         }).formatToParts(new Date());
-        const period = parts.find(x => x.type === 'year').value + '-' +
-            parts.find(x => x.type === 'month').value;
+        const year = Number(parts.find(x => x.type === 'year').value);
+        const month = Number(parts.find(x => x.type === 'month').value);
+        const period = new Date(Date.UTC(year, month - 2, 1)).toISOString().slice(0,7);
+        if (record && record.data.period !== period) {
+            record = null;
+            revision = -1;
+            resetClaims();
+        }
         task = {
             context: owner,
             generation,
@@ -405,7 +451,169 @@
         armExpiry();
         start();
     }
+    // Each period is a single entitlement. Neither a local clock nor a profile role can grant one.
+    let busy = false, selection = null, historyId = 0, history = [], historyLoaded = false;
+    let historyCursor = null;
+    const human = value => String(value || '').toLowerCase().replace(/_/g,' ').replace(/^\w/,v=>v.toUpperCase());
+    const bound = network => window.RAM_STATE?.user?.['Wallet_'+network] || '';
+    const selected = () => document.querySelector('input[name="salaryChainSelect"]:checked')?.value;
+    function resetClaims() {
+        ++historyId;
+        history = [];
+        historyCursor = null;
+        historyLoaded = false;
+        selection = null;
+        if (byId('salary2FA')) byId('salary2FA').value = '';
+        byId('salaryHistoryBox')?.replaceChildren();
+    }
+    function choose() {
+        const chain = selected();
+        const direct = chain === 'BEP20' || chain === 'TRC20';
+        const code = byId('salary2FA');
+        if (code) {
+            code.disabled = !direct;
+            code.value = '';
+            byId('salarySecurity').hidden = !direct;
+        }
+        const button = byId('confirmSalaryClaimBtn');
+        button.disabled = busy || (direct && !bound(chain));
+        text('salaryActionNote',direct ? (bound(chain) ?
+            'Allow 24 hours for processing. Confirmation times vary by network.' : 'Bind your withdrawal address in Security first.') :
+            'Your available net salary goes to Main Balance.');
+    }
+    window.openSalaryClaimDialog = data => {
+        if (busy || !visible() || !same(owner,context()) || data !== record?.data || !record || elapsed(record)>=CLAIM_PREVIEW_MS ||
+            byId('salaryClaimButton')?.disabled || !data?.settlement?.canClaim) return;
+        selection = {data,session:context(),BEP20:bound('BEP20'),TRC20:bound('TRC20')};
+        text('salaryBoundBep20',selection.BEP20 || 'Address not bound');
+        text('salaryBoundTrc20',selection.TRC20 || 'Address not bound');
+        text('salaryClaimSummary',data.period+' · Gross '+data.settlement.grossUSDT+
+            ' USDT. Salary debt, then other debt, is settled before payment.');
+        byId('salaryMain').checked = true;
+        choose();
+        window.openModal('salaryClaimNetworkModal');
+    };
+    window.submitFinalSalaryClaim = async () => {
+        if (busy) return;
+        const order = selection, chain = selected(), code=byId('salary2FA');
+        if (!order || !same(order.session,context()) || !visible() || order.data!==record?.data ||
+            elapsed(record)>=CLAIM_PREVIEW_MS || byId('salaryClaimButton').disabled ||
+            !['MAIN','BEP20','TRC20'].includes(chain)) {
+            text('salaryActionNote','Refresh salary and review the current terms.');
+            return;
+        }
+        const body = {period:order.data.period,choice:chain==='MAIN'?'MAIN':'DIRECT',forceWindow:false};
+        if (body.choice==='DIRECT') {
+            if (!order[chain] || bound(chain)!==order[chain] || !/^\d{6}$/.test(code.value.trim())) {
+                text('salaryActionNote','Verify the linked address and enter your six-digit 2FA code.');
+                return;
+            }
+            Object.assign(body,{payoutChain:chain,address:order[chain],code2FA:code.value.trim()});
+        }
+        code.value = '';
+        busy = true;
+        byId('confirmSalaryClaimBtn').disabled = true;
+        text('salaryActionNote','Confirming your salary claim…');
+        try {
+            const res = await window.fetchAPI('/phase3/salary/claim','POST',body);
+            if (!same(order.session,context())) return;
+            if (!res?.success) {
+                text('salaryActionNote',res?.status>=400 && res.status<500 && res.message ||
+                    'Outcome unknown. Check salary history before trying again.');
+                return;
+            }
+            window.closeModal('salaryClaimNetworkModal');
+            selection = null;
+            window.showToast?.(res.alreadyClaimed || res.replayed ? 'Claim already recorded.' : 'Claim recorded. Check Salary History for payment status.');
+            record = null;
+            window.scrollToSalaryHistory();
+
+            start(true);
+        } catch {
+            if (same(order.session,context())) text('salaryActionNote','Check salary history before trying again.');
+        } finally {
+            busy = false;
+            byId('confirmSalaryClaimBtn').disabled = false;
+            draw();
+        }
+    };
+    async function cancel(row,button) {
+        if (busy || button.disabled || !visible() || !same(owner,context()) || !history.includes(row) ||
+            !row.id || !row.canCancel || !confirm('Return this unsigned salary payment to Main Balance?')) return;
+        const user = context();
+        busy = button.disabled = true;
+        try {
+            const result = await window.fetchAPI('/phase3/salary/cancel','POST',{id:row.id});
+            if (!same(user,context())) return;
+            window.showToast?.(result?.success?'Cancellation recorded. Check the receipt.':'Refresh history to verify the payment status.',!result?.success);
+            if (result?.success) {
+
+                start(true);
+            }
+            void window.fetchSalaryHistory();
+        } finally {busy = false;draw();}
+    }
+    function node(tag,label,cls='') {
+        const item = document.createElement(tag);
+        item.textContent = label;
+        item.className = cls;
+        return item;
+    }
+    window.applySalaryHistoryFilter = () => {
+        const box=byId('salaryHistoryBox');
+        if (!box || !same(owner,context())) return;
+        box.replaceChildren();
+        const month=byId('salaryMonthYear')?.value;
+        for (const row of history) {
+            if (month && row.period!==month) continue;
+            const line = node('article','','salary-receipt');
+            const status = row.payoutStatus || row.status;
+            const destination = row.choice==='MAIN' ? 'Main Balance' : row.payoutChain || 'Salary';
+            line.append(node('strong',[row.period,destination].join(' · ')),
+                node('b',human(status) || 'Status unavailable'),
+                node('span','Gross '+(row.grossUSDT ?? '—')+' · Net '+(row.netUSDT ?? '—')+' USDT'),
+                node('small',row.Order_ID || row.claimId || row.id || ''));
+            if (row.txHash && /^(0x)?[A-Fa-f0-9]{64}$/.test(row.txHash) && ['BEP20','TRC20'].includes(row.payoutChain)) {
+                const link=node('a','Blockchain receipt ↗');
+                link.href=(row.payoutChain==='TRC20'?'https://tronscan.org/#/transaction/':'https://bscscan.com/tx/')+row.txHash;
+                link.target='_blank';
+                link.rel='noopener noreferrer';
+                line.append(link);
+            }
+            if (row.canCancel === true && row.id) {
+                const btn=node('button','Cancel and return to Main','salary-link');
+                btn.type='button';
+                btn.onclick=()=>cancel(row,btn);
+                line.append(btn);
+            }
+            box.append(line);
+        }
+        if (!box.children.length) box.textContent = historyLoaded ? 'No matching salary records on this page.' : 'Refresh to see salary records.';
+        if (historyCursor) {
+            const older = node('button','Older salary records','salary-link');
+            older.type='button';
+            older.onclick=()=>window.fetchSalaryHistory(historyCursor);
+            box.append(older);
+        }
+    };
+    window.fetchSalaryHistory = async (cursor=null) => {
+        const user=context(), request=++historyId;
+        if (!same(owner,user) || !visible()) return;
+        text('salaryHistoryBox','Reading salary records…');
+        const response=await window.dashboardRequest('/phase3/salary/history'+(cursor?'?cursor='+encodeURIComponent(cursor):''),'GET');
+        if (!same(user,context()) || request!==historyId) return;
+        historyLoaded = response?.success === true && Array.isArray(response.records);
+        history = historyLoaded ? response.records.filter(r=>r && (!r.uid || r.uid===user.uid)) : [];
+        historyCursor = historyLoaded && typeof response.nextCursor==='string' ? response.nextCursor : null;
+        if (historyLoaded) window.applySalaryHistoryFilter();
+        else text('salaryHistoryBox','History unavailable. Tap Refresh to try again.');
+    };
+    window.scrollToSalaryHistory = () => {
+        byId('salaryHistoryPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
+        return window.fetchSalaryHistory();
+    };
     function install() {
+        for (const radio of document.querySelectorAll('input[name="salaryChainSelect"]')) radio.onchange=choose;
         clear();
         const snapshot = window.applyDashboardSnapshot;
         if (typeof snapshot === 'function') {
@@ -422,7 +630,7 @@
                 return logout.apply(this, arguments);
             };
         }
-        const view = byId('view-rewards');
+        const view = (byId('view-rewards') || byId('view-earn'));
         if (view) {
             new MutationObserver(visibility).observe(view, {
                 attributes: true,

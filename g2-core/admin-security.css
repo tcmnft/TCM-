@@ -1,0 +1,76 @@
+/* Owner and staff controls use the console's existing Ocean colours. */
+.as-panel, .as-panel * { box-sizing:border-box }
+.as-panel { color:var(--o-ink); line-height:1.5 }
+.as-panel :is(h2,h3,h4,p) { margin:0 }
+.as-panel :is(h2,h3,h4,legend) { font-weight:700; line-height:1.3; color:var(--o-ink) }
+.as-panel h2 { font-size:22px; margin:4px 0 }
+.as-panel h3 { font-size:17px }
+.as-panel :is(h4,legend) { font-size:15px }
+.as-panel .as-kicker { color:#0369a1; font-weight:750; letter-spacing:.13em; text-transform:uppercase; font-size:11px }
+.as-panel :is([role=status],.as-hint) { font-size:13px; color:var(--o-muted); overflow-wrap:anywhere }
+.as-panel [role=status]:not(:empty) { margin:7px 0 16px }
+.as-panel [role=status].as-error, #tcm-inline-admin-auth-message.as-error { color:#ad1438!important }
+.as-panel :is(button,input) { font:inherit }
+.as-panel label:not(.as-check) { display:block; margin:12px 0; font-size:13px; font-weight:600; color:#304966 }
+.as-panel input:not([type=checkbox]) { display:block; width:100%; padding:10px 12px; margin-top:5px; font-size:14px; font-weight:400; border:1px solid #bed4e7; border-radius:9px; min-height:42px }
+.as-panel input[inputmode=numeric] { letter-spacing:.18em; font-variant-numeric:tabular-nums }
+.as-panel input::placeholder { letter-spacing:normal }
+.as-panel input[readonly] { color:#47617d; opacity:.8; cursor:default }
+.as-panel input[type=checkbox] { width:18px; height:18px; margin:0; flex:none; accent-color:var(--o-ocean) }
+.as-panel .as-check { display:flex; align-items:center; gap:9px; font-size:14px; cursor:pointer; min-height:33px }
+.as-panel button { background:#fff; color:#075985; border:1px solid #b6d7eb; font-size:13px; font-weight:650; padding:9px 13px; border-radius:10px; min-height:39px }
+.as-panel button:hover:enabled { background:#eaf7ff }
+.as-panel button.as-primary { background:var(--o-ocean); color:white; border-color:var(--o-ocean) }
+.as-panel button.as-primary:hover:enabled { background:#075985!important }
+.as-panel button:disabled { cursor:not-allowed; opacity:.56 }
+.as-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 24px }
+.as-row { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap }
+#tcm-inline-admin-auth { width:min(436px,94vw); max-height:92dvh; overflow:auto; padding:clamp(18px,3vw,30px); border-radius:20px }
+#tcm-inline-admin-auth::backdrop { background:#132c48cf }
+#tcm-inline-admin-auth:has(#as-setup:not([hidden])) { width:min(745px,94vw) }
+#tcm-inline-admin-auth form>button { display:block; width:100%; padding:11px; margin-top:10px }
+#tcm-inline-admin-auth form>button[type=button] { border:0; margin-top:4px }
+#tcm-inline-admin-auth form>button[type=submit] { margin-top:18px; font-size:14px }
+#tcm-inline-admin-auth :is(input,button):focus-visible { outline:2px solid #0284c7; outline-offset:2px }
+#as-verify { width:100%; margin-bottom:8px }
+#as-qr { display:block; margin:6px auto; width:min(190px,100%); image-rendering:pixelated }
+.as-key { display:flex; padding:10px; gap:9px; align-items:center; color:#0c4a6e; background:#eff8ff; border:1px solid #cde7f7; border-radius:10px; margin:10px 0; overflow-wrap:anywhere; user-select:all }
+.as-key code { flex:1; min-width:0; font-family:monospace }
+#as-cold-key { font-size:16px; padding:16px; margin:18px 0 }
+#as-staff { padding:clamp(15px,2vw,25px); margin:0 0 22px }
+#as-staff :is(.as-person,.as-danger,.as-row>div) { min-width:0; overflow-wrap:anywhere }
+#as-directory { margin:14px 0 }
+#as-directory .as-person { padding:13px 0; border-top:1px solid var(--o-line) }
+#as-directory small { display:block; font-size:13px; color:var(--o-muted) }
+#as-editor { background:#f5f9fc; padding:18px; border:1px solid #d6e4f0; border-radius:12px }
+#as-editor fieldset { min-width:0; padding:14px 0; margin:8px 0; border:none; border-bottom:1px solid #c8d7e5 }
+#as-editor .as-hint { margin-bottom:10px }
+#as-editor .as-reserved { margin-top:12px; font-size:13px; color:#38536e; font-weight:600 }
+#as-editor .as-row { justify-content:flex-start; margin-top:16px }
+#as-staff .as-danger { margin:20px 0 24px; border-radius:12px; padding:15px; border:1px solid #f9c9ce; background:#fff5f6 }
+#as-staff .as-danger p { color:#773946; font-size:13px; max-width:55ch }
+#as-lock { color:#a11835; border-color:#eda4b4 }
+#as-lock:hover:enabled { background:#fff1f2 }
+#as-staff .as-scroll { overflow:auto; max-height:380px; margin-top:12px }
+#as-staff table { width:100%; border-collapse:collapse; font-size:13px; text-align:left; overflow-wrap:anywhere }
+#as-staff :is(td,th) { padding:10px; border-bottom:1px solid var(--o-line); min-width:100px }
+#as-staff th { position:sticky; top:0 }
+#as-staff .as-alert-row { color:#9f1239; background:#fff1f2 }
+#as-alert, #as-preview { border-radius:11px; margin:0 0 16px; padding:12px 15px; overflow-wrap:anywhere; font-size:13px }
+#as-alert { display:flex; width:100%; text-align:left; flex-wrap:wrap; gap:8px; background:#fff1f2; color:#9f1239; border:1px solid #fecdd3 }
+#as-preview { color:#854d0e; background:#fef3c7; border:1px solid #f4c350 }
+#as-preview strong { display:block; letter-spacing:.04em }
+#consoleSidebar .nav-item:has(.as-locked) { flex-wrap:wrap; row-gap:2px; padding-block:9px }
+#consoleSidebar .as-locked { flex-basis:100%; font-size:10px; font-weight:700; letter-spacing:.015em; color:#fff0c4 }
+#consoleSidebar .active .as-locked { color:#854d0e; padding-left:15px }
+.as-readonly :is(input,select,textarea,button,summary,a,[role=button],[contenteditable]), [data-as-disabled] { opacity:.47!important; cursor:not-allowed!important; filter:grayscale(.4) }
+.as-readonly { cursor:not-allowed }
+.as-readonly :is([data-console-treasury-message],[data-treasury=message]) { display:none }
+@media(max-width:650px) {
+    .as-grid { grid-template-columns:minmax(0,1fr) }
+    #as-setup .as-grid { gap:24px }
+    #as-editor { padding:12px }
+    #as-staff .as-row { align-items:flex-start }
+    #as-staff .as-row>button { flex:1 0 auto; max-width:100% }
+    .as-panel input:not([type=checkbox]) { font-size:16px }
+}
