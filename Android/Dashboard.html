@@ -168,6 +168,20 @@
         .sb-item:hover { background: var(--bg-main); border-color: var(--border); color: var(--primary); transform: translateX(5px); }
         .sb-item.logout-action { color:var(--error); margin-top:auto; background:transparent; font-family:inherit; touch-action:manipulation; transform:none; }
 
+
+        .app-release, .app-update { --release-ink:#087268; background:var(--bg-main); color:var(--text-main); border:1px solid var(--border); border-radius:16px; padding:12px 14px; margin:4px 0 12px; font-size:.81rem; line-height:1.45; }
+        [data-theme="dark"] :is(.app-release,.app-update) { --release-ink:#55eade; }
+        .app-release header, .app-update { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+        .app-release small { color:var(--text-sub); font-weight:600; }
+        .app-release p:not(:empty) { margin-top:8px; overflow-wrap:anywhere; }
+        .app-release button, .app-release a, .app-update a { display:flex; align-items:center; justify-content:center; min-height:42px; padding:8px 12px; border-radius:12px; border:1px solid var(--border); font:inherit; font-weight:700; cursor:pointer; text-decoration:none; touch-action:manipulation; }
+        .app-release button { width:100%; gap:8px; margin-top:10px; color:var(--release-ink); background:var(--bg-card); }
+        .app-release button:disabled { opacity:.65; cursor:wait; }
+        .app-release a, .app-update a { background:#087268; color:#fff; border:none; }
+        .app-release a { margin-top:8px; }
+        .app-update { margin:0 0 14px; background:var(--bg-card); color:var(--release-ink); }
+        .app-update[hidden], .app-release a[hidden] { display:none; }
+
         .bottom-nav { position: fixed; bottom: calc(env(safe-area-inset-bottom) + 12px); width: calc(100% - 30px); max-width: 470px; height: 65px; background: var(--bg-card); display: flex; justify-content: space-around; align-items: center; border-radius: 22px; border: 1px solid var(--border); z-index: var(--z-overlay); box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin: 0 auto; left: 0; right: 0; }
         .nav-link { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-sub); text-decoration: none; font-weight: 600; font-size: 0.65rem; transition: 0.3s; }
         .nav-link.active { color: var(--primary); transform: translateY(-2px); }
@@ -6460,6 +6474,12 @@ window.DashboardMotion = (() => {
     <a href="#" class="sb-item" onclick="window.openDownloadModal()">
         <i class="fas fa-download"></i> Download App
     </a>
+    <section class="app-release" aria-label="App updates">
+        <header><strong>App Version: v<span id="appVersion">1.0.0</span></strong><small id="appPlatform">Web</small></header>
+        <button type="button" id="checkAppUpdate"><i class="fas fa-rotate" aria-hidden="true"></i>Check for Update</button>
+        <p id="appUpdateStatus" role="status"></p>
+        <a data-app-update referrerpolicy="no-referrer" hidden>Update Now</a>
+    </section>
     <button type="button" class="sb-item logout-action" onclick="window.logout()">
         <i class="fas fa-power-off" aria-hidden="true"></i> Secure Logout
     </button>
@@ -6469,6 +6489,10 @@ window.DashboardMotion = (() => {
 
      HTML 16 | MAIN DASHBOARD VIEWS | START -->
 <div class="main-container">
+    <aside id="appUpdateBanner" class="app-update" aria-label="App update" hidden>
+        <strong>Update Available <span id="appNextVersion"></span></strong>
+        <a data-app-update referrerpolicy="no-referrer">Update Now</a>
+    </aside>
     <div id="economyMaintenanceBanner" role="status" hidden style="margin:0 0 16px;padding:13px 16px;border-radius:14px;border:1px solid #f0b64a;background:#fff5d9;color:#713904;font-size:.9rem;font-weight:650;line-height:1.45;overflow-wrap:anywhere"></div>
 
     <!-- 🟢 Dashboard Home View -->
@@ -19156,6 +19180,73 @@ window.TCMSupportPending = function(validate) {
     };
     document.getElementById('apkRetry').addEventListener('click', checkAndroidDownload);
     document.getElementById('apkDownload').addEventListener('click', () => window.closeModal('appDownloadModal'));
+
+
+    // One public version check per page load. A download always requires a real tap.
+    (() => {
+        const origin = 'https://tcm-bakend.onrender.com';
+        const apk = origin + '/downloads/tcm_nft_app.apk';
+        const native = location.protocol === 'file:' &&
+            /\bTCMNFT\/(\d+\.\d+(?:\.\d+)?) \(versionCode=([1-9]\d*)\)/.exec(navigator.userAgent);
+        const localCode = native ? Number(native[2]) : 1;
+        const label = name => name.split('.').length === 2 ? name + '.0' : name;
+        const button = document.getElementById('checkAppUpdate');
+        const status = document.getElementById('appUpdateStatus');
+        const banner = document.getElementById('appUpdateBanner');
+        const links = document.querySelectorAll('[data-app-update]');
+        if (native) {
+            document.getElementById('appVersion').textContent = label(native[1]);
+            document.getElementById('appPlatform').textContent = 'Android';
+        }
+
+        async function check(manual) {
+            if (button.disabled) return;
+            button.disabled = true;
+            banner.hidden = true;
+            for (const link of links) {
+                link.hidden = true;
+                link.removeAttribute('href');
+            }
+            status.textContent = manual ? 'Checking for updates…' : '';
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 10000);
+            try {
+                const response = await fetch(origin + '/api/app/version', {
+                    cache:'no-store', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer', signal:controller.signal
+                });
+                if (!response.ok) throw new Error();
+                const release = await response.json();
+                if (!Number.isSafeInteger(release.versionCode) || release.versionCode < 1 ||
+                    typeof release.versionName !== 'string' || !/^\d+\.\d+(?:\.\d+)?$/.test(release.versionName) ||
+                    typeof release.available !== 'boolean') throw new Error();
+                if (!release.available) {
+                    if (manual) status.textContent = 'Release APK not available yet';
+                    return;
+                }
+                if (release.downloadUrl !== apk) throw new Error();
+                if (release.versionCode <= localCode) {
+                    if (manual) status.textContent = native ? 'Your app is up to date.' : 'No newer Android version available.';
+                    return;
+                }
+                const version = 'v' + label(release.versionName);
+                const notes = typeof release.releaseNotes === 'string' ? release.releaseNotes.trim().slice(0, 240) : '';
+                status.textContent = 'Update Available · Android ' + version + (notes ? ' — ' + notes : '');
+                document.getElementById('appNextVersion').textContent = '· ' + version;
+                for (const link of links) {
+                    link.href = apk;
+                    link.hidden = false;
+                }
+                banner.hidden = false;
+            } catch (_) {
+                if (manual) status.textContent = 'Could not check for updates. Please try again.';
+            } finally {
+                clearTimeout(timer);
+                button.disabled = false;
+            }
+        }
+        button.addEventListener('click', () => check(true));
+        document.addEventListener('DOMContentLoaded', () => check(false), {once:true});
+    })();
 
     /* JS 26 | APP DOWNLOAD & REFERRAL SYSTEM | END */
 /* JS 27 | ASSET ANALYTICS & RADAR CHARTS | START */

@@ -4951,10 +4951,10 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 .ec-grid .ec-span{grid-column:1/-1}
 .ec-switch{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;padding:6px 0;cursor:pointer}
 .ec-switch small{display:block;margin-top:3px}
-:is(#oEconomy,#oLiveFeed) .ec-switch input{appearance:none;padding:0;position:relative;border-radius:24px;min-width:44px;width:44px;height:26px;cursor:pointer;background:#6b8196;border:0}
-:is(#oEconomy,#oLiveFeed) .ec-switch input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 2px #1234}
-:is(#oEconomy,#oLiveFeed) .ec-switch input:checked{background:#0369a1}
-:is(#oEconomy,#oLiveFeed) .ec-switch input:checked::after{left:21px}
+:is(#oEconomy,#oLiveFeed,#oWalletVerification) .ec-switch input{appearance:none;padding:0;position:relative;border-radius:24px;min-width:44px;width:44px;height:26px;cursor:pointer;background:#6b8196;border:0}
+:is(#oEconomy,#oLiveFeed,#oWalletVerification) .ec-switch input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 2px #1234}
+:is(#oEconomy,#oLiveFeed,#oWalletVerification) .ec-switch input:checked{background:#0369a1}
+:is(#oEconomy,#oLiveFeed,#oWalletVerification) .ec-switch input:checked::after{left:21px}
 .ec-footer{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:16px 0 0}
 .ec-footer .o-notice{flex:1 1 180px;margin:0}
 #oEconomy .ec-group .o-note{padding:0 16px 14px;line-height:1.6}
@@ -5111,9 +5111,28 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 #oAccess .o-text[hidden]{display:none}
 #oAccess .o-list .o-text{margin-top:13px}
 #oLiveFeed:empty{display:none}
-#oLiveFeed .ec-switch{justify-content:space-between;gap:20px;margin:14px 0 8px;padding:14px 16px;background:#f3f9fd;border-radius:12px}
-#oLiveFeed .ec-switch input{flex:none;order:1;margin:0}
-#oLiveFeed .ec-switch small{color:#46637a;font-size:13px;line-height:1.5;font-weight:400;max-width:72ch}
+#oAirdropRepair{margin-top:18px;overflow-wrap:anywhere}
+#oAirdropRepair .o-field{flex:1 1 186px;max-width:26rem}
+#oAirdropRepair .o-data{margin:14px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));font-variant-numeric:tabular-nums}
+#oAirdropRepair .o-links,#oWalletVerification .o-links{margin:14px 0}
+#oWalletVerification .o-field{flex:1 1 220px;max-width:25rem}
+#oWalletVerification .ec-switch input:disabled{opacity:.65;cursor:wait}
+#oWalletVerification .o-between{flex-wrap:wrap}
+#oWalletVerification .o-wallet-override{border-top:1px solid var(--o-line);padding-top:16px}
+#oInspector .o-partners{grid-template-columns:repeat(4,minmax(0,1fr));font-size:14px}
+#oInspector .o-partners>div{background:var(--tint);border-top:3px solid var(--gem)}
+#oInspector .o-partners span{font-size:14px;color:var(--gem);font-weight:700}
+#oInspector .o-partners>div:nth-child(1){--gem:#047857;--tint:#ecfdf5}
+#oInspector .o-partners>div:nth-child(2){--gem:#1d4ed8;--tint:#eff6ff}
+#oInspector .o-partners>div:nth-child(3){--gem:#be123c;--tint:#fff1f2}
+#oInspector .o-partners>div:nth-child(4){--gem:#934600;--tint:#fffbeb}
+#oInspector .o-links select{max-width:100%}
+#oInspector h4{margin-top:18px}
+@media(max-width:940px){#oInspector .o-partners{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#oWalletVerification .o-links>*{width:100%;max-width:none}}
+:is(#oLiveFeed,#oWalletVerification) .ec-switch{justify-content:space-between;gap:20px;margin:14px 0 8px;padding:14px 16px;background:#f3f9fd;border-radius:12px}
+:is(#oLiveFeed,#oWalletVerification) .ec-switch input{flex:none;order:1;margin:0}
+:is(#oLiveFeed,#oWalletVerification) .ec-switch small{color:#46637a;font-size:13px;line-height:1.5;font-weight:400;max-width:72ch}
 #oKyc .o-links{margin:18px 0 4px}
 #oKyc .o-tip{margin:16px 0 4px;color:var(--o-ink);font-size:14px;font-weight:600}
 #oScan h4{margin-top:20px}
@@ -5594,7 +5613,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
             <div id="oSalary"></div>
         </div>
         <div id="section-members" class="admin-section hidden fade-in">
-            <section class="o-card o-work" id="oInspector" aria-label="Member and R24 partner inspector"></section>
+            <section class="o-card o-work" id="oInspector" aria-label="Partner Tiers &amp; Dividend Privileges"></section>
             <details class="o-card o-work" id="oPartnerVault"><summary>Leader Vault</summary></details>
 
             
@@ -5854,7 +5873,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
                 </h3>
 
-                <p class="text-xs text-slate-400 mb-4">Enter a completed distribution's operation ID. Preview only its successful, unreversed credits for members still in the selected original level.</p>
+                <p class="text-xs text-slate-400 mb-4">Enter a completed distribution's operation ID. Preview only its successful, unreversed credits for members still in the selected original level. We deduct the credited amount from available Main Balance first. Locked funds stay protected. Only the shortfall becomes an Account Adjustment.</p>
                 <label for="airdropDistributionId" class="block text-xs font-bold mb-1">Original airdrop operation ID</label>
                 <input id="airdropDistributionId" type="text" maxlength="80" autocomplete="off" placeholder="Operation ID from the distribution receipt" class="text-sm mb-4">
 
@@ -5876,6 +5895,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
             </div>
 
+            <section class="o-card o-work" data-as-owner-policy id="oAirdropRepair" aria-label="Reconcile an airdrop reversal"></section>
         </div>
 
 
@@ -6354,6 +6374,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
             </div><button type="button" class="console-link" onclick="switchTab('members')">Open Users for individual wallet controls</button></div>
 <div id="section-kyc" class="admin-section hidden fade-in">
     <div id="oLiveFeed" class="o-card o-work" data-as-owner-policy></div>
+    <section id="oWalletVerification" class="o-card o-work" data-as-owner-policy aria-label="Wallet Verification Policy"></section>
     <div id="oKyc" class="o-card o-work"></div>
 </div>
 <div id="section-treasury" class="admin-section hidden fade-in">
@@ -6947,6 +6968,18 @@ function askForAdminFactors(target, payload, signal) {
         if (target === '/admin/live-feed') dialog.querySelector('strong').textContent = payload.show_full_live_feed === true
             ? 'Enable detailed Global Live Feed? All signed-in members will see partially masked IDs, avatars, exact amounts, times and available payment references. Public blockchain links can reveal wallet activity.'
             : 'Mask the Global Live Feed? Members will see anonymous activity and amount ranges.'
+        if (target === '/admin/airdrop-reconciliation') {
+            const debit = document.getElementById('airdropRepairDebit');
+            if (!debit || debit.dataset.proof !== payload.proof) return reject(adminAuthError('Preview expired.'));
+            dialog.querySelector('strong').textContent = 'Debit ' + debit.textContent + ' from ' + payload.uid +
+                ' and reduce the matching Account Adjustment by the same amount? This correction applies once.';
+        }
+        if (target === '/admin/wallet-verification') dialog.querySelector('strong').textContent =
+            (payload.enabled ? 'Enforce wallet review' : 'Bypass wallet review for withdrawals and P2P sends globally') +
+            '? Auto-clear after a single verified deposit of ' + payload.autoVerifyDepositUsdt +
+            ' USDT or more. Legacy refund flags ' + (payload.flagLegacyRefunds ? 'on.' : 'off.');
+        if (target === '/admin/wallet-verification/clear') dialog.querySelector('strong').textContent =
+            'Clear wallet review for ' + payload.uid + '? This action is audited. It will not add verified principal.';
         dialog.querySelector('pre').textContent = JSON.stringify(payload,(key,value) =>
             /password|secret|token|emergencyKey/i.test(key) ? '[hidden]' : value,2);
         const [password, code] = dialog.querySelectorAll('input');
@@ -8218,7 +8251,15 @@ window.triggerAdminRecovery = async function () {
                 const find = el('button','o-btn o-primary','Inspect member');
                 find.type = 'submit';
                 form.append(find);
-                root.replaceChildren(heading('Member & partner inspector'),form,note,details);
+                const tiers = ['EMERALD_L3','SAPPHIRE_L4','CRIMSON_L5','APEX_L6'];
+                const tiles = el('div','o-data o-partners');
+                for (const [i,tier] of tiers.entries()) {
+                    const [name,level] = tier.split('_');
+                    tiles.append(metric(name[0]+name.slice(1).toLowerCase()+' \u00b7 '+level, (i+1)*10+'% of pool'));
+                }
+                root.replaceChildren(heading('Partner Tiers & Dividend Privileges'),tiles,
+                    el('p','o-note','Look up a member to check eligibility for the tier dividend and Leader Vault. Only the Owner can appoint eligible members. No staff access is granted.'),
+                    form,note,details);
                 let busy = false;
                 function lock(v) {
                     busy = v;
@@ -8242,13 +8283,13 @@ window.triggerAdminRecovery = async function () {
                     rules.append(bands);
                     const controls = el('div','o-links');
                     const title = el('h4','','R24 partner tier · ' + (r.tier || 'No badge') + ' · ' + r.status);
-                    details.replaceChildren(grid,rules,title,el('p','o-note',
+                    details.replaceChildren(title,el('p','o-note',
                         data.qualification==='VERIFIED' ? 'Qualified for the tier dividend and Leader Vault. No staff permissions.' :
-                            'Qualification remains unverified. A badge never grants staff access. Older badge-only appointments require Owner suspension and reactivation after rank and funding checks.'),controls);
+                            'Qualification remains unverified. A badge never grants staff access. Older badge-only appointments require Owner suspension and reactivation after rank and funding checks.'),controls,grid,rules);
                     if (!data.canManage || adminAuthState.isOwner===false) return controls.append(el('span','','Owner permission required for appointments.'));
                     const select = el('select');
                     select.setAttribute('aria-label','Partner tier');
-                    for (const [i,tier] of ['EMERALD_L3','SAPPHIRE_L4','CRIMSON_L5','APEX_L6'].entries()) {
+                    for (const [i,tier] of tiers.entries()) {
                         const o = el('option','',tier.replace('_',' · ')+' · '+(i+1)*10+'% pool share');
                         o.value = tier;
                         o.disabled = !p.active || p.role==='Admin' || p.rank < i+3 || (r.status==='ACTIVE' && tier===r.tier);
@@ -8962,6 +9003,174 @@ window.triggerAdminRecovery = async function () {
                 return sync();
             }
 
+            function airdropRepair() {
+                const root = byId('oAirdropRepair'), active = page('airdrop',root);
+                if (!active() || adminAuthState.isOwner !== true) return;
+                const form = el('form','o-links'), note = status(), details = el('div');
+                const input = field(form,'Member UID','','search');
+                input.maxLength = 80;
+                input.required = true;
+                const lookup = el('button','o-btn o-primary','Preview correction');
+                lookup.type = 'submit';
+                form.append(lookup);
+                root.replaceChildren(heading('Reconcile an airdrop reversal'),
+                    el('p','o-note','Owner only. Check a past reversal that added debt while the airdrop stayed in Main Balance. Only a matching, unpaid adjustment can be corrected.'),form,details,note);
+                const current = () => active() && form.isConnected && adminAuthState.isOwner === true;
+                document.addEventListener('tcm:admin-page-leave',() => root.replaceChildren(),{once:true});
+                const lock = busy => {input.disabled = lookup.disabled = busy;};
+                input.oninput = () => {details.replaceChildren(); message(note,'');};
+                const validRef = v => typeof v === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(v);
+                function micro(value) {
+                    if (typeof value !== 'string' || !/^[0-9]{1,10}(?:\.[0-9]{1,6})?$/.test(value)) throw Error();
+                    const [whole,part=''] = value.split('.');
+                    return BigInt(whole + part.padEnd(6,'0'));
+                }
+                form.onsubmit = async event => {
+                    event.preventDefault();
+                    if (!current() || lookup.disabled) return;
+                    input.oninput();
+                    const uid = input.value.trim();
+                    if (!/^[a-zA-Z0-9_-]{1,80}$/.test(uid) || /^__.*__$/.test(uid)) return message(note,'Enter a valid UID.',true);
+                    lock(true);
+                    message(note,'Checking the wallet and reversal receipts…');
+                    try {
+                        const {data:p} = await api('airdrop-reconciliation?uid='+encodeURIComponent(uid));
+                        if (!current() || input.value.trim() !== uid) return;
+                        if (p.uid !== uid || !validRef(p.originalId) || !validRef(p.reversalId) ||
+                            typeof p.proof !== 'string' || !/^[a-f0-9]{64}$/.test(p.proof) || micro(p.amount) <= 0n ||
+                            micro(p.mainBefore)-micro(p.mainAfter) !== micro(p.amount) ||
+                            micro(p.debtBefore)-micro(p.debtAfter) !== micro(p.amount)) throw Error();
+                        const amounts = el('div','o-data');
+                        const debit = metric('Debit from '+uid,p.amount+' USDT');
+                        debit.lastElementChild.id = 'airdropRepairDebit';
+                        debit.lastElementChild.dataset.proof = p.proof;
+                        amounts.append(debit,metric('Main Balance',p.mainBefore+' → '+p.mainAfter+' USDT'),
+                            metric('Account Adjustment',p.debtBefore+' → '+p.debtAfter+' USDT'));
+                        const apply = button('Confirm correction',async () => {
+                            if (!current() || lookup.disabled || !apply.isConnected || input.value.trim() !== uid) return;
+                            lock(true);
+                            apply.disabled = true;
+                            message(note,'Waiting for Owner confirmation…');
+                            try {
+                                const {data:r} = await api('airdrop-reconciliation',{uid,reversalId:p.reversalId,proof:p.proof});
+                                if (!current()) return;
+                                if (r.uid !== uid || r.reversalId !== p.reversalId || !validRef(r.receipt) ||
+                                    r.amount !== p.amount || r.debtAfter !== p.debtAfter || r.mainAfter !== p.mainAfter) throw Error();
+                                message(note,(r.replay ? 'Already corrected. ' : 'Correction recorded. ')+uid+
+                                    ' · Main Balance '+r.mainAfter+' USDT · Account Adjustment '+r.debtAfter+' USDT · Receipt '+r.receipt);
+                            } catch (err) {
+                                if (current()) message(note,err.publicText || (err.message === 'Confirmation cancelled. No request sent.' ?
+                                    err.message : 'Correction unconfirmed. Check the audit log for reversal '+p.reversalId+' before retrying.'),true);
+                            } finally {
+                                if (current()) {details.replaceChildren(); lock(false);}
+                            }
+                        },'o-btn o-danger');
+                        details.append(amounts,el('p','o-note','Airdrop '+p.originalId+' · Reversal '+p.reversalId),apply);
+                        message(note,'Preview only. Review both balances before confirming.');
+                    } catch (err) {
+                        if (current()) message(note,err.publicText || 'Could not verify this reversal. No changes made.',true);
+                    } finally { if (current()) lock(false); }
+                };
+            }
+            function walletVerification() {
+                const root = byId('oWalletVerification'), active = page('kyc',root);
+                if (!active() || adminAuthState.isOwner !== true) return;
+                const note = status(), refresh = button('Refresh',() => sync(),'o-text');
+                const header = heading('Wallet Verification Policy',refresh);
+                const current = () => active() && adminAuthState.isOwner === true && note.isConnected;
+                const validAmount = value => /^(?:0|[1-9][0-9]{0,9})(?:\.[0-9]{1,6})?$/.test(value) &&
+                    /[1-9]/.test(value) && (value.split('.')[0].length < 10 || /^1000000000(?:\.0{1,6})?$/.test(value));
+                root.replaceChildren(header,note);
+                document.addEventListener('tcm:admin-page-leave',() => root.replaceChildren(),{once:true});
+                let busy = false;
+                function lock(value) {
+                    busy = value;
+                    for (const control of root.querySelectorAll('input,button')) control.disabled = value;
+                }
+                function toggle(label, explanation, checked) {
+                    const row = el('label','ec-switch'), caption = el('span','',label), input = el('input');
+                    input.type = 'checkbox';
+                    input.setAttribute('role','switch');
+                    input.checked = checked;
+                    caption.append(el('small','',explanation));
+                    row.append(caption,input);
+                    root.append(row);
+                    return input;
+                }
+                async function sync(update) {
+                    if (!current() || busy) return;
+                    root.replaceChildren(header,note);
+                    lock(true);
+                    message(note,update ? 'Waiting for Owner confirmation...' : 'Loading wallet policy...');
+                    try {
+                        const {policy:p} = await api('wallet-verification',update);
+                        if (!current()) return;
+                        if (!Number.isSafeInteger(p.version) || p.version < 0 || typeof p.enabled !== 'boolean' ||
+                            typeof p.flagLegacyRefunds !== 'boolean' || !validAmount(p.autoVerifyDepositUsdt) ||
+                            (update && p.version <= update.version)) throw Error();
+                        const enabled = toggle('Require wallet review',
+                            'Off bypasses review for withdrawals and P2P sends. Funding evidence, locks and limits still apply.',p.enabled);
+                        const refunds = toggle('Flag legacy refunds',
+                            'Flag refunds without funding records for review. Turning this off keeps existing flags.',p.flagLegacyRefunds);
+                        const form = el('form','o-links');
+                        const threshold = field(form,'Auto-verify deposit threshold (USDT)',p.autoVerifyDepositUsdt);
+                        threshold.inputMode = 'decimal';
+                        threshold.required = true;
+                        threshold.maxLength = 17;
+                        const save = el('button','o-btn o-primary','Save wallet policy');
+                        save.type = 'submit';
+                        form.append(save);
+                        root.append(form,el('p','o-note','A single verified on-chain deposit at or above this amount clears wallet review automatically.'));
+                        message(note,(update ? 'Saved. ' : '')+'Wallet review is '+(p.enabled ? 'ON' : 'OFF')+' globally.');
+                        form.onsubmit = event => {
+                            event.preventDefault();
+                            if (!current() || busy || !form.isConnected) return;
+                            const value = threshold.value.trim();
+                            if (!validAmount(value)) return message(note,'Enter 0.000001 to 1,000,000,000 USDT with up to six decimals.',true);
+                            void sync({version:p.version,enabled:enabled.checked,autoVerifyDepositUsdt:value,flagLegacyRefunds:refunds.checked});
+                        };
+                        override();
+                    } catch (err) {
+                        if (!current()) return;
+                        root.replaceChildren(header,note);
+                        message(note,(err.publicText || 'Wallet policy unconfirmed.')+' Refresh before retrying.',true);
+                    } finally { if (current()) lock(false); }
+                }
+                function override() {
+                    const form = el('form','o-links o-wallet-override'), receipt = status();
+                    const uid = field(form,'Member UID','','search');
+                    uid.required = true;
+                    uid.maxLength = 80;
+                    const clear = el('button','o-btn','Clear / Verify Wallet');
+                    clear.type = 'submit';
+                    form.append(clear);
+                    root.append(form,el('p','o-note','Clears the review flag without adding funds or principal. Existing verified funding can restore Level 1.'),receipt);
+                    let request;
+                    form.onsubmit = async event => {
+                        event.preventDefault();
+                        if (!current() || busy || !form.isConnected) return;
+                        const id = uid.value.trim();
+                        if (!/^[A-Za-z0-9_-]{1,80}$/.test(id) || /^__.*__$/.test(id)) return message(receipt,'Enter a valid UID.',true);
+                        if (!window.crypto?.randomUUID) return message(receipt,'A secure request ID is unavailable.',true);
+                        if (request?.uid !== id) request = {uid:id,requestId:window.crypto.randomUUID()};
+                        lock(true);
+                        message(receipt,'Waiting for Owner confirmation...');
+                        try {
+                            const result = await api('wallet-verification/clear',request);
+                            if (!current()) return;
+                            if (result.uid !== id || typeof result.changed !== 'boolean' ||
+                                typeof result.receipt !== 'string' || !result.receipt) throw Error();
+                            message(receipt,id+(result.changed ? ' cleared.' : ' already clear.')+' Receipt '+result.receipt);
+                            request = null;
+                            uid.value = '';
+                        } catch (err) {
+                            if (current()) message(receipt,err.publicText || 'Unconfirmed. Check audit logs for '+request.requestId+'.',true);
+                        } finally { if (current()) lock(false); }
+                    };
+                }
+                return sync();
+            }
+
             let economySnapshot;
             function cacheEconomy(result){
                 economySnapshot={data:result,generation:adminAuthState.generation,until:Date.now()+45000};
@@ -9393,7 +9602,7 @@ window.triggerAdminRecovery = async function () {
                 };
             }
 
-            return {overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,economy,readEconomy};
+            return {overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,airdropRepair,walletVerification,economy,readEconomy};
         })();
 
         /* NFT base price reset — every confirmation is bound to one server preview. */
@@ -9552,7 +9761,11 @@ window.triggerAdminRecovery = async function () {
 
             const page = consoleCurrentPage;
 
-            if (page === 'kyc' && adminAuthState.isOwner === true) void oceanAdmin.liveFeed();
+            if (page === 'airdrop' && adminAuthState.isOwner === true) oceanAdmin.airdropRepair();
+            if (page === 'kyc' && adminAuthState.isOwner === true) {
+                void oceanAdmin.liveFeed();
+                void oceanAdmin.walletVerification();
+            }
             if (page === 'treasury') void oceanAdmin.economy();
             if (page === 'salary') return oceanAdmin.salaries();
             if (page === 'members' && adminAuthState.isOwner) oceanAdmin.vaultEditor();
@@ -12421,7 +12634,7 @@ window.triggerAdminRecovery = async function () {
             const payload = JSON.parse(saved.payloadText);
             const description = family === 'vault'
                 ? `Lock up to ${payload.pool} USDT across the selected levels? Unfunded shares will be skipped.`
-                : `Reverse only distribution ${payload.distributionId}, level ${payload.level}? Unrecoverable credits can create debt.`;
+                : `Reverse only distribution ${payload.distributionId}, level ${payload.level}? We deduct available Main Balance first. Only the shortfall becomes an Account Adjustment.`;
             const progress = data.processed
                 ? `\nProcessed ${data.processed} of ${data.total}. Applied ${adminMicroText(data.appliedMicro)}. Remaining maximum ${adminMicroText(data.remainingMicro)}.`
                 : '';
