@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 368 410" fill="none" stroke-linejoin="round">
+  <title>TCM isometric crystal</title>
+  <defs>
+    <linearGradient id="ice" x1=".12" y1="1" x2=".78" y2="0">
+      <stop stop-color="#075cc9"/><stop offset=".26" stop-color="#029ee9"/><stop offset=".49" stop-color="#3ad8fc"/><stop offset=".77" stop-color="#18efd8"/><stop offset="1" stop-color="#a1fff1"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".14" y1="1" x2=".7" y2=".04">
+      <stop stop-color="#083caa"/><stop offset=".4" stop-color="#08a5ec"/><stop offset=".82" stop-color="#18dfed"/><stop offset="1" stop-color="#7dfbe1"/>
+    </linearGradient>
+    <linearGradient id="prism" x1=".1" y1="0" x2=".63" y2="1">
+      <stop stop-color="#0075d1"/><stop offset=".4" stop-color="#0b498a"/><stop offset=".74" stop-color="#0b7db3"/><stop offset="1" stop-color="#0ed7d5"/>
+    </linearGradient>
+    <linearGradient id="cut" x1="0" y1=".05" x2=".9" y2=".85">
+      <stop stop-color="#43ffe8"/><stop offset=".47" stop-color="#1c7dd6"/><stop offset="1" stop-color="#0a4fa2"/>
+    </linearGradient>
+    <linearGradient id="edge" x1=".3" y1="0" x2=".6" y2="1">
+      <stop stop-color="#64ffe5"/><stop offset=".46" stop-color="#c7ffff"/><stop offset="1" stop-color="#00d9ff"/>
+    </linearGradient>
+    <linearGradient id="glint"><stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g stroke="#08d9e0" stroke-width="3">
+    <!-- Recessed top and folded upper edge -->
+    <path fill="url(#prism)" d="M125 68L184 35L270 84V113L184 64L125 97Z"/>
+    <path fill="url(#cut)" d="M270 84L302 67V95L270 113Z"/>
+    <path fill="url(#prism)" d="M66 68L245 167V198L66 97Z"/>
+    <path fill="url(#ice)" d="M245 167L366 101V135L245 198Z"/>
+    <path fill="url(#ice)" d="M66 68L184 2L302 67L270 84L184 35L127 68L245 135L333 84L366 101L245 167Z"/>
+    <!-- Left spine, foot and middle arm -->
+    <path fill="url(#face)" d="M2 165L34 183V334L2 317Z"/>
+    <path fill="url(#prism)" d="M34 183L63 166V318L34 334Z"/>
+    <path fill="url(#cut)" d="M2 165L34 148L63 166L34 183Z"/>
+    <path fill="url(#prism)" d="M94 227L119 242V317L94 331Z"/>
+    <path fill="url(#cut)" d="M94 331L119 317L190 354L164 369Z"/>
+    <path fill="url(#cut)" d="M94 217L119 203L190 242L164 256Z"/>
+    <path fill="url(#prism)" d="M164 256L190 242V278L164 292ZM164 369L190 354V391L164 407Z"/>
+    <path fill="url(#face)" d="M2 103L168 196V230L94 188V217L164 256V292L94 252V331L164 369V407L63 350V171L2 138Z"/>
+    <path fill="url(#prism)" d="M168 196L198 179V213L168 230Z"/>
+    <path fill="url(#ice)" d="M2 103L34 86L198 179L168 196Z"/>
+    <!-- Right bevel and M -->
+    <path fill="url(#prism)" d="M311 178L332 184V334L311 322Z"/>
+    <path fill="url(#cut)" d="M286 257L302 179L331 163L332 184Z"/>
+    <path fill="url(#cut)" d="M311 167L334 152L365 168L333 185Z"/>
+    <path fill="url(#prism)" d="M246 287L271 298V371L246 358Z"/>
+    <path fill="url(#cut)" d="M182 224L205 237V408L182 395Z"/>
+    <path fill="url(#ice)" d="M182 224L218 204L240 216L205 237Z"/>
+    <path fill="url(#ice)" d="M205 237L240 216L285 263L333 185L365 168V317L335 334V221L302 286V353L271 371V297L236 261V390L205 408Z"/>
+  </g>
+  <g fill="#064eaa" opacity=".32">
+    <path d="M67 68L184 3L126 68L91 80ZM184 35L302 67L270 84ZM68 69L245 168L245 197L174 149Z"/>
+    <path d="M3 165L34 305L3 316ZM65 349L94 253V331L164 407ZM94 252L162 258V289ZM207 405L236 262L236 388ZM271 296L303 285L272 369ZM336 331L365 170V317Z"/>
+  </g>
+  <g fill="#cfffff" opacity=".36">
+    <path d="M68 68L184 3L150 42ZM184 3L159 49L184 35L269 83ZM127 69L232 157L245 135ZM245 166L334 85L333 118Z"/>
+    <path d="M4 102L34 87L106 129L167 195ZM4 139L94 188L65 288L63 171ZM65 349L164 369V405ZM3 166L32 185V307ZM94 218L163 256L143 258Z"/>
+    <path d="M207 237L240 217L284 264L270 296L237 262L207 387ZM335 185L365 170L333 221L303 286L272 369L272 298Z"/>
+  </g>
+  <g stroke="url(#edge)" stroke-width="3">
+    <path d="M68 69L245 168L365 102M245 168V198M127 68L184 35L270 84V111M2 104L168 196L197 180M34 87V121M168 196V230M94 218L164 256V291M94 331L164 369V406M3 166L34 183V334M183 225L205 237L240 217M205 237V407M286 264L333 185L364 169M271 297V371M335 222V332"/>
+  </g>
+  <path fill="url(#glint)" d="M12 109L91 151L168 197L90 156ZM89 80L186 131L242 167L170 129ZM248 164L310 126L360 104L308 133ZM94 330L165 369L133 355Z"/>
+  <path fill="white" opacity=".8" d="M205 237L207 296L205 375L203 304ZM34 214L36 276L34 322L32 283ZM333 221L336 262L335 317L332 262Z"/>
+</svg>

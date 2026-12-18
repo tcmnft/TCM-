@@ -4951,10 +4951,10 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 .ec-grid .ec-span{grid-column:1/-1}
 .ec-switch{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;padding:6px 0;cursor:pointer}
 .ec-switch small{display:block;margin-top:3px}
-:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification) .ec-switch input{appearance:none;padding:0;position:relative;border-radius:24px;min-width:44px;width:44px;height:26px;cursor:pointer;background:#6b8196;border:0}
-:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification) .ec-switch input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 2px #1234}
-:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification) .ec-switch input:checked{background:#0369a1}
-:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification) .ec-switch input:checked::after{left:21px}
+:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification,#oTicker) .ec-switch input{appearance:none;padding:0;position:relative;border-radius:24px;min-width:44px;width:44px;height:26px;cursor:pointer;background:#6b8196;border:0}
+:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification,#oTicker) .ec-switch input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 2px #1234}
+:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification,#oTicker) .ec-switch input:checked{background:#0369a1}
+:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification,#oTicker) .ec-switch input:checked::after{left:21px}
 .ec-footer{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:16px 0 0}
 .ec-footer .o-notice{flex:1 1 180px;margin:0}
 #oEconomy .ec-group .o-note{padding:0 16px 14px;line-height:1.6}
@@ -5110,6 +5110,14 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 #oAccess td .o-btn{min-height:36px;padding:7px 12px}
 #oAccess .o-text[hidden]{display:none}
 #oAccess .o-list .o-text{margin-top:13px}
+#oTicker .ticker-row,#oTicker .ticker-fields{display:grid;grid-template-columns:1fr 1.5fr;gap:14px;align-items:center;margin:14px 0}
+#oTicker .ticker-fields[hidden]{display:none}
+#oTicker .ticker-fields .o-field:last-child{grid-column:1/-1}
+#oTicker .o-field :is(input,select){width:100%;min-width:0;border:1px solid #c6dbea;border-radius:9px;padding:10px;background:white;min-height:42px;font-size:14px;color:var(--o-ink)}
+#oTicker .ticker-example{color:#134f72;background:linear-gradient(105deg,#edf8ff,#ecfcf7);padding:12px 15px;border-radius:10px;font-size:14px;margin:16px 0;overflow-wrap:anywhere}
+#oTicker .ec-switch input:checked{background:#049f76}
+#oTicker .ticker-options .o-between{gap:12px;justify-content:space-between}
+@media(max-width:680px){#oTicker .ticker-row,#oTicker .ticker-fields{grid-template-columns:minmax(0,1fr)}}
 #oMemberControls:empty,#oLiveFeed:empty{display:none}
 #oLiveFeed,#oMemberControls .mc-card{padding:0;overflow:hidden}
 :is(#oLiveFeed,#oMemberControls .mc-card)>.mc-head{margin:0}
@@ -5243,6 +5251,8 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 }
 </style>
     <link rel="stylesheet" href="g2-core/admin-security.css">
+<link rel="stylesheet" href="g2-core/tcm-brand.css">
+<link rel="icon" type="image/svg+xml" href="g2-core/tcm-cube.svg">
 </head>
 
 <body class="flex h-screen w-full relative">
@@ -5254,8 +5264,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
     <aside class="glass-card" id="consoleSidebar" aria-label="Admin navigation">
 
         <div class="o-brand">
-            <span class="o-sign"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><path fill="#fff" d="M18 1 34 10 18 19 2 10Z"/><path fill="#8de6ff" d="m2 14 14 8v13L2 27Z"/><path fill="#fff" d="m34 14-14 8v13l14-8Z"/></svg></span>
-            <div><h1>TCM<span>Core</span></h1><p>Admin console</p></div>
+            <h1 class="tcm-brand"><img src="g2-core/tcm-cube.svg" alt=""><span class="tcm-type"><span class="tcm-name">TCM <b>NFT</b></span><span class="tcm-caption">MAINNET ECOSYSTEM</span></span></h1>
             <button type="button" class="console-menu-button console-mobile-close" aria-label="Close navigation" onclick="consoleSetMenu(false)"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
         </div>
         <div class="o-side-label">Workspace</div>
@@ -5369,6 +5378,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
         <header class="o-header">
             <button type="button" id="consoleMenuButton" class="console-menu-button" aria-label="Open navigation" aria-expanded="false" aria-controls="consoleSidebar" onclick="consoleSetMenu(true)"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+            <div class="tcm-brand"><img src="g2-core/tcm-cube.svg" alt=""><span class="tcm-type"><span class="tcm-name">TCM <b>NFT</b></span><span class="tcm-caption">MAINNET ECOSYSTEM</span></span></div>
             <button type="button" id="oFind" aria-haspopup="dialog" aria-label="Find an admin page"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg> <span>Find a page</span><kbd>Ctrl K</kbd></button>
             <div class="o-tools">
                 <div class="o-time"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-9-5v5l3 2"/></svg> <time id="systemClock">--:--:--</time></div>
@@ -6427,6 +6437,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 <div id="section-kyc" class="admin-section hidden fade-in">
     <div id="oLiveFeed" class="o-card o-work" data-as-owner-policy></div>
     <section id="oMemberControls" class="o-work" data-as-owner-policy aria-label="Chat and member exceptions"></section>
+    <section id="oTicker" class="o-card o-work" data-as-owner-policy aria-label="Dashboard Header Ticker &amp; Promo Bar"></section>
     <section id="oWalletVerification" class="o-card o-work" data-as-owner-policy aria-label="Wallet Verification Policy"></section>
     <div id="oKyc" class="o-card o-work"></div>
 </div>
@@ -6882,7 +6893,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
 
     <dialog id="tcm-inline-admin-auth" class="as-panel" aria-labelledby="tcm-inline-admin-auth-title">
-        <div class="as-kicker">TCM · Admin terminal</div>
+        <div class="tcm-brand"><img src="g2-core/tcm-cube.svg" alt=""><span class="tcm-type"><span class="tcm-name">TCM <b>NFT</b></span><span class="tcm-caption">MAINNET ECOSYSTEM</span></span></div>
         <h2 id="tcm-inline-admin-auth-title">Admin Terminal Sign In</h2>
         <p id="tcm-inline-admin-auth-message" role="status" aria-live="polite"></p>
 
@@ -9018,6 +9029,70 @@ window.triggerAdminRecovery = async function () {
                 return select;
             }
 
+            function dashboardTicker() {
+                const root=byId('oTicker'), active=page('kyc',root);
+                const current=()=>active() && adminAuthState.isOwner===true && note.isConnected;
+                if (!active() || adminAuthState.isOwner!==true) return;
+                const note=status(), refresh=button('Refresh',()=>load());
+                const title=heading('Dashboard Header Ticker & Promo Bar',refresh);
+                const body=el('div','ticker-options');
+                root.replaceChildren(title,body,note);
+                document.addEventListener('tcm:admin-page-leave',()=>root.replaceChildren(),{once:true});
+                function draw(value) {
+                    if (!Number.isSafeInteger(value.version) || typeof value.enabled!=='boolean' ||
+                        !['promo','prices'].includes(value.mode)) throw Error();
+                    const row=el('div','ticker-row'), line=el('label','ec-switch'), toggle=el('input');
+                    toggle.type='checkbox'; toggle.id='dashboardTickerEnabled'; toggle.checked=value.enabled;
+                    toggle.setAttribute('role','switch');
+                    const flag=el('span');
+                    line.append(toggle,flag);
+                    const label=el('label','o-field','Display mode'), mode=el('select');
+                    mode.id='dashboardTickerMode';
+                    mode.append(new Option('Live Crypto Prices (BTC / BNB / SOL)','prices'),
+                        new Option('Custom Contract / Promo Banner','promo'));
+                    mode.value=value.mode; label.append(mode); row.append(line,label);
+                    const fields=el('div','ticker-fields');
+                    const custom=field(fields,'Custom Label',value.label);
+                    const address=field(fields,'Contract Address',value.address);
+                    const promo=field(fields,'Promo Text',value.promo);
+                    custom.maxLength=48; address.maxLength=128; promo.maxLength=220;
+                    custom.placeholder='Mainnet';address.placeholder='Contract address';promo.placeholder='Message for members';
+                    const demo=el('div','ticker-example'), actions=el('div','o-between');
+                    const save=button('Save',()=>load(draft()),'o-btn o-primary');
+                    actions.append(el('small','','Login and signup always show market prices.'),save);
+                    function draft() {
+                        return {enabled:toggle.checked,mode:mode.value,label:custom.value.trim(),
+                            address:address.value.trim(),promo:promo.value.trim(),expectedVersion:value.version};
+                    }
+                    function preview() {
+                        const d=draft(), message=[d.label,d.address,d.promo].filter(Boolean).join('   ·   ');
+                        flag.textContent=d.enabled?'ON · Show on Dashboard':'OFF · Hidden on Dashboard';
+                        fields.hidden=d.mode!=='promo';
+                        demo.textContent=!d.enabled?'Dashboard header hidden':d.mode==='prices'?
+                            'BTC / USDT    ·    BNB / USDT    ·    SOL / USDT':message || 'Enter a label, address or message to display.';
+                        save.disabled=d.enabled && d.mode==='promo' && !message;
+                    }
+                    for (const control of [mode,toggle,custom,address,promo]) control.oninput=preview;
+                    body.replaceChildren(row,fields,demo,actions);
+                    preview();
+                }
+                async function load(change) {
+                    if (!current() || refresh.disabled) return;
+                    refresh.disabled=true;
+                    body.inert=true;
+                    message(note,change?'Waiting for Owner confirmation…':'Loading header settings…');
+                    try {
+                        const result=await api('dashboard-ticker',change);
+                        if (!current()) return;
+                        draw(result);
+                        message(note,change?'Saved. Dashboard header settings are up to date.':'');
+                    } catch (e) {
+                        if (current()) message(note,e.publicText || 'Could not confirm header settings. Refresh before retrying.',true);
+                    } finally { refresh.disabled=false; body.inert=false; }
+                }
+                return load();
+            }
+
             function accessIcon(open) {
                 const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
                 const path=document.createElementNS(ns,'path');
@@ -9780,7 +9855,7 @@ window.triggerAdminRecovery = async function () {
                 };
             }
 
-            return {overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,airdropRepair,walletVerification,economy,readEconomy};
+            return {overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,dashboardTicker,airdropRepair,walletVerification,economy,readEconomy};
         })();
 
         /* NFT base price reset — every confirmation is bound to one server preview. */
@@ -9943,6 +10018,7 @@ window.triggerAdminRecovery = async function () {
             if (page === 'kyc' && adminAuthState.isOwner === true) {
                 void oceanAdmin.liveFeed();
                 void oceanAdmin.memberControls();
+                void oceanAdmin.dashboardTicker();
                 void oceanAdmin.walletVerification();
             }
             if (page === 'treasury') void oceanAdmin.economy();

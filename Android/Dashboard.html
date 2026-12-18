@@ -5291,6 +5291,9 @@ window.DashboardMotion = (() => {
 <link rel="stylesheet" href="../g2-core/supporting-box.css">
 <script defer src="../g2-core/supporting-box-i18n.js"></script>
 <script defer src="../g2-core/supporting-box.js"></script>
+<link rel="stylesheet" href="../g2-core/tcm-brand.css">
+<link rel="icon" type="image/svg+xml" href="../g2-core/tcm-cube.svg">
+<script defer src="../g2-core/market-ticker.js"></script>
 </head>
 <body>
 <!-- HTML 01 | GLOBAL OVERLAYS & TOASTS | START -->
@@ -6471,15 +6474,8 @@ window.DashboardMotion = (() => {
 
      HTML 14 | HEADER & TICKER | START -->
 <header class="header-top">
-    <div class="logo-box"><i class="fas fa-cube"></i> TCM NFT</div>
-    <div class="crypto-ticker">
-        <div class="ticker-track">
-            <div class="t-item">BTC <span style="color:var(--success)">$64,230</span></div>
-            <div class="t-item">ETH <span style="color:var(--error)">$3,450</span></div>
-            <div class="t-item">SOL <span style="color:var(--success)">$146.20</span></div>
-            <div class="t-item">BNB <span style="color:var(--success)">$580.40</span></div>
-        </div>
-    </div>
+    <div class="logo-box tcm-brand"><img src="../g2-core/tcm-cube.svg" alt=""><span class="tcm-type"><span class="tcm-name">TCM <b>NFT</b></span><span class="tcm-caption">MAINNET ECOSYSTEM</span></span></div>
+    <div class="crypto-ticker" id="marketTicker" role="region" data-scope="dashboard" hidden></div>
     <button id="announcementButton" class="announcement-header-button" type="button" onclick="openMessageModal()" aria-label="Announcements"><i class="fas fa-bell" aria-hidden="true"></i><span id="announcementUnread" class="announcement-unread" hidden>0</span></button>
     <div class="header-actions" onclick="toggleSidebar(true)">
         <i class="fas fa-bars-staggered" style="font-size:1.3rem;"></i>

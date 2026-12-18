@@ -1,0 +1,99 @@
+/* TCM identity. The crystal remains a local asset in Android WebView. */
+.tcm-brand {
+    --brand-ink:#102841; --brand-note:#455b71; --brand-pill:linear-gradient(118deg,#007cec,#00cfc9);
+    --brand-pill-text:#fff;
+    display:inline-flex;align-items:center;gap:.39em;flex:none;font-family:Arial,sans-serif;
+    line-height:1;white-space:nowrap;vertical-align:middle;-webkit-text-fill-color:currentColor;
+}
+[data-theme="dark"] .tcm-brand,.o-brand .tcm-brand {
+    --brand-ink:#fff; --brand-note:#bcd1e3; --brand-pill:linear-gradient(120deg,#04bcff,#00ffcc);
+    --brand-pill-text:#061c2d;
+}
+.tcm-brand img {display:block;width:1.42em;height:1.57em;object-fit:contain}
+.tcm-brand .tcm-type {display:inline-grid;justify-items:stretch;gap:.14em;color:var(--brand-ink);font-size:inherit}
+.tcm-brand .tcm-name {display:flex;align-items:center;justify-content:space-between;gap:.25em;
+    font-weight:800;letter-spacing:-.045em;line-height:1;color:var(--brand-ink)}
+.tcm-brand .tcm-name b {font-size:.65em;font-weight:800;letter-spacing:0;line-height:1;
+    padding:.225em .46em;border-radius:2em;color:var(--brand-pill-text);background:var(--brand-pill)}
+.tcm-brand .tcm-caption {font-size:.363em;color:var(--brand-note);font-weight:500;letter-spacing:.025em;text-align:center;line-height:1.1}
+.header-top .tcm-brand {background:none;display:flex;font-family:Arial,sans-serif;letter-spacing:normal;font-weight:700}
+.form-pill .wordmark.tcm-brand {display:flex;width:max-content;line-height:1.12;position:relative}
+.wordmark.tcm-brand .tcm-name {line-height:1.12}
+.wordmark.tcm-brand .tcm-caption {position:absolute;top:calc(100% + 2px);left:0;right:0}
+.form-pill .avatar-neumorphic img:not(.uploaded) {object-fit:contain}
+.o-brand h1.tcm-brand {font-size:23px;margin:0}
+.o-brand .tcm-brand .tcm-caption {color:#e2f6ff}
+#tcm-inline-admin-auth .tcm-brand {font-size:29px;display:flex;justify-content:center;margin:0 auto 18px}
+#consoleMain .o-header .tcm-brand {display:none}
+@media(max-width:767px){
+    #consoleMain .o-header .tcm-brand {display:flex;font-size:16px}
+    #consoleMain .o-header .o-tools {flex:none}
+}
+@media(max-width:600px){
+    #consoleMain .o-header .o-time {display:none}
+}
+@media(max-width:379px){
+    #consoleMain .o-header #adminAiToggleBtn {width:40px;min-width:40px;justify-content:center}
+    #consoleMain .o-header #adminAiToggleBtn span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+/* Dark authentication surfaces only. Keep all original light form geometry. */
+html[data-theme="dark"] .tcm-auth {
+    --page:#060c18;--card:#0d192b;--soft:#13263e;--input:#070f1f;--rim:#234059;
+    --line:#203c56;--outline:#2f5874;--primary:#3ef0de;--icon:#36e5f4;
+    --text-main:#f6fcff;--hint:#b7cedf;--text-sub:#a0bfd3;
+    --focus:#1ddaea26;--tint:#11394b;
+    --raised:0 5px 11px #0106128c,inset 0 1px 1px #a2eeff26,inset 0 -1px 1px #06101f;
+    --recess:inset 0 4px 8px #010510c2,inset 0 -1px 4px #2549684a;
+    --field-shadow:var(--recess),0 1px 0 #81daff1a,0 4px 12px #0007154f;
+    --title-shade:0 2px 3px #000921,0 0 17px #42dcff29;
+    background:radial-gradient(ellipse at 35% 8%,#0f344a 0,transparent 46%),
+        radial-gradient(ellipse at 80% 83%,#0b2242,transparent 55%),linear-gradient(145deg,#0e1726,#040914 78%);
+}
+[data-theme="dark"] .tcm-auth :is(.header-top,.footer-nav) {
+    background:linear-gradient(110deg,#101f34,#091221 84%);
+    box-shadow:0 3px 18px #01051061,inset 0 1px #b7eaff0c;
+}
+[data-theme="dark"] .tcm-auth .form-pill {
+    background:radial-gradient(ellipse at 30% 0%,#173e5273,transparent 34%) padding-box,
+        linear-gradient(145deg,#152940,#0c1628 45%,#091222 78%,#0f1e35) padding-box,
+        linear-gradient(130deg,#48f4de 2%,#2e758d 17%,#1e324c 44%,#295d84 80%,#29ddec) border-box;
+    box-shadow:inset 0 1px 2px #dcffff42,inset 0 -2px 3px #000817,
+        0 4px 0 #07101e,0 16px 34px #010510a3,0 0 28px #12dfff12;
+}
+[data-theme="dark"] :is(.tcm-brand img,.tcm-auth .logo-mark,.tcm-auth #mainAvatar:not(.uploaded)) {
+    filter:drop-shadow(0 0 9px #08eade65);
+}
+[data-theme="dark"] .tcm-brand .tcm-name b {box-shadow:0 0 13px #20ead844,inset 0 1px 1px #ffffff61}
+[data-theme="dark"] .tcm-auth :is(.btn-login,.btn-register) {
+    background:linear-gradient(115deg,#14b8ff,#16ebd2);color:#05172a;text-shadow:0 1px #c8ffff50;
+    box-shadow:inset 0 2px 1px #e8ffff91,inset 0 -3px 6px #06579347,0 4px 0 #07557b,0 6px 24px #00e5fa42;
+}
+[data-theme="dark"] .tcm-auth :is(.btn-login,.btn-register):disabled {
+    background:linear-gradient(120deg,#0a5378,#07676f);color:#d6faff;text-shadow:0 1px #000a;
+    box-shadow:inset 0 1px 1px #79ecff7d,0 3px 0 #061123,0 4px 17px #00e5fa14;
+}
+[data-theme="dark"] .tcm-auth :is(.left-i,.s-icon,#eyeIcon) {filter:drop-shadow(0 0 5px #21cbf04a)}
+[data-theme="dark"] .tcm-auth .social-ghost-box {background:linear-gradient(165deg,#162e47,#0c192b)}
+[data-theme="dark"] .tcm-auth .input-wrapper :is(input,select):focus:not([aria-invalid="true"]) {
+    border-color:#2eddee;box-shadow:var(--recess),0 0 0 3px var(--focus),0 0 17px #16d4ff1a;
+}
+/* Header strip only. The profit ticker and account balances use separate markup. */
+#marketTicker[hidden],#marketTicker [hidden]{display:none!important}
+#marketTicker[hidden] + #announcementButton {margin-left:auto}
+#marketTicker .ticker-track {display:flex;flex:none;align-items:center;width:max-content;min-width:0;gap:0;
+    animation:tcm-track var(--ticker-duration,23s) linear infinite}
+#marketTicker .tcm-run {display:flex;align-items:center;flex:none;gap:16px;padding-left:20px}
+#marketTicker .t-item {flex:none;margin:0}
+#marketTicker .tcm-note {font-size:12px;font-weight:600;color:var(--text-main);line-height:1.4}
+#marketTicker .tcm-note + .tcm-note::before {content:"·";padding-right:16px;color:var(--primary)}
+#marketTicker .tcm-note[data-key="address"] {font-family:ui-monospace,monospace}
+#marketTicker {container-type:inline-size}
+#marketTicker .tcm-run {min-width:100cqw;justify-content:space-around}
+#marketTicker:active .ticker-track {animation-play-state:paused}
+@media(hover:hover){#marketTicker:hover .ticker-track{animation-play-state:paused}}
+@keyframes tcm-track {from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){
+    #marketTicker.crypto-ticker{overflow-x:auto;scrollbar-width:none;mask-image:none}
+    #marketTicker .ticker-track{animation:none}
+    #marketTicker [aria-hidden="true"]{display:none}
+}
