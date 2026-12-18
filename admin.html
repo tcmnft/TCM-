@@ -5879,6 +5879,8 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
                 <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
 
+                    <button onclick="openConfirmModal('airdropRev', 0)" class="col-span-2 sm:col-span-6 cyber-btn bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/30 py-2 rounded">Reverse LV 0 (single)</button>
+
                     <button onclick="openConfirmModal('airdropRev', 1)" class="cyber-btn bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/30 py-2 rounded">Reverse LV 1</button>
 
                     <button onclick="openConfirmModal('airdropRev', 2)" class="cyber-btn bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/30 py-2 rounded">Reverse LV 2</button>
@@ -9277,7 +9279,7 @@ window.triggerAdminRecovery = async function () {
                     add(product,'stakeMaturityCooldownMinutes','Maturity cooldown','min',0,525600);
                     add(product,'dailyNftReservationLimit','NFT reservations','per day',1,100);
                     add(product,'referralSingleDepositMinUsdt','Referral deposit minimum');
-                    add(product,'referralMaturityHours','Referral maturity','hours',1,8760);
+                    add(product,'referralMaturityHours','Referral maturity','hours',72,8760);
                     const footer=el('div','ec-footer'),feedback=status(),reset=button('Reset to defaults',()=>submit(true));
                     const save=el('button','o-btn o-primary','Save changes');
                     save.type='submit';
