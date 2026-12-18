@@ -79,6 +79,7 @@
         }
         .logo-box, .wordmark { font-weight:700; white-space:nowrap; letter-spacing:-.035em; color:var(--icon); }
         .logo-box { display:flex; align-items:center; gap:5px; font-size:16px; }
+        .header-top .logo-box .tcm-name { justify-content:center; gap:.16em; }
         .logo-box .fa-cube { width:23px; height:23px; background:var(--cube) center/contain no-repeat; }
         .logo-box .fa-cube::before { content:none; }
         .logo-box b, .wordmark b { font-weight:inherit; color:var(--violet); }
@@ -91,14 +92,22 @@
         .t-item { display:inline-flex; gap:4px; font-size:11px; font-weight:600; color:var(--text-sub); }
         .t-item span { color:var(--success) !important; }
         .t-item:nth-child(2) span { color:var(--error) !important; }
-        @media(max-width:575px) {
-            .ticker-track { width:100%; gap:0; justify-content:flex-start; animation:scrollTicker 15s ease-in-out infinite; }
-            .t-item { flex:0 0 100%; justify-content:center; }
-            @keyframes scrollTicker {
-                0%, 29%, 100% { transform:none; }
-                33%, 62% { transform:translateX(-100%); }
-                66%, 95% { transform:translateX(-200%); }
+        @media (max-width:600px) and (prefers-reduced-motion:no-preference) {
+            .header-top #marketTicker { -webkit-mask-image:none; mask-image:none; }
+            .header-top #marketTicker .ticker-track {
+                width:100%; justify-content:flex-start; animation:scrollTicker 15s ease-in-out infinite;
             }
+            .header-top #marketTicker .tcm-run { width:300%; gap:0; padding:0; }
+            .header-top #marketTicker .t-item { flex:0 0 calc(100% / 3); justify-content:center; }
+            @keyframes scrollTicker {
+                0%, 30% { transform:translateX(0); }
+                33.333%, 63.333% { transform:translateX(-100%); }
+                66.667%, 96.667% { transform:translateX(-200%); }
+                100% { transform:translateX(-300%); }
+            }
+        }
+        @media(max-width:350px) {
+            .header-top #marketTicker .t-item { font-size:10px; gap:2px; }
         }
         .footer-nav { bottom:0; justify-content:center; gap:clamp(10px,4vw,30px); font-size:11px; font-weight:700;
             padding:13px 8px calc(13px + env(safe-area-inset-bottom)); letter-spacing:.055em; color:var(--text-sub);
@@ -130,7 +139,7 @@
         .pill-title { font-size:clamp(19px,5.5vw,22px); font-weight:700; line-height:1.25; letter-spacing:0;
             color:var(--text-main); margin-bottom:30px; text-shadow:var(--title-shade); }
         .input-wrapper { position:relative; min-width:0; margin-bottom:17px; }
-        .input-wrapper input, .input-wrapper select, .fg-input {
+        .input-wrapper input, .input-wrapper select, .input-wrapper .choice-trigger, .fg-input {
             display:block; width:100%; height:var(--field-h); padding:0 16px 0 44px; border-radius:28px;
             box-shadow:var(--field-shadow); border:1.5px solid var(--rim); background:var(--input); color:var(--ink);
             font-size:14px; outline:none; transition:border-color .16s,box-shadow .16s; text-overflow:ellipsis;
@@ -358,6 +367,159 @@
 <link rel="stylesheet" href="../g2-core/tcm-brand.css">
 <link rel="icon" type="image/svg+xml" href="../g2-core/tcm-cube.svg">
 <script defer src="../g2-core/market-ticker.js"></script>
+    <style id="signup-picker-style">
+        /* Existing fields retain their grid tracks, inset surface and tab order. */
+        .input-wrapper select[hidden] { display:none; }
+        .input-wrapper .choice-trigger {
+            display:flex; align-items:center; gap:6px; padding:0 22px 0 30px;
+            text-align:left; line-height:1.25; font-size:12px;
+        }
+        .choice-trigger .choice-label { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .input-wrapper .choice-trigger:focus-visible { outline:2px solid var(--primary); }
+        .choice-trigger:disabled { opacity:.7; cursor:not-allowed; }
+        .choice-trigger.is-empty { color:var(--hint); }
+        .grid-phone .choice-trigger { padding-inline:12px 19px; font-size:13px; font-variant-numeric:tabular-nums; }
+        .grid-half .choice-trigger.has-flag { padding-left:10px; }
+        .choice-flag { width:19px; aspect-ratio:1; flex:none; border-radius:50%; background:center / contain no-repeat;
+            box-shadow:0 0 0 1px #657e951c,0 1px 3px #0d243b1f; }
+        .grid-item > i[hidden] { display:none; }
+        @media(max-width:365px) {
+            .grid-phone .choice-trigger { gap:4px; padding-inline:8px 17px; font-size:12px; }
+            .grid-half .choice-trigger { padding-inline:12px 20px; }
+            .choice-flag { width:17px; }
+        }
+        html.choice-open,html.choice-open body { overflow:hidden; overscroll-behavior:none; }
+        #profilePicker {
+            --sheet:rgba(249,252,255,.87); --row:rgba(255,255,255,.76); --glint:rgba(255,255,255,.94);
+            --rule:rgba(72,98,123,.14); --well:rgba(91,120,144,.105);
+            --chosen:rgba(0,170,157,.105); --check:#00766f; --sheet-shadow:0 24px 70px #092b4940;
+            position:fixed; inset:0; margin:auto; width:min(440px,calc(100% - 20px)); max-width:none;
+            max-height:88vh; max-height:min(88dvh,720px); padding:0; border:1px solid var(--glint);
+            border-radius:28px; background:var(--sheet); color:var(--text-main); text-align:left;
+            -webkit-backdrop-filter:blur(18px) saturate(150%); backdrop-filter:blur(18px) saturate(150%);
+            box-shadow:var(--sheet-shadow),inset 0 1px 0 var(--glint); overflow:hidden;
+        }
+        [data-theme="dark"] #profilePicker {
+            --sheet:rgba(10,22,39,.9); --row:rgba(26,45,66,.77); --glint:rgba(139,227,255,.19);
+            --rule:rgba(180,219,255,.12); --well:rgba(0,9,21,.43);
+            --chosen:rgba(0,225,234,.115); --check:#45f4ed; --sheet-shadow:0 24px 70px #01071596;
+        }
+        #profilePicker.with-search { height:640px; }
+        #profilePicker:not([open]),#profilePicker [hidden] { display:none; }
+        #profilePicker[open] { display:flex; flex-direction:column; animation:choice-rise .22s cubic-bezier(.2,.8,.2,1); }
+        #profilePicker::backdrop { background:rgba(23,43,66,.23);
+            -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); animation:choice-fade .2s ease-out; }
+        [data-theme="dark"] #profilePicker::backdrop { background:rgba(0,8,22,.39); }
+        #profilePicker.is-closing { animation:choice-rise .16s ease-in reverse both; pointer-events:none; }
+        #profilePicker.is-closing::backdrop { animation:choice-fade .16s ease-in reverse both; }
+        @keyframes choice-rise { from {opacity:0;transform:translateY(30px) scale(.985)} to {opacity:1;transform:none} }
+        @keyframes choice-fade { from {opacity:0} to {opacity:1} }
+        .choice-head { position:relative; flex:none; padding:22px 56px 17px; text-align:center; }
+        #choiceTitle { font-size:18px; font-weight:700; line-height:24px; letter-spacing:-.035em; }
+        .choice-dismiss,.choice-clear {
+            display:grid; place-items:center; color:var(--text-sub); background:var(--well); border-radius:50%;
+            position:absolute; right:14px; top:50%; transform:translateY(-50%); width:34px; height:34px;
+        }
+        #profilePicker button:is(.choice-dismiss,.choice-clear):enabled:active { transform:translateY(-50%) scale(.94); }
+        #profilePicker svg { display:block; width:18px; height:18px; stroke:currentColor; stroke-width:2;
+            fill:none; stroke-linecap:round; stroke-linejoin:round; }
+        .choice-search { position:relative; display:flex; align-items:center; gap:9px; padding:0 12px; margin:0 15px 14px;
+            flex:none; border-radius:15px; background:var(--well); color:var(--text-sub); border:1px solid var(--rule); }
+        .choice-search:focus-within { border-color:var(--icon); box-shadow:0 0 0 3px var(--focus); }
+        #choiceQuery { width:100%; flex:1; background:transparent; color:var(--ink); border:0; outline:none;
+            height:44px; font-size:16px; padding:0 26px 0 0; }
+        #choiceQuery::placeholder { font-size:14px; color:var(--text-sub); }
+        #choiceQuery::-webkit-search-cancel-button { display:none; }
+        .choice-clear { width:28px; height:28px; right:7px; }
+        .choice-list {
+            flex:0 1 auto; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+            scrollbar-color:var(--outline) transparent; border-radius:18px; background:var(--row);
+            margin:0 14px 15px; box-shadow:0 0 0 1px var(--rule); -webkit-overflow-scrolling:touch;
+        }
+        .choice-row {
+            position:relative; display:flex; width:100%; align-items:center; gap:12px; padding:10px 15px; min-height:54px;
+            font-size:15px; font-weight:500; text-align:left; color:var(--ink); background:transparent;
+        }
+        .choice-row + .choice-row::before { content:""; position:absolute; inset:0 0 auto 15px; height:1px; background:var(--rule); }
+        .choice-row:has(.choice-flag)::before { left:55px; }
+        .choice-row .choice-flag { width:28px; }
+        .choice-row .choice-country { flex:1; }
+        .choice-row .choice-code { font-size:14px; color:var(--text-sub); font-weight:500; font-variant-numeric:tabular-nums; }
+        .choice-row .choice-tick { visibility:hidden; flex:none; }
+        .choice-row[aria-pressed="true"] { background:var(--chosen); font-weight:650; }
+        .choice-row[aria-pressed="true"] .choice-tick { visibility:visible; color:var(--check); stroke-width:2.6; }
+        .choice-row[aria-pressed="true"] .choice-code { color:var(--check); }
+        .choice-row:focus-visible { outline-offset:-3px; border-radius:12px; }
+        #profilePicker .choice-row:active { background:var(--chosen); transform:none; }
+        @media(hover:hover) { .choice-row:hover,.choice-dismiss:hover { background:var(--chosen); } }
+        .choice-empty { padding:32px 14px; color:var(--text-sub); text-align:center; }
+        @media(max-width:600px) {
+            #profilePicker { margin:auto auto max(9px,env(safe-area-inset-bottom)); max-height:82vh;
+                max-height:min(82dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)); }
+            .choice-head { padding:24px 50px 16px; }
+            .choice-head::before { content:""; position:absolute; top:9px; left:calc(50% - 18px);
+                width:36px; height:4px; border-radius:5px; background:var(--text-sub); opacity:.34; }
+            .choice-dismiss { top:55%; }
+        }
+        @media(max-width:360px) {
+            .choice-row { font-size:14px; gap:8px; padding-inline:11px; }
+            .choice-row:has(.choice-flag)::before { left:47px; }
+            #choiceQuery::placeholder { font-size:13px; }
+        }
+        @media(prefers-reduced-motion:reduce) {
+            #profilePicker[open],#profilePicker::backdrop { animation:none!important; }
+        }
+    </style>
+    <style id="signup-flag-icons">
+        /* Circle Flags | https://github.com/HatScripts/circle-flags | 0f94d537e974943ed747e05f9f2c97b4320f85b4
+# MIT License
+
+Copyright (c) 2026 HatScripts
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+        */
+        .choice-flag[data-iso="in"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Im0wIDE2MCAyNTYtMzIgMjU2IDMydjE5MmwtMjU2IDMyTDAgMzUyeiIvPjxwYXRoIGZpbGw9IiNmZjk4MTEiIGQ9Ik0wIDBoNTEydjE2MEgwWiIvPjxwYXRoIGZpbGw9IiM2ZGE1NDQiIGQ9Ik0wIDM1Mmg1MTJ2MTYwSDBaIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjU2IiByPSI3MiIgZmlsbD0iIzAwNTJiNCIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iNDgiIGZpbGw9IiNlZWUiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjI0IiBmaWxsPSIjMDA1MmI0Ii8+PC9nPjwvc3ZnPg=="); }
+        .choice-flag[data-iso="bd"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiM0OTZlMmQiIGQ9Ik0wIDBoNTEydjUxMkgweiIvPjxjaXJjbGUgY3g9IjIwMC4zIiBjeT0iMjU2IiByPSIxMTEuMyIgZmlsbD0iI2Q4MDAyNyIvPjwvZz48L3N2Zz4="); }
+        .choice-flag[data-iso="us"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Ik0yNTYgMGgyNTZ2NjRsLTMyIDMyIDMyIDMydjY0bC0zMiAzMiAzMiAzMnY2NGwtMzIgMzIgMzIgMzJ2NjRsLTI1NiAzMkwwIDQ0OHYtNjRsMzItMzItMzItMzJ2LTY0eiIvPjxwYXRoIGZpbGw9IiNkODAwMjciIGQ9Ik0yMjQgNjRoMjg4djY0SDIyNFptMCAxMjhoMjg4djY0SDI1NlpNMCAzMjBoNTEydjY0SDBabTAgMTI4aDUxMnY2NEgwWiIvPjxwYXRoIGZpbGw9IiMwMDUyYjQiIGQ9Ik0wIDBoMjU2djI1NkgwWiIvPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Im0xODcgMjQzIDU3LTQxaC03MGw1NyA0MS0yMi02N3ptLTgxIDAgNTctNDFIOTNsNTcgNDEtMjItNjd6bS04MSAwIDU3LTQxSDEybDU3IDQxLTIyLTY3em0xNjItODEgNTctNDFoLTcwbDU3IDQxLTIyLTY3em0tODEgMCA1Ny00MUg5M2w1NyA0MS0yMi02N3ptLTgxIDAgNTctNDFIMTJsNTcgNDEtMjItNjdabTE2Mi04MiA1Ny00MWgtNzBsNTcgNDEtMjItNjdabS04MSAwIDU3LTQxSDkzbDU3IDQxLTIyLTY3em0tODEgMCA1Ny00MUgxMmw1NyA0MS0yMi02N1oiLz48L2c+PC9zdmc+"); }
+        .choice-flag[data-iso="gb"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Im0wIDAgOCAyMi04IDIzdjIzbDMyIDU0LTMyIDU0djMybDMyIDQ4LTMyIDQ4djMybDMyIDU0LTMyIDU0djY4bDIyLTggMjMgOGgyM2w1NC0zMiA1NCAzMmgzMmw0OC0zMiA0OCAzMmgzMmw1NC0zMiA1NCAzMmg2OGwtOC0yMiA4LTIzdi0yM2wtMzItNTQgMzItNTR2LTMybC0zMi00OCAzMi00OHYtMzJsLTMyLTU0IDMyLTU0VjBsLTIyIDgtMjMtOGgtMjNsLTU0IDMyLTU0LTMyaC0zMmwtNDggMzItNDgtMzJoLTMybC01NCAzMkw2OCAwSDB6Ii8+PHBhdGggZmlsbD0iIzAwNTJiNCIgZD0iTTMzNiAwdjEwOEw0NDQgMFptMTc2IDY4TDQwNCAxNzZoMTA4ek0wIDE3NmgxMDhMMCA2OFpNNjggMGwxMDggMTA4VjBabTEwOCA1MTJWNDA0TDY4IDUxMlpNMCA0NDRsMTA4LTEwOEgwWm01MTItMTA4SDQwNGwxMDggMTA4Wm0tNjggMTc2TDMzNiA0MDR2MTA4eiIvPjxwYXRoIGZpbGw9IiNkODAwMjciIGQ9Ik0wIDB2NDVsMTMxIDEzMWg0NUwwIDB6bTIwOCAwdjIwOEgwdjk2aDIwOHYyMDhoOTZWMzA0aDIwOHYtOTZIMzA0VjBoLTk2em0yNTkgMEwzMzYgMTMxdjQ1TDUxMiAwaC00NXpNMTc2IDMzNiAwIDUxMmg0NWwxMzEtMTMxdi00NXptMTYwIDAgMTc2IDE3NnYtNDVMMzgxIDMzNmgtNDV6Ii8+PC9nPjwvc3ZnPg=="); }
+        .choice-flag[data-iso="ng"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiM2ZGE1NDQiIGQ9Ik0wIDB2NTEyaDE2MGw5Ni02NCA5NiA2NGgxNjBWMEgzNTJsLTk2IDY0LTk2LTY0WiIvPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Ik0xNjAgMGgxOTJ2NTEySDE2MFoiLz48L2c+PC9zdmc+"); }
+        .choice-flag[data-iso="pk"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Ik0wIDBoMTMzLjZsNTAuMiAyNTIuNUwxMzMuNiA1MTJIMHoiLz48cGF0aCBmaWxsPSIjNDk2ZTJkIiBkPSJNMTMzLjYgMEg1MTJ2NTEySDEzMy42eiIvPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Ik0zNjUuNSAyOTguM0E3Mi4zIDcyLjMgMCAxIDEgMzEzLjcgMTY4YTg5IDg5IDAgMSAwIDc0LjYgMTAzLjIgNzIgNzIgMCAwIDEtMjIuOCAyNy4yek0zNjQgMTY3bDE4LjIgMTkuNiAyNC4zLTExLjMtMTMgMjMuNSAxOC4yIDE5LjYtMjYuMy01LjEtMTMgMjMuNC0zLjMtMjYuNy0yNi4xLTUgMjQuNC0xMS4zeiIvPjwvZz48L3N2Zz4="); }
+        .choice-flag[data-iso="id"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Im0wIDI1NiAyNDkuNi00MS4zTDUxMiAyNTZ2MjU2SDB6Ii8+PHBhdGggZmlsbD0iI2Q4MDAyNyIgZD0iTTAgMGg1MTJ2MjU2SDB6Ii8+PC9nPjwvc3ZnPg=="); }
+        .choice-flag[data-iso="vn"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNkODAwMjciIGQ9Ik0wIDBoNTEydjUxMkgwWiIvPjxwYXRoIGZpbGw9IiNmZmRhNDQiIGQ9Im0xNzYgMzc4IDIwOC0xNTBIMTI4bDIwOCAxNTAtODAtMjQ0WiIvPjwvZz48L3N2Zz4="); }
+        .choice-flag[data-iso="ph"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiMwMDUyYjQiIGQ9Ik0wIDBoNTEydjI1NmwtMjY1IDQ1LjJ6Ii8+PHBhdGggZmlsbD0iI2Q4MDAyNyIgZD0iTTIxMCAyNTZoMzAydjI1NkgweiIvPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Ik0wIDB2NTEybDI1Ni0yNTZ6Ii8+PHBhdGggZmlsbD0iI2ZmZGE0NCIgZD0iTTE3NS4zIDI1NiAxNDQgMjQxLjNsMTYuNy0zMC4zLTM0IDYuNS00LjMtMzQuMy0yMy42IDI1LjJMNzUgMTgzLjJsLTQuMyAzNC4zLTM0LTYuNSAxNi43IDMwLjNMMjIuMyAyNTZsMzEuMiAxNC43TDM3IDMwMWwzNC02LjUgNC4yIDM0LjMgMjMuNy0yNS4yIDIzLjYgMjUuMiA0LjMtMzQuMyAzNCA2LjUtMTYuNy0zMC4zem0tMTA3LTE1NS44IDEwLjQgMTQuNSAxNy01LjQtMTAuNiAxNC40IDEwLjQgMTQuNS0xNy01LjZMNjggMTQ3bC4yLTE3LjktMTctNS42IDE3LTUuNHptMCAyNjQuOCAxMC40IDE0LjYgMTctNS40LTEwLjYgMTQuMyAxMC40IDE0LjYtMTctNS43TDY4IDQxMS44bC4yLTE3LjktMTctNS42IDE3LTUuNHptMTQ4LjQtMTMyLjRMMjA2LjMgMjQ3bC0xNy01LjQgMTAuNSAxNC40LTEwLjQgMTQuNiAxNy01LjcgMTAuNiAxNC40LS4xLTE3LjkgMTctNS42LTE3LjEtNS40eiIvPjwvZz48L3N2Zz4="); }
+        .choice-flag[data-iso="br"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiM2ZGE1NDQiIGQ9Ik0wIDBoNTEydjUxMkgweiIvPjxwYXRoIGZpbGw9IiNmZmRhNDQiIGQ9Ik0yNTYgMTAwLjIgNDY3LjUgMjU2IDI1NiA0MTEuOCA0NC41IDI1NnoiLz48cGF0aCBmaWxsPSIjZWVlIiBkPSJNMTc0LjIgMjIxYTg3IDg3IDAgMCAwLTcuMiAzNi4zbDE2MiA0OS44YTg4LjUgODguNSAwIDAgMCAxNC40LTM0Yy00MC42LTY1LjMtMTE5LjctODAuMy0xNjkuMS01MnoiLz48cGF0aCBmaWxsPSIjMDA1MmI0IiBkPSJNMjU1LjcgMTY3YTg5IDg5IDAgMCAwLTQxLjkgMTAuNiA4OSA4OSAwIDAgMC0zOS42IDQzLjQgMTgxLjcgMTgxLjcgMCAwIDEgMTY5LjEgNTIuMiA4OSA4OSAwIDAgMC05LTU5LjQgODkgODkgMCAwIDAtNzguNi00Ni44ek0yMTIgMjUwLjVhMTQ5IDE0OSAwIDAgMC00NSA2LjggODkgODkgMCAwIDAgMTAuNSA0MC45IDg5IDg5IDAgMCAwIDEyMC42IDM2LjIgODkgODkgMCAwIDAgMzAuNy0yNy4zQTE1MSAxNTEgMCAwIDAgMjEyIDI1MC41eiIvPjwvZz48L3N2Zz4="); }
+        .choice-flag[data-iso="tr"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNkODAwMjciIGQ9Ik0wIDBoNTEydjUxMkgweiIvPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Ik0yMDggMTE1YTE0MSAxNDEgMCAxIDAgMTA2IDI0MnEtMjUgMTMtNTQgMTNhMTE0IDExNCAwIDEgMSA1NC0yMTUgMTQxIDE0MSAwIDAgMC0xMDYtNDBtMTQyIDY3djU2bC01NCAxOCA1NCAxN3Y1N2wzMy00NiA1NCAxOC0zMy00NiAzMy00Ni01NCAxOHoiLz48L2c+PC9zdmc+"); }
+        .choice-flag[data-iso="ae"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNhMjAwMWQiIGQ9Ik0wIDBoMTY3bDUyLjMgMjUyTDE2NyA1MTJIMHoiLz48cGF0aCBmaWxsPSIjZWVlIiBkPSJtMTY3IDE2NyAxNzAuOC00NC42TDUxMiAxNjd2MTc4bC0xNzMuMiAzNi45TDE2NyAzNDV6Ii8+PHBhdGggZmlsbD0iIzZkYTU0NCIgZD0iTTE2NyAwaDM0NXYxNjdIMTY3eiIvPjxwYXRoIGZpbGw9IiMzMzMiIGQ9Ik0xNjcgMzQ1aDM0NXYxNjdIMTY3eiIvPjwvZz48L3N2Zz4="); }
+        .choice-flag[data-iso="sa"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiM0OTZlMmQiIGQ9Ik0wIDBoNTEydjUxMkgwWiIvPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Ik0zMzYgMzU2djE2SDEyOGwyNCAyNGgxODR2MTZoMTZ2LTE2aDMydi0yNGgtMzJ2LTE2ek0xMzEuNCAxNzR2NDEuNGgtMTUuOHYtMjYuN0g5Ny44cS02LjMgMC0xMC44IDIuM2ExNSAxNSAwIDAgMC02LjcgNi40IDIyIDIyIDAgMCAwLTIuMyAxMC41cTAgNiAyLjMgMTAuMyAyLjMgNCA2LjcgNiA0LjUgMi4xIDEwLjggMi4xSDE3M1YxNzRoLTEzdjQxLjRoLTE1LjhWMTc0em01Mi45IDB2NTIuM2gxMi44VjE3NHptNTUuMyAwdjQxLjRoLTExdi0zMWgtMTIuOHYzMWgtOS4zdjEwLjloNDUuOVYxNzR6bTI0LjMgMHY1Mi4zaDEyLjhWMTc0em03Ny44IDB2NDEuNEgzMjZ2LTI2LjdoLTE3LjhxLTYuMyAwLTEwLjggMi4zYTE1IDE1IDAgMCAwLTYuNyA2LjQgMjIgMjIgMCAwIDAtMi4zIDEwLjVxMCA2IDIuMyAxMC4zIDIuMyA0IDYuNyA2IDQuNSAyLjEgMTAuOCAyLjFoNDYuNVYxNzR6bTI0LjIgMHY1Mi4zaDEyLjhWMTc0em01NS4zIDB2NDEuNGgtMTF2LTMxaC0xMi44djMxaC05LjN2MTAuOWg0NlYxNzRaTTk3LjggMTk5LjZoNXYxNS44aC01cS0yLjQgMC00LS40LTEuNS0uNS0yLjItMmExMyAxMyAwIDAgMS0uOC01LjFxMC0zLjcuOC01LjQgMS0xLjggMi41LTIuMyAxLjUtLjYgMy43LS42bTIxMC4zIDBoNXYxNS44aC01cS0yLjQgMC00LS40LTEuNS0uNS0yLjItMmExMyAxMyAwIDAgMS0uOC01LjFxMC0zLjcuOC01LjQgMS0xLjggMi41LTIuMyAxLjYtLjYgMy43LS42TTExNC44IDI0N3YyOC41aC0xMC45VjI1N0g5MS42cS00LjQgMC03LjQgMS42LTMgMS40LTQuNiA0LjR0LTEuNiA3LjJxMCA0LjMgMS42IDcgMS41IDIuOSA0LjYgNC4zdDcuNCAxLjRoNTEuN3YtMzZoLTguOHYyOC41aC0xMC45VjI0N1ptMzYuMyAwdjM2aDguOHYtMzZabTM5LjcgMHYzNS44cTAgMS41LS42IDIuN3QtMiAycS0xLjUuNi00IC43dC00LjItLjctMi40LTJxLS45LTEuMy0uOS0zLjFsLjItMi44IDEuNS0xMC44LTguNy0xLjEtMS4yIDguNC0uNiA2LjRxMCAzLjcgMiA2LjdhMTQgMTQgMCAwIDAgNS45IDQuOHEzLjYgMS43IDguMyAxLjcgNC41IDAgOC0xLjYgMy42LTEuNiA1LjUtNC42IDItMi44IDItNi43VjI0N1ptMTU5LjUgMTBhMzYgMzYgMCAwIDAtMTAgMS40IDQwIDQwIDAgMCAwLTEuMyA3LjQgNTcgNTcgMCAwIDAgMCA5LjZoLTExdi0yYTIwIDIwIDAgMCAwLTEuOS05LjJxLTEuOC0zLjYtNS40LTUuM2EyMCAyMCAwIDAgMC04LjctMS44aC00LjJ2Ny41aDQuMnEyLjcgMCA0LjMuOCAxLjUuNyAyLjIgMi42LjYgMS44LjcgNS40djJoLTEyLjd2Ny42SDQzNHYtMTIuOHEwLTUtMS42LTcuOC0xLjUtMy00LjctNC4xLTMuMi0xLjQtOC0xLjNhMzYgMzYgMCAwIDAtMTAgMS40IDQwIDQwIDAgMCAwLTEuNCA3LjQgNTcgNTcgMCAwIDAgMCA5LjZoLTEwLjl2LTQuOHEwLTQuMi0yLTcuMnQtNS41LTQuNmExOCAxOCAwIDAgMC03LjktMS43cS0yLjEgMC00LjIuNGwtNC4zLjguNyA3YTQ4IDQ4IDAgMCAxIDYuNy0uNnE0IDAgNiAxLjUgMS43IDEuNSAxLjcgNC40djQuOWgtMjMuOXYtNS4zcTAtNS0xLjYtNy44LTEuNi0zLTQuOC00LjEtMy0xLjQtOC0xLjNtLTEzMS43LjFxLTQuMyAwLTcuNCAxLjYtMyAxLjQtNC42IDQuNHQtMS42IDcuMnEwIDQuMyAxLjYgNyAxLjYgMi45IDQuNiA0LjN0Ny40IDEuNGgzLjV2MS42cTAgMi4zLTEuNSAzLjQtMS40IDEuMi00LjcgMS4ybC0zLS4ycS0xLjggMC00LjMtLjRsLTEuMiA3YTU5IDU5IDAgMCAwIDguNSAxcTQuNSAwIDcuOC0xLjQgMy40LTEuNSA1LjMtNC4yYTExIDExIDAgMCAwIDEuOS02LjRWMjgzaDIyLjlhMTUgMTUgMCAwIDAgNy45LTJxMSAuNiAyLjIgMSAyLjMgMSA0LjcgMWgxMy45di0xNGwtLjMtMy4zLTEuMy04LjYtOC43IDEuM2ExMTggMTE4IDAgMCAxIDEuNCAxMC41djYuNmgtNWwtMS45LS40LS45LS41cS43LTIuNy43LTYuMnYtOC42aC04Ljh2OC42cTAgMy0uNCA0LjYtLjMgMS41LTEgMmE1IDUgMCAwIDEtMi41LjVoLTN2LTEzaC05djEzSDIzMVYyNTd6bTczLjggMHYyNi42cTAgMi43LTEgNC0xIDEuNS0yLjggMS41aC0yLjhsLS4yIDcuMyAzLjEuMnEzLjggMCA2LjYtMS43dDQuMy00LjYgMS42LTYuN1YyNTd6bTU4IDcuNHEyLjEgMCAzLjMuNXQxLjcgMS43cS40IDEuMy40IDMuNHY1LjRoLThhNzEgNzEgMCAwIDEgMC04LjZsLjItMi4zem02OS4zIDBxMi4yIDAgMy40LjV0MS42IDEuN3EuNSAxLjMuNSAzLjR2NS40aC04YTcxIDcxIDAgMCAxLS4xLTguNmwuMi0yLjN6bS0zMjguMS4xSDk1djEwLjloLTMuNHEtMS43IDAtMi43LS4zLTEtLjQtMS42LTEuNGE5IDkgMCAwIDEtLjUtMy41cTAtMi42LjYtMy43QTMgMyAwIDAgMSA4OSAyNjVhOCA4IDAgMCAxIDIuNS0uNG0xMjcgMGgzLjV2MTAuOWgtMy41cS0xLjYgMC0yLjctLjMtMS0uNC0xLjYtMS40YTkgOSAwIDAgMS0uNS0zLjVxMC0yLjYuNi0zLjdhMyAzIDAgMCAxIDEuNy0xLjYgOCA4IDAgMCAxIDIuNS0uNCIvPjwvZz48L3N2Zz4="); }
+        .choice-flag[data-iso="my"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Ik0yNTYgMGgyNTZ2NjRsLTMyIDMyIDMyIDMydjY0bC0zMiAzMiAzMiAzMnY2NGwtMzIgMzIgMzIgMzJ2NjRsLTI1NiAzMkwwIDQ0OHYtNjRsMzItMzItMzItMzJ2LTY0eiIvPjxwYXRoIGZpbGw9IiNkODAwMjciIGQ9Ik0yMjQgNjRoMjg4djY0SDIyNFptMCAxMjhoMjg4djY0SDI1NlpNMCAzMjBoNTEydjY0SDBabTAgMTI4aDUxMnY2NEgwWiIvPjxwYXRoIGZpbGw9IiMwMDUyYjQiIGQ9Ik0wIDBoMjU2djI1NkgwWiIvPjxwYXRoIGZpbGw9IiNmZmRhNDQiIGQ9Ik0xNDIgNzhhNzggNzggMCAxIDAgNTggMTM0IDYzIDYzIDAgMCAxLTMwIDcgNjMgNjMgMCAxIDEgMzAtMTE5IDc4IDc4IDAgMCAwLTU4LTIybTQ2IDMzLTExIDI0LTI2LTYgMTIgMjMtMjEgMTcgMjYgNXYyNmwyMC0xNiAyMCAxNnYtMjZsMjYtNS0yMS0xNyAxMi0yMy0yNiA2eiIvPjwvZz48L3N2Zz4="); }
+        .choice-flag[data-iso="th"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNkODAwMjciIGQ9Ik0wIDBoNTEydjg5bC03OS4yIDE2My43TDUxMiA0MjN2ODlIMHYtODlsODIuNy0xNjkuNkwwIDg5eiIvPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Ik0wIDg5aDUxMnY3OGwtNDIuNiA5MS4yTDUxMiAzNDV2NzhIMHYtNzhsNDAtOTIuNUwwIDE2N3oiLz48cGF0aCBmaWxsPSIjMDA1MmI0IiBkPSJNMCAxNjdoNTEydjE3OEgweiIvPjwvZz48L3N2Zz4="); }
+        .choice-flag[data-iso="eg"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Im0wIDE0NCAyNTYtMzIgMjU2IDMydjIyNGwtMjU2IDMyTDAgMzY4WiIvPjxwYXRoIGZpbGw9IiNkODAwMjciIGQ9Ik0wIDBoNTEydjE0NEgwWiIvPjxwYXRoIGZpbGw9IiMzMzMiIGQ9Ik0wIDM2OGg1MTJ2MTQ0SDBaIi8+PHBhdGggZmlsbD0iI2ZmOTgxMSIgZD0iTTI1MCAxOTFjLTggMC0xNyA0LTIyIDE0IDUtMyAxNi0xIDE2IDEzIDAgNC0yIDgtNSAxMC04IDAtMTQtMTQtMjktMTQtMTAgMC0xOSA3LTE5IDE3djY5bDQ2LTctMTQgMjdoNjZsLTE0LTI3IDQ2IDd2LTY5YzAtMTAtOS0xNy0xOS0xNy0xNSAwLTIxIDE0LTI5IDE0IDgtMjMtNy0zNy0yMy0zN3oiLz48L2c+PC9zdmc+"); }
+        .choice-flag[data-iso="za"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Im0wIDAgMTkyIDI1NkwwIDUxMmg0N2w0NjUtMTg5di0zNGwtMzItMzMgMzItMzN2LTM0TDQ3IDBaIi8+PHBhdGggZmlsbD0iIzMzMyIgZD0iTTAgMTQydjIyOGwxNDAtMTE0eiIvPjxwYXRoIGZpbGw9IiNmZmRhNDQiIGQ9Ik0xOTIgMjU2IDAgOTV2NDdsMTE0IDExNEwwIDM3MHY0N3oiLz48cGF0aCBmaWxsPSIjNmRhNTQ0IiBkPSJNNTEyIDIyM0gyMjNMMCAwdjk0bDE2MSAxNjJMMCA0MTh2OTRsMjIzLTIyM2gyODl6Ii8+PHBhdGggZmlsbD0iI2Q4MDAyNyIgZD0iTTUxMiAwSDQ3bDE4OSAxODloMjc2eiIvPjxwYXRoIGZpbGw9IiMwMDUyYjQiIGQ9Ik01MTIgNTEySDQ3bDE4OS0xODloMjc2eiIvPjwvZz48L3N2Zz4="); }
+        .choice-flag[data-iso="ke"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Im0wIDE0NC43IDI1My40LTI4LjJMNTEyIDE0NC43VjE3OGwtMzYgNzYuNCAzNiA3OS42djMzLjNMMjU0LjcgNDAwIDAgMzY3LjNWMzM0bDM5LTc4LTM5LTc4eiIvPjxwYXRoIGZpbGw9IiMzMzMiIGQ9Ik0wIDBoNTEydjE0NC43SDB6Ii8+PHBhdGggZmlsbD0iI2EyMDAxZCIgZD0iTTAgMTc4aDUxMnYxNTZIMHoiLz48cGF0aCBmaWxsPSIjNDk2ZTJkIiBkPSJNMCAzNjcuM2g1MTJWNTEySDB6Ii8+PHBhdGggZmlsbD0iI2VlZSIgZD0ibTMzNS45IDExOC4zLTMwLjMtMTQtNDkuNCAxMTEuOS00OS40LTExMS45LTMwLjMgMTRMMjM3LjggMjU2bC02MS4zIDEzNy43IDMwLjMgMTQgNDkuNC0xMTEuOSA0OS40IDExMS45IDMwLjMtMTRMMjc0LjYgMjU2eiIvPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Ik0yNTYuMiAxMTEuM3MtNyA1LjgtMTYuNyAxNmwtMTYgMTI3LjYgMTYgMTI5LjhjOS43IDEwLjIgMTYuNyAxNiAxNi43IDE2czctNS44IDE2LjctMTZsMTUtMTMwLjctMTUtMTI2LjdjLTkuNy0xMC4yLTE2LjctMTYtMTYuNy0xNnoiLz48cGF0aCBmaWxsPSIjMzMzIiBkPSJtMzExLjkgMTc5LjItMTAgNzUuNSAxMCA3OC4xQTE1OC42IDE1OC42IDAgMCAwIDMzNCAyNTZjMC0yOC4yLTkuNy01NC41LTIyLjItNzYuOHptLTExMS40IDAgOC45IDc0LjMtOSA3OS4zYTE1OC42IDE1OC42IDAgMCAxLTIyLjEtNzYuOGMwLTI4LjIgOS43LTU0LjUgMjIuMi03Ni44eiIvPjxwYXRoIGZpbGw9IiNhMjAwMWQiIGQ9Ik0yMDAuNSAxNzkuMnYxNTMuNmEyNjkgMjY5IDAgMCAwIDM5IDUxLjlWMTI3LjNjLTExLjQgMTItMjYuNiAzMC0zOSA1MnptMTExLjQgMGEyNjkgMjY5IDAgMCAwLTM5LTUxLjl2MjU3LjRjMTEuNC0xMiAyNi41LTMwIDM5LTUyVjE3OS4zeiIvPjwvZz48L3N2Zz4="); }
+        .choice-flag[data-iso="mx"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Ik0xNDQgMGgyMjNsMzMgMjU2LTMzIDI1NkgxNDRsLTMyLTI1NnoiLz48cGF0aCBmaWxsPSIjZDgwMDI3IiBkPSJNMzY4IDBoMTQ0djUxMkgzNjh6Ii8+PHBhdGggZmlsbD0iIzc1MWE0NiIgZD0iTTI1NiAxNzRjMjIgMTEgMTIgMzMgMTEgMzRsLTItNGMtNC0xNS0xMy0zMy0zMS0xOHYxMXExMCAxIDExIDExLTExIDEyLTQgMjZsNCA4LTEzIDIzIDI5LTcgMTggMTh2LTExbDExIDExIDIzLTExLTM1LTIxLTItMTNjMjItMiAzNCA0IDUxIDI5IDktODMtNDUtODYtNjQtODZaIi8+PHBhdGggZmlsbD0iIzZkYTU0NCIgZD0iTTIwOSAxODNxLTUgNC00IDEyIDEgMTEgMTAgMTVjMyAyIDggMCAxMCAzIDMgMy0yIDUtNCA2cS04IDUtOSAxNCAzIDEwIDEyIDE1YzIgMiA3IDQgNSA3cS00IDItOS0yLTEyLTYtMTktMTljLTItMy0xLTEwLTctMTAtNyAyLTQgMTAtMiAxNHE4IDE0IDIxIDIzIDkgOCAyMCAzIDEwLTYgNC0xN2MtMy02LTExLTgtMTQtMTQtMi0zIDItNCA0LTZxOC00IDktMTEtMi0xMy0xNC0xNS02IDEtNy02Yy0xLTMgMy03IDAtMTFxLTItMy02LTEiLz48cGF0aCBmaWxsPSIjNDk2ZTJkIiBkPSJNMCAwdjUxMmgxNDRWMHptMTY0IDIzNWE1IDUgMCAwIDAtNSA1IDk3IDk3IDAgMCAwIDE5NCAwIDUgNSAwIDAgMC01LTUgNSA1IDAgMCAwLTUgNSA4NyA4NyAwIDEgMS0xNzQgMCA1IDUgMCAwIDAtNS01bTM1IDI1LTQgMXEtMyA0IDEgOCAyMyAyMSA1NCAyNHYxN2gxMnYtMTdxMzEtMyA1NC0yNCA0LTQgMS04LTQtMy04IDBhNzggNzggMCAwIDEtMTA2IDB6Ii8+PHBhdGggZmlsbD0iIzMzOGFmMyIgZD0iTTI1NiAzMTZxLTIxIDAtNDAtMTNsNi05YzIwIDEzIDQ4IDEzIDY4IDBsNyA5cS0xOCAxMy00MSAxMyIvPjxyZWN0IHdpZHRoPSIzNCIgaGVpZ2h0PSIyMiIgeD0iMjM5IiB5PSIyOTkiIGZpbGw9IiNmZjk4MTEiIHJ4PSIxMSIgcnk9IjExIi8+PHBhdGggZmlsbD0iI2ZmZGE0NCIgZD0ibTIzNCAxODYtMTIgMTF2MTFsMTgtOXE0LTMgMS03em0tNjIgNzlhMTAgMTAgMCAwIDAtMTAgMTAgMTAgMTAgMCAwIDAgMTAgMTAgMTAgMTAgMCAwIDAgMTAtMTAgMTAgMTAgMCAwIDAtMTAtMTBtMTY5IDBhMTAgMTAgMCAwIDAtMTAgMTAgMTAgMTAgMCAwIDAgMTAgMTAgMTAgMTAgMCAwIDAgMTAtMTAgMTAgMTAgMCAwIDAtMTAtMTBtLTY5IDQtMTYgOHY1bDE1LTEgNC05em0tODMgMjNhMTAgMTAgMCAwIDAtMTAgMTAgMTAgMTAgMCAwIDAgMTAgMTAgMTAgMTAgMCAwIDAgMTAtMTAgMTAgMTAgMCAwIDAtMTAtMTBtMTM1IDBhMTAgMTAgMCAwIDAtMTAgMTAgMTAgMTAgMCAwIDAgMTAgMTAgMTAgMTAgMCAwIDAgMTAtMTAgMTAgMTAgMCAwIDAtMTAtMTBtLTEwOCAyMWExMCAxMCAwIDAgMC0xMCAxMCAxMCAxMCAwIDAgMCAxMCAxMCAxMCAxMCAwIDAgMCAxMC0xMCAxMCAxMCAwIDAgMC0xMC0xMG04MSAwYTEwIDEwIDAgMCAwLTEwIDEwIDEwIDEwIDAgMCAwIDEwIDEwIDEwIDEwIDAgMCAwIDEwLTEwIDEwIDEwIDAgMCAwLTEwLTEwIi8+PC9nPjwvc3ZnPg=="); }
+        .choice-flag[data-iso="ar"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiMzMzhhZjMiIGQ9Ik0wIDBoNTEydjE0NC43TDQ4OCAyNTZsMjQgMTExLjNWNTEySDBWMzY3LjNMMjYgMjU2IDAgMTQ0Ljd6Ii8+PHBhdGggZmlsbD0iI2VlZSIgZD0iTTAgMTQ0LjdoNTEydjIyMi42SDB6Ii8+PHBhdGggZmlsbD0iI2ZmZGE0NCIgZD0ibTMzMi40IDI1Ni0zMS4yIDE0LjcgMTYuNyAzMC4zLTM0LTYuNS00LjIgMzQuMy0yMy43LTI1LjItMjMuNiAyNS4yLTQuMy0zNC4zLTM0IDYuNSAxNi42LTMwLjMtMzEuMi0xNC43IDMxLjMtMTQuN0wxOTQgMjExbDM0IDYuNSA0LjMtMzQuMyAyMy42IDI1LjIgMjMuNi0yNS4yIDQuNCAzNC4zIDM0LTYuNS0xNi43IDMwLjN6Ii8+PC9nPjwvc3ZnPg=="); }
+        .choice-flag[data-iso="ru"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiMwMDUyYjQiIGQ9Ik01MTIgMTcwdjE3MmwtMjU2IDMyTDAgMzQyVjE3MGwyNTYtMzJ6Ii8+PHBhdGggZmlsbD0iI2VlZSIgZD0iTTUxMiAwdjE3MEgwVjBaIi8+PHBhdGggZmlsbD0iI2Q4MDAyNyIgZD0iTTUxMiAzNDJ2MTcwSDBWMzQyWiIvPjwvZz48L3N2Zz4="); }
+        .choice-flag[data-iso="ua"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNmZmRhNDQiIGQ9Im0wIDI1NiAyNTgtMzkuNEw1MTIgMjU2djI1NkgweiIvPjxwYXRoIGZpbGw9IiMzMzhhZjMiIGQ9Ik0wIDBoNTEydjI1NkgweiIvPjwvZz48L3N2Zz4="); }
+        .choice-flag[data-iso="ca"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNkODAwMjciIGQ9Ik0wIDB2NTEyaDE0NGwxMTItNjQgMTEyIDY0aDE0NFYwSDM2OEwyNTYgNjQgMTQ0IDBaIi8+PHBhdGggZmlsbD0iI2VlZSIgZD0iTTE0NCAwaDIyNHY1MTJIMTQ0WiIvPjxwYXRoIGZpbGw9IiNkODAwMjciIGQ9Im0zMDEgMjg5IDQ0LTIyLTIyLTExdi0yMmwtNDUgMjIgMjMtNDRoLTIzbC0yMi0zNC0yMiAzM2gtMjNsMjMgNDUtNDUtMjJ2MjJsLTIyIDExIDQ1IDIyLTEyIDIzaDQ1djMzaDIydi0zM2g0NXoiLz48L2c+PC9zdmc+"); }
+        .choice-flag[data-iso="au"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiMwMDUyYjQiIGQ9Ik0wIDBoNTEydjUxMkgweiIvPjxwYXRoIGZpbGw9IiNlZWUiIGQ9Im0xNTQgMzAwIDE0IDMwIDMyLTgtMTQgMzAgMjUgMjAtMzIgNyAxIDMzLTI2LTIxLTI2IDIxIDEtMzMtMzMtNyAyNi0yMC0xNC0zMCAzMiA4em0yMjItMjdoNDdsLTM4IDI3IDE1LTQ0IDE0IDQ0em03LTE2MiA3IDE1IDE2LTQtNyAxNSAxMiAxMC0xNSAzdjE3bC0xMy0xMS0xMyAxMXYtMTdsLTE1LTMgMTItMTAtNy0xNSAxNiA0em01NyA2NyA3IDE1IDE2LTQtNyAxNSAxMiAxMC0xNSAzdjE2bC0xMy0xMC0xMyAxMXYtMTdsLTE1LTMgMTItMTAtNy0xNSAxNiA0em0tMTIyIDIyIDcgMTUgMTYtNC03IDE1IDEyIDEwLTE1IDN2MTZsLTEzLTEwLTEzIDExdi0xN2wtMTUtMyAxMi0xMC03LTE1IDE2IDR6bTY1IDE1NiA3IDE1IDE2LTQtNyAxNSAxMiAxMC0xNSAzdjE3bC0xMy0xMS0xMyAxMXYtMTdsLTE1LTMgMTItMTAtNy0xNSAxNiA0ek0wIDB2MzJsMzIgMzJMMCA5NnYxNjBoMzJsMzItMzIgMzIgMzJoMzJ2LTgzbDgzIDgzaDQ1bC04LTE2IDgtMTV2LTE0bC04My04M2g4M1Y5NmwtMzItMzIgMzItMzJWMEg5Nkw2NCAzMiAzMiAwWiIvPjxwYXRoIGZpbGw9IiNkODAwMjciIGQ9Ik0zMiAwdjMySDB2NjRoMzJ2MTYwaDY0Vjk2aDE2MFYzMkg5NlYwWm05NiAxMjggMTI4IDEyOHYtMzFsLTk3LTk3eiIvPjwvZz48L3N2Zz4="); }
+        .choice-flag[data-iso="de"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNmZmRhNDQiIGQ9Im0wIDM0NSAyNTYuNy0yNS41TDUxMiAzNDV2MTY3SDB6Ii8+PHBhdGggZmlsbD0iI2Q4MDAyNyIgZD0ibTAgMTY3IDI1NS0yMyAyNTcgMjN2MTc4SDB6Ii8+PHBhdGggZmlsbD0iIzMzMyIgZD0iTTAgMGg1MTJ2MTY3SDB6Ii8+PC9nPjwvc3ZnPg=="); }
+    </style>
 </head>
 <body class="tcm-auth">
 
@@ -431,17 +593,50 @@
         </label>
         <div class="grid-phone">
                 <div class="input-wrapper grid-item"><i class="fas fa-globe left-i" style="left: 12px;"></i>
-                    <select id="countryCode" class="code-select" required><option value="+91" selected>🇮🇳 +91</option><option value="+880">🇧🇩 +880</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option></select><i class="fas fa-chevron-down right-i"></i>
+                    <select id="countryCode" class="code-select" required aria-label="Calling code"><option value="+91" selected>+91</option></select><i class="fas fa-chevron-down right-i"></i>
                 </div>
                 <div class="input-wrapper grid-item"><i class="fas fa-phone left-i"></i><input type="tel" id="regPhone" placeholder="Phone Number" autocomplete="off"></div>
             </div>
 
             <div class="grid-half">
                 <div class="input-wrapper grid-item"><i class="fas fa-flag left-i"></i>
-                    <select id="regCountry" required><option value="" disabled selected>Country</option><option value="India">India</option><option value="Bangladesh">Bangladesh</option><option value="USA">USA</option></select><i class="fas fa-chevron-down right-i"></i>
+                    <select id="regCountry" required aria-label="Country"><option value="" disabled selected>Country</option>
+                        <option data-iso="in" data-dial="+91" value="India">India</option>
+                        <option data-iso="bd" data-dial="+880" value="Bangladesh">Bangladesh</option>
+                        <option data-iso="us" data-dial="+1" value="United States">United States</option>
+                        <option data-iso="gb" data-dial="+44" value="United Kingdom">United Kingdom</option>
+                        <option data-iso="ng" data-dial="+234" value="Nigeria">Nigeria</option>
+                        <option data-iso="pk" data-dial="+92" value="Pakistan">Pakistan</option>
+                        <option data-iso="id" data-dial="+62" value="Indonesia">Indonesia</option>
+                        <option data-iso="vn" data-dial="+84" value="Vietnam">Vietnam</option>
+                        <option data-iso="ph" data-dial="+63" value="Philippines">Philippines</option>
+                        <option data-iso="br" data-dial="+55" value="Brazil">Brazil</option>
+                        <option data-iso="tr" data-dial="+90" value="Turkey">Turkey</option>
+                        <option data-iso="ae" data-dial="+971" value="United Arab Emirates">United Arab Emirates</option>
+                        <option data-iso="sa" data-dial="+966" value="Saudi Arabia">Saudi Arabia</option>
+                        <option data-iso="my" data-dial="+60" value="Malaysia">Malaysia</option>
+                        <option data-iso="th" data-dial="+66" value="Thailand">Thailand</option>
+                        <option data-iso="eg" data-dial="+20" value="Egypt">Egypt</option>
+                        <option data-iso="za" data-dial="+27" value="South Africa">South Africa</option>
+                        <option data-iso="ke" data-dial="+254" value="Kenya">Kenya</option>
+                        <option data-iso="mx" data-dial="+52" value="Mexico">Mexico</option>
+                        <option data-iso="ar" data-dial="+54" value="Argentina">Argentina</option>
+                        <option data-iso="ru" data-dial="+7" value="Russia">Russia</option>
+                        <option data-iso="ua" data-dial="+380" value="Ukraine">Ukraine</option>
+                        <option data-iso="ca" data-dial="+1" value="Canada">Canada</option>
+                        <option data-iso="au" data-dial="+61" value="Australia">Australia</option>
+                        <option data-iso="de" data-dial="+49" value="Germany">Germany</option>
+                    </select><i class="fas fa-chevron-down right-i"></i>
                 </div>
                 <div class="input-wrapper grid-item"><i class="fas fa-pray left-i"></i>
-                    <select id="regReligion" required><option value="" disabled selected>Religion</option><option value="Islam">Islam</option><option value="Hindu">Hindu</option><option value="Christian">Christian</option></select><i class="fas fa-chevron-down right-i"></i>
+                    <select id="regReligion" required aria-label="Religion"><option value="" disabled selected>Religion</option>
+                        <option value="Islam">Islam</option>
+                        <option value="Hinduism">Hinduism</option>
+                        <option value="Christianity">Christianity</option>
+                        <option value="Buddhism">Buddhism</option>
+                        <option value="Sikhism">Sikhism</option>
+                        <option value="Prefer not to say">Prefer not to say</option>
+                    </select><i class="fas fa-chevron-down right-i"></i>
                 </div>
             </div>
 
@@ -1054,6 +1249,221 @@ regBtn.addEventListener('click', async (event) => {
         }
     }, 1000);
 });
+</script>
+
+    <dialog id="profilePicker" aria-labelledby="choiceTitle">
+        <div class="choice-head">
+            <h2 id="choiceTitle">Country</h2>
+            <button type="button" class="choice-dismiss" aria-label="Close picker" autofocus>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg>
+            </button>
+        </div>
+        <div class="choice-search">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+            <input id="choiceQuery" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+                aria-label="Search by country or dial code" placeholder="Search country or dial code" aria-controls="choiceList">
+            <button type="button" class="choice-clear" aria-label="Clear search" hidden>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg>
+            </button>
+        </div>
+        <div class="choice-list" id="choiceList" role="group" aria-labelledby="choiceTitle"></div>
+        <template id="choiceOption">
+            <button type="button" class="choice-row">
+                <span class="choice-country"></span>
+                <svg class="choice-tick" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>
+            </button>
+        </template>
+    </dialog>
+<script>
+// Preserve the native signup values, validation events and resume lock.
+(() => {
+    const sheet = document.getElementById('profilePicker');
+    const list = document.getElementById('choiceList');
+    const search = document.getElementById('choiceQuery');
+    const clear = sheet.querySelector('.choice-clear');
+    const template = document.getElementById('choiceOption');
+    const controls = new Map([[countryCode, 'Calling code'], [regCountry, 'Country'], [regReligion, 'Religion']]);
+    const buttons = new Map();
+    const countries = [...regCountry.options].filter(option => option.dataset.iso);
+    const aliases = {us:'usa america',gb:'uk britain',ae:'uae',tr:'türkiye'};
+    let current, timer, pushed = false;
+    // Two options have value +1. Match by ISO identity, never by dial code.
+    const codes = countries.map(country => {
+        const {dial,iso} = country.dataset;
+        const option = new Option(country.text + ' (' + dial + ')', dial, iso === 'in', iso === 'in');
+        option.dataset.iso = iso;
+        return option;
+    });
+    countryCode.replaceChildren(...codes);
+
+    function flag(iso) {
+        const icon = document.createElement('span');
+        icon.className = 'choice-flag';
+        icon.dataset.iso = iso;
+        icon.setAttribute('aria-hidden','true');
+        return icon;
+    }
+    function refresh() {
+        for (const [select, button] of buttons) {
+            const option = select.selectedOptions[0];
+            const iso = option.dataset.iso;
+            const label = document.createElement('span');
+            label.className = 'choice-label';
+            label.textContent = select === countryCode ? select.value : option.text;
+            if (select === regCountry && iso === 'ae') label.textContent = 'UAE';
+            button.replaceChildren(label);
+            if (iso) button.prepend(flag(iso));
+            button.classList.toggle('has-flag', !!iso);
+            button.classList.toggle('is-empty', !select.value);
+            button.setAttribute('aria-label', controls.get(select) + (select.value ? ', ' + option.text : ''));
+            button.title = option.text;
+            if (select === regCountry) select.parentElement.querySelector('i.left-i').hidden = !!iso;
+        }
+    }
+    function sync(select) {
+        if (select !== regReligion && select.value) {
+            const other = select === countryCode ? regCountry : countryCode;
+            const iso = select.selectedOptions[0].dataset.iso;
+            const index = [...other.options].findIndex(option => option.dataset.iso === iso);
+            if (index >= 0) other.selectedIndex = index;
+        }
+        refresh();
+    }
+    for (const select of controls.keys()) {
+        select.addEventListener('change', () => sync(select), true);
+        select.addEventListener('input', () => sync(select), true);
+        if (!sheet.showModal) continue;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'choice-trigger';
+        button.setAttribute('aria-haspopup','dialog');
+        button.setAttribute('aria-controls',sheet.id);
+        button.setAttribute('aria-expanded','false');
+        button.addEventListener('click', () => open(select));
+        button.disabled = select.disabled;
+        select.hidden = true;
+        select.after(button);
+        buttons.set(select,button);
+        profileInputs.push(button);
+    }
+    if (!sheet.showModal) return;
+    if (regCountry.value) sync(regCountry);
+    else refresh();
+    window.addEventListener('pageshow', () => regCountry.value ? sync(regCountry) : refresh());
+
+    function render() {
+        const query = search.value.trim().toLowerCase().replace(/\s+/g,' ');
+        clear.hidden = !search.value;
+        const fragment = document.createDocumentFragment();
+        const choices = current === regReligion ? [...regReligion.options].filter(o => o.value) : countries;
+        for (const option of choices) {
+            const {iso,dial} = option.dataset;
+            if (query && ![option.text.toLowerCase(),iso,aliases[iso],dial].some(s => s?.includes(query))) continue;
+            const row = template.content.firstElementChild.cloneNode(true);
+            row.querySelector('.choice-country').textContent = option.text;
+            if (iso) {
+                const code = document.createElement('span');
+                code.className = 'choice-code';
+                code.textContent = dial;
+                row.prepend(flag(iso));
+                row.lastElementChild.before(code);
+            }
+            row.dataset.index = current === countryCode ? codes.find(code => code.dataset.iso === iso).index : option.index;
+            row.setAttribute('aria-pressed',String(Number(row.dataset.index) === current.selectedIndex));
+            fragment.append(row);
+        }
+        if (!fragment.childElementCount) {
+            const empty = document.createElement('p');
+            empty.className = 'choice-empty';
+            empty.setAttribute('role','status');
+            empty.textContent = 'No matching countries';
+            fragment.append(empty);
+        }
+        list.replaceChildren(fragment);
+        list.scrollTop = 0;
+    }
+    function open(select) {
+        if (current || select.disabled) return;
+        current = select;
+        const searchable = select !== regReligion;
+        document.getElementById('choiceTitle').textContent = controls.get(select);
+        sheet.classList.toggle('with-search',searchable);
+        search.parentElement.hidden = !searchable;
+        search.value = '';
+        render();
+        sheet.showModal();
+        document.documentElement.classList.add('choice-open');
+        buttons.get(select).setAttribute('aria-expanded','true');
+        list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+        // MainActivity maps Android Back to WebView.goBack().
+        if (location.protocol === 'file:' && /Android/i.test(navigator.userAgent)) {
+            try {
+                history.pushState({signupPicker:true},'');
+                pushed = true;
+            } catch { /* Some local WebViews disallow history entries. */ }
+        }
+    }
+    function finish() {
+        if (!current) return;
+        clearTimeout(timer);
+        const trigger = buttons.get(current);
+        current = null;
+        sheet.close();
+        sheet.classList.remove('is-closing');
+        document.documentElement.classList.remove('choice-open');
+        trigger.setAttribute('aria-expanded','false');
+        trigger.focus({preventScroll:true});
+    }
+    function close() {
+        if (!current || sheet.classList.contains('is-closing')) return;
+        if (pushed && history.state?.signupPicker) history.back();
+        pushed = false;
+        sheet.classList.add('is-closing');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
+        else timer = setTimeout(finish,220);
+    }
+    sheet.addEventListener('animationend', event => {
+        if (event.target === sheet && event.animationName === 'choice-rise' && sheet.classList.contains('is-closing')) finish();
+    });
+    window.addEventListener('popstate', () => {
+        if (pushed) { pushed = false; close(); }
+    });
+    sheet.addEventListener('cancel', event => { event.preventDefault(); close(); });
+    sheet.querySelector('.choice-dismiss').addEventListener('click',close);
+    sheet.addEventListener('click', event => {
+        if (event.target !== sheet) return;
+        const box = sheet.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) close();
+    });
+    list.addEventListener('click', event => {
+        const row = event.target.closest('.choice-row');
+        if (!row || !current || current.disabled || sheet.classList.contains('is-closing')) return;
+        current.selectedIndex = Number(row.dataset.index);
+        current.dispatchEvent(new Event('input',{bubbles:true}));
+        current.dispatchEvent(new Event('change',{bubbles:true}));
+        close();
+    });
+    search.addEventListener('input',render);
+    clear.addEventListener('click', () => {
+        search.value = '';
+        render();
+        search.focus();
+    });
+    sheet.addEventListener('keydown', event => {
+        const rows = [...list.querySelectorAll('.choice-row')];
+        if (!rows.length || event.isComposing) return;
+        if (event.target === search && event.key === 'Enter') {
+            event.preventDefault();
+            rows[0].click();
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const index = rows.indexOf(event.target);
+            const next = event.key === 'ArrowDown' ? Math.min(index+1,rows.length-1) : index-1;
+            if (next < 0 && !search.parentElement.hidden) search.focus();
+            else rows[Math.max(0,next)].focus();
+        }
+    });
+})();
 </script>
 </body>
 </html>

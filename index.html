@@ -79,6 +79,7 @@
         }
         .logo-box, .wordmark { font-weight:700; white-space:nowrap; letter-spacing:-.035em; color:var(--icon); }
         .logo-box { display:flex; align-items:center; gap:5px; font-size:16px; }
+        .header-top .logo-box .tcm-name { justify-content:center; gap:.16em; }
         .logo-box .fa-cube { width:23px; height:23px; background:var(--cube) center/contain no-repeat; }
         .logo-box .fa-cube::before { content:none; }
         .logo-box b, .wordmark b { font-weight:inherit; color:var(--violet); }
@@ -91,14 +92,22 @@
         .t-item { display:inline-flex; gap:4px; font-size:11px; font-weight:600; color:var(--text-sub); }
         .t-item span { color:var(--success) !important; }
         .t-item:nth-child(2) span { color:var(--error) !important; }
-        @media(max-width:575px) {
-            .ticker-track { width:100%; gap:0; justify-content:flex-start; animation:scrollTicker 15s ease-in-out infinite; }
-            .t-item { flex:0 0 100%; justify-content:center; }
-            @keyframes scrollTicker {
-                0%, 29%, 100% { transform:none; }
-                33%, 62% { transform:translateX(-100%); }
-                66%, 95% { transform:translateX(-200%); }
+        @media (max-width:600px) and (prefers-reduced-motion:no-preference) {
+            .header-top #marketTicker { -webkit-mask-image:none; mask-image:none; }
+            .header-top #marketTicker .ticker-track {
+                width:100%; justify-content:flex-start; animation:scrollTicker 15s ease-in-out infinite;
             }
+            .header-top #marketTicker .tcm-run { width:300%; gap:0; padding:0; }
+            .header-top #marketTicker .t-item { flex:0 0 calc(100% / 3); justify-content:center; }
+            @keyframes scrollTicker {
+                0%, 30% { transform:translateX(0); }
+                33.333%, 63.333% { transform:translateX(-100%); }
+                66.667%, 96.667% { transform:translateX(-200%); }
+                100% { transform:translateX(-300%); }
+            }
+        }
+        @media(max-width:350px) {
+            .header-top #marketTicker .t-item { font-size:10px; gap:2px; }
         }
         .footer-nav { bottom:0; justify-content:center; gap:clamp(10px,4vw,30px); font-size:11px; font-weight:700;
             padding:13px 8px calc(13px + env(safe-area-inset-bottom)); letter-spacing:.055em; color:var(--text-sub);
