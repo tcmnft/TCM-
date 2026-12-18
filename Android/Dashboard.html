@@ -3964,25 +3964,42 @@
 
 <style id="chat-layout-styles">
 #chat-window,#liveFeedContainer {position:relative}
-.member-lock {
-    position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
-    background:radial-gradient(ellipse at 10% 20%,#60c7ef35,transparent 65%),rgba(17,32,56,.55);
-    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;
-    border:1px solid #fff3;border-radius:inherit;text-align:center;
+/* A tinted surface under the frost keeps both themes bright without exposing hidden data. */
+#chat-widget-container #chat-window.member-locked,#liveFeedContainer.live-feed.member-locked {
+    overflow:hidden;isolation:isolate;
+    background:radial-gradient(ellipse at 12% 85%,#a4eced,transparent 60%),
+        radial-gradient(ellipse at 92% 18%,#bdcbff,transparent 55%),#eaf5ff!important;
+    border:1px solid #ffffffbd!important;
+    box-shadow:0 8px 28px #29688621,inset 0 1px 2px white!important;
 }
-.member-lock span {display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:.88rem;
-    padding:10px 17px;border-radius:24px;background:#101d34b8;border:1px solid #ffffff40;color:#fff}
-.member-lock svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9}
-#chat-window .member-lock {background:radial-gradient(ellipse at 80% 90%,#2599bc55,transparent 60%),rgba(13,32,53,.72)}
-#chat-window .member-lock span {flex-direction:column;gap:14px;border:0;background:none;font-size:1rem}
-#chat-window .member-lock svg {width:38px;height:38px}
-#chatLockClose {position:absolute;right:12px;top:12px;width:42px;height:42px;border-radius:50%;color:white;
-    border:1px solid #ffffff59;background:#ffffff1f;cursor:pointer;font-size:18px}
+.member-lock {
+    position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    background:linear-gradient(145deg,#ffffffad,transparent 50%),rgba(255,255,255,.45);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    box-shadow:inset 0 1px 0 #fff,inset 0 0 24px #ffffff80;border-radius:inherit;text-align:center;
+}
+:is(#chat-window,#liveFeedContainer) .member-lock span {
+    display:inline-flex;align-items:center;gap:11px;font-size:.9rem;font-weight:650;
+    color:#224864!important;text-shadow:0 1px 0 #fff;
+}
+.member-lock svg {
+    box-sizing:border-box;width:38px;height:38px;padding:8px;fill:none;stroke:white;stroke-width:1.85;
+    stroke-linecap:round;border:1px solid #fff9;border-radius:14px;
+    background:linear-gradient(145deg,#56d4d2,#378fca);box-shadow:inset 0 1px 2px #ffffffab,0 5px 14px #208bac38;
+}
+#chat-window .member-lock span {flex-direction:column;gap:15px;font-size:1.04rem}
+#chat-window .member-lock svg {width:68px;height:68px;padding:16px;border-radius:23px}
+#chat-window .member-lock b {color:inherit;font-weight:inherit}
+#chatLockClose,#chatLockRetry {
+    border:1px solid white;background:#ffffffa8;color:#245472;box-shadow:0 3px 12px #36638214;
+    cursor:pointer;border-radius:24px;min-height:42px;
+}
+#chatLockClose {position:absolute;right:12px;top:12px;width:42px;font-size:18px}
+#chatLockRetry {padding:0 19px;font:inherit;font-weight:600}
+#chatLockRetry[hidden] {display:none!important}
 #chat-window:not(.member-locked)>.member-lock,
 #chat-window.member-locked>:not(.member-lock),
 html[data-chat-locked] :is(#chat-head-badge,#unreadMessagesBanner,#dashboardPreviewSheet,#addFriendModal) {display:none!important}
-#liveFeedContainer.member-locked {overflow:hidden}
-#liveFeedContainer.member-locked .member-lock span {color:white!important}
 #chat-widget-container{position:fixed;z-index:var(--z-max);display:flex;flex-direction:column;align-items:flex-end}
 #chat-window{display:none;flex-direction:column;transform-origin:bottom right;animation:popChat .3s cubic-bezier(.34,1.56,.64,1);isolation:isolate}
 
@@ -7219,7 +7236,8 @@ window.DashboardMotion = (() => {
     <div id="chat-window" class="member-locked">
         <div class="member-lock" role="status">
             <button type="button" id="chatLockClose" aria-label="Close chat" onclick="window.toggleChatWindow()">✕</button>
-            <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg>Chat locked</span>
+            <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg><b id="chatAccessLabel">Checking chat access…</b></span>
+            <button type="button" id="chatLockRetry" hidden onclick="window.memberChatAccess.refresh(true)">Try again</button>
         </div>
 
         <div id="chat-list-view" style="display: flex; flex-direction: column; height: 100%;">
@@ -9274,6 +9292,7 @@ window.dashboardRequest = async (endpoint, method = 'GET', body = null) => {
     const token = localStorage.getItem('token');
     const epoch = window.dashboardSession.epoch;
     const readVersion = window.dashboardSync.version;
+    const chatGeneration = window.memberChatAccess?.generation?.();
     if (!uid || !token || window.dashboardSession.closed) {
         return { success: false, status: 401, message: 'Sign in required.' };
     }
@@ -9300,7 +9319,9 @@ window.dashboardRequest = async (endpoint, method = 'GET', body = null) => {
         if (method === 'GET' && endpoint.startsWith('/finance/') && readVersion !== window.dashboardSync.version) {
             return { success: false, status: 409, message: 'A newer financial state is available. Refresh this view.' };
         }
-        if (result?.chatLocked === true) window.memberChatAccess?.lock();
+        if (result?.chatLocked === true || result?.chatUnavailable === true) {
+            window.memberChatAccess?.denied?.(chatGeneration, response.status !== 403);
+        }
         else if (response.status === 401 || response.status === 403) {
             window.handleDashboardAccess(response.status, result.message, result.code);
         }
@@ -18112,7 +18133,14 @@ window.withdrawalLimits = createWithdrawalLimits();
     window.memberChatAccess = (() => {
         const popup = document.getElementById('chat-window');
         let enabled = false, epoch = 0, flight = null, opening = false;
-        function apply(allow) {
+        function renderStatus(reason) {
+            const label = document.getElementById('chatAccessLabel');
+            const retry = document.getElementById('chatLockRetry');
+            if (label) label.textContent = reason;
+            if (retry) retry.hidden = reason !== 'Chat access unavailable';
+        }
+        function apply(allow, reason) {
+            if (!allow) renderStatus(reason);
             const changed = enabled !== allow;
             enabled = allow;
             popup.classList.toggle('member-locked', !allow);
@@ -18130,31 +18158,50 @@ window.withdrawalLimits = createWithdrawalLimits();
             if (allow && (opening || changed) && popup.style.display === 'flex' && !popup.classList.contains('closing')) {
                 window.showChatList?.();
             }
+            if (allow && changed) void window.DashboardPreview?.loadSettings?.();
             if (allow && (opening || changed)) void window.syncChatInitialData?.();
             opening = false;
         }
-        function lock() { epoch++; flight = null; apply(false); }
+        // A response belongs only to the access check or chat session that started it.
+        function lock(reason = 'Checking chat access…') {
+            epoch++; flight = null; apply(false, reason);
+        }
+        function denied(generation, unavailable) {
+            if (generation !== epoch || flight) return;
+            lock(unavailable ? 'Chat access unavailable' : 'Chat locked');
+        }
         function refresh(open = false) {
             if (document.hidden || !localStorage.getItem('uid') || !localStorage.getItem('token') ||
                 window.dashboardSession?.closed || window.dashboardSession?.blocked) return lock();
             opening ||= open;
             if (flight) return flight;
+            if (!enabled) renderStatus('Checking chat access…');
             const generation = ++epoch;
             flight = Promise.resolve().then(() => window.fetchAPI('/member-controls'))
-                .then(r => { if (generation === epoch) apply(r?.success === true && r.chatEnabled === true); })
-                .catch(() => { if (generation === epoch) lock(); })
-                .finally(() => { if (generation === epoch) flight = null; });
+                .then(r => {
+                    if (generation !== epoch) return;
+                    if (r?.success !== true || typeof r.chatEnabled !== 'boolean') return lock('Chat access unavailable');
+                    // Expire earlier guarded replies before starting the newly authorized reads.
+                    epoch++; flight = null;
+                    apply(r.chatEnabled, 'Chat locked');
+                })
+                .catch(() => { if (generation === epoch) lock('Chat access unavailable'); });
             return flight;
         }
-        apply(false);
+        apply(false, 'Checking chat access…');
         window.socket?.on('member_controls_changed', () => { lock(); void refresh(); });
-        window.socket?.on('connect', () => refresh());
+        // Revalidate after the authenticated UID room is joined, including on reconnect.
+        window.socket?.on('p2p_channel_ready', data => {
+            if (data?.authenticatedUid !== localStorage.getItem('uid')) return;
+            if (flight) { ++epoch; flight = null; }
+            void refresh();
+        });
         document.addEventListener('DOMContentLoaded', () => refresh(), {once:true});
         document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });
-        window.addEventListener('pagehide', lock);
+        window.addEventListener('pagehide', () => lock());
         window.addEventListener('pageshow', e => { if (e.persisted) void refresh(); });
         window.addEventListener('storage', e => { if (e.key === null || ['token','uid'].includes(e.key)) lock(); });
-        return {lock,refresh,locked:() => !enabled};
+        return {lock,refresh,denied,generation:() => epoch,locked:() => !enabled};
     })();
 
     if (window.socket) {
@@ -22278,7 +22325,7 @@ window.TCMSupportPending = function(validate) {
     }
     let settingsDeferred=false;
     async function loadSettings(){
-        if(document.hidden){settingsDeferred=true;return;}
+        if(document.hidden || window.memberChatAccess?.locked()){settingsDeferred=true;return;}
         settingsDeferred=false;
         if(settingsFlight)return settingsFlight;const s=identity(),generation=epoch;if(!live(s))return;
         const task=(async()=>{try{const result=await window.fetchAPI('/chat/v15/preview-settings');if(!live(s)||generation!==epoch)return;if(!result.success||typeof result.data?.enabled!=='boolean'||!Array.isArray(result.data?.peers)||!Number.isSafeInteger(result.data?.revision))throw Error(result.message||'Preview preferences are unavailable.');applySettings(result.data);}catch(error){if(live(s)&&generation===epoch){settingsError=error.message;syncControls();}}finally{if(settingsFlight===task)settingsFlight=null;}})();settingsFlight=task;return task;
@@ -22464,7 +22511,7 @@ window.TCMSupportPending = function(validate) {
     function dispose(){livePreviews.clear();seenPreviews.clear();removedPreviews.clear();clearedPeers.clear();refreshPeers.clear();epoch++;ready=false;prefs={enabled:false,peers:[],revision:-1};settingsFlight=null;busy=false;pendingChoice=null;clearTimeout(fetchTimer);fetchTimer=null;wanted.clear();roster.clear();messages.clear();signatures.clear();versions.clear();flights.clear();hide();closeSheet();sheetPeer='';settingsError='';syncControls();}
     const clearSession=window.clearDashboardSession;window.clearDashboardSession=()=>{dispose();return clearSession();};
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&settingsDeferred)void loadSettings();resume();});window.addEventListener('pagehide',dispose);window.addEventListener('pageshow',event=>{if(event.persisted){void loadSettings();resume();}});window.addEventListener('storage',e=>{if(e.key==='uid'||e.key==='token')dispose();});
-    window.DashboardPreview=Object.freeze({syncFriends,applyRead:applyPreviewRead});syncFriends(window.chat15Friends||[]);syncControls();if(live(identity()))void loadSettings();
+    window.DashboardPreview=Object.freeze({syncFriends,applyRead:applyPreviewRead,loadSettings});syncFriends(window.chat15Friends||[]);syncControls();if(live(identity()))void loadSettings();
 })();
 /* LUXURY R5 END */
 /* CHAT BACK STACK START */

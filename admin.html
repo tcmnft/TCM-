@@ -5111,17 +5111,56 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 #oAccess .o-text[hidden]{display:none}
 #oAccess .o-list .o-text{margin-top:13px}
 #oMemberControls:empty,#oLiveFeed:empty{display:none}
-#oMemberControls .mc-wrap{display:grid;gap:14px;min-width:0}
-#oMemberControls .mc-tools,.mc-choice{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#oMemberControls .mc-tools{align-items:center;gap:18px}
-#oMemberControls .o-field{flex:1 1 180px;min-width:0}
+#oLiveFeed,#oMemberControls .mc-card{padding:0;overflow:hidden}
+:is(#oLiveFeed,#oMemberControls .mc-card)>.mc-head{margin:0}
+.mc-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px var(--o-space,20px);background:linear-gradient(110deg,#fff,#f8fafc);border-bottom:1px solid #e1eaf1}
+.mc-head .o-btn,#oMemberControls .mc-actions button{min-height:34px;padding:6px 12px;border-radius:7px;color:#23425c}
+.mc-body,#oMemberControls .mc-wrap{display:grid;gap:14px;min-width:0;padding:var(--o-space,20px)}
+.mc-body p,.mc-body h4,#oMemberControls .mc-hint{margin:0}
+.mc-body p{margin-top:5px}
+.mc-state{--mc-accent:#f57918;--mc-solid:#c55208;--mc-text:#90410d;--mc-tint:#fff6ec;
+    display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;background:var(--mc-tint);
+    border-radius:10px;color:var(--mc-text);padding:16px;cursor:pointer}
+.mc-state.is-active{--mc-accent:#16b888;--mc-solid:#008461;--mc-text:#066448;--mc-tint:#ecfbf4}
+:is(#oLiveFeed,#oMemberControls) .mc-state input{
+    appearance:none;-webkit-appearance:none;position:relative;display:block;box-sizing:border-box;
+    width:46px;height:26px;margin:0;padding:0;cursor:pointer;border:none;border-radius:20px;background:var(--mc-accent)}
+.mc-state input::before{content:"";display:block;position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 4px #09263936}
+.mc-state input:checked::before{transform:translateX(20px)}
+.mc-state input:focus-visible{outline:3px solid #147fbd;outline-offset:3px}
+.mc-state svg,.mc-granted svg{display:block;flex:none;width:17px;height:17px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.mc-badge,.mc-side,.mc-granted{display:inline-flex;align-items:center;gap:7px;font-size:13px;line-height:1.4;font-weight:600}
+.mc-badge{background:var(--mc-solid);color:white;border-radius:16px;padding:5px 12px;vertical-align:top}
+.mc-side{white-space:nowrap;color:var(--mc-text)}
+.mc-side svg{width:21px;height:21px}
+.mc-description{display:block;font-size:13px;line-height:1.5;margin-top:8px}
+:is(#oMemberControls,#oLiveFeed) .o-notice:not(:empty){margin:0 var(--o-space,20px) 18px}
+#oMemberControls .mc-tools,.mc-choice,#oMemberControls .mc-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#oMemberControls .mc-tools{align-items:flex-end;gap:16px}
+#oMemberControls .mc-choice{min-height:42px;font-size:14px;cursor:pointer}
+#oMemberControls .o-field{flex:1 1 185px;min-width:0}
 #oMemberControls .mc-choice input{width:18px;height:18px;accent-color:#0369a1}
-#oMemberControls .mc-scroll{overflow:auto;max-height:340px}
+#oMemberControls .mc-scroll{overflow:auto;max-height:340px;border:1px solid #e1eaf1;border-radius:9px}
 #oMemberControls table{width:100%;font-size:14px;border-collapse:collapse}
-#oMemberControls :is(td,th){padding:10px;text-align:left;border-bottom:1px solid #dae7ef;overflow-wrap:anywhere}
-#oMemberControls td span{color:#047857;font-weight:600;margin-right:6px}
-#oMemberControls td button{color:#b42339}
-#oMemberControls .mc-hint{color:#49637a;font-size:14px;margin:0}
+#oMemberControls :is(td,th){padding:12px;text-align:left;overflow-wrap:anywhere}
+#oMemberControls th{background:#f4f8fc;color:#485f74;font-size:11px;text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0}
+#oMemberControls td{border-top:1px solid #e1eaf1}
+#oMemberControls .mc-granted{color:#007855}
+#oMemberControls .mc-actions{gap:6px}
+#oMemberControls .mc-actions button{font-size:12px;padding:6px 10px}
+#oMemberControls .mc-actions button:hover{border-color:#0284c7}
+@media(max-width:760px){
+    .mc-state{grid-template-columns:auto 1fr;gap:12px;padding:14px}
+    .mc-side{justify-self:end;grid-row:1;grid-column:2}
+    .mc-state>span:first-of-type{grid-column:1/-1}
+    #oMemberControls .mc-tools{gap:8px 14px}
+    #oMemberControls .mc-tools :is(.o-field,button){flex-basis:100%}
+    #oMemberControls :is(table,tbody,tr){display:block}
+    #oMemberControls thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+    #oMemberControls td{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;border:0;padding:7px 12px}
+    #oMemberControls td[data-feature]::before{content:attr(data-feature);font-weight:600}
+    #oMemberControls td:first-child{background:#f4f8fc;font-weight:600;padding:10px 12px}
+}
 #oAirdropRepair{margin-top:18px;overflow-wrap:anywhere}
 #oAirdropRepair .o-field{flex:1 1 186px;max-width:26rem}
 #oAirdropRepair .o-data{margin:14px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));font-variant-numeric:tabular-nums}
@@ -6387,7 +6426,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
             </div><button type="button" class="console-link" onclick="switchTab('members')">Open Users for individual wallet controls</button></div>
 <div id="section-kyc" class="admin-section hidden fade-in">
     <div id="oLiveFeed" class="o-card o-work" data-as-owner-policy></div>
-    <section id="oMemberControls" class="o-card o-work" data-as-owner-policy aria-label="Chat and member exceptions"></section>
+    <section id="oMemberControls" class="o-work" data-as-owner-policy aria-label="Chat and member exceptions"></section>
     <section id="oWalletVerification" class="o-card o-work" data-as-owner-policy aria-label="Wallet Verification Policy"></section>
     <div id="oKyc" class="o-card o-work"></div>
 </div>
@@ -8979,11 +9018,46 @@ window.triggerAdminRecovery = async function () {
                 return select;
             }
 
+            function accessIcon(open) {
+                const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
+                const path=document.createElementNS(ns,'path');
+                svg.setAttribute('aria-hidden','true');
+                svg.setAttribute('viewBox','0 0 24 24');
+                path.setAttribute('d','M6 10h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM12 15v2'+(open?'M7 10V6a5 5 0 0 1 9.6-2':'M7 10V7a5 5 0 0 1 10 0v3'));
+                svg.append(path);
+                return svg;
+            }
+            function accessPanel(feature,enabled,onChange) {
+                const feed=feature==='Feed', title=feed?'Global Live Feed':'Member Chat';
+                const body=el('div','mc-body'), intro=el('div');
+                intro.append(el('h4','',title),el('p','',feed?
+                    'Shows partially masked IDs, avatars, amounts, times and payment references. Blockchain links can reveal wallet activity.':
+                    'Controls the envelope popup in the system bar. Supporting Box tickets stay available.'));
+                const line=el('label','mc-state'+(enabled?' is-active':'')), toggle=el('input');
+                toggle.id=feed?'show_full_live_feed':'memberChatEnabled';
+                toggle.type='checkbox';toggle.checked=enabled;
+                toggle.setAttribute('role','switch');toggle.setAttribute('aria-label',title+' for all members');
+                toggle.onchange=()=>{if(toggle.isConnected && toggle.checked!==enabled) onChange(toggle.checked);};
+                const summary=el('span'), badge=el('span','mc-badge'), detail=el('span','mc-description');
+                badge.append(accessIcon(enabled),enabled?
+                    (feed?'UNLOCKED — Visible to all members':'UNLOCKED — Member Chat Active'):
+                    (feed?'LOCKED — Global Live Feed Hidden':'LOCKED — Member Chat Locked'));
+                detail.append(el('strong','','STATUS: '),enabled?
+                    'Fully accessible to all members. Anyone can '+(feed?'view the live feed.':'open chat and message.'):
+                    'Hidden from all members behind frosted glass blur. Only manually approved UIDs can '+(feed?'view.':'open chat.'));
+                summary.append(badge,detail);
+                const side=el('span','mc-side');
+                side.append(accessIcon(enabled),feature+(enabled?' Active':' Locked'));
+                line.append(toggle,summary,side);
+                body.append(intro,line);
+                return body;
+            }
             function liveFeed() {
                 const root = byId('oLiveFeed'), active = page('kyc',root);
                 if (!active() || adminAuthState.isOwner !== true) return;
-                const note = status(), refresh = button('Refresh',() => sync(),'o-text');
-                const header = heading('Global Live Feed',refresh);
+                const note = status(), refresh = button('Refresh',() => sync());
+                const header = heading('Global Live Feed Controls',refresh);
+                header.classList.add('mc-head');
                 const current = () => active() && adminAuthState.isOwner === true && note.isConnected;
                 root.replaceChildren(header,note);
                 document.addEventListener('tcm:admin-page-leave',() => root.replaceChildren(),{once:true});
@@ -8997,20 +9071,9 @@ window.triggerAdminRecovery = async function () {
                         if (!current()) return;
                         if (typeof full !== 'boolean' || !Number.isSafeInteger(version) || version < 0 ||
                             (change && (full !== change.show_full_live_feed || version <= change.expectedVersion))) throw Error();
-                        const label = el('label','ec-switch'), toggle = el('input');
-                        toggle.id = 'show_full_live_feed';
-                        toggle.type = 'checkbox';
-                        toggle.setAttribute('role','switch');
-                        toggle.checked = full;
-                        toggle.onchange = () => {
-                            if (toggle.isConnected && toggle.checked !== full) void sync({show_full_live_feed:toggle.checked,expectedVersion:version});
-                        };
-                        const caption = el('span','','Enable Global Live Feed for all members');
-                        caption.append(el('small','','Includes partially masked IDs, avatars, exact amounts, times and available payment references. Blockchain links can reveal wallet activity.'));
-                        label.append(caption,toggle);
-                        root.replaceChildren(header,label,note);
-                        const state = full ? 'Detailed view is on. Member IDs stay partially masked.' : 'Locked globally. Only members with a Live Feed exception can view it.';
-                        message(note,(unconfirmed ? 'Change unconfirmed. Current setting reloaded. ' : change ? 'Saved. ' : '') + state,unconfirmed);
+                        const panel=accessPanel('Feed',full,value=>sync({show_full_live_feed:value,expectedVersion:version}));
+                        root.replaceChildren(header,panel,note);
+                        message(note,unconfirmed?'Change unconfirmed. Current setting reloaded.':change?'Feed visibility saved.':'',unconfirmed);
                     } catch {
                         if (!current()) return;
                         if (change) return sync(null,true);
@@ -9025,8 +9088,10 @@ window.triggerAdminRecovery = async function () {
                 const root=byId('oMemberControls'), active=page('kyc',root);
                 const current=()=>active() && adminAuthState.isOwner===true;
                 if (!current()) return;
-                const note=status(), refresh=button('Refresh',()=>sync(),'o-text');
-                const header=heading('Chat & member exceptions',refresh);
+                const note=status(), refresh=button('Refresh',()=>sync());
+                const card=el('section','o-card o-work mc-card');
+                const header=heading('Member Chat (Envelope Icon) Controls',refresh);
+                header.classList.add('mc-head');
                 let busy=false, reload=false;
                 function changed() {
                     if (!current()) return;
@@ -9046,57 +9111,61 @@ window.triggerAdminRecovery = async function () {
                 }
                 function draw({chatEnabled,grants,version}) {
                     if (typeof chatEnabled!=='boolean' || !Array.isArray(grants) || !Number.isSafeInteger(version)) throw Error();
-                    const wrap=el('div','mc-wrap');
-                    const line=el('label','ec-switch'), toggle=el('input');
-                    toggle.id='memberChatEnabled';toggle.type='checkbox';toggle.checked=chatEnabled;
-                    toggle.setAttribute('role','switch');
-                    const name=el('span','','Member chat');
-                    name.append(el('small','','Controls the envelope popup. Supporting Box tickets stay available.'));
-                    line.append(name,toggle);
-                    toggle.onchange=()=>sync({chatEnabled:toggle.checked,expectedVersion:version});
-                    const tools=el('div','mc-tools');
-                    const input=field(tools,'Member UID','');input.maxLength=80;input.placeholder='Enter UID';
+                    const wrap=el('div','mc-wrap'), tools=el('div','mc-tools');
+                    const panel=accessPanel('Chat',chatEnabled,value=>sync({chatEnabled:value,expectedVersion:version}));
+                    const input=field(tools,'Member UID','');input.maxLength=80;input.placeholder='Enter UID (e.g. TCM6FGU28)';
                     const feed=choice(tools,'Live Feed',false),chat=choice(tools,'Chat',false);
-                    const save=button('Unlock selected',()=>{
+                    const save=button('Add Exception / Unlock Member',()=>{
                         const uid=input.value.trim();
                         if (!/^[a-zA-Z0-9_-]{1,80}$/.test(uid) || !(feed.checked || chat.checked))
                             return message(note,'Enter a UID and select at least one feature.',true);
                         const old=grants.find(g=>g.uid===uid);
                         void sync({uid,feed:feed.checked || !!old?.feed,chat:chat.checked || !!old?.chat,expectedVersion:version});
-                    });
+                    },'o-btn o-primary');
                     tools.append(save);
-                    wrap.append(line,el('h3','','Individual unlocks ('+grants.length+')'),
-                        el('p','mc-hint','Exceptions apply during a global lock. Removing an exception restores the global setting.'),tools);
+                    wrap.append(el('p','mc-hint','Exceptions apply during a global lock. Remove Lock grants access. Removing an exception restores the global setting.'),tools);
                     if (!grants.length) wrap.append(el('p','mc-hint','No individual unlocks.'));
                     else {
                         const scroll=el('div','mc-scroll'),table=el('table'),head=table.createTHead().insertRow();
-                        for (const title of ['Member UID','Live Feed','Chat']) head.append(el('th','',title));
+                        for (const title of ['Member UID','Live Feed status','Chat status','Actions']) head.append(el('th','',title));
                         const body=table.createTBody();
                         for (const g of grants) {
-                            const row=body.insertRow();
+                            const row=body.insertRow(),actions=el('div','mc-actions');
                             row.insertCell().textContent=g.uid;
                             for (const key of ['feed','chat']) {
-                                const cell=row.insertCell();
-                                if (!g[key]) { cell.textContent='Global';continue; }
-                                const remove=button('Remove',()=>sync({uid:g.uid,feed:g.feed,chat:g.chat,[key]:false,expectedVersion:version}),'o-text');
-                                remove.setAttribute('aria-label','Remove '+key+' unlock for '+g.uid);
-                                cell.append(el('span','','Unlocked'),remove);
+                                const cell=row.insertCell(), title=key==='feed'?'Feed':'Chat';
+                                cell.dataset.feature=title;
+                                if (g[key]) {
+                                    const granted=el('span','mc-granted');
+                                    granted.append(accessIcon(true),'Unlocked (Exception Active)');
+                                    cell.append(granted);
+                                } else cell.textContent='Global setting';
+                                const text=g[key]?'Remove '+title+' exception':'Remove Lock · '+title;
+                                const action=button(text,()=>sync({uid:g.uid,feed:g.feed,chat:g.chat,[key]:!g[key],expectedVersion:version}));
+                                action.setAttribute('aria-label',text+' for '+g.uid);
+                                actions.append(action);
                             }
+                            row.insertCell().append(actions);
                         }
                         scroll.append(table);wrap.append(scroll);
                     }
-                    root.replaceChildren(header,wrap,note);
+                    const exceptions=el('section','o-card mc-card');
+                    exceptions.append(el('div','mc-head'),wrap,note);
+                    exceptions.firstChild.append(el('h3','','Individual Member Unlocks & Exceptions ('+grants.length+')'));
+                    card.replaceChildren(header,panel);
+                    root.replaceChildren(card,exceptions);
                 }
                 async function sync(change) {
                     if (!current() || busy) return;
                     busy=refresh.disabled=true;
-                    root.replaceChildren(header,note);
+                    card.replaceChildren(header,note);
+                    root.replaceChildren(card);
                     message(note,change?'Waiting for Owner confirmation…':'Checking access…');
                     try {
                         const result=await api('member-controls',change);
                         if (!current()) return;
                         draw(result);
-                        message(note,change?'Access settings saved.':'Showing current access settings.');
+                        message(note,change?.uid?'Saved. Exceptions updated for '+change.uid+'.':change?'Chat visibility saved.':'');
                     } catch (e) {
                         if (!current()) return;
                         const reason=e.publicText || 'Change unconfirmed. Refresh before retrying.';
