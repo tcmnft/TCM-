@@ -123,7 +123,7 @@
     const line=text('div','','aria-actions'), result=node('p',{role:'status'});
     async function send(share){
         if(!active())return;
-        const original=ctx,link='https://tcmnft.github.io/TCM-/Signup.html?sponsor='+encodeURIComponent(ctx.uid);
+        const original=ctx,link='https://tcmnft.in/Signup.html?sponsor='+encodeURIComponent(ctx.uid);
         const ok=()=>active()&&same(original,ctx)&&topic==='referral'&&line.isConnected;
         if(share&&navigator.share){
             try{await navigator.share({title:'TCM NFT',url:link});return;}
