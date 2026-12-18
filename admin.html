@@ -4951,10 +4951,10 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 .ec-grid .ec-span{grid-column:1/-1}
 .ec-switch{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;padding:6px 0;cursor:pointer}
 .ec-switch small{display:block;margin-top:3px}
-:is(#oEconomy,#oLiveFeed,#oWalletVerification) .ec-switch input{appearance:none;padding:0;position:relative;border-radius:24px;min-width:44px;width:44px;height:26px;cursor:pointer;background:#6b8196;border:0}
-:is(#oEconomy,#oLiveFeed,#oWalletVerification) .ec-switch input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 2px #1234}
-:is(#oEconomy,#oLiveFeed,#oWalletVerification) .ec-switch input:checked{background:#0369a1}
-:is(#oEconomy,#oLiveFeed,#oWalletVerification) .ec-switch input:checked::after{left:21px}
+:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification) .ec-switch input{appearance:none;padding:0;position:relative;border-radius:24px;min-width:44px;width:44px;height:26px;cursor:pointer;background:#6b8196;border:0}
+:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification) .ec-switch input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 2px #1234}
+:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification) .ec-switch input:checked{background:#0369a1}
+:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification) .ec-switch input:checked::after{left:21px}
 .ec-footer{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:16px 0 0}
 .ec-footer .o-notice{flex:1 1 180px;margin:0}
 #oEconomy .ec-group .o-note{padding:0 16px 14px;line-height:1.6}
@@ -5110,7 +5110,18 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 #oAccess td .o-btn{min-height:36px;padding:7px 12px}
 #oAccess .o-text[hidden]{display:none}
 #oAccess .o-list .o-text{margin-top:13px}
-#oLiveFeed:empty{display:none}
+#oMemberControls:empty,#oLiveFeed:empty{display:none}
+#oMemberControls .mc-wrap{display:grid;gap:14px;min-width:0}
+#oMemberControls .mc-tools,.mc-choice{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#oMemberControls .mc-tools{align-items:center;gap:18px}
+#oMemberControls .o-field{flex:1 1 180px;min-width:0}
+#oMemberControls .mc-choice input{width:18px;height:18px;accent-color:#0369a1}
+#oMemberControls .mc-scroll{overflow:auto;max-height:340px}
+#oMemberControls table{width:100%;font-size:14px;border-collapse:collapse}
+#oMemberControls :is(td,th){padding:10px;text-align:left;border-bottom:1px solid #dae7ef;overflow-wrap:anywhere}
+#oMemberControls td span{color:#047857;font-weight:600;margin-right:6px}
+#oMemberControls td button{color:#b42339}
+#oMemberControls .mc-hint{color:#49637a;font-size:14px;margin:0}
 #oAirdropRepair{margin-top:18px;overflow-wrap:anywhere}
 #oAirdropRepair .o-field{flex:1 1 186px;max-width:26rem}
 #oAirdropRepair .o-data{margin:14px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));font-variant-numeric:tabular-nums}
@@ -5130,9 +5141,9 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 #oInspector h4{margin-top:18px}
 @media(max-width:940px){#oInspector .o-partners{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){#oWalletVerification .o-links>*{width:100%;max-width:none}}
-:is(#oLiveFeed,#oWalletVerification) .ec-switch{justify-content:space-between;gap:20px;margin:14px 0 8px;padding:14px 16px;background:#f3f9fd;border-radius:12px}
-:is(#oLiveFeed,#oWalletVerification) .ec-switch input{flex:none;order:1;margin:0}
-:is(#oLiveFeed,#oWalletVerification) .ec-switch small{color:#46637a;font-size:13px;line-height:1.5;font-weight:400;max-width:72ch}
+:is(#oLiveFeed,#oMemberControls,#oWalletVerification) .ec-switch{justify-content:space-between;gap:20px;margin:14px 0 8px;padding:14px 16px;background:#f3f9fd;border-radius:12px}
+:is(#oLiveFeed,#oMemberControls,#oWalletVerification) .ec-switch input{flex:none;order:1;margin:0}
+:is(#oLiveFeed,#oMemberControls,#oWalletVerification) .ec-switch small{color:#46637a;font-size:13px;line-height:1.5;font-weight:400;max-width:72ch}
 #oKyc .o-links{margin:18px 0 4px}
 #oKyc .o-tip{margin:16px 0 4px;color:var(--o-ink);font-size:14px;font-weight:600}
 #oScan h4{margin-top:20px}
@@ -6376,6 +6387,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
             </div><button type="button" class="console-link" onclick="switchTab('members')">Open Users for individual wallet controls</button></div>
 <div id="section-kyc" class="admin-section hidden fade-in">
     <div id="oLiveFeed" class="o-card o-work" data-as-owner-policy></div>
+    <section id="oMemberControls" class="o-card o-work" data-as-owner-policy aria-label="Chat and member exceptions"></section>
     <section id="oWalletVerification" class="o-card o-work" data-as-owner-policy aria-label="Wallet Verification Policy"></section>
     <div id="oKyc" class="o-card o-work"></div>
 </div>
@@ -6969,7 +6981,11 @@ function askForAdminFactors(target, payload, signal) {
         dialog.querySelector('strong').textContent = target.split('/').slice(2).join(' / ').replaceAll('-', ' ');
         if (target === '/admin/live-feed') dialog.querySelector('strong').textContent = payload.show_full_live_feed === true
             ? 'Enable detailed Global Live Feed? All signed-in members will see partially masked IDs, avatars, exact amounts, times and available payment references. Public blockchain links can reveal wallet activity.'
-            : 'Mask the Global Live Feed? Members will see anonymous activity and amount ranges.'
+            : 'Lock the Global Live Feed for all members except individually unlocked UIDs?';
+        if (target === '/admin/member-controls') dialog.querySelector('strong').textContent =
+            payload.uid ? 'Set exceptions for '+payload.uid+'? Feed: '+(payload.feed?'unlocked':'global')+
+                ' · Chat: '+(payload.chat?'unlocked':'global')+'.' :
+                (payload.chatEnabled?'Enable member chat globally?':'Lock member chat except for individually unlocked UIDs?');
         if (target === '/admin/airdrop-reconciliation') {
             const debit = document.getElementById('airdropRepairDebit');
             if (!debit || debit.dataset.proof !== payload.proof) return reject(adminAuthError('Preview expired.'));
@@ -8989,11 +9005,11 @@ window.triggerAdminRecovery = async function () {
                         toggle.onchange = () => {
                             if (toggle.isConnected && toggle.checked !== full) void sync({show_full_live_feed:toggle.checked,expectedVersion:version});
                         };
-                        const caption = el('span','','Show transaction details to signed-in members');
+                        const caption = el('span','','Enable Global Live Feed for all members');
                         caption.append(el('small','','Includes partially masked IDs, avatars, exact amounts, times and available payment references. Blockchain links can reveal wallet activity.'));
                         label.append(caption,toggle);
                         root.replaceChildren(header,label,note);
-                        const state = full ? 'Detailed view is on. Member IDs stay partially masked.' : 'Masked view is on. Members see anonymous activity and amount ranges.';
+                        const state = full ? 'Detailed view is on. Member IDs stay partially masked.' : 'Locked globally. Only members with a Live Feed exception can view it.';
                         message(note,(unconfirmed ? 'Change unconfirmed. Current setting reloaded. ' : change ? 'Saved. ' : '') + state,unconfirmed);
                     } catch {
                         if (!current()) return;
@@ -9001,6 +9017,97 @@ window.triggerAdminRecovery = async function () {
                         message(note,'Feed visibility is unknown. Refresh to check the current setting.',true);
                     }
                     refresh.disabled = false;
+                }
+                return sync();
+            }
+
+            function memberControls() {
+                const root=byId('oMemberControls'), active=page('kyc',root);
+                const current=()=>active() && adminAuthState.isOwner===true;
+                if (!current()) return;
+                const note=status(), refresh=button('Refresh',()=>sync(),'o-text');
+                const header=heading('Chat & member exceptions',refresh);
+                let busy=false, reload=false;
+                function changed() {
+                    if (!current()) return;
+                    if (busy) reload=true;
+                    else void sync();
+                }
+                document.addEventListener('tcm:member-controls',changed);
+                document.addEventListener('tcm:admin-page-leave',()=>{
+                    document.removeEventListener('tcm:member-controls',changed);
+                    root.replaceChildren();
+                },{once:true});
+                function choice(parent,title,checked) {
+                    const label=el('label','mc-choice'), box=el('input');
+                    box.type='checkbox'; box.checked=checked;
+                    label.append(box,el('span','',title)); parent.append(label);
+                    return box;
+                }
+                function draw({chatEnabled,grants,version}) {
+                    if (typeof chatEnabled!=='boolean' || !Array.isArray(grants) || !Number.isSafeInteger(version)) throw Error();
+                    const wrap=el('div','mc-wrap');
+                    const line=el('label','ec-switch'), toggle=el('input');
+                    toggle.id='memberChatEnabled';toggle.type='checkbox';toggle.checked=chatEnabled;
+                    toggle.setAttribute('role','switch');
+                    const name=el('span','','Member chat');
+                    name.append(el('small','','Controls the envelope popup. Supporting Box tickets stay available.'));
+                    line.append(name,toggle);
+                    toggle.onchange=()=>sync({chatEnabled:toggle.checked,expectedVersion:version});
+                    const tools=el('div','mc-tools');
+                    const input=field(tools,'Member UID','');input.maxLength=80;input.placeholder='Enter UID';
+                    const feed=choice(tools,'Live Feed',false),chat=choice(tools,'Chat',false);
+                    const save=button('Unlock selected',()=>{
+                        const uid=input.value.trim();
+                        if (!/^[a-zA-Z0-9_-]{1,80}$/.test(uid) || !(feed.checked || chat.checked))
+                            return message(note,'Enter a UID and select at least one feature.',true);
+                        const old=grants.find(g=>g.uid===uid);
+                        void sync({uid,feed:feed.checked || !!old?.feed,chat:chat.checked || !!old?.chat,expectedVersion:version});
+                    });
+                    tools.append(save);
+                    wrap.append(line,el('h3','','Individual unlocks ('+grants.length+')'),
+                        el('p','mc-hint','Exceptions apply during a global lock. Removing an exception restores the global setting.'),tools);
+                    if (!grants.length) wrap.append(el('p','mc-hint','No individual unlocks.'));
+                    else {
+                        const scroll=el('div','mc-scroll'),table=el('table'),head=table.createTHead().insertRow();
+                        for (const title of ['Member UID','Live Feed','Chat']) head.append(el('th','',title));
+                        const body=table.createTBody();
+                        for (const g of grants) {
+                            const row=body.insertRow();
+                            row.insertCell().textContent=g.uid;
+                            for (const key of ['feed','chat']) {
+                                const cell=row.insertCell();
+                                if (!g[key]) { cell.textContent='Global';continue; }
+                                const remove=button('Remove',()=>sync({uid:g.uid,feed:g.feed,chat:g.chat,[key]:false,expectedVersion:version}),'o-text');
+                                remove.setAttribute('aria-label','Remove '+key+' unlock for '+g.uid);
+                                cell.append(el('span','','Unlocked'),remove);
+                            }
+                        }
+                        scroll.append(table);wrap.append(scroll);
+                    }
+                    root.replaceChildren(header,wrap,note);
+                }
+                async function sync(change) {
+                    if (!current() || busy) return;
+                    busy=refresh.disabled=true;
+                    root.replaceChildren(header,note);
+                    message(note,change?'Waiting for Owner confirmation…':'Checking access…');
+                    try {
+                        const result=await api('member-controls',change);
+                        if (!current()) return;
+                        draw(result);
+                        message(note,change?'Access settings saved.':'Showing current access settings.');
+                    } catch (e) {
+                        if (!current()) return;
+                        const reason=e.publicText || 'Change unconfirmed. Refresh before retrying.';
+                        if (change) {
+                            try { const result=await api('member-controls');if(current())draw(result); } catch {}
+                        }
+                        message(note,reason,true);
+                    } finally {
+                        busy=refresh.disabled=false;
+                        if (reload) { reload=false; void sync(); }
+                    }
                 }
                 return sync();
             }
@@ -9604,7 +9711,7 @@ window.triggerAdminRecovery = async function () {
                 };
             }
 
-            return {overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,airdropRepair,walletVerification,economy,readEconomy};
+            return {overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,airdropRepair,walletVerification,economy,readEconomy};
         })();
 
         /* NFT base price reset — every confirmation is bound to one server preview. */
@@ -9766,6 +9873,7 @@ window.triggerAdminRecovery = async function () {
             if (page === 'airdrop' && adminAuthState.isOwner === true) oceanAdmin.airdropRepair();
             if (page === 'kyc' && adminAuthState.isOwner === true) {
                 void oceanAdmin.liveFeed();
+                void oceanAdmin.memberControls();
                 void oceanAdmin.walletVerification();
             }
             if (page === 'treasury') void oceanAdmin.economy();
@@ -11637,7 +11745,7 @@ window.triggerAdminRecovery = async function () {
 
                 const decoder = new TextDecoder();
 
-                let buffer = '';
+                let buffer = '', accessEpoch = null;
 
                 while (!controller.signal.aborted) {
 
@@ -11689,7 +11797,10 @@ window.triggerAdminRecovery = async function () {
                         if (event.kind === 'changed') {
 
                             m1SetCounts(event.counts);
-
+                            if (Number.isSafeInteger(event.memberAccessEpoch) && accessEpoch !== event.memberAccessEpoch) {
+                                if (accessEpoch !== null || recovering) document.dispatchEvent(new CustomEvent('tcm:member-controls'));
+                                accessEpoch = event.memberAccessEpoch;
+                            }
                             m1ScheduleTerminalRefresh();
 
                         }

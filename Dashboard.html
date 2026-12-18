@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <script>/* JS 01 | EARLY THEME INITIALIZATION | START */
 
         (() => {
-            let theme = 'dark';
+            let theme = 'light';
             try {
                 const saved = localStorage.getItem('tcm_theme');
                 if (saved === 'light' || saved === 'dark') theme = saved;
@@ -180,7 +180,9 @@
         .app-release a, .app-update a { background:#087268; color:#fff; border:none; }
         .app-release a { margin-top:8px; }
         .app-update { margin:0 0 14px; background:var(--bg-card); color:var(--release-ink); }
-        .app-update[hidden], .app-release a[hidden] { display:none; }
+        .app-update[hidden], .app-release[hidden], .app-release a[hidden], #dismissAppUpdate[hidden] { display:none; }
+        #dismissAppUpdate { width:36px;height:36px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-main);border-radius:50%;cursor:pointer }
+        .app-update strong { flex:1 1 130px }
 
         .bottom-nav { position: fixed; bottom: calc(env(safe-area-inset-bottom) + 12px); width: calc(100% - 30px); max-width: 470px; height: 65px; background: var(--bg-card); display: flex; justify-content: space-around; align-items: center; border-radius: 22px; border: 1px solid var(--border); z-index: var(--z-overlay); box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin: 0 auto; left: 0; right: 0; }
         .nav-link { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-sub); text-decoration: none; font-weight: 600; font-size: 0.65rem; transition: 0.3s; }
@@ -3961,6 +3963,26 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500&display=swap">
 
 <style id="chat-layout-styles">
+#chat-window,#liveFeedContainer {position:relative}
+.member-lock {
+    position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 10% 20%,#60c7ef35,transparent 65%),rgba(17,32,56,.55);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;
+    border:1px solid #fff3;border-radius:inherit;text-align:center;
+}
+.member-lock span {display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:.88rem;
+    padding:10px 17px;border-radius:24px;background:#101d34b8;border:1px solid #ffffff40;color:#fff}
+.member-lock svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9}
+#chat-window .member-lock {background:radial-gradient(ellipse at 80% 90%,#2599bc55,transparent 60%),rgba(13,32,53,.72)}
+#chat-window .member-lock span {flex-direction:column;gap:14px;border:0;background:none;font-size:1rem}
+#chat-window .member-lock svg {width:38px;height:38px}
+#chatLockClose {position:absolute;right:12px;top:12px;width:42px;height:42px;border-radius:50%;color:white;
+    border:1px solid #ffffff59;background:#ffffff1f;cursor:pointer;font-size:18px}
+#chat-window:not(.member-locked)>.member-lock,
+#chat-window.member-locked>:not(.member-lock),
+html[data-chat-locked] :is(#chat-head-badge,#unreadMessagesBanner,#dashboardPreviewSheet,#addFriendModal) {display:none!important}
+#liveFeedContainer.member-locked {overflow:hidden}
+#liveFeedContainer.member-locked .member-lock span {color:white!important}
 #chat-widget-container{position:fixed;z-index:var(--z-max);display:flex;flex-direction:column;align-items:flex-end}
 #chat-window{display:none;flex-direction:column;transform-origin:bottom right;animation:popChat .3s cubic-bezier(.34,1.56,.64,1);isolation:isolate}
 
@@ -6490,8 +6512,9 @@ window.DashboardMotion = (() => {
      HTML 16 | MAIN DASHBOARD VIEWS | START -->
 <div class="main-container">
     <aside id="appUpdateBanner" class="app-update" aria-label="App update" hidden>
-        <strong>Update Available <span id="appNextVersion"></span></strong>
+        <strong><span id="appOfferTitle">Update Available</span> <span id="appNextVersion"></span></strong>
         <a data-app-update referrerpolicy="no-referrer">Update Now</a>
+        <button type="button" id="dismissAppUpdate" aria-label="Dismiss Android download offer" hidden>✕</button>
     </aside>
     <div id="economyMaintenanceBanner" role="status" hidden style="margin:0 0 16px;padding:13px 16px;border-radius:14px;border:1px solid #f0b64a;background:#fff5d9;color:#713904;font-size:.9rem;font-weight:650;line-height:1.45;overflow-wrap:anywhere"></div>
 
@@ -7193,7 +7216,11 @@ window.DashboardMotion = (() => {
 
      HTML 18 | CHAT & SUPPORT ENGINE | START -->
 <div id="chat-widget-container">
-    <div id="chat-window">
+    <div id="chat-window" class="member-locked">
+        <div class="member-lock" role="status">
+            <button type="button" id="chatLockClose" aria-label="Close chat" onclick="window.toggleChatWindow()">✕</button>
+            <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg>Chat locked</span>
+        </div>
 
         <div id="chat-list-view" style="display: flex; flex-direction: column; height: 100%;">
             <div style="padding: 15px; background: var(--bg-main); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
@@ -9273,7 +9300,8 @@ window.dashboardRequest = async (endpoint, method = 'GET', body = null) => {
         if (method === 'GET' && endpoint.startsWith('/finance/') && readVersion !== window.dashboardSync.version) {
             return { success: false, status: 409, message: 'A newer financial state is available. Refresh this view.' };
         }
-        if (response.status === 401 || response.status === 403) {
+        if (result?.chatLocked === true) window.memberChatAccess?.lock();
+        else if (response.status === 401 || response.status === 403) {
             window.handleDashboardAccess(response.status, result.message, result.code);
         }
         return { ...result, status: response.status, success: response.ok && result.success === true };
@@ -17331,7 +17359,7 @@ window.withdrawalLimits = createWithdrawalLimits();
     const job = 'liveFeedInterval';
     const fallback = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwZjVmZiIgb3BhY2l0eT0iMC40IiBkPSJNMTIgMkM5LjI0MyAyIDcgNC4yNDMgNyA3czIuMjQzIDUgNSA1IDUtMi4yNDMgNS01LTIuMjQzLTUtNS01eiIvPjxwYXRoIGZpbGw9IiMwMGY1ZmYiIGQ9Ik0xMiAxNGMtNC40MTggMC04IDMuMTM0LTggN3YxaDE2di0xYzAtMy44NjYtMy41ODItNy04LTd6Ii8+PC9zdmc+";
     let owner = '', epoch = 0, flight = null, lastFetch = 0, socket = null, refs = null;
-    let timer = null, frame = 0, signature = '', arrivals = [], expiry = null;
+    let timer = null, frame = 0, signature = '', expiry = null;
     // Identifying fields are opt-in HTTP projections only, never cached in global/socket rows.
     const details = new Map();
     window.globalLiveTransactions = [];window.currentLiveTxIndex = 0;window.liveFeedInterval = null;
@@ -17353,8 +17381,16 @@ window.withdrawalLimits = createWithdrawalLimits();
             clearReceipt(refs);
         }
     }
+    function lockFeed() {
+        const container = document.getElementById('liveFeedContainer');
+        if (!container) return;
+        refs=null;
+        container.classList.add('member-locked');
+        container.innerHTML='<div class="member-lock" role="status"><span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg>Live feed locked</span></div>';
+    }
     function reset() {
-        ++epoch;flight = null;lastFetch = 0;holdUntil = 0;arrivals = [];stop();forgetDetails();
+        ++epoch;flight = null;lastFetch = 0;holdUntil = 0;stop();forgetDetails();
+        lockFeed();
         window.globalLiveTransactions = [];window.currentLiveTxIndex = 0;
     }
     window.clearLiveGlobalFeed = () => { reset();owner = ''; };
@@ -17368,25 +17404,22 @@ window.withdrawalLimits = createWithdrawalLimits();
         }
     };
     function refreshPolicy() {
-        // Keep anonymous activity visible while replacing an expired projection.
-        const masked = owner === identity() && allowed() ? window.globalLiveTransactions : [];
         reset();
-        window.globalLiveTransactions = masked;
         if (allowed()) void window.initLiveGlobalFeed();
     }
     const timeFormat = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',
         hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
     const amountOK = value => typeof value === 'string' && /^\d{1,10}\.\d{6}$/.test(value);
-    // Full-feed amounts are already verified six-place strings. Preserve every significant micro.
+    // Round only the live-feed display. Keep the six-place source string intact.
     function feedAmount(value) {
-        const [whole, fraction] = value.split('.');
-        const significant = fraction.replace(/0+$/, '');
-        return significant ? whole + '.' + significant.padEnd(2, '0') : whole;
+        return new Intl.NumberFormat('en-US', {
+            useGrouping: false, minimumFractionDigits: 2, maximumFractionDigits: 2
+        }).format(value);
     }
     const stamp = row => Number.isSafeInteger(row.timestampMs) && row.timestampMs > 0 && row.timestampMs <= 8640000000000000 ? row.timestampMs : 0;
     function projectDetails(result) {
         forgetDetails();
-        if (result.show_full_live_feed !== true) return result.data;
+        if (result.show_full_live_feed !== true) return [];
         const rows = result.data.slice(0,20).filter(Boolean).sort((a,b)=>stamp(b)-stamp(a));
         for (const row of rows) {
             if (typeof row.uid !== 'string' || !amountOK(row.amount) || details.has(row.activityId)) continue;
@@ -17411,7 +17444,7 @@ window.withdrawalLimits = createWithdrawalLimits();
             details.set(row.activityId, detail);
         }
         // Also refresh an empty enabled feed. Masked mode never polls.
-        expiry = setTimeout(refreshPolicy,60000);
+        expiry = setTimeout(() => { if (allowed()) void window.initLiveGlobalFeed(); else reset(); },60000);
         return rows;
     }
     function clearReceipt(r) {
@@ -17521,11 +17554,8 @@ window.withdrawalLimits = createWithdrawalLimits();
             window.liveFeedInterval = window.MasterClockDispatcher.register(job, () => next(), details.size ? 7500 : 3500);
     }
     function receive(tx) {
-        if (!owner || owner !== identity() || window.dashboardSession?.closed || window.dashboardSession?.blocked) return;
-        if (expiry !== null) return; // Socket rows are anonymous. Full data comes only from the signed-in request.
-        if (flight) arrivals = merge([tx, ...arrivals]);
-        window.globalLiveTransactions = merge([tx, ...window.globalLiveTransactions]);
-        if (allowed()) start();
+        // Never paint socket rows, even while a policy request is in flight.
+        if (allowed() && owner === identity() && expiry !== null && !flight) void window.initLiveGlobalFeed();
     }
     function unbind() {
         socket?.off?.('global_transaction', receive);
@@ -17547,32 +17577,31 @@ window.withdrawalLimits = createWithdrawalLimits();
         bind();start();
         if (flight) return flight;
         if (lastFetch && Date.now() - lastFetch < 15000) return Promise.resolve();
-        const generation = epoch,ctx = owner;arrivals = [];
+        const generation = epoch,ctx = owner;
         const pending = (async () => {
             try {
                 const result = await Promise.resolve().then(() => window.fetchAPI('/feed/global?view=policy'));
                 if (!allowed() || ctx !== identity() || generation !== epoch) return;
-                if (result.success && Array.isArray(result.data)) {
+                if (result.success && result.show_full_live_feed === true && Array.isArray(result.data)) {
                     stop();
                     const rows = projectDetails(result);
-                    window.globalLiveTransactions = merge(result.show_full_live_feed === true ? rows : [...arrivals, ...rows]);
+                    document.getElementById('liveFeedContainer').classList.remove('member-locked');
+                    window.globalLiveTransactions = merge(rows);
                     window.currentLiveTxIndex = 0;lastFetch = Date.now();start();
                     if (!window.globalLiveTransactions.length) {
                         stop();const container=document.getElementById('liveFeedContainer');
                         if(container&&!container.querySelector('[data-feed-empty]'))container.innerHTML='<div data-feed-empty style="padding:0 15px;color:var(--text-sub);font-size:.8rem;text-align:center;display:flex;align-items:center;justify-content:center;height:100%">No recent global transactions.</div>';
                         refs=null;signature='';
                     }
-                } else { forgetDetails();start(); }
-            } catch (_) { if (generation === epoch) { forgetDetails();start(); } }
+                } else { reset();lastFetch=Date.now(); }
+            } catch (_) { if (generation === epoch) reset(); }
             finally { if (flight === pending) flight = null; }
         })();
         flight = pending;return pending;
     };
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-            if (expiry !== null || flight) reset();
-            else cancelTransition();
-        }
+        if (document.hidden) reset();
+        else if (allowed()) void window.initLiveGlobalFeed();
     });
     window.addEventListener('pagehide', () => { reset();unbind(); });
     window.addEventListener('pageshow', event => { if (event.persisted) void window.initLiveGlobalFeed(); });
@@ -18080,6 +18109,54 @@ window.withdrawalLimits = createWithdrawalLimits();
         autoConnect: false
     }) : null;
 
+    window.memberChatAccess = (() => {
+        const popup = document.getElementById('chat-window');
+        let enabled = false, epoch = 0, flight = null, opening = false;
+        function apply(allow) {
+            const changed = enabled !== allow;
+            enabled = allow;
+            popup.classList.toggle('member-locked', !allow);
+            document.documentElement.toggleAttribute('data-chat-locked', !allow);
+            for (const id of ['chat-list-view','active-chat-view']) {
+                const view = document.getElementById(id);
+                if (view) view.inert = !allow;
+            }
+            if (!allow && changed) {
+                document.querySelector('#dashboardPreviewSheet.is-open [data-preview-close]')?.click();
+                if (window.friendDirectory?.open) window.closeAddFriendModal?.();
+                window.socket?.emit('chat_v15_unwatch');
+                window.showChatList?.();
+            }
+            if (allow && (opening || changed) && popup.style.display === 'flex' && !popup.classList.contains('closing')) {
+                window.showChatList?.();
+            }
+            if (allow && (opening || changed)) void window.syncChatInitialData?.();
+            opening = false;
+        }
+        function lock() { epoch++; flight = null; apply(false); }
+        function refresh(open = false) {
+            if (document.hidden || !localStorage.getItem('uid') || !localStorage.getItem('token') ||
+                window.dashboardSession?.closed || window.dashboardSession?.blocked) return lock();
+            opening ||= open;
+            if (flight) return flight;
+            const generation = ++epoch;
+            flight = Promise.resolve().then(() => window.fetchAPI('/member-controls'))
+                .then(r => { if (generation === epoch) apply(r?.success === true && r.chatEnabled === true); })
+                .catch(() => { if (generation === epoch) lock(); })
+                .finally(() => { if (generation === epoch) flight = null; });
+            return flight;
+        }
+        apply(false);
+        window.socket?.on('member_controls_changed', () => { lock(); void refresh(); });
+        window.socket?.on('connect', () => refresh());
+        document.addEventListener('DOMContentLoaded', () => refresh(), {once:true});
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });
+        window.addEventListener('pagehide', lock);
+        window.addEventListener('pageshow', e => { if (e.persisted) void refresh(); });
+        window.addEventListener('storage', e => { if (e.key === null || ['token','uid'].includes(e.key)) lock(); });
+        return {lock,refresh,locked:() => !enabled};
+    })();
+
     if (window.socket) {
         window.socket.on('p2p_channel_ready', data => {
             console.info('[P2P CHANNEL]', {
@@ -18196,8 +18273,7 @@ window.withdrawalLimits = createWithdrawalLimits();
             DashboardMotion.exit(win, () => { win.style.display = 'none'; });
         } else {
             DashboardMotion.enter(win, 'flex');
-            window.showChatList();
-            window.syncChatInitialData();
+            void window.memberChatAccess.refresh(true);
         }
     };
 
@@ -18357,6 +18433,7 @@ window.withdrawalLimits = createWithdrawalLimits();
 
     window.chatListEpoch = 0;
     window.syncChatInitialData = async () => {
+        if (window.memberChatAccess?.locked()) return;
         const listEpoch = ++window.chatListEpoch;
         const myUid = localStorage.getItem('uid');
         const chatSessionToken = localStorage.getItem('token');
@@ -18368,6 +18445,7 @@ window.withdrawalLimits = createWithdrawalLimits();
         ]);
 
         if (myUid !== localStorage.getItem('uid') || chatSessionToken !== localStorage.getItem('token') || window.dashboardSession.closed || window.dashboardSession.blocked) return;
+        if (window.memberChatAccess?.locked()) return;
         if (reqResult.success) {
             const state = window.friendDirectory;
             const incoming = new Map((reqResult.data || []).filter(row =>
@@ -19188,12 +19266,35 @@ window.TCMSupportPending = function(validate) {
         const apk = origin + '/downloads/tcm_nft_app.apk';
         const native = location.protocol === 'file:' &&
             /\bTCMNFT\/(\d+\.\d+(?:\.\d+)?) \(versionCode=([1-9]\d*)\)/.exec(navigator.userAgent);
-        const localCode = native ? Number(native[2]) : 1;
+        const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const localCode = native ? Number(native[2]) : null;
         const label = name => name.split('.').length === 2 ? name + '.0' : name;
         const button = document.getElementById('checkAppUpdate');
         const status = document.getElementById('appUpdateStatus');
         const banner = document.getElementById('appUpdateBanner');
         const links = document.querySelectorAll('[data-app-update]');
+        const dismiss = document.getElementById('dismissAppUpdate');
+        let offeredCode = null, dismissedCode = null;
+        const preference = 'tcm_android_offer_dismissed';
+        if (ios) {
+            button.closest('.app-release').hidden = true;
+            return;
+        }
+        if (!native) {
+            const header = document.getElementById('appVersion').closest('strong');
+            header.textContent = 'Android app';
+            document.getElementById('appOfferTitle').textContent = 'Android app available';
+            button.textContent = 'Check Android download';
+            for (const link of links) link.textContent = 'Download APK';
+            dismiss.hidden = false;
+            try { dismissedCode = localStorage.getItem(preference); } catch {}
+            dismiss.addEventListener('click', () => {
+                banner.hidden = true;
+                dismissedCode = offeredCode;
+                try { localStorage.setItem(preference, dismissedCode); } catch {}
+            });
+        }
         if (native) {
             document.getElementById('appVersion').textContent = label(native[1]);
             document.getElementById('appPlatform').textContent = 'Android';
@@ -19224,19 +19325,20 @@ window.TCMSupportPending = function(validate) {
                     return;
                 }
                 if (release.downloadUrl !== apk) throw new Error();
-                if (release.versionCode <= localCode) {
-                    if (manual) status.textContent = native ? 'Your app is up to date.' : 'No newer Android version available.';
+                if (native && release.versionCode <= localCode) {
+                    if (manual) status.textContent = 'Your app is up to date.';
                     return;
                 }
                 const version = 'v' + label(release.versionName);
                 const notes = typeof release.releaseNotes === 'string' ? release.releaseNotes.trim().slice(0, 240) : '';
-                status.textContent = 'Update Available · Android ' + version + (notes ? ' — ' + notes : '');
+                offeredCode = String(release.versionCode);
+                status.textContent = (native ? 'Update Available · Android ' : 'Android download · ') + version + (notes ? ' — ' + notes : '');
                 document.getElementById('appNextVersion').textContent = '· ' + version;
                 for (const link of links) {
                     link.href = apk;
                     link.hidden = false;
                 }
-                banner.hidden = false;
+                banner.hidden = !native && dismissedCode === offeredCode;
             } catch (_) {
                 if (manual) status.textContent = 'Could not check for updates. Please try again.';
             } finally {
@@ -22198,7 +22300,7 @@ window.TCMSupportPending = function(validate) {
     }
     async function openSheet(){if(window.currentChatMode!=='private'||!valid(window.activePrivateUid))return;sheetPeer=window.activePrivateUid;ensureSheet();sheetFocus=document.activeElement;$('dashboardPreviewSheetPeer').textContent=window.activePrivateName||sheetPeer;sheet.inert=false;DashboardMotion.enter(sheet, null, 'is-open');sheet.setAttribute('aria-hidden','false');window.acquireModalScroll?.('dashboard-preview-settings');hide();syncControls();sheet.querySelector('[data-preview-close]').focus();await loadSettings();syncControls();}
     const unfriend=$('unfriend-btn');if(unfriend){const button=document.createElement('button');button.id='dashboardPreviewMenuButton';button.type='button';button.hidden=true;button.textContent='⋮';button.title='Chat options';button.setAttribute('aria-label','Chat options');button.onclick=()=>void openSheet();unfriend.parentElement.insertBefore(button,unfriend);}
-    const openRoom=window.openChatRoom;window.openChatRoom=async(...args)=>{hide();const value=await openRoom(...args);syncControls();return value;};
+    const openRoom=window.openChatRoom;window.openChatRoom=async(...args)=>{if(window.memberChatAccess?.locked())return;hide();const value=await openRoom(...args);syncControls();return value;};
     const account=window.openAccountSettingsModal;window.openAccountSettingsModal=()=>{account();void loadSettings();syncControls();};
     function applyPreviewRead(peer, ids, remaining, ack={}) {
         if (!valid(peer) || !Array.isArray(ids)) return;
