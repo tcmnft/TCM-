@@ -501,6 +501,7 @@
         historyLoaded = false;
         selection = null;
         if (byId('salary2FA')) byId('salary2FA').value = '';
+        byId('salaryHistoryBox')?.setAttribute('aria-busy','false');
         byId('salaryHistoryBox')?.replaceChildren();
     }
     function choose() {
@@ -606,6 +607,7 @@
         return item;
     }
     function teamControls() {
+        byId('teamSalaryList')?.setAttribute('aria-busy',String(teamBusy && !teamLoaded));
         for (const [id,batch] of [['teamEligible','eligible'],['teamPast','past']]) {
             const btn=byId(id);
             if (!btn) continue;
@@ -733,10 +735,16 @@
         }
     };
     window.fetchSalaryHistory = async (cursor=null) => {
-        const user=context(), request=++historyId;
+        const user=context();
         if (!same(owner,user) || !visible()) return;
-        text('salaryHistoryBox','Reading salary records…');
-        const response=await window.dashboardRequest('/phase3/salary/history'+(cursor?'?cursor='+encodeURIComponent(cursor):''),'GET');
+        const request=++historyId, box=byId('salaryHistoryBox');
+        box?.setAttribute('aria-busy','true');
+        text('salaryHistoryBox','Loading salary history…');
+        let response;
+        try {
+            response=await window.dashboardRequest('/phase3/salary/history'+(cursor?'?cursor='+encodeURIComponent(cursor):''),'GET');
+        } catch { response=null; }
+        finally { if (request===historyId) box?.setAttribute('aria-busy','false'); }
         if (!same(user,context()) || request!==historyId) return;
         historyLoaded = response?.success === true && Array.isArray(response.records);
         history = historyLoaded ? response.records.filter(r=>r && (!r.uid || r.uid===user.uid)) : [];

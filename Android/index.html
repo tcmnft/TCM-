@@ -14,6 +14,13 @@
             document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="../g2-core/tcm-180.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="TCM NFT">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <script defer src="../g2-core/install.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover">
     <title>TCM NFT • Ecosystem Login</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
@@ -347,6 +354,7 @@
 <link rel="stylesheet" href="../g2-core/tcm-brand.css">
 <link rel="icon" type="image/svg+xml" href="../g2-core/tcm-cube.svg">
 <script defer src="../g2-core/market-ticker.js"></script>
+    <link rel="stylesheet" href="../g2-core/responsive.css">
 </head>
 <body class="tcm-auth">
 
@@ -838,6 +846,21 @@ function animateProfitValue(obj, start, end, duration) {
 
 
 
+// Random installation ID only. It is independent of Remember Me and survives logout.
+function loginDeviceId() {
+    try {
+        const key = 'tcm_login_install_v1';
+        const saved = localStorage.getItem(key);
+        if (saved && /^[0-9a-f]{32}$/.test(saved)) return saved;
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        const id = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+        localStorage.setItem(key, id);
+        return id;
+    } catch {
+        return undefined;
+    }
+}
+
 async function handleLoginRequest() {
     if (isLoggingIn || !authChallenge.ready()) return;
     isLoggingIn = true;
@@ -854,7 +877,7 @@ async function handleLoginRequest() {
     if (btnText) btnText.innerText = "Authenticating...";
 
     try {
-        const payload = { identifier, password, isEmail, ...authChallenge.fields() };
+        const payload = { identifier, password, isEmail, deviceId: loginDeviceId(), ...authChallenge.fields() };
 
         const response = await fetch('https://tcm-bakend.onrender.com/api/login', {
             method: 'POST',

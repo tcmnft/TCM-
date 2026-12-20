@@ -16,6 +16,13 @@
         })();
     /* JS 01 | EARLY THEME INITIALIZATION | END */
 </script>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="g2-core/tcm-180.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="TCM NFT">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <script defer src="g2-core/install.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover">
     <title>TCM NFT • Premium Dashboard</title>
 
@@ -5394,8 +5401,47 @@ window.DashboardMotion = (() => {
 <link rel="stylesheet" href="g2-core/tcm-brand.css">
 <link rel="icon" type="image/svg+xml" href="g2-core/tcm-cube.svg">
 <script defer src="g2-core/market-ticker.js"></script>
+<style id="dashboard-loading">
+    /* Keep the startup tap guard, but let the wallet placeholders show through. */
+    #loader[data-starting] { background:transparent; cursor:progress }
+    #loader[data-starting] > * { visibility:hidden }
+    .wallet-progress { font:500 .72rem/1.35 system-ui,sans-serif; text-transform:none; letter-spacing:normal; opacity:.85 }
+    .wallet-progress:not(:empty) { margin-inline-start:.35rem }
+    .bal-hero .label-sm { flex-wrap:wrap }
+
+    /* Static bars in the smaller columns, a single moving highlight per main value or list. */
+    [data-wallet-view="loading"] :is(.wallet-card .v-daily,.wallet-card .v-total,.stat-slim-value,
+        #uBalance,#uLocked,#assetTotalValue,#assetTotalIncome,#assetTotalWithdraw) {
+        display:inline-block; position:relative; overflow:hidden; max-width:100%;
+        min-width:2.8em; color:transparent !important; text-shadow:none; border-radius:.32em;
+        animation:none; background:rgba(163,183,203,.22)
+    }
+    [data-wallet-view="loading"] :is(#uBalance,#assetTotalValue) { width:4.2em }
+    [data-wallet-view="loading"] .wallet-card :is(.v-daily,.v-total) { margin-inline-start:.4rem; max-width:18% }
+    :is([data-wallet-view="loading"],[data-wallet-view="unavailable"]) #myGrowthBadge { visibility:hidden }
+    .loading-list[aria-busy="true"] { position:relative; overflow:hidden }
+    .loading-list[aria-busy="true"]::before {
+        content:""; display:block; margin:.55rem auto; height:4.5rem; border-radius:.5rem;
+        background:repeating-linear-gradient(to bottom,rgba(146,166,186,.21) 0 1rem,transparent 1rem 1.75rem)
+    }
+    @keyframes wallet-shimmer {
+        from { transform:translateX(-100%); opacity:0 }
+        35%,65% { opacity:.8 }
+        to { transform:translateX(100%); opacity:0 }
+    }
+    @media (prefers-reduced-motion:no-preference) {
+        .loading-list[aria-busy="true"]::after,
+        [data-wallet-view="loading"] :is(#uBalance,#uLocked,#assetTotalValue)::after {
+            content:""; position:absolute; inset:0; pointer-events:none;
+            background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.23),transparent 75%);
+            animation:wallet-shimmer 1.45s linear infinite;
+            animation-play-state:var(--wallet-motion,paused)
+        }
+    }
+</style>
+    <link rel="stylesheet" href="g2-core/responsive.css">
 </head>
-<body>
+<body class="tcm-dashboard" data-wallet-view="loading">
 <!-- HTML 01 | GLOBAL OVERLAYS & TOASTS | START -->
 <div id="toast"><i class="fas fa-check-circle"></i> Action Successful!</div>
 
@@ -5408,7 +5454,7 @@ window.DashboardMotion = (() => {
     </div>
 </div>
 
-<div id="loader">
+<div id="loader" data-starting>
     <div class="spinner"></div>
     <p style="margin-top:15px; font-size:0.85rem; font-weight:600; color:var(--text-sub);">Syncing TCM Engine...</p>
 </div>
@@ -5882,9 +5928,7 @@ window.DashboardMotion = (() => {
             <p style="font-size:0.8rem; color:var(--text-sub); margin-bottom:20px;">Choose a hand to view members and qualification.</p>
         </div>
 
-        <div id="teamLoader" style="display:none; margin-bottom:20px;">
-            <i class="fas fa-spinner fa-spin" style="color:var(--primary); font-size: 1.5rem;"></i><br><span style="font-size:0.8rem; color:var(--text-sub);">Loading your team…</span>
-        </div>
+        <div id="teamLoader" class="loading-list" role="status" style="display:none; margin-bottom:20px;"></div>
 
         <div id="teamDataBox" style="display:none; flex-direction: column; gap: 8px;">
             <div id="teamDepositVolume" style="color:var(--text-main);font-size:.85rem;font-weight:700;"></div>
@@ -5984,7 +6028,7 @@ window.DashboardMotion = (() => {
             <span id="t8Count" style="font-size:.7rem; color:var(--text-sub);"></span>
         </div>
         <p id="t8Status" role="status" style="font-size:.72rem; color:var(--text-sub); margin-bottom:10px; text-align:left;"></p>
-        <div id="t8Scroll" class="t8-scroll" tabindex="0" aria-label="Scrollable transaction history"><div id="t8Rows"></div></div>
+        <div id="t8Scroll" class="t8-scroll" tabindex="0" aria-label="Scrollable transaction history"><div id="t8Rows" class="loading-list"></div></div>
         <button id="t8More" class="t8-more" onclick="window.t8LoadMore()">Load next 20 records</button>
         <button type="button" data-dm-foot onclick="window.closeModal('mainLedgerModal')">Close Window</button>
     </div>
@@ -6255,7 +6299,7 @@ window.DashboardMotion = (() => {
                     <div><dt>Estimated earnings</dt><dd id="referralEstimatedYield">—</dd></div>
                 </dl>
                 <p class="rx-reward-note">After the full cycle, claim your eligible bonus plus 8.4% of its value, minus any debt.</p>
-                <p id="referralStakingState" class="rx-referral-state" role="status">Loading bonuses…</p>
+                <p id="referralStakingState" class="rx-referral-state loading-list" role="status">Loading bonuses…</p>
                 <p id="referralClaimResult" class="rx-referral-state" role="status" hidden></p>
                 <ul id="referralStakingContracts" class="rx-referral-contracts" aria-label="Referral contracts and history" hidden></ul>
                 <div class="rx-referral-controls">
@@ -6712,7 +6756,7 @@ window.DashboardMotion = (() => {
                                 <h3 id="uName">Loading...</h3>
                                 <div class="uid">
                                     UID: <span id="uUID">...</span>
-                                    <i class="far fa-copy copy-trigger" id="uidCopyIcon" onclick="window.copyToClipboardVisual(document.getElementById('uUID').innerText, this)"></i>
+                                    <button type="button" aria-label="Copy UID" class="far fa-copy copy-trigger" id="uidCopyIcon" onclick="window.copyToClipboardVisual(document.getElementById('uUID').innerText, this)"></button>
                                 </div>
                             </div>
                             <div class="weather-box">
@@ -6751,10 +6795,11 @@ window.DashboardMotion = (() => {
                         <p class="label-sm">
                             Main Wallet Balance
                             <i class="fas fa-sync-alt" id="walletRefreshIcon" style="cursor:pointer; margin-left:8px; display:inline-block; transition: transform 0.6s;" onclick="triggerWalletRefreshAnimation(this, true)"></i>
+                            <span class="wallet-progress" role="status"></span>
                         </p>
                         <div class="val-hero">
                             <img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="30" style="margin-top:-2px;">
-                            <span id="uBalance" class="number-span animate-wave">0.00</span>
+                            <span id="uBalance" class="number-span animate-wave">—</span>
                         </div>
                         <small id="walletP2PLocked" hidden style="font-size:.75rem;line-height:1.5;color:inherit;"></small>
                     </div>
@@ -6763,7 +6808,7 @@ window.DashboardMotion = (() => {
                             <p class="label-sm"><i class="fas fa-lock"></i> TCM Locked Vault</p>
                             <div class="locked-val">
                                 <img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="20">
-                                <span id="uLocked" class="number-span animate-wave">0.00</span>
+                                <span id="uLocked" class="number-span animate-wave">—</span>
                             </div>
                         </div>
 
@@ -6776,13 +6821,13 @@ window.DashboardMotion = (() => {
                     <div class="income-table">
                         <div class="t-header"><span class="t-header-left"></span><span class="t-header-mid">Daily</span><span class="t-header-right">Total</span></div>
 
-                        <div class="t-row comp-row"><span class="v-name" style="font-weight:700;"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="18"> Comprehensive</span> <span class="v-daily" id="dComp">0 ₮</span> <span class="v-total" id="tComp">0.00 ₮</span></div>
-                        <div class="t-row" id="dividendIncomeRow" style="display:none;"><span class="v-name"><i class="fas fa-crown"></i> Dividend</span> <span class="v-daily" id="dDividend">0 ₮</span> <span class="v-total" id="tDividend">0.00 ₮</span></div>
-                        <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Earning</span> <span class="v-daily" id="dEarning">0 ₮</span> <span class="v-total" id="tEarning">0.00 ₮</span></div>
-                        <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Reserve</span> <span class="v-daily" id="dReserve">0 ₮</span> <span class="v-total" id="tReserve">0.00 ₮</span></div>
-                        <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Team</span> <span class="v-daily" id="dTeam">0 ₮</span> <span class="v-total" id="tTeam">0.00 ₮</span></div>
-                        <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Staking</span> <span class="v-daily" id="dStaking">0 ₮</span> <span class="v-total" id="tStaking">0.00 ₮</span></div>
-                        <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Airdrop</span> <span class="v-daily" id="dAir">0 ₮</span> <span class="v-total" id="tAir">0.00 ₮</span></div>
+                        <div class="t-row comp-row"><span class="v-name" style="font-weight:700;"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="18"> Comprehensive</span> <span class="v-daily" id="dComp">—</span> <span class="v-total" id="tComp">—</span></div>
+                        <div class="t-row" id="dividendIncomeRow" style="display:none;"><span class="v-name"><i class="fas fa-crown"></i> Dividend</span> <span class="v-daily" id="dDividend">—</span> <span class="v-total" id="tDividend">—</span></div>
+                        <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Earning</span> <span class="v-daily" id="dEarning">—</span> <span class="v-total" id="tEarning">—</span></div>
+                        <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Reserve</span> <span class="v-daily" id="dReserve">—</span> <span class="v-total" id="tReserve">—</span></div>
+                        <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Team</span> <span class="v-daily" id="dTeam">—</span> <span class="v-total" id="tTeam">—</span></div>
+                        <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Staking</span> <span class="v-daily" id="dStaking">—</span> <span class="v-total" id="tStaking">—</span></div>
+                        <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Airdrop</span> <span class="v-daily" id="dAir">—</span> <span class="v-total" id="tAir">—</span></div>
                     </div>
                 </div>
 
@@ -6833,11 +6878,7 @@ window.DashboardMotion = (() => {
                         <span><i class="fas fa-history" style="color:var(--primary); margin-right:5px;"></i> Recent History</span>
                         <input type="month" id="txMonthYear" aria-label="Recent history month" class="tx-filter-input" onchange="applyTxFilter()">
                     </div>
-                    <div id="txHistoryBox" class="tx-scroll-box">
-                        <div style="text-align:center; padding: 20px; font-size: 0.8rem; color: var(--text-sub);">
-                            <i class="fas fa-spinner fa-spin"></i> Loading...
-                        </div>
-                    </div>
+                    <div id="txHistoryBox" class="tx-scroll-box loading-list" aria-busy="true"></div>
                 </div>
 
                 <div class="grid-panel" id="settingsWipeArea">
@@ -6889,12 +6930,12 @@ window.DashboardMotion = (() => {
     <!-- 🟢 Reserve View -->
     <div id="view-reserve" class="app-view">
         <div class="stats-grid-6">
-            <div class="stat-slim"><span class="stat-slim-title">Wallet<br>Balance</span><span class="stat-slim-value" id="r_mainBal">0.00 ₮</span></div>
-            <div class="stat-slim"><span class="stat-slim-title">Reserve<br>Balance</span><span class="stat-slim-value" id="r_resBal">0.00 ₮</span></div>
-            <div class="stat-slim"><span class="stat-slim-title">Today<br>Earnings</span><span class="stat-slim-value green" id="r_dailyRes">0.00 ₮</span></div>
-            <div class="stat-slim"><span class="stat-slim-title">Total<br>Income</span><span class="stat-slim-value green" id="r_totalComp">0.00 ₮</span></div>
-            <div class="stat-slim"><span class="stat-slim-title">Reserved<br>NFTs</span><span class="stat-slim-value" id="r_resNftCount">0</span></div>
-            <div class="stat-slim"><span class="stat-slim-title">Total<br>Value</span><span class="stat-slim-value" id="r_resNftValue">0.00 ₮</span></div>
+            <div class="stat-slim"><span class="stat-slim-title">Wallet<br>Balance</span><span class="stat-slim-value" id="r_mainBal">—</span></div>
+            <div class="stat-slim"><span class="stat-slim-title">Reserve<br>Balance</span><span class="stat-slim-value" id="r_resBal">—</span></div>
+            <div class="stat-slim"><span class="stat-slim-title">Today<br>Earnings</span><span class="stat-slim-value green" id="r_dailyRes">—</span></div>
+            <div class="stat-slim"><span class="stat-slim-title">Total<br>Income</span><span class="stat-slim-value green" id="r_totalComp">—</span></div>
+            <div class="stat-slim"><span class="stat-slim-title">Reserved<br>NFTs</span><span class="stat-slim-value" id="r_resNftCount">—</span></div>
+            <div class="stat-slim"><span class="stat-slim-title">Total<br>Value</span><span class="stat-slim-value" id="r_resNftValue">—</span></div>
         </div>
 
         <div class="tab-nav-box">
@@ -7230,7 +7271,7 @@ window.DashboardMotion = (() => {
                 <button type="button" id="teamPast" aria-pressed="false">Past (–)</button>
             </div>
             <p class="rx-reward-note" id="teamSalaryNotice" role="status">Open Salary to see your team.</p>
-            <ul id="teamSalaryList" aria-label="Team salary members"></ul>
+            <ul id="teamSalaryList" class="loading-list" aria-label="Team salary members"></ul>
             <div class="rx-referral-controls">
                 <button type="button" class="rx-referral-button" id="teamSalaryPrevious" hidden>Previous</button>
                 <button type="button" class="rx-referral-button" id="teamSalaryNext" hidden>Next</button>
@@ -7244,7 +7285,7 @@ window.DashboardMotion = (() => {
                 <input type="month" id="salaryMonthYear" aria-label="Salary payout history month" class="tx-filter-input" onchange="window.applySalaryHistoryFilter()">
             </div>
             <button class="salary-link" type="button" onclick="window.fetchSalaryHistory()">Refresh salary history</button>
-            <div id="salaryHistoryBox" class="tx-scroll-box">Tap Refresh to view salary records.</div>
+            <div id="salaryHistoryBox" class="tx-scroll-box loading-list">Tap Refresh to view salary records.</div>
         </div>
     </div>
 
@@ -7257,18 +7298,18 @@ window.DashboardMotion = (() => {
 
         <div id="assetModeMy" style="display: block; animation: fadeIn 0.4s ease;">
             <div class="portfolio-hero">
-                <p class="ph-title">Total Portfolio Value</p>
-                <h1 class="ph-value" id="assetTotalValue">0.00 <span style="font-size:1.4rem; color:var(--primary);">₮</span></h1>
+                <p class="ph-title">Total Portfolio Value<span class="wallet-progress" role="status"></span></p>
+                <h1 class="ph-value" id="assetTotalValue">—</h1>
                 <div class="ph-badge" id="myGrowthBadge"><i class="fas fa-arrow-trend-up"></i> +0.0% Growth</div>
 
                 <div class="ph-bottom-row">
                     <div class="ph-stat-box left">
                         <span class="ph-stat-title"><i class="fas fa-arrow-down" style="color:var(--success);"></i> Total Income</span>
-                        <span class="ph-stat-val green" id="assetTotalIncome">0.00 ₮</span>
+                        <span class="ph-stat-val green" id="assetTotalIncome">—</span>
                     </div>
                     <div class="ph-stat-box right">
                         <span class="ph-stat-title"><i class="fas fa-arrow-up" style="color:var(--error);"></i> Total Withdrawn</span>
-                        <span class="ph-stat-val red" id="assetTotalWithdraw">0.00 ₮</span>
+                        <span class="ph-stat-val red" id="assetTotalWithdraw">—</span>
                     </div>
                 </div>
             </div>
@@ -7294,7 +7335,7 @@ window.DashboardMotion = (() => {
             <div class="wallet-verifier-box">
                 <h3 class="wv-title"><i class="fas fa-shield-check" style="color:var(--success); margin-right:5px;"></i> Smart Wallet Verifier</h3>
                 <p class="wv-sub">Paste an address from Binance/Trust Wallet before withdrawing to verify if it exactly matches your bound wallets.</p>
-                <div style="display:flex; gap:10px; margin-top:12px;">
+                <div class="verifier-row" style="display:flex; gap:10px; margin-top:12px;">
                     <input type="text" id="verifyWalletInput" class="wv-input" placeholder="Paste address here..." autocapitalize="off" autocomplete="off" spellcheck="false" oninput="document.getElementById('verifyResult').style.display='none'">
                     <button class="act-btn btn-dep" style="padding:10px 18px; border-radius:10px; font-size:0.85rem;" onclick="window.verifySmartWallet()"><i class="fas fa-search"></i> Verify</button>
                 </div>
@@ -7359,11 +7400,11 @@ window.DashboardMotion = (() => {
 
      HTML 17 | BOTTOM NAVIGATION | START -->
 <nav class="bottom-nav">
-    <a href="#" class="nav-link" onclick="switchPageView('stake', this)"><i class="fas fa-cubes"></i><span>STAKE</span></a>
-    <a href="#" class="nav-link" onclick="switchPageView('earn', this)"><i class="fas fa-bolt"></i><span>EARN</span></a>
-    <a href="#" class="nav-link" onclick="switchPageView('reserve', this)"><i class="fas fa-crown"></i><span>RESERVE</span></a>
-    <a href="#" class="nav-link" onclick="switchPageView('assets', this)"><i class="fas fa-wallet"></i><span>ASSETS</span></a>
-    <a href="#" class="nav-link active" onclick="switchPageView('my', this)"><i class="fas fa-user-circle"></i><span>MY</span></a>
+    <a href="#" aria-label="Staking Vault" class="nav-link" onclick="switchPageView('stake', this)"><i class="fas fa-cubes"></i><span>STAKE</span></a>
+    <a href="#" aria-label="Earnings &amp; Network" class="nav-link" onclick="switchPageView('earn', this)"><i class="fas fa-bolt"></i><span>EARN</span></a>
+    <a href="#" aria-label="NFT Reservations" class="nav-link" onclick="switchPageView('reserve', this)"><i class="fas fa-crown"></i><span>RESERVE</span></a>
+    <a href="#" aria-label="Wallet &amp; Assets" class="nav-link" onclick="switchPageView('assets', this)"><i class="fas fa-wallet"></i><span>ASSETS</span></a>
+    <a href="#" aria-label="Profile &amp; Overview" class="nav-link active" onclick="switchPageView('my', this)"><i class="fas fa-user-circle"></i><span>MY</span></a>
 </nav>
 
 <!-- HTML 17 | BOTTOM NAVIGATION | END
@@ -9161,7 +9202,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
             if (!result.success && window.showToast) window.showToast(result.message, true);
         } finally {
             const loader = document.getElementById('loader');
-            if (loader) { loader.style.opacity = '0'; setTimeout(() => { loader.style.display = 'none'; }, 200); }
+            if (loader) { loader.style.display = 'none'; loader.removeAttribute('data-starting'); }
         }
     };
 
@@ -9232,6 +9273,7 @@ const referralStakingTracker = (() => {
         list.replaceChildren();
         list.hidden = receipt.hidden = older.hidden = newer.hidden = true;
         receipt.textContent = '';
+        status.setAttribute('aria-busy','false');
         status.textContent = 'Waiting for a verified wallet…';
         staked.textContent = yieldTotal.textContent = '—';
         lock(true);
@@ -9412,6 +9454,7 @@ const referralStakingTracker = (() => {
         const generation = ++seq, cursor = target[target.length - 1];
         clearTimeout(timer);
         lock(true);
+        status.setAttribute('aria-busy',String(list.hidden));
         status.textContent = 'Checking referral history…';
         try {
             const data = await window.dashboardRequest(cursor ? '/phase3/history?cursor=' + encodeURIComponent(cursor) : '/phase3/rewards');
@@ -9459,6 +9502,7 @@ const referralStakingTracker = (() => {
             staked.textContent = yieldTotal.textContent = '—';
             status.textContent = 'Referral history is unavailable. Refresh to try again.';
         } finally {
+            if (seq === generation) status.setAttribute('aria-busy','false');
             if (valid(s) && seq === generation) lock(false);
         }
     }
@@ -10300,6 +10344,7 @@ window.applyWithdrawalPayoutRecord = row => {
     };
     const finish = s => {
         if (!current(s)) return;
+        el('t8Rows').setAttribute('aria-busy',String(s.busy && !s.rows.length));
         el('t8More').disabled = s.busy || s.ended;
         el('t8More').textContent = s.busy ? 'Loading…' : s.ended ? 'End of records' : 'Load next 20 records';
     };
@@ -10945,6 +10990,8 @@ window.applyDashboardSnapshot = data => {
     }
     if (!data.isUpToDate && !Array.isArray(data.transactions)) throw new Error('Invalid history response.');
     const wallet = JSON.parse(JSON.stringify(data.wallet));
+    // A missing balance must never replace a confirmed value with a formatted zero.
+    if (window.parseDashboardMoneyMicro(wallet.Main_Balance) === null) throw new Error('Could not refresh your balance. Please try again.');
     const previousRank = window.dashboardSync.rankSnapshot;
     const oldRank = previousRank && previousRank.uid === uid ? previousRank.rank : null;
     const rank = Number(user.Rank ?? 0);
@@ -11049,6 +11096,29 @@ window.applyDashboardSnapshot = data => {
     if (badge) badge.classList.toggle('dash-receive-pulse', !!user.hasUnreadP2P);
 };
 
+// Presentation only. No wallet amounts are cached or synthesized by the loader.
+function updateShimmerVisibility() {
+    document.documentElement.style.setProperty('--wallet-motion', document.visibilityState === 'visible' ? 'running' : 'paused');
+}
+document.addEventListener('visibilitychange', updateShimmerVisibility);
+updateShimmerVisibility();
+
+function paintWalletLoad(phase) {
+    const root = document.body;
+    const confirmed = ['ready', 'refreshing', 'stale'].includes(root.dataset.walletView);
+    const firstRead = phase === 'start' && !confirmed;
+    root.dataset.walletView = phase === 'ready' ? 'ready' : firstRead ? 'loading' :
+        phase === 'start' ? 'refreshing' : confirmed ? 'stale' : 'unavailable';
+    const note = {loading:'Loading…', refreshing:'Updating…', stale:'Last known balance', unavailable:'Balance unavailable'};
+    for (const label of document.querySelectorAll('.wallet-progress')) label.textContent = note[root.dataset.walletView] || '';
+    const box = document.getElementById('txHistoryBox');
+    if (box) {
+        box.setAttribute('aria-busy',String(firstRead));
+        if (firstRead) { box.replaceChildren(); delete box.dataset.renderKey; }
+        else if (!confirmed && phase === 'failed' && !box.childElementCount) box.textContent = 'History unavailable. Please refresh.';
+    }
+}
+
 window.syncDashboardState = (followUp = false) => {
     const state = window.dashboardSync;
     if (state.promise) return state.promise;
@@ -11061,6 +11131,8 @@ window.syncDashboardState = (followUp = false) => {
     clearTimeout(state.followUpTimer);
     state.followUpTimer = null;
     state.dirty = false;
+    let refreshed = false;
+    paintWalletLoad('start');
     state.promise = (async () => {
         if (state.pending > 0) await new Promise(resolve => state.waiters.push(resolve));
         if (window.dashboardSession.closed || window.dashboardSession.blocked) {
@@ -11119,6 +11191,7 @@ window.syncDashboardState = (followUp = false) => {
         }
         if (result.success) {
             window.applyDashboardSnapshot(result.data);
+            refreshed = true;
             if (fresh) window.reconcileClosureBanner?.(result.data.user, priorClosure);
             void window.refreshWithdrawalPayoutStatus();
             state.appliedFreshVersion = freshVersion;
@@ -11133,6 +11206,7 @@ window.syncDashboardState = (followUp = false) => {
         return { success: false, message: error.message };
     }).finally(() => {
         state.promise = null;
+        paintWalletLoad(refreshed ? 'ready' : 'failed');
         // At most one delayed follow-up for a financial version conflict. Never loop on errors.
         if (state.dirty && !followUp && !window.dashboardSession.closed && !window.dashboardSession.blocked) {
             if (state.followUpTimer) clearTimeout(state.followUpTimer);
@@ -17486,7 +17560,8 @@ window.withdrawalLimits = createWithdrawalLimits();
 
             if(loader) {
                 loader.style.display = 'block';
-                loader.innerHTML = `<i class="fas fa-spinner fa-spin" style="color:var(--primary); font-size: 1.5rem;"></i><br><span style="font-size:0.8rem; color:var(--text-sub);">Loading your team…</span>`;
+                loader.textContent = 'Loading your team…';
+                loader.setAttribute('aria-busy','true');
             }
             if(dataBox) dataBox.style.display = 'none';
 
@@ -17512,13 +17587,16 @@ window.withdrawalLimits = createWithdrawalLimits();
                 window.renderHandChunk(hand, 'list' + hand + 'Box');
             }
             window.renderTeamBonusHistory();
-            if (loader) loader.style.display = 'none';
+            if (loader) { loader.setAttribute('aria-busy','false'); loader.style.display = 'none'; }
             if (dataBox) dataBox.style.display = 'flex';
             if (forceSync) window.showToast('Network tree synced with server!');
         } catch (error) {
             console.error("Team Modal Error:", error);
             const loader = document.getElementById('teamLoader');
-            if(loader) loader.innerHTML = `<div style="color:var(--error); font-size:0.85rem; text-align:center;">Error loading data.</div>`;
+            if (loader) {
+                loader.setAttribute('aria-busy','false');
+                loader.textContent = 'Could not load your team. Please try again.';
+            }
         }
     };
 
@@ -20430,7 +20508,7 @@ window.TCMSupportPending = function(validate) {
                     : window.teamLedgerState === 'error'
                         ? 'Could not load team data. Please retry.'
                         : 'Team data has not loaded yet.';
-            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:20px; color:var(--text-sub);">${message}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:20px; color:var(--text-sub);"><div class="loading-list" aria-busy="${window.teamLedgerState === 'loading'}">${message}</div></td></tr>`;
             return;
         }
 
@@ -23289,6 +23367,46 @@ window.TCMSupportPending = function(validate) {
   catch{ /* Retain the unread bell until the ticket opens again. */ }
   finally{if(acknowledging===id)acknowledging=null;}
  }
+ // Private sign-in notices share the bell, never the public announcement feed.
+ let signIns=[];
+ const reviewedSignIns=new Set();
+ function setSignIns(alerts){
+  signIns=Array.isArray(alerts)?alerts.filter(a=>!reviewedSignIns.has(a.id)):[];
+  badge(unreadCurrent);
+ }
+ function signInCard({id,at}){
+  const card=node('article',{class:'ann-card ann-unread'});
+  const details=node('div',{hidden:''});
+  const review=button('Review Activity',()=>{
+   details.hidden=!details.hidden;
+   review.setAttribute('aria-expanded',String(!details.hidden));
+  });
+  review.setAttribute('aria-expanded','false');
+  const secure=button('Secure Account',()=>{
+   if(!live())return;
+   closeInbox();window.openSecurityCenter();
+  });
+  const confirm=button('That was me',async()=>{
+   if(!live()||confirm.disabled)return;
+   const epoch=version;
+   confirm.disabled=true;
+   try{
+    await rawRequest('/device-read','POST',{id});
+    if(epoch!==version||!live())return;
+    reviewedSignIns.add(id);setSignIns(signIns);
+    card.remove();
+    if(!signIns.length&&!inboxRows.size)renderInbox();
+   }catch{
+    confirm.disabled=false;
+    if(epoch===version&&live())window.showToast?.('Could not save. Try again.',true);
+   }
+  });
+  details.append(node('p',{},'Sign-in time: '+time(at)),node('p',{},'If this wasn’t you, reset your password and check two-step verification.'),confirm);
+  const actions=node('div',{class:'ann-actions'});
+  actions.append(review,secure);
+  card.append(node('h3',{},'New sign-in detected. Was this you?'),actions,details);
+  return card;
+ }
  // Popup body only: full safe text, stable edit position and contained gestures.
  let popupRecordId=null,popupTouchY=null,popupReading=false;
  function renderPopup(item){
@@ -23346,7 +23464,7 @@ window.TCMSupportPending = function(validate) {
   }catch(e){if(epoch===version&&e.name!=='AbortError')notice.textContent=e.message;}
  }
  const syncButton=button('Continue sync',()=>lifecycle());body.append(syncButton);
- function badge(count){unreadCurrent=count;if(reply)count++;const el=$('#announcementUnread');if(!el)return;el.textContent=count>99?'99+':String(count);el.hidden=count===0;$('#announcementButton')?.setAttribute('aria-label','Announcements, '+count+' unread');}
+ function badge(count){unreadCurrent=count;count+=signIns.length;if(reply)count++;const el=$('#announcementUnread');if(!el)return;el.textContent=count>99?'99+':String(count);el.hidden=count===0;$('#announcementButton')?.setAttribute('aria-label','Announcements, '+count+' unread');}
  function showInboxCount(){
   if(inboxTotal===null)return;
   notice.textContent=unreadCurrent>0
@@ -23359,9 +23477,9 @@ window.TCMSupportPending = function(validate) {
   if(next)DashboardMotion.exit(popup,finish);
   else{DashboardMotion.reset(popup);finish();} // Invalidation and sign-out must clear immediately.
  }
- function dispose(){++version;++inboxVersion;++contentGeneration;knownRevision=0;handledHintRevision=0;syncFlight=null;stopped=true;fetching=false;pumping=false;readRevision=0;locallyRead.clear();votes.clear();++replyGeneration;acknowledging=null;reply=null;replyCard.hidden=true;popupController?.abort();inboxController?.abort();queue=[];dirty=false;morePending=false;dismissPopup();identity=null;inboxRows.clear();inboxCursor=null;inboxTotal=null;badge(0);rows.replaceChildren();notice.textContent='Sign in to view announcements.';if(modal.style.display==='flex'||modal.classList.contains('show'))window.closeModal?.('messageModal');}
+ function dispose(){++version;++inboxVersion;++contentGeneration;knownRevision=0;handledHintRevision=0;syncFlight=null;stopped=true;fetching=false;pumping=false;readRevision=0;locallyRead.clear();votes.clear();++replyGeneration;acknowledging=null;reply=null;replyCard.hidden=true;signIns=[];reviewedSignIns.clear();popupController?.abort();inboxController?.abort();queue=[];dirty=false;morePending=false;dismissPopup();identity=null;inboxRows.clear();inboxCursor=null;inboxTotal=null;badge(0);rows.replaceChildren();notice.textContent='Sign in to view announcements.';if(modal.style.display==='flex'||modal.classList.contains('show'))window.closeModal?.('messageModal');}
  function start(force=false){const next=identityNow();if(!next){if(identity)dispose();return;}if(!same(identity,next)){dispose();stopped=false;identity=next;}if(!force&&fetching)return;dirty=true;if(queue.length&&!active)void pump();else void pending();}
- async function pending(){if(!live()||document.hidden)return;if(fetching){dirty=true;return;}if(queue.length||active){dirty=true;return;}fetching=true;dirty=false;const epoch=version,revision=readRevision,generation=contentGeneration;const marker=replyGeneration;popupController=new AbortController();try{const r=await request('/pending','GET',null,popupController.signal);if(epoch!==version||generation!==contentGeneration||!live())return;if(revision===readRevision)badge(r.unread);if(marker===replyGeneration)setReply(r.supportReply);queue=r.items;morePending=r.hasMore;}
+ async function pending(){if(!live()||document.hidden)return;if(fetching){dirty=true;return;}if(queue.length||active){dirty=true;return;}fetching=true;dirty=false;const epoch=version,revision=readRevision,generation=contentGeneration;const marker=replyGeneration;popupController=new AbortController();try{const r=await request('/pending','GET',null,popupController.signal);if(epoch!==version||generation!==contentGeneration||!live())return;if(revision===readRevision)badge(r.unread);if(marker===replyGeneration)setReply(r.supportReply);setSignIns(r.signInAlerts);queue=r.items;morePending=r.hasMore;}
   catch(e){if(e.name!=='AbortError'&&live())notice.textContent='Announcements will sync when the connection is available.';}
   finally{if(epoch===version){fetching=false;if(live())void pump();}}
  }
@@ -23379,6 +23497,7 @@ window.TCMSupportPending = function(validate) {
  modal.addEventListener('touchend',()=>{detailsTouchY=null;},{passive:true});
  function renderInbox(){
   rows.classList.remove('ann-detail-open');rows.replaceChildren();
+  for(const signIn of signIns)rows.append(signInCard(signIn));
   for(const item of inboxRows.values()){
    const card=node('article',{class:'ann-card'+(item.read?'':' ann-unread'),'data-announcement-id':item.id});
    const title=button(item.title,()=>expand(item,card),'ann-title');
@@ -23387,7 +23506,7 @@ window.TCMSupportPending = function(validate) {
    card.append(heading(item),title,node('p',{class:'ann-excerpt'},item.message.length>150?item.message.slice(0,150)+'…':item.message),actions);
    rows.append(card);
   }
-  if(!inboxRows.size)rows.append(node('p',{class:'ann-empty'},'No announcements yet.'));
+  if(!inboxRows.size&&!signIns.length)rows.append(node('p',{class:'ann-empty'},'No announcements yet.'));
   more.hidden=!inboxCursor;
  }
  async function markRead(ids){const result=await request('/read','POST',{ids});readRevision++;removeItems(result.removedIds||[]);if(result.removedIds?.length)renderInbox();for(const key of result.readIds){locallyRead.add(key);const item=inboxRows.get(key);if(item)item.read=true;}badge(result.unread);if(modal.style.display==='flex')showInboxCount();return result;}
@@ -23398,7 +23517,7 @@ window.TCMSupportPending = function(validate) {
   const done=button(releaseState(current.release)[2]?'Update Now':'Got It',()=>updateOrClose(current,renderInbox));
   done.dataset.annAction='';footer.append(reactions(current),done);
   card.classList.add('ann-detail');card.replaceChildren(head,message,footer);rows.classList.add('ann-detail-open');rows.replaceChildren(card);more.hidden=true;message.scrollTop=0;if(!current.read)await markRead([current.id]);if(epoch===version&&view===inboxVersion)card.classList.remove('ann-unread');}catch(e){if(epoch===version&&view===inboxVersion&&e.name!=='AbortError')notice.textContent=e.message;}}
- async function loadInbox(append=false){if(!live())start();if(!live())return;if(append&&!inboxCursor)return;inboxController?.abort();inboxController=new AbortController();const view=++inboxVersion,epoch=version,revision=readRevision,generation=contentGeneration,marker=replyGeneration;if(!append){inboxRows.clear();inboxCursor=null;inboxTotal=null;rows.replaceChildren();}notice.textContent='Loading announcements…';more.disabled=true;try{const r=await request('/inbox'+(append?'?before='+encodeURIComponent(inboxCursor):''),'GET',null,inboxController.signal);if(view!==inboxVersion||epoch!==version||generation!==contentGeneration)return;for(const item of r.items)inboxRows.set(item.id,{...item,read:item.read||locallyRead.has(item.id)});inboxCursor=r.nextCursor;inboxTotal=r.total;if(marker===replyGeneration)setReply(r.supportReply);if(revision===readRevision)badge(r.unread);renderInbox();showInboxCount();}catch(e){if(e.name!=='AbortError'&&view===inboxVersion)notice.textContent=e.message;}finally{more.disabled=false;}}
+ async function loadInbox(append=false){if(!live())start();if(!live())return;if(append&&!inboxCursor)return;inboxController?.abort();inboxController=new AbortController();const view=++inboxVersion,epoch=version,revision=readRevision,generation=contentGeneration,marker=replyGeneration;if(!append){inboxRows.clear();inboxCursor=null;inboxTotal=null;rows.replaceChildren();}notice.textContent='Loading announcements…';more.disabled=true;try{const r=await request('/inbox'+(append?'?before='+encodeURIComponent(inboxCursor):''),'GET',null,inboxController.signal);if(view!==inboxVersion||epoch!==version||generation!==contentGeneration)return;for(const item of r.items)inboxRows.set(item.id,{...item,read:item.read||locallyRead.has(item.id)});inboxCursor=r.nextCursor;inboxTotal=r.total;if(marker===replyGeneration)setReply(r.supportReply);setSignIns(r.signInAlerts);if(revision===readRevision)badge(r.unread);renderInbox();showInboxCount();}catch(e){if(e.name!=='AbortError'&&view===inboxVersion)notice.textContent=e.message;}finally{more.disabled=false;}}
  function closeInbox(){++inboxVersion;inboxController?.abort();window.closeModal?.('messageModal');}
  window.openMessageModal=()=>{if(!live())start();window.openModal?.('messageModal');void loadInbox();};
  window.closeMessageModal=closeInbox;
