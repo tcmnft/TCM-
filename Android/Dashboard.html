@@ -3903,7 +3903,7 @@
 @keyframes luxuryMessageExit{from{transform:translate3d(0,0,0) scaleY(1);opacity:1;}to{transform:translate3d(20px,-6px,0) scaleY(.65);opacity:0;}}
 #chat-window .message-fade-collapse{animation:luxuryMessageExit .35s cubic-bezier(.16,1,.3,1) forwards!important;transform-origin:top;will-change:transform,opacity;pointer-events:none;}
 .typing-dots,#h-status-dot,.radar-ring,.radar-sweep,.scanner-ring{will-change:transform,opacity;contain:layout paint;}
-.radar-container{contain:layout paint;}.radar-dot,#cameraScanBeam{will-change:transform,opacity;}
+.radar-container{contain:layout paint;}.radar-dot{will-change:transform,opacity;}
 @keyframes scanAnim{from{transform:translate3d(0,0,0);}to{transform:translate3d(0,var(--scanner-travel,297px),0);}}
 .live-timer,.pending-timer,.atm-live-timer,#accDeleteTimer,#globalQuarantineTimer{font-variant-numeric:tabular-nums;}
 .typing-dots{width:32px;height:12px;}
@@ -4084,8 +4084,19 @@ html[data-chat-locked] :is(#chat-head-badge,#unreadMessagesBanner,#dashboardPrev
 .m15-voice-track::after{content:"";position:absolute;bottom:-2px;left:0;width:var(--progress,0%);height:2px;background:currentColor}
 .m15-voice-track input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;touch-action:pan-y}
 .m15-voice-track:focus-within{outline:2px solid var(--voice-ink);border-radius:4px}
-#chat-window .m15-file-open:has(audio),#chat-window .m15-file-open:has(video){padding:6px}
-#chat-window .m15-file-open video{width:100%;max-width:240px;max-height:35vh;display:block;object-fit:contain;border-radius:10px}
+#chat-window .m15-file-open:has(audio){padding:6px}
+#chat-window .m15-file-open.m15-clip{width:288px;max-width:100%;padding:0;overflow:hidden;cursor:default;border:0;border-radius:14px;background:transparent}
+#chat-window .m15-clip>button{display:block;width:100%;min-height:94px;background:#102737;color:#e4faff;font:600 13px system-ui;border:0;cursor:pointer}
+#chat-window .m15-clip video{display:block;width:100%;height:auto;max-height:none;object-fit:cover;margin-inline:auto;border-radius:14px;cursor:pointer}
+#chat-window .m15-clip-tools{display:flex;align-items:center;gap:4px;margin-top:5px;border-radius:12px;padding:2px 4px;background:#102737;color:#f8fafc}
+#chat-window .m15-clip-tools :is(button,select){background:transparent;border:0;min-height:36px;min-width:32px;border-radius:9px;padding:0;color:inherit;cursor:pointer;font:600 12px system-ui}
+#chat-window .m15-clip-tools select{width:54px;color-scheme:dark;background:#203c4d;text-align:center}
+#chat-window .m15-clip-tools input{flex:1 1 38px;min-width:0;margin:0;height:30px;padding:0;background:none;accent-color:#58e2d1;cursor:pointer}
+#chat-window .m15-save{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 12px/1.25 system-ui;min-height:34px;padding:5px 10px;border:1px solid #739ba04d;border-radius:18px;background:#e4f5f7;color:#065c6f;cursor:pointer;max-width:100%;margin-top:5px}
+#chat-window .m15-save svg{width:15px;height:15px;flex:none}
+[data-theme=dark] #chat-window .m15-save{background:#123441;color:#a2efe7}
+#chat-window .m15-save[aria-busy=true]{opacity:.65;cursor:progress}
+
 @media(max-width:360px){#chat-window #chat-composer{gap:4px!important;padding-inline:7px!important}#chat-window #chat-input{padding-inline:8px!important}#chat-studio{gap:4px}#chat-studio button{padding-inline:7px}}
 #chat-composer{box-sizing:border-box;align-items:center;gap:8px!important;padding:10px 12px!important;min-width:0;width:100%}
 #chat-composer #chat-input{flex:1 1 0%!important;width:0;min-width:0;box-sizing:border-box;max-width:100%;padding:10px 12px!important}
@@ -5085,7 +5096,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.main-container::-webkit-scrollb
 .dm-layer.dm-rest { visibility: hidden; }
 .dm-relative { position: relative; }
 .dm-layer :is(.typing-dots, #h-status-dot, .radar-ring, .radar-sweep, .scanner-ring,
-              .radar-dot, #cameraScanBeam, .number-span) { will-change: auto !important; }
+              .radar-dot, .number-span) { will-change: auto !important; }
 .dm-layer .dm-x {
     box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
     flex: 0 0 36px; width: 36px !important; height: 36px !important; min-height: 36px !important;
@@ -5123,17 +5134,30 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.main-container::-webkit-scrollb
 #reservationModal .modal-box > div:first-child { gap: 8px; flex-wrap: wrap; }
 #reservationModal .modal-box > div:first-child > div { margin-left: auto; max-width: 100%; }
 #reservationMonthFilter { min-width: 0; }
-#cameraScannerModal .modal-box > div:first-child, #supportTicketDrawer > button:first-child,
+#supportTicketDrawer > button:first-child,
 #dpActionModal h3 { padding-right: 42px; }
 #accountDeleteModal .modal-box > h2 { min-height: 36px; }
 #deleteModalClose.dm-x { position: relative; top: auto; margin: 0; }
-#cameraScannerModal .dm-x { top: 0; right: 0; }
+/* The scanner is one opaque card. Only the camera feed sits behind the frame. */
+#cameraScannerModal{padding:12px;background:rgba(7,20,38,.70)!important;backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important}
+#cameraScannerModal .modal-box{position:relative;width:min(100%,392px);max-width:none;max-height:calc(100dvh - 24px);overflow:auto;padding:20px 18px 16px;color:#13293b;background:#fff;border:1px solid #dce6ee;box-shadow:0 14px 50px #0313263d;border-radius:24px;--qr-tint:#037f81;--qr-sub:#486075;--qr-control:#e8f6f5}
+[data-theme=dark] #cameraScannerModal .modal-box{background:#101b2e;color:#f5faff;border-color:#2c4057;--qr-tint:#54eee1;--qr-sub:#bed1e4;--qr-control:#18334a}
+#scanQrTitle{font:700 19px/1.3 'Space Grotesk',system-ui,sans-serif;color:inherit;padding:0 33px;margin:0}
+#scanQrHelp{margin:12px auto 18px;max-width:32ch;font:500 14px/1.45 system-ui,sans-serif;color:var(--qr-sub)}
+#cameraScannerModal .scan-frame{position:relative;isolation:isolate;margin:auto;width:min(100%,316px,max(144px,calc(100dvh - 258px)));aspect-ratio:1;overflow:hidden;background:#091525;border-radius:18px}
+#cameraScannerModal .scan-frame::after{position:absolute;content:"";inset:10%;border:2px solid #66f7e0;border-radius:16px;box-shadow:0 0 0 50vmax #03101c42;pointer-events:none}
+#cameraScannerModal #qr-reader{position:absolute!important;inset:0;overflow:hidden;border:none!important}
+#qr-reader video{width:100%!important;height:100%!important;object-fit:cover;display:block}
+#scanQrStatus:not([hidden]){position:absolute;inset:22%;display:grid;place-items:center;color:#e0fff9;font:500 13px/1.45 system-ui;background:#091525}
+#cameraScannerModal .modal-box .dm-x{top:12px;right:12px;color:var(--qr-sub)}
+#cameraScannerModal .modal-box .dm-foot{display:block;width:100%;margin:16px 0 0;min-height:44px;background:var(--qr-control);color:var(--qr-tint);border:0;font-weight:700}
+@media(max-height:490px){#cameraScannerModal .modal-box{padding-block:12px}#scanQrHelp{margin:6px auto 10px;font-size:12px;max-width:40ch}#cameraScannerModal .modal-box .dm-foot{margin-top:10px;min-height:38px}}
 #supportTicketDrawer > .dm-x { flex: none; }
 #ordersModal #ordersContentBox, #chat-window > div, #userSupportModal .s5-user-compose { min-height: 0; }
 #chat-window .dm-foot, #userSupportModal .dm-foot, #addFriendModal .dm-foot,
 #reservationModal .dm-foot, #tcmNFTOrderDialog .dm-foot { margin: 8px auto 12px; padding: 8px 18px; }
 #userSupportModal .dm-foot, #supportTicketDrawer .dm-x, .s5-image-dialog .dm-foot, .s5-image-dialog .dm-x,
-#sellRadarModal :is(.dm-x,.dm-foot), #cameraScannerModal :is(.dm-x,.dm-foot), #reservationModal .dm-foot, #claimPopup :is(.dm-x,.dm-foot),
+#sellRadarModal :is(.dm-x,.dm-foot), #reservationModal .dm-foot, #claimPopup :is(.dm-x,.dm-foot),
 #nftScanModal :is(.dm-x,.dm-foot), #successOverlay :is(.dm-x,.dm-foot), #cinemaOverlay .dm-foot { color: #f1f5f9; }
 #announcementPopup { overscroll-behavior: contain; }
 @media(max-height:480px) {
@@ -5156,6 +5180,15 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.main-container::-webkit-scrollb
 :is(#announcementPopup,#messageModal) :is(.ann-detail-body,.ann-popup-message) ul{padding-inline-start:20px;margin:6px 0}
 :is(#announcementPopup,#messageModal) .ann-actions{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;border-top:1px solid var(--ann-border);padding-top:10px}
 #messageModal .ann-actions{margin-top:12px}
+.ann-rating{flex:1 0 100%;min-width:0;display:grid;grid-template-rows:1fr;transition:grid-template-rows .19s ease,opacity .16s ease,transform .19s ease}
+.ann-rating.is-saved{opacity:0;grid-template-rows:0fr;transform:translateY(-3px);pointer-events:none}
+.ann-rate-line{display:flex;align-items:center;justify-content:space-between;min-height:0;overflow:hidden;gap:5px;font:600 12px/1.3 system-ui;color:var(--ann-muted)}
+.ann-stars{display:flex;align-items:center;flex-shrink:0}
+:is(#announcementPopup,#messageModal) button.ann-star{display:grid;place-items:center;min-height:40px;width:clamp(30px,9vw,40px);font:24px/1 system-ui;color:var(--ann-muted);background:transparent;padding:0;box-shadow:none;border:none;border-radius:10px;cursor:pointer;touch-action:manipulation;transition:color .13s ease,transform .13s ease}
+:is(#announcementPopup,#messageModal) button.ann-star.is-filled{color:#dd8106;transform:scale(1.08)}
+[data-theme=dark] :is(#announcementPopup,#messageModal) button.ann-star.is-filled{color:#ffcb52}
+.ann-star:focus-visible{outline:2px solid var(--ann-accent);outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){.ann-rating,.ann-stars .ann-star{transition:none!important}}
 .ann-votes{display:flex;gap:5px}
 :is(#announcementPopup,#messageModal) .ann-vote{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:20px;min-width:48px;min-height:38px;padding:6px 9px;background:var(--ann-card);color:var(--ann-muted);border:1px solid var(--ann-border);font:600 12px system-ui;cursor:pointer}
 :is(#announcementPopup,#messageModal) .ann-vote[aria-pressed=true]{border-color:var(--ann-accent);background:var(--ann-button);color:var(--ann-button-text)}
@@ -6631,18 +6664,14 @@ window.DashboardMotion = (() => {
     </div>
 </div>
 
-<div id="cameraScannerModal" class="modal" style="z-index: calc(var(--z-max) + 11); background: rgba(0,0,0,0.95);">
-    <div class="modal-box" style="background: transparent; border: none; box-shadow: none; padding: 0; width: 100%; max-width: 400px;">
-        <div style="text-align: center; margin-bottom: 15px;">
-            <h3 style="color: #fff; font-weight: 700; font-family: 'Space Grotesk', sans-serif; letter-spacing: 1px;">SCAN P2P QR CODE</h3>
-            <p style="color: var(--primary); font-size: 0.8rem;">Point your camera at the receiver's QR code</p>
+<div id="cameraScannerModal" class="modal" style="z-index:calc(var(--z-max) + 11)" role="dialog" aria-modal="true" aria-labelledby="scanQrTitle" aria-describedby="scanQrHelp">
+    <div class="modal-box">
+        <h3 id="scanQrTitle">Scan QR to Send</h3>
+        <p id="scanQrHelp">Point your camera at the receiver's TCM My QR code to auto-fill their UID.</p>
+        <div class="scan-frame">
+            <div id="qr-reader"></div>
+            <span id="scanQrStatus" role="status">Starting camera…</span>
         </div>
-
-        <div style="border: 2px solid var(--primary); border-radius: 20px; overflow: hidden; position: relative; box-shadow: 0 0 25px rgba(0, 245, 255, 0.3);">
-            <div id="qr-reader" style="width: 100%; min-height: 300px; background: #000;"></div>
-            <div id="cameraScanBeam" style="position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--primary); box-shadow: 0 0 15px 3px var(--primary); animation: scanAnim 2s linear infinite alternate; pointer-events: none; z-index: 10;"></div>
-        </div>
-
         <button type="button" data-dm-foot onclick="window.closeCameraScanner()">Close Window</button>
     </div>
 </div>
@@ -17316,7 +17345,10 @@ window.withdrawalLimits = createWithdrawalLimits();
         html5QrCode = scanner;
         isCameraStarting = true;
         window.openModal('cameraScannerModal');
-        const config = { fps: 10, qrbox: { width: 200, height: 200 } };
+        const status = document.getElementById('scanQrStatus');
+        status.hidden = false;
+        // The preview has one square frame. Avoid the library's second shaded overlay.
+        const config = { fps: 10 };
         const isCurrent = () => version === cameraLifecycle && html5QrCode === scanner;
 
         const onScanSuccess = decodedText => {
@@ -17355,19 +17387,20 @@ window.withdrawalLimits = createWithdrawalLimits();
                 await scanner.start({ facingMode: "environment" }, config, onScanSuccess, () => {});
             } catch (error) {
                 if (!isCurrent()) return;
-                console.warn("Back camera not found, trying front camera...");
+                if (/notallowed|permission|denied|security/i.test(String(error?.name || '')+' '+error)) throw error;
                 await scanner.start({ facingMode: "user" }, config, onScanSuccess, () => {});
             }
         })();
         cameraStartPromise = pendingStart;
 
         void pendingStart.then(() => {
-            if (isCurrent()) isCameraStarting = false;
+            if (isCurrent()) { isCameraStarting = false; status.hidden = true; }
         }, error => {
             if (!isCurrent()) return;
             isCameraStarting = false;
             window.closeCameraScanner();
-            window.showToast("Camera access denied! Please allow permissions.", true);
+            const denied = /notallowed|permission|denied|security/i.test(String(error?.name || '')+' '+error);
+            window.showToast(denied ? "Allow camera access to scan a QR code." : "Camera unavailable. Try again or enter the UID.", true);
         }).finally(() => {
             if (cameraStartPromise === pendingStart) cameraStartPromise = null;
         });
@@ -19279,9 +19312,11 @@ window.withdrawalLimits = createWithdrawalLimits();
     let busy=false,menuId='',longPress=null,typingTimer=null,presence={online:false,lastActive:0},typing=false,roomVersion=0;
     let fileEpoch=0,imageObserver=null,imageBusy=0;const imageQueue=[];
     const urls=new Map(),fileFlights=new Map(),deleted=new Set();
+    let activeSave=null,waitingPort=null;
     function releaseFiles(){
         // Discard file selections only when the conversation or session ends.
         picking=null;$('chat-attachment-notice')?.remove();
+        activeSave?.abort();
         messageDOM=null;fileEpoch++;imageObserver?.disconnect();imageQueue.length=0;
         for(const [url,entry] of urls){entry.player?.pause();URL.revokeObjectURL(url);}
         urls.clear();fileFlights.clear();
@@ -19289,7 +19324,14 @@ window.withdrawalLimits = createWithdrawalLimits();
         const box=$('chat-content');
         if(box){delete box.dataset.renderedChat;box.replaceChildren();}
     }
-    function drainImages(){while(imageBusy<2&&imageQueue.length){const item=imageQueue.shift();if(item.epoch!==fileEpoch)continue;imageBusy++;openFile(item.id,item.el).finally(()=>{imageBusy--;drainImages();});}}
+    function drainImages(){
+        while(!document.hidden&&imageBusy<2&&imageQueue.length){
+            const item=imageQueue.shift();
+            if(item.epoch!==fileEpoch||!item.el.isConnected)continue;
+            imageBusy++;
+            openFile(item.id,item.el,true).finally(()=>{imageBusy--;drainImages();});
+        }
+    }
     function clearMenus(){for(const id of ['tcm-chat-context-menu','tcm-bulk-del-popup'])DashboardMotion.hideLayer($(id),'active');}
     function stopLive(keepPrompt=false){hideChoices();if(!keepPrompt)cancelVoice();for(const entry of urls.values())entry.player?.pause();window.socket?.emit('chat_v15_unwatch');clearTimeout(typingTimer);typing=false;window.cancelLongPress();clearMenus();}
     const header=document.querySelector('#active-chat-view > div:first-child');
@@ -19685,7 +19727,16 @@ window.withdrawalLimits = createWithdrawalLimits();
             const own=m.senderUid===s.uid,pending=/^temp-/.test(m.id),id=esc(m.id),ms=time(m.timestamp||m.Date),date=window.formatChatDividerDate(ms||Date.now());
             if(date!==day){const markup='<div class="m15-date"><span>'+esc(date)+'</span></div>';html+=markup;fragments.push({key:'day:'+date,markup});day=date;}
             const text=esc(m.message||'').replace(/\n/g,'<br>'),isImage=valid(m.fileId)&&String(m.fileType).startsWith('image/');let content=text?'<div class="m15-message-text">'+text+'</div>':'';
-            if(valid(m.fileId))content='<button type="button" class="m15-file-open'+(isImage?' m15-image-open':'')+'" data-file-id="'+esc(m.fileId)+'" aria-label="'+esc(m.fileName||'Attachment')+'" title="'+esc(m.fileName||'Attachment')+'">'+(isImage?'':m.mediaKind==='audio'?'<i class="fas fa-play"></i> Voice message':m.mediaKind==='videos'?'<i class="fas fa-video"></i> Short video':'<i class="fas fa-file"></i> '+esc(m.fileName||'Attachment'))+'<span class="m15-file-preview"></span></button>'+(isImage&&text?'<div class="m15-image-caption">'+content+'</div>':content);
+            if(valid(m.fileId)){
+                const fid=esc(m.fileId),name=esc(m.fileName||'Attachment');
+                const open=m.mediaKind==='videos'
+                    ?'<div class="m15-file-open m15-clip" data-file-id="'+fid+'"><button type="button" aria-label="Load short video">▶ Short video</button></div>'
+                    :'<button type="button" class="m15-file-open'+(isImage?' m15-image-open':m.mediaKind==='audio'?' m15-audio-open':'')+'" data-file-id="'+fid+'" aria-label="'+name+'" title="'+name+'">'+
+                        (isImage?'':m.mediaKind==='audio'?'<i class="fas fa-play"></i> Voice message':'<i class="fas fa-file"></i> '+name)+
+                        '<span class="m15-file-preview"></span></button>';
+                const save='<button type="button" class="m15-save" aria-label="Download '+name+'"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download</button>';
+                content=open+save+(isImage&&text?'<div class="m15-image-caption">'+content+'</div>':content);
+            }
             const ticks=own&&s.mode==='private'&&!pending?window.renderChatReceipt(m.status):'';
             const circle='<div class="select-circle'+(window.selectedMessages.has(m.id)?' selected':'')+'" id="circle-'+id+'" data-message-id="'+id+'"></div>';
             const metadata='<span class="time-tick-wrap" style="font-size:0.6rem;font-weight:600;opacity:0.8;display:flex;align-items:center;white-space:nowrap">'+esc(window.formatTimeShort(ms))+ticks+(pending?'<small class="chat-delivery-status">Sending...</small>':'')+'</span>';
@@ -19705,16 +19756,51 @@ window.withdrawalLimits = createWithdrawalLimits();
         window.chatRestoreMessageNodes?.();
         window.chatPaintPrivateRetries();
         window.updateSelectCount();
-        imageObserver?.disconnect();
-        if(typeof IntersectionObserver!=='undefined')imageObserver=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){const el=entry.target;imageObserver.unobserve(el);imageQueue.push({id:el.dataset.fileId,el,epoch:fileEpoch});}drainImages();},{root:box});
-        for(const el of box.querySelectorAll('[data-file-id]')){const type=list.find(m=>m.fileId===el.dataset.fileId)?.fileType;if(String(type).startsWith('image/')&&!el.querySelector('.m15-file-preview img')){if(imageObserver)imageObserver.observe(el);else imageQueue.push({id:el.dataset.fileId,el,epoch:fileEpoch});}}
+        imageObserver?.disconnect();imageQueue.length=0;
+        if(typeof IntersectionObserver!=='undefined')imageObserver=new IntersectionObserver((entries,observer)=>{
+            if(observer!==imageObserver)return;
+            for(const entry of entries){
+                const el=entry.target;el.inView=entry.isIntersecting;
+                if(!entry.isIntersecting){
+                    const i=imageQueue.findIndex(item=>item.el===el);
+                    if(i!==-1)imageQueue.splice(i,1);
+                    el.querySelector('video')?.pause();
+                    continue;
+                }
+                if(!el.classList.contains('m15-clip'))observer.unobserve(el);
+                if(!el.querySelector('img,video')&&!el.disabled&&!el.manualPreview)imageQueue.push({id:el.dataset.fileId,el,epoch:fileEpoch});
+            }
+            drainImages();
+        },{root:box});
+        for(const el of box.querySelectorAll('.m15-image-open,.m15-clip')){
+            if(el.querySelector('img'))continue;
+            if(imageObserver)imageObserver.observe(el);
+            else if(el.classList.contains('m15-image-open'))imageQueue.push({id:el.dataset.fileId,el,epoch:fileEpoch});
+        }
         if(!imageObserver)drainImages();
     };
     const box=$('chat-content');if(box){
         box.addEventListener('contextmenu',e=>{const row=e.target.closest('.chat-msg-row');if(row&&!row.dataset.pending)window.showContextMenu(e,row.dataset.messageId);});
-        box.addEventListener('touchstart',e=>{const row=e.target.closest('.chat-msg-row');if(row&&!row.dataset.pending&&!window.isSelectMode&&!e.target.closest('.m15-voice-note,video'))window.startLongPress(e,row.dataset.messageId);},{passive:true});
+        box.addEventListener('touchstart',e=>{const row=e.target.closest('.chat-msg-row');if(row&&!row.dataset.pending&&!window.isSelectMode&&!e.target.closest('.m15-voice-note,.m15-clip,.m15-save,video'))window.startLongPress(e,row.dataset.messageId);},{passive:true});
         for(const name of ['touchmove','touchend','touchcancel','scroll'])box.addEventListener(name,()=>window.cancelLongPress(),{passive:true});
-        box.addEventListener('click',e=>{const row=e.target.closest('.chat-msg-row');if(!row)return;const id=row.dataset.messageId;if(window.isSelectMode){window.toggleMessageSelection(id);return;}const file=e.target.closest('[data-file-id]');if(file){if(!file.querySelector('audio,video'))void openFile(file.dataset.fileId,file);return;}if(e.target.closest('[data-chat-peer]')){const m=rows(current()).find(m=>m.id===id);if(m)window.openChatRoom('private',m.senderName||'TCM Member',m.avatar,m.senderUid);}});
+        box.addEventListener('click',e=>{
+            const row=e.target.closest('.chat-msg-row');if(!row)return;
+            if(window.isSelectMode){window.toggleMessageSelection(row.dataset.messageId);return;}
+            const file=e.target.closest('[data-file-id]'),save=e.target.closest('.m15-save');
+            if(save){void downloadFile(save);return;}
+            if(file){
+                if(file.querySelector('audio,video'))return;
+                if(file.classList.contains('m15-clip')&&file.disabled){file.playWhenReady=true;return;}
+                if(!file.matches('.m15-clip,.m15-image-open,.m15-audio-open')){
+                    const button=row.querySelector('.m15-save');if(button)void downloadFile(button);
+                }else void openFile(file.dataset.fileId,file);
+                return;
+            }
+            if(e.target.closest('[data-chat-peer]')){
+                const m=rows(current()).find(m=>m.id===row.dataset.messageId);
+                if(m)window.openChatRoom('private',m.senderName||'TCM Member',m.avatar,m.senderUid);
+            }
+        });
     }
     window.releaseChatMedia=(id,owner)=>{for(const [url,entry]of urls)if(entry.fileId===id&&(!owner||entry.img?.closest('.m15-file-open')===owner||entry.owner===owner)){entry.player?.pause();URL.revokeObjectURL(url);urls.delete(url);}};
     function imageFailure(el){const ctx=current();if(el?.dataset.fileId)void window.ChatDiskCache?.drop('media',ctx.mode+':'+ctx.target+':'+el.dataset.fileId);const preview=el?.querySelector('.m15-file-preview');if(!preview||!el.isConnected)return;preview.replaceChildren();const label=document.createElement('span');label.className='m15-image-retry';label.textContent='Image unavailable · Retry';preview.appendChild(label);el.setAttribute('aria-label','Retry image');}
@@ -19725,6 +19811,195 @@ window.withdrawalLimits = createWithdrawalLimits();
         img.onload=()=>{if(img.isConnected&&img.naturalWidth&&img.naturalHeight){const width=Math.max(1,Math.min(280,img.naturalWidth,280*img.naturalWidth/img.naturalHeight)),avatar=img.closest('.m15-global-body')?42:0;img.closest('.m15-media-wrapper')?.style.setProperty('--chat-image-width',(width+avatar)+'px');}release();};
         img.onerror=()=>{release();if(img.isConnected){const current=img.closest('.m15-file-open');img.remove();imageFailure(current);}};
         img.alt='Shared image';img.className='m15-shared-image';img.src=url;preview.appendChild(img);
+    }
+    // Save only authenticated chat responses. Never hand a bearer token to a download service.
+    const extensions=new Map(Object.entries({
+        'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif',
+        'video/mp4':'mp4','video/webm':'webm','application/pdf':'pdf','text/plain':'txt',
+        'application/msword':'doc','application/vnd.openxmlformats-officedocument.wordprocessingml.document':'docx',
+        'audio/ogg':'ogg','audio/mp4':'m4a','audio/mpeg':'mp3','audio/webm':'webm'
+    }));
+    const nativeDashboard=location.origin==='https://appassets.androidplatform.net'&&location.pathname==='/assets/Android/Dashboard.html';
+    if(nativeDashboard)window.addEventListener('message',event=>{
+        // Older WebViews hand back a private port from DownloadListener for this exact object URL.
+        if(!waitingPort||event.source||event.ports?.length!==1||event.data!==waitingPort.url)return;
+        waitingPort.accept(event.ports[0]);
+    });
+    function downloadAnchor(url,name){
+        const a=document.createElement('a');a.href=url;a.download=name;
+        document.body.append(a);
+        try{a.click();}finally{a.remove();}
+    }
+    async function downloadBridge(blob,name,signal){
+        if(window.TCMChatDownload?.postMessage)return window.TCMChatDownload;
+        const url=URL.createObjectURL(blob);
+        let timer,stop;
+        try{
+            return await new Promise((resolve,reject)=>{
+                stop=()=>reject(Error('Download unavailable'));
+                timer=setTimeout(stop,10000);
+                signal.addEventListener('abort',stop,{once:true});
+                waitingPort={url,accept:resolve};
+                downloadAnchor(url,name);
+            });
+        }finally{
+            waitingPort=null;clearTimeout(timer);signal.removeEventListener('abort',stop);URL.revokeObjectURL(url);
+        }
+    }
+    async function saveAttachment(blob,mime,signal){
+        const ext=extensions.get(mime);
+        if(!ext||!blob.size||blob.size>15*1024*1024)throw Error('Invalid attachment');
+        const name='TCM-'+Date.now()+'.'+ext;
+        if(!nativeDashboard){
+            const url=URL.createObjectURL(blob);
+            try{downloadAnchor(url,name);}finally{setTimeout(()=>URL.revokeObjectURL(url),30000);}
+            return;
+        }
+        const bridge=await downloadBridge(blob,name,signal);
+        const id=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,'0')).join('');
+        // Backpressure: a single bounded chunk is in flight until the native write is acknowledged.
+        async function send(payload,next){
+            if(signal.aborted)throw Error('Download cancelled');
+            let stop,timer;
+            try{
+                await new Promise((resolve,reject)=>{
+                    stop=()=>reject(Error('Download interrupted'));
+                    timer=setTimeout(stop,120000);
+                    signal.addEventListener('abort',stop,{once:true});
+                    bridge.onmessage=event=>{
+                        let ack;
+                        try{ack=JSON.parse(event.data);}catch{return stop();}
+                        if(ack?.id!==id)return;
+                        if(!ack.ok||ack.next!==next||!!ack.done!==(next===blob.size))return stop();
+                        resolve();
+                    };
+                    bridge.postMessage(JSON.stringify({id,...payload}));
+                });
+            }finally{
+                clearTimeout(timer);signal.removeEventListener('abort',stop);bridge.onmessage=null;
+            }
+        }
+        try{
+            await send({op:'start',mime,size:blob.size,name},0);
+            for(let offset=0;offset<blob.size;){
+                const end=Math.min(offset+96*1024,blob.size);
+                const piece=blob.slice(offset,end);
+                const buffer=piece.arrayBuffer?await piece.arrayBuffer():await new Promise((resolve,reject)=>{
+                    const reader=new FileReader();
+                    reader.onload=()=>resolve(reader.result);
+                    reader.onerror=reader.onabort=()=>reject(Error('Could not read attachment'));
+                    reader.readAsArrayBuffer(piece);
+                });
+                const bytes=new Uint8Array(buffer);
+                let binary='';
+                for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+                await send({op:'chunk',offset,data:btoa(binary)},end);
+                offset=end;
+            }
+        }catch(error){
+            try{bridge.postMessage(JSON.stringify({op:'cancel',id}));}catch{}
+            throw error;
+        }finally{bridge.close?.();}
+    }
+    function fetchFile(id,message,s){
+        let flight=fileFlights.get(id);
+        if(!flight){
+            flight=readAttachment(id,!!message.mediaKind,s);
+            fileFlights.set(id,flight);
+            const cleanup=()=>{if(fileFlights.get(id)===flight)fileFlights.delete(id);};
+            flight.then(cleanup,cleanup);
+        }
+        return flight;
+    }
+    async function downloadFile(button){
+        const row=button.closest('.chat-msg-row'),s=current(),epoch=fileEpoch;
+        const id=row?.querySelector('[data-file-id]')?.dataset.fileId;
+        if(!valid(id)||!usable(s)||!button.isConnected||button.disabled)return;
+        if(activeSave)return window.showToast?.('A download is in progress.');
+        const message=rows(s).find(m=>m.id===row.dataset.messageId&&m.fileId===id);
+        if(!message)return;
+        const operation=activeSave=new AbortController();
+        button.disabled=true;button.setAttribute('aria-busy','true');
+        try{
+            const blob=await fetchFile(id,message,s);
+            if(epoch!==fileEpoch||!usable(s)||!button.isConnected||operation.signal.aborted)return;
+            const mime=blob.type.split(';')[0].trim().toLowerCase();
+            if(mime!==message.fileType)throw Error('Unexpected file type');
+            await saveAttachment(blob,mime,operation.signal);
+        }catch{
+            if(same(s)&&epoch===fileEpoch)attachmentError('Download failed. Check storage access and try again.');
+        }finally{
+            button.disabled=false;button.removeAttribute('aria-busy');
+            if(activeSave===operation)activeSave=null;
+        }
+    }
+    function clipPlayer(holder,url,autoPlay){
+        // Bound decoded previews in long histories. Evicted clips stay available by tap.
+        const clips=[...urls.values()].filter(entry=>entry.player?.tagName==='VIDEO');
+        if(clips.length>=3){
+            const stale=clips.find(entry=>entry.player.paused&&!entry.owner.inView);
+            if(!stale&&!autoPlay){
+                URL.revokeObjectURL(url);
+                holder.manualPreview=true;
+                return;
+            }
+            if(stale){
+                window.releaseChatMedia(stale.fileId,stale.owner);
+                stale.owner.replaceChildren(makeButton('▶ Short video'));
+                stale.owner.manualPreview=true;
+            }
+        }
+        const video=document.createElement('video'),tools=document.createElement('div');
+        video.playsInline=true;video.preload='auto';video.setAttribute('aria-label','Short video');
+        tools.className='m15-clip-tools';
+        const play=makeButton('Play'),volume=makeButton('Mute');
+        const seek=document.createElement('input'),speed=document.createElement('select');
+        seek.type='range';seek.min='0';seek.max='100';seek.step='0.1';seek.value='0';seek.setAttribute('aria-label','Video position');
+        speed.setAttribute('aria-label','Playback speed');
+        for(const rate of [0.5,1,1.5,2])speed.add(new Option(rate+'x',String(rate),rate===1,rate===1));
+        speed.onchange=()=>{video.playbackRate=Number(speed.value);};
+        seek.oninput=()=>{if(Number.isFinite(video.duration))video.currentTime=video.duration*Number(seek.value)/100;};
+        video.ontimeupdate=()=>{if(video.duration)seek.value=100*video.currentTime/video.duration;};
+        const icon=(button,label,kind)=>{
+            button.setAttribute('aria-label',label);button.title=label;
+            const paths={play:'M6 4v16l13-8z',pause:'M5 4h5v16H5zM14 4h5v16h-5z',
+                'volume-up':'M3 9h4l6-5v16l-6-5H3z M16 8q4 4 0 8 M19 5q7 7 0 14',
+                'volume-mute':'M3 9h4l6-5v16l-6-5H3z M16 9l6 6m0-6-6 6'};
+            button.innerHTML='<svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" fill="'+(kind.startsWith('volume')?'none':'currentColor')+'"><path d="'+paths[kind]+'"/></svg>';
+        };
+        icon(play,'Play','play');icon(volume,'Mute','volume-up');
+        const toggle=()=>{
+            if(video.paused)void video.play().catch(()=>{if(holder.isConnected)window.showToast('Unable to play. Try downloading the video.',true);});
+            else video.pause();
+        };
+        video.onclick=play.onclick=toggle;
+        volume.onclick=()=>{video.muted=!video.muted;};
+        video.onvolumechange=()=>icon(volume,video.muted?'Unmute':'Mute',video.muted?'volume-mute':'volume-up');
+        video.onplay=()=>{
+            for(const other of $('chat-content').querySelectorAll('audio,video'))if(other!==video)other.pause();
+            icon(play,'Pause','pause');
+        };
+        video.onpause=video.onended=()=>icon(play,'Play','play');
+        video.onloadedmetadata=()=>{
+            if(!video.videoHeight||!video.videoWidth)return;
+            // Match the intrinsic frame, including vertical clips. Never crop a tall video to landscape.
+            const ratio=video.videoWidth/video.videoHeight;
+            video.style.aspectRatio=String(ratio);
+            video.style.maxWidth=Math.min(288,Math.round(420*ratio))+'px';
+            if(video.paused&&video.currentTime===0&&video.duration>0.1)video.currentTime=0.05;
+        };
+        video.onerror=()=>{
+            if(!holder.isConnected)return;
+            holder.manualPreview=true;
+            window.releaseChatMedia(holder.dataset.fileId,holder);
+            holder.replaceChildren(makeButton('Cannot preview · Retry'));
+        };
+        tools.append(play,volume,seek,speed);
+        holder.replaceChildren(video,tools);
+        holder.manualPreview=false;
+        urls.set(url,{fileId:holder.dataset.fileId,owner:holder,player:video});
+        video.src=url;
+        if(autoPlay)void video.play().catch(()=>{ /* Gesture playback remains available. */ });
     }
     async function readAttachment(id,storage,s){
         if(storage){
@@ -19741,15 +20016,14 @@ window.withdrawalLimits = createWithdrawalLimits();
         const bytes=Uint8Array.from(atob(d.base64),c=>c.charCodeAt(0));
         return new Blob([bytes],{type:d.type});
     }
-    async function openFile(id,el){
+    async function openFile(id,el,previewOnly=false){
         const s=current(),version=fileEpoch,messageId=el?.closest('.chat-msg-row')?.dataset.messageId;
         if(!valid(id)||!usable(s)||!el||el.disabled||el.querySelector('img,audio,video'))return;
         const message=rows(s).find(m=>m.id===messageId&&m.fileId===id);
         if(!message)return;
         const photo=el.classList.contains('m15-image-open'),preview=el.querySelector('.m15-file-preview');
         if(photo&&preview){preview.replaceChildren();const loading=document.createElement('span');loading.className='m15-image-loading';loading.textContent='Loading image…';preview.appendChild(loading);}
-        let flight=fileFlights.get(id);
-        if(!flight){flight=readAttachment(id,!!message.mediaKind,s);fileFlights.set(id,flight);}
+        const flight=fetchFile(id,message,s);
         el.disabled=true;
         const findTarget=()=>el.isConnected?el:$('msg-'+messageId)?.querySelector('[data-file-id="'+id+'"]');
         try{
@@ -19760,33 +20034,26 @@ window.withdrawalLimits = createWithdrawalLimits();
             if(mime!==message.fileType)throw Error('File unavailable.');
             const url=URL.createObjectURL(blob);
             if(photo&&/^image\/(png|jpeg|gif|webp)$/.test(mime))showFile(target,url,mime);
-            else if((message.mediaKind==='audio'&&/^audio\/(mp4|webm|ogg|mpeg)$/.test(mime))||
-                    (message.mediaKind==='videos'&&/^video\/(mp4|webm)$/.test(mime))){
+            else if(message.mediaKind==='audio'&&/^audio\/(mp4|webm|ogg|mpeg)$/.test(mime)){
                 const holder=document.createElement('div');
                 holder.className=target.className;holder.dataset.fileId=id;
-                if(message.mediaKind==='audio')holder.append(voicePlayer(url));
-                else{
-                    const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=url;
-                    holder.append(video);
-                }
-                const player=holder.querySelector('audio,video');
+                holder.append(voicePlayer(url));
+                const player=holder.querySelector('audio');
                 urls.set(url,{fileId:id,owner:holder,player});
                 target.replaceWith(holder);
                 void player.play().catch(()=>{ /* The visible play control is always available. */ });
-            }else{
-                const suffix=({'application/pdf':'pdf','text/plain':'txt','application/msword':'doc',
-                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'docx'})[mime];
-                if(!suffix){URL.revokeObjectURL(url);throw Error('File unavailable.');}
-                const a=document.createElement('a');a.href=url;a.download='attachment.'+suffix;
-                urls.set(url,{fileId:id,owner:target});a.click();
-                setTimeout(()=>{URL.revokeObjectURL(url);urls.delete(url);},5000);
-            }
+            }else if(message.mediaKind==='videos'&&/^video\/(mp4|webm)$/.test(mime)){
+                const shouldPlay=(!previewOnly||el.playWhenReady)&&!document.hidden&&target.inView!==false;
+                clipPlayer(target,url,shouldPlay);
+            }else{URL.revokeObjectURL(url);throw Error('File unavailable.');}
         }catch(_){
             if(same(s)&&version===fileEpoch){
                 const target=findTarget();
-                if(photo)imageFailure(target);else window.showToast('File unavailable. Please try again.',true);
+                if(photo)imageFailure(target);
+                else if(previewOnly&&target){target.manualPreview=true;target.replaceChildren(makeButton('Load short video'));}
+                else window.showToast('File unavailable. Please try again.',true);
             }
-        }finally{el.disabled=false;if(fileFlights.get(id)===flight)fileFlights.delete(id);}
+        }finally{el.disabled=false;el.playWhenReady=false;}
     }
     async function sendMedia(s,kind,file,draft={}){
         if(!usable(s)||outgoing||!file||!picks[kind])return false;
@@ -19913,7 +20180,7 @@ window.withdrawalLimits = createWithdrawalLimits();
     document.addEventListener('visibilitychange',()=>{
         // External pickers and permission prompts temporarily cover Android WebView.
         if(document.hidden){roomVersion++;stopLive(studio?.waiting===true);}
-        else {watch();void resumePickedFile();}
+        else {watch();void resumePickedFile();if(imageQueue.length)drainImages();}
     });
     if($('chat-window'))new MutationObserver(()=>{if($('chat-window').style.display==='none'){stopLive();releaseFiles();}}).observe($('chat-window'),{attributes:true,attributeFilter:['style']});
     window.addEventListener('pagehide',()=>{stopLive();releaseFiles();});
@@ -22459,9 +22726,6 @@ window.TCMSupportPending = function(validate) {
     window.applyLiveUserProfile=dispatch;
     async function fetchProfile(id){const s=context(),result=await window.fetchAPI('/chat/profile?uid='+encodeURIComponent(id));if(live(s)&&result.success&&result.data?.uid===id)dispatch(result.data);return live(s)&&result.success?result.data:null;}
     const settings=$('normalProfileBack');
-    if($('cameraScanBeam')&&typeof ResizeObserver!=='undefined'){
-        const beam=$('cameraScanBeam'),observer=new ResizeObserver(entries=>{for(const entry of entries)beam.style.setProperty('--scanner-travel',Math.max(0,entry.contentRect.height-3)+'px');});observer.observe(beam.parentElement);window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
-    }
     if(settings){
         const box=document.createElement('section');box.className='luxury-profile-editor';box.innerHTML='<label for="profileAbdarInput">Abdar · Status / Wish</label><textarea id="profileAbdarInput" maxlength="240" rows="2" placeholder="Share a short wish or status"></textarea><span id="myAbdarCapsule" class="abdar-capsule abdar-capsule-empty" hidden></span><div><button type="button" id="saveProfileAbdar">Save Abdar</button><button type="button" id="deleteProfileAbdar">Clear</button></div><small id="profileAbdarFeedback" role="status"></small>';
         settings.insertBefore(box,settings.lastElementChild);
@@ -23525,6 +23789,66 @@ window.TCMSupportPending = function(validate) {
    }else el.append(node(line.startsWith('## ')?'strong':'div',{},line.replace(/^## /,'')||' '));
   }
  }
+ const savingStars=new Map(),savedStars=new Map();
+ function paintStars(box,value){
+  for(const star of box.querySelectorAll('[data-stars]'))star.classList.toggle('is-filled',Number(star.dataset.stars)<=value);
+ }
+ function updateStars(id){
+  const rating=savedStars.get(id),pending=savingStars.get(id);
+  for(const box of document.querySelectorAll('.ann-rating')){
+   if(box.dataset.id!==id)continue;
+   box.setAttribute('aria-busy',String(!!pending));
+   paintStars(box,rating||pending||0);
+   for(const b of box.querySelectorAll('button'))b.disabled=!!(rating||pending);
+   if(rating&&!box.classList.contains('is-saved')){
+    box.classList.add('is-saved');
+    setTimeout(()=>box.remove(),260);
+   }
+  }
+ }
+ async function rate(item,rating){
+  const {id}=item,epoch=version;
+  if(!live()||savingStars.has(id)||savedStars.has(id)||item.rating)return;
+  savingStars.set(id,rating);updateStars(id);
+  try{
+   const result=await request('/reaction','POST',{id,rating});
+   if(!live()||version!==epoch)return;
+   if(result.id!==id||result.rating!==rating)throw Error('Rating not confirmed');
+   savedStars.set(id,rating);refreshVotes(result);
+   window.showToast?.('Thank you for rating this announcement.');
+  }catch(error){
+   if(!live()||version!==epoch)return;
+   if(error.code==='ANNOUNCEMENT_ALREADY_RATED'&&Number.isInteger(error.rating)&&error.rating>=1&&error.rating<=5){
+    savedStars.set(id,error.rating);
+    window.showToast?.('Your rating is already saved.');
+   }else window.showToast?.('Could not save your rating. Please try again.',true);
+  }finally{
+   if(version===epoch){
+    savingStars.delete(id);
+    if(savedStars.has(id)){
+     for(const row of [item,inboxRows.get(id),active])if(row?.id===id)row.rating=savedStars.get(id);
+    }
+    updateStars(id);
+   }
+  }
+ }
+ function starPicker(item){
+  const box=node('div',{class:'ann-rating','data-id':item.id,role:'group','aria-label':'Rate this announcement'});
+  const line=node('div',{class:'ann-rate-line'}),stars=node('div',{class:'ann-stars'});
+  const preview=value=>paintStars(box,savingStars.get(item.id)||value);
+  for(let n=1;n<=5;n++){
+   const b=button('★',()=>rate(item,n),'ann-star');
+   b.dataset.stars=n;b.setAttribute('aria-label',n+(n===1?' star':' stars'));
+   b.disabled=savingStars.has(item.id);
+   b.addEventListener('pointerenter',()=>preview(n));
+   b.addEventListener('focus',()=>preview(n));
+   stars.append(b);
+  }
+  stars.addEventListener('pointerleave',()=>preview(0));
+  stars.addEventListener('focusout',()=>preview(0));
+  line.append(node('span',{},'Rate this update'),stars);box.append(line);preview(0);
+  return box;
+ }
  const votes=new Set();
  function refreshVotes(data){
   if(!live()||!data?.id)return;
@@ -23579,7 +23903,10 @@ window.TCMSupportPending = function(validate) {
    b.addEventListener('animationend',e=>{if(e.animationName==='ann-vote-pop')b.classList.remove('ann-pop');});
    group.append(b);
   }
-  paintVotes(group,item);return group;
+  paintVotes(group,item);
+  if(item.rating||savedStars.has(item.id))return group;
+  const controls=document.createDocumentFragment();
+  controls.append(starPicker(item),group);return controls;
  }
  // This private alert is separate from the public announcement sequence.
  let reply=null,acknowledging=null,replyGeneration=0;
@@ -23671,7 +23998,7 @@ window.TCMSupportPending = function(validate) {
  async function rawRequest(path,method='GET',payload=null,signal){
   const ctx=identity,epoch=version;if(!ctx||!live())throw new Error('Sign in to view announcements.');
   const abort=new AbortController(),stop=()=>abort.abort(),timeout=setTimeout(stop,25000);if(signal?.aborted)stop();signal?.addEventListener('abort',stop,{once:true});
-  try{const response=await fetch(API_BASE_URL+'/announcements'+path,{method,cache:'no-store',signal:abort.signal,headers:{Authorization:'Bearer '+ctx.token,Accept:'application/json',...(payload?{'Content-Type':'application/json'}:{})},...(payload?{body:JSON.stringify(payload)}:{})});if(!(response.headers.get('content-type')||'').includes('application/json'))throw new Error('Announcement service returned an invalid response.');const result=await response.json();if(!same(ctx,identity)||epoch!==version||!live())throw Object.assign(new Error('Session changed.'),{name:'AbortError'});if(response.status===401||response.status===403)window.handleDashboardAccess?.(response.status,result.message,result.code);if(!response.ok||!result.success)throw Object.assign(new Error(result.message||'Announcement service unavailable.'),{status:response.status,syncRequired:result.syncRequired});return result;}
+  try{const response=await fetch(API_BASE_URL+'/announcements'+path,{method,cache:'no-store',signal:abort.signal,headers:{Authorization:'Bearer '+ctx.token,Accept:'application/json',...(payload?{'Content-Type':'application/json'}:{})},...(payload?{body:JSON.stringify(payload)}:{})});if(!(response.headers.get('content-type')||'').includes('application/json'))throw new Error('Announcement service returned an invalid response.');const result=await response.json();if(!same(ctx,identity)||epoch!==version||!live())throw Object.assign(new Error('Session changed.'),{name:'AbortError'});if(response.status===401||response.status===403)window.handleDashboardAccess?.(response.status,result.message,result.code);if(!response.ok||!result.success)throw Object.assign(new Error(result.message||'Announcement service unavailable.'),{status:response.status,syncRequired:result.syncRequired,code:result.code,rating:result.rating});return result;}
   finally{clearTimeout(timeout);signal?.removeEventListener('abort',stop);}
  }
 
@@ -23855,7 +24182,7 @@ window.TCMSupportPending = function(validate) {
   for(const op of clearing.values())clearTimeout(op.timer);
   clearing.clear();dismissed.clear();readAlerts.clear();
   reading=false;readThrough=0;clearedThrough=0;seenReply=null;
-  ++version;++inboxVersion;++contentGeneration;knownRevision=0;handledHintRevision=0;syncFlight=null;stopped=true;fetching=false;pumping=false;readRevision=0;locallyRead.clear();votes.clear();++replyGeneration;acknowledging=null;reply=null;replyCard.hidden=true;signIns=[];reviewedSignIns.clear();popupController?.abort();inboxController?.abort();queue=[];dirty=false;morePending=false;dismissPopup();identity=null;inboxRows.clear();inboxCursor=null;inboxTotal=null;badge(0);rows.replaceChildren();notice.textContent='Sign in to view announcements.';if(modal.style.display==='flex'||modal.classList.contains('show'))window.closeModal?.('messageModal');}
+  ++version;++inboxVersion;++contentGeneration;knownRevision=0;handledHintRevision=0;syncFlight=null;stopped=true;fetching=false;pumping=false;readRevision=0;locallyRead.clear();votes.clear();savingStars.clear();savedStars.clear();++replyGeneration;acknowledging=null;reply=null;replyCard.hidden=true;signIns=[];reviewedSignIns.clear();popupController?.abort();inboxController?.abort();queue=[];dirty=false;morePending=false;dismissPopup();identity=null;inboxRows.clear();inboxCursor=null;inboxTotal=null;badge(0);rows.replaceChildren();notice.textContent='Sign in to view announcements.';if(modal.style.display==='flex'||modal.classList.contains('show'))window.closeModal?.('messageModal');}
  function start(force=false){const next=identityNow();if(!next){if(identity)dispose();return;}if(!same(identity,next)){dispose();stopped=false;identity=next;restorePending();}if(!force&&fetching)return;dirty=true;if(queue.length&&!active)void pump();else void pending();}
  async function pending(){if(!live()||document.hidden)return;if(fetching){dirty=true;return;}if(queue.length||active){dirty=true;return;}fetching=true;dirty=false;const epoch=version,revision=readRevision,generation=contentGeneration;const marker=replyGeneration;popupController=new AbortController();try{const r=await request('/pending','GET',null,popupController.signal);if(epoch!==version||generation!==contentGeneration||!live())return;if(revision===readRevision)badge(r.unread);if(marker===replyGeneration)setReply(r.supportReply);setSignIns(r.signInAlerts);queue=r.items.filter(visible);morePending=r.hasMore;}
   catch(e){if(e.name!=='AbortError'&&live())notice.textContent='Announcements will sync when the connection is available.';}
