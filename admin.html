@@ -2716,7 +2716,16 @@ dialog.bg-slate-900::backdrop,
 .ann-reaction-buttons,.ann-release-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ann-reaction-buttons{margin-top:12px;border-top:1px solid #e3eef6}
 .ann-reaction-buttons .ann-admin-button{border-radius:20px;display:inline-flex;align-items:center;gap:6px}
-.ann-reaction-buttons .ann-admin-button:last-child:not(:hover){background:#fff5ed;border-color:#ffd3ac;color:#9a410c}
+.ann-reaction-buttons [data-vote=like]:not(:hover),#announcementReactors .ann-like{color:#047857;background:#ecfdf5;border-color:#a7f3d0}
+.ann-reaction-buttons [data-vote=dislike]:not(:hover),#announcementReactors .ann-dislike{background:#fff5ed;border-color:#ffd3ac;color:#9a410c}
+#announcementReactors .ann-like,#announcementReactors .ann-dislike{padding:4px 9px;font-size:12px;border-radius:20px;font-weight:600}
+#announcementReactors .ann-vote-filter{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+#announcementReactors .ann-vote-filter button{padding:7px 11px;border-radius:20px}
+#announcementReactors button[aria-pressed=true]{background:#0369a1;color:#fff;border-color:#0369a1}
+#announcementReactors .admin-person{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+#announcementReactors .ann-admin-head h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#section-announcements .ann-clear-all:not(:hover){background:#fff1f2;border-color:#fecdd3;color:#9f1239}
+#section-announcements .ann-admin-toolbar{align-items:center}
 #announcementReactors .ann-reactor-row{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;border-bottom:1px solid #e3eef6;gap:10px;padding:10px 0}
 #announcementReactors .ann-reactor-row time{color:#526d84;font-size:12px}
 #announcementReactors .ann-admin-toolbar{margin:12px 0}
@@ -4840,7 +4849,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 #consoleSidebar .o-direct-route.active::before{display:none}
 #consoleSidebar .o-direct-route .as-locked{margin-left:30px}
 #consoleSidebar .nav-item.active span:first-child{margin-right:auto;padding-left:4px}
-#consoleSidebar :is(#dep-badge,#wd-badge,#rej-badge,#communication-unread-badge,#support-unread-badge){background:#fff1db;color:#9a3412;border-radius:20px;padding:1px 6px;font-weight:700}
+#consoleSidebar :is(#dep-badge,#wd-badge,#rej-badge,#communication-unread-badge,#support-unread-badge,#maintenance-unread-badge){background:#fff1db;color:#9a3412;border-radius:20px;padding:1px 6px;font-weight:700}
 #consoleSidebar>div.o-side-foot{display:flex;gap:8px;justify-content:space-around;background:#052e5f24;padding:15px;border-top:1px solid #ffffff26}
 .o-side-foot button,#consoleSidebar .console-mobile-close{align-items:center;justify-content:center;gap:7px;background:transparent;color:#fff;border:1px solid #ffffff40;border-radius:9px}
 .o-side-foot button{display:flex;flex:1;min-height:40px;font-weight:550;font-size:13px}
@@ -5362,6 +5371,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
             </a>
             <a href="#maintenance" data-console-route="maintenance" class="nav-item o-direct-route" onclick="event.preventDefault();switchTab('maintenance',this)">
                 <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5a6 6 0 0 1-7.4 7.4L6 20a2 2 0 1 1-3-3l7.6-7.6A6 6 0 0 1 18 2l-3.5 3.5 3 3Z"/></svg><span>Maintenance</span>
+                <span id="maintenance-unread-badge" class="communication-unread-badge" aria-live="polite" hidden></span>
             </a>
             <a href="#kyc" data-console-route="kyc" class="nav-item o-direct-route" onclick="event.preventDefault();switchTab('kyc',this)">
                 <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5z"/><path d="m8.5 11.7 2.3 2.3 4.7-5"/></svg><span>Privacy &amp; System Controls</span>
@@ -7084,7 +7094,7 @@ const BACKEND_URL = new URL(API_BASE_URL).origin;
 const _rawAdminFetch = window.fetch.bind(window);
 function needsApproval(path) {
     return path === '/finance/reverse-withdrawal' || (path.startsWith('/admin/') &&
-        !/^\/admin\/(?:login|activity|reauth|support\/[^/]+|ai\/assist|announcements\/(?:preview|manage)|broadcast|order-note|order-search|archive-page|dividend-preview|nft-mainnet\/candidate\/preview)$/.test(path));
+        !/^\/admin\/(?:login|activity|reauth|maintenance\/reviews\/seen|support\/[^/]+|ai\/assist|announcements\/(?:preview|manage)|broadcast|order-note|order-search|archive-page|dividend-preview|nft-mainnet\/candidate\/preview)$/.test(path));
 }
 
 let confirmingAdminAction = false;
@@ -10260,6 +10270,37 @@ window.triggerAdminRecovery = async function () {
                 };
             }
 
+            // Count only feedback newer than the Owner's last viewed review page.
+            const reviewBadge=(()=>{
+                const pill=byId('maintenance-unread-badge');
+                let latest=0,seen=null;
+                function update(data){
+                    if(!adminAuthState.ready||!adminAuthState.isOwner||!Number.isSafeInteger(data?.seq))return;
+                    latest=Math.max(latest,data.seq);
+                    if(Number.isSafeInteger(data.seen))seen=Math.max(seen||0,data.seen);
+                    const n=seen===null?0:Math.max(0,latest-seen);
+                    pill.textContent=n>999?'999+':n?String(n):'';
+                    pill.setAttribute('aria-label',n+' unread reviews');
+                    pill.hidden=!n;
+                }
+                async function refresh(signal){
+                    const generation=adminAuthState.generation;
+                    try{
+                        const response=await adminApiFetch('/api/admin/maintenance/reviews/unread',{signal,cache:'no-store'});
+                        const data=await response.json();
+                        if(response.ok&&data.success&&!signal.aborted&&generation===adminAuthState.generation){
+                            update(data);
+                            document.dispatchEvent(new CustomEvent('tcm:reviews-sync',{detail:data.seq}));
+                        }
+                    }catch{/* Preserve the previous count on connection loss. */}
+                }
+                document.addEventListener('tcm:feedback-quota',e=>update({seq:e.detail?.seq}));
+                document.addEventListener('tcm:admin-session-reset',()=>{
+                    latest=0;seen=null;pill.textContent='';pill.hidden=true;
+                });
+                return {refresh,update,needsRead:seq=>seq>(seen||0)};
+            })();
+
             async function maintenance(){
                 const root=byId('oMaintenance');
                 if(!adminAuthState.isOwner||consoleCurrentPage!=='maintenance')return;
@@ -10276,7 +10317,29 @@ window.triggerAdminRecovery = async function () {
                     quota=next;meter.textContent=next.used+' / '+next.quota+' Used';
                     used.max=next.quota;used.value=next.used;
                 };
-                const changed=e=>track(e.detail);
+                let through=0,marking=false,reviewTimer,onLatest=true,inView=false;
+                async function markViewed(){
+                    if(!live()||marking||!through||!inView||document.visibilityState!=='visible'||!reviewBadge.needsRead(through))return;
+                    const captured=through,generation=adminAuthState.generation;
+                    marking=true;
+                    try{
+                        const data=await api('maintenance/reviews/seen',{through:captured});
+                        if(generation===adminAuthState.generation)reviewBadge.update(data);
+                    }catch{if(live())message(reviewNote,'Unread count could not sync. Refresh reviews to retry.',true);}
+                    finally{marking=false;if(through>captured)void markViewed();}
+                }
+                let latestReview=0;
+                function syncReviews(){
+                    if(!live()||!inView||!onLatest||document.visibilityState!=='visible')return;
+                    if(latestReview>through){
+                        clearTimeout(reviewTimer);
+                        reviewTimer=setTimeout(()=>{if(onLatest&&inView&&live())void comments();},350);
+                    }else void markViewed();
+                }
+                const observer=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;syncReviews();});
+                const noticeReviews=seq=>{if(Number.isSafeInteger(seq)){latestReview=Math.max(latestReview,seq);syncReviews();}};
+                const changed=e=>{track(e.detail);noticeReviews(e.detail?.seq);};
+                const reconnect=e=>noticeReviews(e.detail);
                 function stop(){
                     player.pause();player.removeAttribute('src');player.load();player.hidden=true;
                     if(previewUrl)URL.revokeObjectURL(previewUrl);
@@ -10286,7 +10349,12 @@ window.triggerAdminRecovery = async function () {
                 board.append(stateCard);
                 stateCard.append(heading('Maintenance switchboard',button('Refresh',()=>{if(!work)void reload();},'o-btn secondary')),info,controls);
                 document.addEventListener('tcm:feedback-quota',changed);
+                document.addEventListener('visibilitychange',syncReviews);
+                document.addEventListener('tcm:reviews-sync',reconnect);
                 document.addEventListener('tcm:admin-page-leave',()=>{
+                    clearTimeout(reviewTimer);observer.disconnect();
+                    document.removeEventListener('visibilitychange',syncReviews);
+                    document.removeEventListener('tcm:reviews-sync',reconnect);
                     document.removeEventListener('tcm:feedback-quota',changed);stop();root.replaceChildren();
                 },{once:true});
                 async function reload(){
@@ -10315,7 +10383,12 @@ window.triggerAdminRecovery = async function () {
                 }
                 function draw(){
                     const state=current, row=el('div','o-links'),fields=el('div','mtn-grid'),services=el('div','mtn-grid');
-                    const lock=button('Lock All (Full Maintenance)',()=>save('lock'),'o-btn mtn-lock');
+                    const mode=el('label','o-field','Full Maintenance Action'),action=el('select');
+                    action.append(new Option('3D Maintenance Screen (Keep Logged In) · Default','SCREEN'),
+                        new Option('Force Logout All Users','FORCE_LOGOUT'));
+                    action.value=state.fullAction==='FORCE_LOGOUT'?'FORCE_LOGOUT':'SCREEN';
+                    mode.append(action);
+                    const lock=button('Lock All (Full Maintenance)',()=>save('lock',{fullAction:action.value}),'o-btn mtn-lock');
                     const open=button('Unlock All (Go Live)',()=>save('unlock'),'o-btn mtn-open');
                     lock.disabled=state.full;row.append(lock,open);
                     brief.textContent=blocked?'Economy maintenance is also active. Turn it off under Treasury before going live.':
@@ -10336,15 +10409,22 @@ window.triggerAdminRecovery = async function () {
                         c.onchange=show;show();holder.append(c,el('span','',label),flag);services.append(holder);
                     }
                     const submit=button('Save Settings',()=>{
-                        const updates={title:title.value.trim(),note:note.value.trim(),quota:Number(limit.value),
+                        const updates={fullAction:action.value,title:title.value.trim(),note:note.value.trim(),quota:Number(limit.value),
                             returnAt:eta.value?Date.parse(eta.value+':00+05:30'):null};
                         if(!updates.title||!updates.note||!limit.value||!limit.reportValidity()||
                             eta.value&&!Number.isFinite(updates.returnAt))return message(info,'Check the title, note, time and review limit.',true);
                         for(const [k,c] of Object.entries(options))updates[k]=c.checked;
                         return save('save',updates);
                     });
-                    controls.replaceChildren(badge,row,brief,fields,el('h4','','Availability after full maintenance'),services,
-                        el('p','o-note','Save changes before starting maintenance or selecting a video.'),submit);
+                    const actions=el('div','o-links');
+                    actions.append(submit,button('Set Default',()=>{
+                        title.value='A short break for updates';note.value="We'll be back soon.";
+                        eta.value='';limit.value='500';action.value='SCREEN';
+                        options.sound.checked=false;options.sound.onchange();
+                        message(info,'Defaults restored in the form. Save Settings to apply.');
+                    },'o-btn secondary'));
+                    controls.replaceChildren(badge,mode,row,brief,fields,el('h4','','Availability after full maintenance'),services,
+                        el('p','o-note','Save changes before starting maintenance or selecting a video.'),actions);
                 }
                 const upload=el('div','mtn-upload'),file=el('input'),clipName=field(upload,'Name this loop','');
                 file.type='file';file.accept='video/mp4,video/webm';file.setAttribute('aria-label','Choose a maintenance video');clipName.maxLength=70;
@@ -10418,6 +10498,8 @@ window.triggerAdminRecovery = async function () {
                 const older=button('Next 20',()=>comments(older.dataset.next),'o-btn secondary');
                 const first=button('Newest',()=>comments(),'o-btn secondary');
                 async function comments(after=''){
+                    clearTimeout(reviewTimer);observer.disconnect();inView=false;through=0;
+                    onLatest=!after&&filter.value==='ALL';
                     const seq=++reviewSeq;older.hidden=true;first.hidden=!after;message(reviewNote,'Loading reviews…');
                     try{
                         const r=await api('maintenance/reviews?source='+filter.value+(after?'&after='+after:''));
@@ -10432,6 +10514,10 @@ window.triggerAdminRecovery = async function () {
                         }
                         message(reviewNote,r.items.length?'':'No reviews here yet.');
                         older.hidden=!r.nextCursor;older.dataset.next=r.nextCursor||'';
+                        if(onLatest&&Number.isSafeInteger(r.quota?.seq)){
+                            through=r.quota.seq;
+                            observer.observe(list.firstElementChild||reviewNote);
+                        }
                     }catch{if(live()&&seq===reviewSeq)message(reviewNote,'Unable to load reviews.',true);}
                 }
                 reviews.append(heading('User Reviews',filter,button('Refresh',()=>comments(),'o-btn secondary')),
@@ -10439,7 +10525,7 @@ window.triggerAdminRecovery = async function () {
                     reviewNote,list,first,older);
                 await reload();
             }
-            return {mediaLibrary,maintenance,overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,dashboardTicker,airdropRepair,walletVerification,fees,economy,readEconomy};
+            return {mediaLibrary,reviewBadge,maintenance,overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,dashboardTicker,airdropRepair,walletVerification,fees,economy,readEconomy};
         })();
 
         /* NFT base price reset — every confirmation is bound to one server preview. */
@@ -12376,6 +12462,7 @@ window.triggerAdminRecovery = async function () {
 
             const token = adminAuthState.token;
             m1SupportBadge.begin(controller);
+            void oceanAdmin.reviewBadge.refresh(controller.signal);
 
             try {
 
@@ -12406,7 +12493,7 @@ window.triggerAdminRecovery = async function () {
                 if (m1Terminal.stream !== controller || controller.signal.aborted) return;
                 // Navigation and visibility already load the inbox. A network reconnect may have missed changes.
                 if (recovering && consoleCurrentPage === 'support') void initAdminSupportInbox();
-                if (recovering && consoleCurrentPage === 'announcements') document.dispatchEvent(new CustomEvent('tcm:announcement-reactions'));
+                if (recovering && ['announcements','broadcast'].includes(consoleCurrentPage)) document.dispatchEvent(new CustomEvent('tcm:announcement-reactions'));
                 const openedAt = Date.now();
 
                 const reader = response.body.getReader();
@@ -16777,6 +16864,34 @@ window.triggerAdminRecovery = async function () {
  const toolbar=node('div',{class:'ann-admin-toolbar'}),filter=node('input',{type:'search',placeholder:'Search this page','aria-label':'Search this page'}),scope=node('select',{'aria-label':'Announcement status'}),refresh=button('Refresh',()=>loadHistory()),notice=node('p',{class:'ann-admin-notice',role:'status'}),list=node('div'),more=button('Next page',()=>{if(cursor){pageStack.push(currentBefore);currentBefore=cursor;void loadHistory();}}),previous=button('Previous page',()=>{if(pageStack.length){currentBefore=pageStack.pop();void loadHistory();}}),selectionLabel=node('span',{},'0 selected'),selectPage=button('Select page',()=>{selected.clear();for(const item of visibleRows())selected.add(item.id);renderHistory();}),clearSelection=button('Clear selection',()=>{selected.clear();renderHistory();});
  for(const [value,label]of [['all','All records'],['published','Published (not archived)'],['archived','Admin archived'],['withdrawn','Withdrawn for everyone']])scope.append(node('option',{value},label));
  toolbar.append(scope,filter,refresh,selectPage,clearSelection,selectionLabel,managedButton('Withdraw selected for everyone',()=>prepare('withdraw')),managedButton('Archive selected (Admin list)',()=>prepare('archive')),managedButton('Unarchive selected',()=>prepare('unarchive')));
+ let historyHead=null;
+ const clearAll=managedButton('Clear All Announcements',clearAllAnnouncements);
+ clearAll.classList.add('ann-clear-all');toolbar.append(clearAll);
+ page.insertBefore(button('Announcement History & Voters',()=>switchTab('announcements')),status.nextSibling);
+ async function clearAllAnnouncements(){
+  if(managing||sending||consoleCurrentPage!=='announcements')return;
+  requireAdminSession();
+  if(!managementReady||historyHead===null){notice.textContent='Refresh the history and check readiness before clearing.';return;}
+  if(savedManagement()||savedIntent()){notice.textContent='Resolve the pending announcement operation before clearing.';return;}
+  const {lastSeq:expectedSeq,clearedThrough}=historyHead,epoch=consolePageEpoch,generation=adminAuthState.generation;
+  if(expectedSeq<=clearedThrough){notice.textContent='No announcements to clear.';return;}
+  if(!window.confirm('Clear all announcements through #'+expectedSeq+' for everyone? This includes every page, archived and withdrawn announcements and app updates, regardless of filters. Personal security alerts, support tickets and the audit log stay. This cannot be undone.'))return;
+  const current=()=>generation===adminAuthState.generation&&epoch===consolePageEpoch;
+  managing=true;clearAll.disabled=true;notice.textContent='Clearing announcements…';
+  try{
+   const response=await adminApiFetch('/api/admin/announcements/clear-all',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:'CLEAR_ALL',expectedSeq})});
+   const answer=await response.json();
+   if(!current())return;
+   if(!response.ok||!answer.success||answer.clearedThrough!==expectedSeq){
+    if(answer.readiness)applyReadiness(false,answer.readiness.message);
+    throw new Error(answer.message||'Clear could not be confirmed.');
+   }
+   filter.value='';scope.value='all';currentBefore=null;pageStack=[];releaseHistory.replaceChildren();releaseNote.textContent='';
+   await loadHistory();
+   if(current()&&historyHead)notice.textContent='Announcements through #'+expectedSeq+' cleared for everyone. Audit retained.';
+  }catch(error){if(current()){historyHead=null;notice.textContent=error.message+' Refresh and review before retrying.';}}
+  finally{managing=false;clearAll.disabled=!managementReady;}
+ }
  const readinessNotice=node('p',{class:'ann-admin-notice',role:'status','aria-live':'polite'},'Readiness not checked. New changes are disabled.'),recheck=button('Recheck readiness',()=>checkReadiness());
  historyPage.append(readinessNotice,recheck,toolbar,notice,list,previous,more);
  const management=node('dialog',{class:'ann-admin-dialog','aria-label':'Announcement management confirmation'}),managementBody=node('div',{class:'ann-admin-body'}),managementConfirm=button('Confirm changes',()=>commitManagement()),managementClose=button('Close',()=>closeManagement());management.append(managementBody,managementConfirm,managementClose);document.body.append(management);
@@ -16817,7 +16932,7 @@ window.triggerAdminRecovery = async function () {
   const draft=creator.read();
   if(draft)preview(draft.title,draft.message,draft.release);
  };
- let releaseView=0;
+ let releaseView=0,releaseRows=[],releasePage=null;
  async function loadReleases(before=null,stack=[]){
   if(consoleCurrentPage!=='broadcast'||!adminAuthState.ready)return;
   const current=++releaseView;
@@ -16828,11 +16943,13 @@ window.triggerAdminRecovery = async function () {
    if(current!==releaseView||consoleCurrentPage!=='broadcast')return;
    if(!response.ok||!data.success)throw new Error(data.message||'History unavailable.');
    releaseHistory.replaceChildren();
+   releaseRows=data.items;releasePage={before,stack};
    releaseNote.textContent=data.items.length?'Saved versions are kept here. Editing opens the latest notice.':'No app updates yet.';
    for(const row of data.items){
     const entry=node('article');
     entry.append(node('strong',{},releaseDescription(row.release)),node('p',{},row.message),
       node('small',{},row.action+' · '+(row.actor||'Admin')+' · '+istTime(row.time)+' · revision '+row.version));
+    entry.append(voteActions(row));
     if(row.status==='Published')entry.append(button('Edit latest update',async()=>{
      try{
       const response=await consoleReadFetch('/api/admin/announcements/releases?id='+encodeURIComponent(row.id));
@@ -16857,54 +16974,82 @@ window.triggerAdminRecovery = async function () {
  const reactors=node('dialog',{class:'ann-admin-dialog',id:'announcementReactors','aria-labelledby':'annReactorsHeading'});
  const reactorsTitle=node('h3',{id:'annReactorsHeading'}),reactorsHead=node('div',{class:'ann-admin-head'}),people=node('div',{class:'ann-admin-body'});
  reactorsHead.append(reactorsTitle,button('Close',()=>reactors.close()));
- reactors.append(reactorsHead,people);document.body.append(reactors);
- let voterView=0;
- reactors.addEventListener('close',()=>{++voterView;people.replaceChildren();});
- function applyTotals(summary){
-  const row=historyRows.get(summary.id);
-  if(!row||summary.reactionVersion<(row.reactionVersion||0))return;
-  for(const field of ['likesCount','dislikesCount','reactionVersion'])row[field]=summary[field];
-  for(const el of list.querySelectorAll('[data-count]')){
-   if(el.dataset.post===row.id)el.textContent=row[el.dataset.count];
+ const tabs=node('div',{class:'ann-vote-filter',role:'group','aria-label':'Filter voters'});
+ reactors.append(reactorsHead,tabs,people);document.body.append(reactors);
+ let voterView=0,voter=null,voterRefresh;
+ reactors.addEventListener('close',()=>{if(reactors.open)return;++voterView;voter=null;clearTimeout(voterRefresh);voterRefresh=null;people.replaceChildren();});
+ for(const kind of ['all','like','dislike']){
+  const tab=button('',()=>{if(voter&&voter.kind!==kind)void openReactions(voter.item,kind);});
+  tab.dataset.kind=kind;tabs.append(tab);
+ }
+ function paintTabs(){
+  const {item,kind}=voter;
+  for(const tab of tabs.children){
+   const type=tab.dataset.kind;
+   tab.textContent=type==='all'?'All':(type==='like'?'Liked':'Disliked')+' ('+(item[type+'sCount']||0)+')';
+   tab.setAttribute('aria-pressed',String(type===kind));
   }
  }
+ function applyTotals(summary){
+  const rows=[historyRows.get(summary.id),...releaseRows,voter?.item].filter(row=>row?.id===summary.id);
+  if(!rows.length||rows.some(row=>summary.reactionVersion<(row.reactionVersion||0)))return;
+  for(const row of rows)for(const field of ['likesCount','dislikesCount','reactionVersion'])row[field]=summary[field];
+  for(const container of [list,releaseHistory])for(const el of container.querySelectorAll('[data-count]')){
+   if(el.dataset.post===summary.id)el.textContent=summary[el.dataset.count];
+  }
+  if(voter?.item.id===summary.id)paintTabs();
+ }
  document.addEventListener('tcm:announcement-reactions',e=>{
-  if(consoleCurrentPage!=='announcements'||!adminAuthState.ready)return;
-  if(e.detail)applyTotals(e.detail);else if(!management.open&&!reactors.open)void loadHistory();
+  if(!['announcements','broadcast'].includes(consoleCurrentPage)||!adminAuthState.ready)return;
+  if(e.detail)applyTotals(e.detail);
+  else if(consoleCurrentPage==='announcements'&&!management.open&&!managing)void loadHistory();
+  else if(consoleCurrentPage==='broadcast'&&releasePage)void loadReleases(releasePage.before,releasePage.stack);
+  if(voter&&reactors.open&&(!e.detail||e.detail.id===voter.item.id)&&!voterRefresh){
+   voterRefresh=setTimeout(()=>{
+    voterRefresh=null;
+    if(voter&&reactors.open)void openReactions(voter.item,voter.kind,voter.after,voter.stack,true);
+   },400);
+  }
  });
  function voteActions(item){
   const bar=node('div',{class:'ann-reaction-buttons'});
   for(const kind of ['like','dislike']){
    const field=kind+'sCount',b=button('',()=>openReactions(item,kind));
-   b.append(node('i',{class:'fa-regular fa-thumbs-'+(kind==='like'?'up':'down'),'aria-hidden':'true'}),
-     document.createTextNode(kind==='like'?'Likes':'Dislikes'),node('strong',{'data-post':item.id,'data-count':field},item[field]||0));
+   b.dataset.vote=kind;
+   b.append(node('span',{'aria-hidden':'true'},kind==='like'?'👍':'👎'),
+     document.createTextNode(kind==='like'?'Like':'Dislike'),node('strong',{'data-post':item.id,'data-count':field},item[field]||0));
    bar.append(b);
   }
+  bar.append(button('View Voters',()=>openReactions(item,'all')));
   return bar;
  }
- async function openReactions(item,kind,after=null,stack=[]){
-  const current=++voterView;
-  reactorsTitle.textContent=(kind==='like'?'Likes':'Dislikes')+' · '+item.title;
-  people.replaceChildren(node('p',{},'Loading…'));
+ async function openReactions(item,kind,after=null,stack=[],live=false){
+  const current=++voterView,epoch=consolePageEpoch;
+  voter={item,kind,after,stack};paintTabs();
+  reactorsTitle.textContent='Voters · '+(item.title||'App update');
+  if(!live)people.replaceChildren(node('p',{},'Loading voters…'));
   if(!reactors.open)reactors.showModal();
   try{
    const params=new URLSearchParams({id:item.id,reaction:kind});if(after)params.set('after',after);
    const response=await consoleReadFetch('/api/admin/announcements/reactions?'+params),data=await response.json();
-   if(current!==voterView||!reactors.open||consoleCurrentPage!=='announcements')return;
+   if(current!==voterView||!reactors.open||consolePageEpoch!==epoch)return;
    if(!response.ok||!data.success)throw new Error(data.message||'List unavailable.');
    applyTotals(data);
+   const top=reactors.scrollTop;
    people.replaceChildren();
    for(const row of data.items){
-    const line=node('div',{class:'ann-reactor-row'});
-    line.append(adminMemberCard(row.uid,row.member?.name,row.member?.avatar),node('time',{},istTime(row.at)));
+    const line=node('div',{class:'ann-reactor-row'}),liked=row.reaction==='like';
+    line.append(adminMemberCard(row.uid,row.member?.name,row.member?.avatar),
+     node('span',{class:liked?'ann-like':'ann-dislike'},liked?'👍 Liked':'👎 Disliked'),node('time',{},istTime(row.at)));
     people.append(line);
    }
    if(!data.items.length)people.append(node('p',{},'No matching reactions on this page.'));
    const nav=node('div',{class:'ann-admin-toolbar'});
    if(stack.length)nav.append(button('Previous page',()=>openReactions(item,kind,stack.at(-1),stack.slice(0,-1))));
+   nav.append(node('small',{},'Page '+(stack.length+1)+' · 20 per page'));
    if(data.nextCursor)nav.append(button('Next page',()=>openReactions(item,kind,data.nextCursor,[...stack,after])));
-   people.append(nav);reactors.scrollTop=0;
-  }catch(e){if(current===voterView&&e.name!=='AbortError')people.replaceChildren(node('p',{},e.message));}
+   people.append(nav);reactors.scrollTop=live?top:0;
+  }catch(e){if(current===voterView&&e.name!=='AbortError')people.replaceChildren(node('p',{},e.message),button('Retry',()=>openReactions(item,kind,after,stack)));}
  }
  function visibleRows(){const query=filter.value.trim().toLowerCase();return [...historyRows.values()].filter(item=>!query||(item.title+' '+item.message+' '+item.id).toLowerCase().includes(query));}
  filter.addEventListener('input',()=>{selected.clear();renderHistory();});scope.addEventListener('change',()=>{currentBefore=null;pageStack=[];void loadHistory();});
@@ -16919,8 +17064,10 @@ window.triggerAdminRecovery = async function () {
  }
  if(!list.children.length)list.append(node('p',{},'No matching records on this page. Next page can still contain matches.'));selectionLabel.textContent=selected.size+' selected on this page';more.hidden=!cursor;previous.hidden=!pageStack.length;
  }
- async function loadHistory(){if(consoleCurrentPage!=='announcements'||!adminAuthState.ready)return;void checkReadiness();controller?.abort();controller=new AbortController();const current=++view;selected.clear();historyRows.clear();list.replaceChildren();notice.textContent='Loading announcement page…';more.disabled=true;refresh.disabled=true;
-  try{const response=await consoleReadFetch('/api/admin/announcements?filter='+scope.value+(currentBefore?'&before='+encodeURIComponent(currentBefore):''),{signal:controller.signal}),answer=await response.json();if(!response.ok||!answer.success)throw new Error(answer.message||'History unavailable.');if(current!==view||consoleCurrentPage!=='announcements')return;for(const item of answer.items)historyRows.set(item.id,item);cursor=answer.nextCursor;renderHistory();notice.textContent='This page: '+historyRows.size+' records. Select page selects only visible records here (maximum 20). Archive affects the shared Admin list; Withdraw removes active user content.';
+ async function loadHistory(){if(consoleCurrentPage!=='announcements'||!adminAuthState.ready)return;historyHead=null;void checkReadiness();controller?.abort();controller=new AbortController();const current=++view;selected.clear();historyRows.clear();list.replaceChildren();notice.textContent='Loading announcement page…';more.disabled=true;refresh.disabled=true;
+  try{const response=await consoleReadFetch('/api/admin/announcements?filter='+scope.value+(currentBefore?'&before='+encodeURIComponent(currentBefore):''),{signal:controller.signal}),answer=await response.json();if(!response.ok||!answer.success)throw new Error(answer.message||'History unavailable.');if(current!==view||consoleCurrentPage!=='announcements')return;
+   if(Number.isSafeInteger(answer.lastSeq)&&Number.isSafeInteger(answer.clearedThrough))historyHead=answer;
+   for(const item of answer.items)historyRows.set(item.id,item);cursor=answer.nextCursor;renderHistory();notice.textContent='This page: '+historyRows.size+' records. Select page selects only visible records here (maximum 20). Archive affects the shared Admin list; Withdraw removes active user content.';
    const saved=savedManagement();if(saved)notice.append(button('Recover unconfirmed operation',()=>showSaved(saved)));
   }catch(e){if(e.name!=='AbortError'&&current===view)notice.textContent=e.message;}finally{if(current===view){more.disabled=false;refresh.disabled=false;}}
  }
@@ -16944,7 +17091,7 @@ window.triggerAdminRecovery = async function () {
  }
  async function audit(item,before=null,append=false){const epoch=consolePageEpoch,generation=adminAuthState.generation,version=++managementView;try{const response=await consoleReadFetch('/api/admin/announcements/audit?id='+encodeURIComponent(item.id)+(before?'&before='+encodeURIComponent(before):'')),answer=await response.json();if(!response.ok||!answer.success)throw new Error(answer.message||'Audit unavailable.');if(epoch!==consolePageEpoch||generation!==adminAuthState.generation||version!==managementView)return;if(!append)managementBody.replaceChildren(node('h3',{},'Audit · '+item.title));for(const row of answer.items){managementBody.append(node('h4',{},row.action+' · '+row.admin+' ('+row.adminUid+') · '+new Date(row.time).toLocaleString()),node('p',{class:'ann-admin-full'},'Before: '+row.before.title+'\n'+row.before.message+'\n'+row.before.status+' / archived: '+row.before.archived),node('p',{class:'ann-admin-full'},'After: '+row.after.title+'\n'+row.after.message+'\n'+row.after.status+' / archived: '+row.after.archived));}if(!answer.items.length)managementBody.append(node('p',{},'No management changes recorded. Original publication is retained.'));if(answer.nextCursor){const next=button('Older audit entries',()=>{next.remove();void audit(item,answer.nextCursor,true);});managementBody.append(next);}managementConfirm.hidden=true;if(!management.open)management.showModal();}catch(e){if(epoch===consolePageEpoch)notice.textContent=e.message;}}
  const previousEnter=window.adminRecordsEnter;window.adminRecordsEnter=function(id){if(id==='announcements'){currentBefore=null;pageStack=[];void loadHistory();return true;}return previousEnter?.(id)||false;};
- document.addEventListener('tcm:admin-page-leave',()=>{++releaseView;++voterView;if(reactors.open)reactors.close();releaseHistory.replaceChildren();releaseNote.textContent='';++view;++readinessEpoch;readinessController?.abort();readinessFlight=null;recheck.disabled=false;applyReadiness(false,'Readiness not checked.');for(const b of managementActions)if(b.announcementRow)managementActions.delete(b);controller?.abort();closePreview();closeManagement();selected.clear();});
+ document.addEventListener('tcm:admin-page-leave',()=>{++releaseView;releaseRows=[];releasePage=null;historyHead=null;++voterView;if(reactors.open)reactors.close();releaseHistory.replaceChildren();releaseNote.textContent='';++view;++readinessEpoch;readinessController?.abort();readinessFlight=null;recheck.disabled=false;applyReadiness(false,'Readiness not checked.');for(const b of managementActions)if(b.announcementRow)managementActions.delete(b);controller?.abort();closePreview();closeManagement();selected.clear();});
 })();
 
 </script>

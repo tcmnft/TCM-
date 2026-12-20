@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-COwXPV+JFj0nU5AMkYvFXCbBUd5ZNfKn/lpqt3XoRIE=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://challenges.cloudflare.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TtoH9ArYYFoaB2DD7sI2OwlMRc1aCP1CoTzNJ9BWZew=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://challenges.cloudflare.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>TCM NFT · Account verification</title>
 <style>body{margin:0;display:grid;place-items:center;background:transparent;font:14px system-ui;color:#64748b}</style>
 </head>
@@ -15,9 +15,9 @@
     'use strict';
     if (location.origin !== 'https://tcmnft.in' || location.pathname !== '/account-verify.html' ||
         window.parent === window) return;
-    // Android file:// parents have opaque origins. The frame has no app credentials.
+    // Legacy Android file:// parents have opaque origins. The frame has no app credentials.
     // Reply only over the transferred port, never broadcast to an opaque origin.
-    const parents = new Set(['https://tcmnft.in','https://www.tcmnft.in','null','file://']);
+    const parents = new Set(['https://tcmnft.in','https://www.tcmnft.in','https://appassets.androidplatform.net','null','file://']);
     function begin(event) {
         const {kind, siteKey, nonce, theme} = event.data || {};
         if (event.source !== parent || !parents.has(event.origin) ||

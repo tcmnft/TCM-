@@ -3,12 +3,17 @@
     'use strict';
     const $=id=>document.getElementById(id);
     const signal=$('statusDot'), popover=$('servicePopover'), dialog=$('platformPause');
-    if(!signal || !dialog)return;
+    const guest=dialog?.hasAttribute('data-guest');
+    if(!dialog || (!guest&&!signal))return;
+    const publicRoute='https://tcm-bakend.onrender.com/api/auth/maintenance';
+    const guestOptions={cache:'no-store',credentials:'omit',redirect:'error'};
+    let videoRequest,leaving=false;
     const video=$('pauseVideo'),sound=$('pauseSound'),note=$('pauseReview');
     let state=null,quota=null,mediaId=null,objectUrl=null,generation=0,slowTimer;
     function clearVideo(){
         generation++;
         clearTimeout(slowTimer);
+        videoRequest?.abort();videoRequest=null;
         video.pause();video.muted=true;
         video.removeAttribute('src');video.load();
         if(objectUrl)URL.revokeObjectURL(objectUrl);
@@ -29,7 +34,13 @@
         const current=generation;
         slowTimer=setTimeout(()=>{if(current===generation)clearVideo();},8000);
         try{
-            const blob=await window.TCMedia.blob('/api/media/maintenance/'+id);
+            let blob;
+            if(guest){
+                videoRequest=new AbortController();
+                const response=await fetch(publicRoute+'/video/'+id,{...guestOptions,signal:videoRequest.signal});
+                if(!response.ok)throw Error();
+                blob=await response.blob();
+            }else blob=await window.TCMedia.blob('/api/media/maintenance/'+id);
             if(generation!==current || !dialog.open)return;
             objectUrl=URL.createObjectURL(blob);
             video.src=objectUrl;
@@ -47,6 +58,16 @@
         if(!next || quota && (next.version<quota.version || next.seq<quota.seq))return;
         quota=next;
         document.querySelectorAll('.platform-review').forEach(box=>{box.hidden=full()&&!box.dataset.sent;});
+    }
+    function thankReviewer(){
+        // A native dialog lives in the top layer, above ordinary page toasts.
+        $('reviewThankYou')?.remove();
+        const toast=document.createElement('div');
+        toast.id='reviewThankYou';
+        toast.setAttribute('role','status');
+        toast.textContent='Thank you! We received your feedback.';
+        (dialog.open?dialog:document.body).append(toast);
+        setTimeout(()=>toast.remove(),3200);
     }
     function review(container,source,reference){
         if(!container||!reference)return;
@@ -76,7 +97,7 @@
                 }
                 form.dataset.sent='true';action.hidden=row.hidden=true;
                 notice.textContent='Thank you for your note.';
-                form.hidden=false;updateQuota(r.quota);
+                form.hidden=false;updateQuota(r.quota);thankReviewer();
             }catch{notice.textContent='Please try again.';}
             finally{send.disabled=false;}
         };
@@ -89,19 +110,25 @@
             state.chatPaused||state.salaryPaused||!state.p2p||!state.nft?'Some services are paused':'All services available';
         signal.dataset.level=level;
         signal.setAttribute('aria-label',label);
-        popover.textContent=label+(state.note&&state.note!=='We’ll be back soon.'?' · '+state.note:'');
+        popover.textContent=label+(state.note&&!/^We['’]ll be back soon\.$/.test(state.note)?' · '+state.note:'');
     }
     function apply(next) {
         if(!next || state&&(next.version<state.version || next.economyVersion<state.economyVersion))return;
         const previous=state;
         state=next;
-        paintSignal();updateQuota(next);
+        if(!guest){
+            if(next.full && next.fullAction==='FORCE_LOGOUT'){
+                if(!leaving){leaving=true;window.logout();}
+                return;
+            }
+            paintSignal();updateQuota(next);
+        }
         if(next.full){
             $('pauseTitle').textContent=next.title;
             $('pauseNote').textContent=next.note;
             $('pauseReturn').textContent=next.returnAt?'Expected back '+new Date(next.returnAt).toLocaleString('en-IN',{
                 day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST':'';
-            if(previous?.reference!==next.reference){
+            if(!guest && previous?.reference!==next.reference){
                 note.replaceChildren();review(note,'MAINTENANCE_MODAL',next.reference);
                 $('pauseNotice').textContent='';
             }
@@ -120,20 +147,49 @@
         if(!previous||previous.version!==next.version||previous.economyVersion!==next.economyVersion)
             window.dispatchEvent(new CustomEvent('tcm-maintenance',{detail:next}));
     }
-    async function refresh(){
-        if(!window.dashboardSession?.verified || window.dashboardSession.closed || document.hidden)return;
+    async function refresh(event){
+        if(document.hidden || !guest && (!window.dashboardSession?.verified || window.dashboardSession.closed))return;
         const retry=$('pauseCheck');
         if(retry.disabled)return;
         retry.disabled=true;
+        const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+        let ok=false;
         try{
-            window.economyDisplay.expire();
-            const p=await window.economyDisplay.refresh();
-            if(state?.full)$('pauseNotice').textContent=p?'We’re still working on it.':'Check your connection and try again.';
-        }finally{retry.disabled=false;}
+            if(guest){
+                const response=await fetch(publicRoute,{...guestOptions,signal:controller.signal});
+                if(!response.ok)return;
+                const result=await response.json();
+                if(!result.success || typeof result.maintenance?.full!=='boolean')return;
+                apply(result.maintenance);
+                ok=true;
+            }else{
+                window.economyDisplay.expire();
+                ok=!!(await window.economyDisplay.refresh());
+            }
+        }catch{ /* Preserve the current screen on network errors. */ }
+        finally{
+            clearTimeout(timer);
+            retry.disabled=false;
+            if(state?.full && (event?.type==='click'||!ok))
+                $('pauseNotice').textContent=ok?'We are still working on it.':'Check your connection and try again.';
+        }
     }
     dialog.addEventListener('cancel',event=>event.preventDefault());
     dialog.addEventListener('keydown',event=>{if(event.key==='Escape')event.preventDefault();event.stopPropagation();});
     $('pauseCheck').onclick=refresh;
+    window.addEventListener('pagehide',clearVideo);
+    document.addEventListener('visibilitychange',()=>{
+        if(document.hidden){if(state?.full)clearVideo();return;}
+        if(guest||state?.full)void refresh();
+        else if(window.dashboardSession?.verified)void window.economyDisplay?.refresh();
+    });
+    if(guest){
+        // Reuse the member presentation without loading a member session or allowing reviews.
+        window.TCMMaintenance={apply,refresh};
+        window.addEventListener('pageshow',e=>{if(e.persisted)void refresh();});
+        void refresh();
+        return;
+    }
     signal.onclick=e=>{
         e.stopPropagation();
         popover.hidden=!popover.hidden;signal.setAttribute('aria-expanded',String(!popover.hidden));
@@ -147,13 +203,7 @@
     document.addEventListener('click',hide);
     document.addEventListener('scroll',hide,true);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
-    window.addEventListener('pagehide',clearVideo);
-    document.addEventListener('visibilitychange',()=>{
-        if(document.hidden){if(state?.full)clearVideo();return;}
-        if(state?.full)void refresh();
-        else if(window.dashboardSession?.verified)void window.economyDisplay?.refresh();
-    });
-    window.TCMMaintenance={apply,review,chatPaused:()=>!!state?.chatPaused,salaryPaused:()=>!!state?.salaryPaused};
+    window.TCMMaintenance={apply,refresh,review,chatPaused:()=>!!state?.chatPaused,salaryPaused:()=>!!state?.salaryPaused};
     window.socket?.on('platform_maintenance',m=>{
         window.economyDisplay?.expire();
         apply(m);

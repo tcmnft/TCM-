@@ -146,6 +146,8 @@
         .pill-title { font-size:clamp(19px,5.5vw,22px); font-weight:700; line-height:1.25; letter-spacing:0;
             color:var(--text-main); margin-bottom:30px; text-shadow:var(--title-shade); }
         .input-wrapper { position:relative; min-width:0; margin-bottom:17px; }
+        #signupAlias p { margin:-5px 10px 12px; text-align:left; font-size:12px; line-height:1.5; color:var(--text-main); }
+        #signupAlias #aliasError { font-weight:600; }
         .input-wrapper input, .input-wrapper select, .input-wrapper .choice-trigger, .fg-input {
             display:block; width:100%; height:var(--field-h); padding:0 16px 0 44px; border-radius:28px;
             box-shadow:var(--field-shadow); border:1.5px solid var(--rim); background:var(--input); color:var(--ink);
@@ -529,6 +531,7 @@ SOFTWARE.
         .choice-flag[data-iso="de"] { background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PG1hc2sgaWQ9ImEiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjU2IiBmaWxsPSIjZmZmIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiNmZmRhNDQiIGQ9Im0wIDM0NSAyNTYuNy0yNS41TDUxMiAzNDV2MTY3SDB6Ii8+PHBhdGggZmlsbD0iI2Q4MDAyNyIgZD0ibTAgMTY3IDI1NS0yMyAyNTcgMjN2MTc4SDB6Ii8+PHBhdGggZmlsbD0iIzMzMyIgZD0iTTAgMGg1MTJ2MTY3SDB6Ii8+PC9nPjwvc3ZnPg=="); }
     </style>
     <link rel="stylesheet" href="g2-core/responsive.css">
+    <link rel="stylesheet" href="g2-core/maintenance.css">
 </head>
 <body class="tcm-auth">
 
@@ -582,7 +585,15 @@ SOFTWARE.
             <div class="wordmark tcm-brand"><span class="tcm-type"><span class="tcm-name">TCM <b>NFT</b></span><span class="tcm-caption">MAINNET ECOSYSTEM</span></span></div>
             <div class="pill-title">CREATE ACCOUNT</div>
 
-            <div class="input-wrapper"><i class="fas fa-user left-i"></i><input type="text" id="regName" placeholder="Full Name" autocomplete="off"></div>
+            <div class="input-wrapper"><i class="fas fa-user left-i"></i><input type="text" id="regName" placeholder="Full Name" autocomplete="off" aria-label="Full Name"></div>
+            <div id="signupAlias" hidden>
+                <p id="aliasHint" role="status">Long names may scroll on your dashboard. A short name is optional. Your full name stays on your account.</p>
+                <div class="input-wrapper">
+                    <i class="fas fa-id-badge left-i" aria-hidden="true"></i>
+                    <input type="text" id="regDisplayName" placeholder="Short Display Name" aria-label="Short Display Name (optional, up to 20 characters)" aria-describedby="aliasHint aliasError" autocomplete="off" maxlength="40">
+                </div>
+                <p id="aliasError" aria-live="polite" hidden>Use up to 20 characters. Start with a letter or number and use spaces, dots, apostrophes or hyphens.</p>
+            </div>
             <div class="input-wrapper"><i class="fas fa-envelope left-i"></i><input type="email" id="regEmail" placeholder="Email Address" autocomplete="off"></div>
 
         <!-- 🔥 MEMO 07: OTP Input Box with Send Button -->
@@ -857,6 +868,9 @@ let avatarPending = false, avatarSelection = 0;
 
 const regBtn = document.getElementById('regBtn');
 const regName = document.getElementById('regName');
+const regDisplayName = document.getElementById('regDisplayName');
+const signupAlias = document.getElementById('signupAlias');
+const aliasError = document.getElementById('aliasError');
 const regEmail = document.getElementById('regEmail');
 const regPass = document.getElementById('regPass');
 const countryCode = document.getElementById('countryCode');
@@ -935,6 +949,7 @@ async function postSignup(suffix, data) {
             body: JSON.stringify(data), signal: controller.signal
         });
         const result = await response.json();
+        if (result.maintenance) window.TCMMaintenance?.apply(result.maintenance);
         if (!response.ok || result.success !== true) {
             const error = new Error(result.message || 'Please try again later.');
             error.code = result.code;
@@ -991,7 +1006,7 @@ window.sendSignupOTP = async () => {
 };
 
 // Form validation also runs on every OTP input, resend and completion.
-const profileInputs = [regName, regPhone, countryCode, regCountry, regReligion, regSponsor, avatarUpload];
+const profileInputs = [regName, regDisplayName, regPhone, countryCode, regCountry, regReligion, regSponsor, avatarUpload];
 function signupPhone() {
     return countryCode.value + regPhone.value.replace(/[\s().-]/g, '');
 }
@@ -1088,7 +1103,12 @@ function validateForm() {
     const recover = resumeSignup.checked;
     const sponsor = regSponsor.value.trim().toUpperCase();
     const badSponsor = !!sponsor && (!/^[A-Z0-9_-]{1,128}$/.test(sponsor) || sponsor === 'SYSTEM' || /^__.*__$/.test(sponsor));
-    const validProfile = !avatarPending && regName.value.trim().length >= 3 && regName.value.trim().length <= 120 &&
+    const alias = regDisplayName.value.normalize('NFC').trim().replace(/ +/g, ' ');
+    signupAlias.hidden = recover || (Array.from(regName.value.trim()).length <= 18 && !alias);
+    const validAlias = !alias || (Array.from(alias).length <= 20 && /^[\p{L}\p{N}][\p{L}\p{M}\p{N} .'\u2019-]*$/u.test(alias));
+    aliasError.hidden = validAlias;
+    regDisplayName.setAttribute('aria-invalid', String(!validAlias));
+    const validProfile = validAlias && !avatarPending && regName.value.trim().length >= 3 && regName.value.trim().length <= 120 &&
         /^\+[1-9]\d{7,14}$/.test(signupPhone()) &&
         regCountry.value !== '' && regReligion.value !== '' && !badSponsor;
     const busy = submitting || completed;
@@ -1187,6 +1207,7 @@ regBtn.addEventListener('click', async (event) => {
         password: regPass.value, otp: regOTP.value, ...authChallenge.fields() };
     if (!payload.resumePending) Object.assign(payload, {
         name: regName.value.trim(),
+        ...(regDisplayName.value.trim() ? { displayName: regDisplayName.value.trim() } : {}),
         phone: signupPhone(),
         country: regCountry.value,
         religion: regReligion.value,
@@ -1404,7 +1425,7 @@ regBtn.addEventListener('click', async (event) => {
         buttons.get(select).setAttribute('aria-expanded','true');
         list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
         // MainActivity maps Android Back to WebView.goBack().
-        if (location.protocol === 'file:' && /Android/i.test(navigator.userAgent)) {
+        if ((location.protocol === 'file:' || location.origin === 'https://appassets.androidplatform.net') && /Android/i.test(navigator.userAgent)) {
             try {
                 history.pushState({signupPicker:true},'');
                 pushed = true;
@@ -1473,5 +1494,20 @@ regBtn.addEventListener('click', async (event) => {
     });
 })();
 </script>
+<dialog id="platformPause" data-guest aria-labelledby="pauseTitle" aria-describedby="pauseNote" closedby="none">
+    <video id="pauseVideo" autoplay muted loop playsinline preload="none" aria-hidden="true"></video>
+    <button id="pauseSound" type="button" hidden aria-label="Turn sound on">🔇</button>
+    <section class="pause-panel">
+        <div class="pause-gem" aria-hidden="true"><i style="--face:0"></i><i style="--face:1"></i><i style="--face:2"></i><i style="--face:3"></i><i></i><i></i></div>
+        <h2 id="pauseTitle">A short break for updates</h2>
+        <p id="pauseNote"></p>
+        <p id="pauseReturn"></p>
+        <p class="pause-safety">You can sign in after this update.</p>
+        <button type="button" id="pauseCheck" autofocus>Check Again</button>
+        <small id="pauseNotice" role="status"></small>
+        <div hidden id="pauseReview"></div>
+    </section>
+</dialog>
+<script defer src="g2-core/maintenance.js"></script>
 </body>
 </html>

@@ -1,27 +1,58 @@
 /* Keep compact cards usable both on phones and in narrow desktop columns. */
-.profile-card { container-type:inline-size; min-width:0; }
-.name-weather-row { flex-wrap:wrap; align-items:center; }
-.name-weather-row > div:first-child { flex:1 1 145px; overflow:visible; }
-#uName, #wLoc, #uUID, #verifyResult { overflow-wrap:anywhere; }
-#uName { font-size:clamp(.94rem,4.3vw,1.14rem); line-height:1.28; }
-.uid { min-width:0; gap:4px; font-size:clamp(.7rem,3.1vw,.78rem); }
-#uUID { min-width:0; }
-#uidCopyIcon { flex-shrink:0; min-width:32px; min-height:32px; border:0; background:none; padding:6px; cursor:pointer; }
-#wLoc, #wLoc .w-loc-text { white-space:normal; text-align:inherit; animation:none; }
-@media (max-width:360px) {
-    .name-weather-row { flex-direction:column; align-items:stretch; gap:5px; }
-    .name-weather-row > div:first-child { flex:auto; }
+.profile-card { container-type:inline-size; min-width:0; transition-property:transform,box-shadow; }
+.name-weather-row { display:grid; grid-template-columns:minmax(0,1fr) max-content; gap:8px; align-items:center; }
+#uName {
+    font-size:var(--name-size,clamp(.94rem,4.3vw,1.14rem)); line-height:1.32;
+    overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
 }
-.name-weather-row .weather-box { max-width:100% !important; width:auto !important; min-width:0 !important; }
-.name-weather-row #wLoc { max-width:150px; }
-@container (max-width:344px) {
-    .name-weather-row .weather-box { flex-direction:row; align-items:center; gap:8px; padding:5px 8px; }
-    .name-weather-row #wLoc { max-width:112px; }
+#uName > span { display:block; width:max-content; }
+@keyframes profileNamePan {
+    0%,12% { transform:translateX(0); }
+    88%,100% { transform:translateX(var(--name-shift)); }
+}
+@media (prefers-reduced-motion:no-preference) {
+    #uName.is-scrolling > span { animation:profileNamePan var(--name-duration,6s) ease-in-out infinite alternate; animation-play-state:var(--wallet-motion,running); }
+}
+@media (prefers-reduced-motion:reduce) {
+    #uName > span { max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+}
+.uid { min-width:0; gap:4px; font-size:clamp(.7rem,3.1vw,.78rem); }
+#uUID { min-width:0; overflow-wrap:anywhere; }
+#verifyResult { overflow-wrap:anywhere; }
+#uidCopyIcon { flex-shrink:0; min-width:32px; min-height:32px; border:0; background:none; padding:6px; cursor:pointer; }
+/* Keep weather and earned badges together, independent of name length. */
+.profile-badges { display:grid; justify-items:end; gap:5px; }
+.profile-badges .weather-box { padding:4px 8px; gap:1px; }
+#wLoc, #wLoc .w-loc-text { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; animation:none; }
+.profile-badges .partner-emblem, .profile-badges .profile-role {
+    position:static; min-height:20px; padding:3px 7px; gap:5px; border-radius:99px;
+    font-size:.625rem; font-weight:700; letter-spacing:.025em; line-height:1.2; white-space:nowrap;
+}
+.profile-badges .partner-emblem::before { width:6px; height:6px; }
+.profile-role { order:1; color:#075985; background:#e0f2fe; border:1px solid #7dd3fc; }
+[data-theme="dark"] .profile-role { color:#a5f3fc; background:#103347; border-color:#136076; }
+@container (max-width:356px) {
+    .profile-card .dp-crater-wrapper { width:56px; height:56px; }
+    .profile-card .dp-box { width:48px; height:48px; }
+    .profile-card .status-dot { right:3px; bottom:3px; }
+    .name-weather-row { gap:6px; }
+    .profile-badges .weather-box { width:94px !important; min-width:0 !important; max-width:none !important; padding:3px 6px; }
+    .profile-badges .partner-emblem { padding:2px 5px; font-size:.59rem; letter-spacing:0; gap:4px; }
+    .profile-badges .w-temp { font-size:.78rem; }
+    .profile-badges .w-loc { font-size:.56rem; }
+    .profile-card .uid { gap:2px; font-size:.66rem; }
+    .profile-card .level-points-capsule { margin-top:6px; transition-property:box-shadow; }
     .level-points-capsule { gap:6px; padding-inline:8px; max-width:100%; }
     .capsule-points-section { min-width:0; gap:4px; }
     #uLevelText { font-size:.76rem; white-space:nowrap; }
-    .profile-card .capsule-pts-text { font-size:.77rem; overflow-wrap:anywhere; }
+    .profile-card .capsule-pts-text { font-size:.77rem; white-space:normal; overflow-wrap:anywhere; }
     .capsule-bolt-circle { width:20px; height:20px; flex-shrink:0; }
+}
+@container (max-width:285px) {
+    .profile-card .dp-crater-wrapper { width:46px; height:46px; }
+    .profile-card .dp-box { width:40px; height:40px; }
+    .profile-card .status-dot { right:1px; bottom:1px; }
+    .profile-card .uid { font-size:.62rem; gap:1px; }
 }
 .wallet-card .comp-row { margin-inline:0; }
 .atm-input-row input { min-width:0; }
@@ -42,8 +73,10 @@
 .action-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .action-row .act-btn, .f-item, .stat-slim, .ba-addr { min-width:0; }
 .stat-slim-value, .val-hero .number-span { overflow-wrap:anywhere; }
+@container (max-width:390px) {
+    .profile-card { padding:12px; gap:8px; }
+}
 @container (max-width:370px) {
-    .profile-card { padding:13px; gap:10px; }
     .wallet-card, .grid-panel { padding-inline:13px; }
     .grid-box { grid-template-columns:repeat(4,minmax(0,1fr)); gap:15px 5px; }
     .grid-box .f-item span { font-size:.65rem; max-width:100%; text-align:center; overflow-wrap:anywhere; }

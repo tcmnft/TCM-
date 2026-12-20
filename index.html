@@ -355,6 +355,7 @@
 <link rel="icon" type="image/svg+xml" href="g2-core/tcm-cube.svg">
 <script defer src="g2-core/market-ticker.js"></script>
     <link rel="stylesheet" href="g2-core/responsive.css">
+    <link rel="stylesheet" href="g2-core/maintenance.css">
 </head>
 <body class="tcm-auth">
 
@@ -886,6 +887,7 @@ async function handleLoginRequest() {
         });
 
         const result = await response.json();
+        if (result.maintenance) window.TCMMaintenance?.apply(result.maintenance);
 
         if (!response.ok || !result.success) {
             const error = new Error(result.message || "Login failed. Please try again.");
@@ -1008,6 +1010,7 @@ if (btnSendResetOTP) {
             });
 
             const result = await response.json();
+            if (result.maintenance) window.TCMMaintenance?.apply(result.maintenance);
 
             if (generation !== resetGeneration) return;
             if (!response.ok || !result.success || typeof result.challengeId !== 'string' ||
@@ -1060,6 +1063,7 @@ if (btnConfirmReset) {
             });
 
             const result = await response.json();
+            if (result.maintenance) window.TCMMaintenance?.apply(result.maintenance);
 
             if (generation !== resetGeneration) return;
             if (!response.ok || !result.success) {
@@ -1094,5 +1098,20 @@ if (btnConfirmReset) {
             document.getElementById('signupLink').href = 'Signup.html?' + query.toString();
         })();
     </script>
+<dialog id="platformPause" data-guest aria-labelledby="pauseTitle" aria-describedby="pauseNote" closedby="none">
+    <video id="pauseVideo" autoplay muted loop playsinline preload="none" aria-hidden="true"></video>
+    <button id="pauseSound" type="button" hidden aria-label="Turn sound on">🔇</button>
+    <section class="pause-panel">
+        <div class="pause-gem" aria-hidden="true"><i style="--face:0"></i><i style="--face:1"></i><i style="--face:2"></i><i style="--face:3"></i><i></i><i></i></div>
+        <h2 id="pauseTitle">A short break for updates</h2>
+        <p id="pauseNote"></p>
+        <p id="pauseReturn"></p>
+        <p class="pause-safety">You can sign in after this update.</p>
+        <button type="button" id="pauseCheck" autofocus>Check Again</button>
+        <small id="pauseNotice" role="status"></small>
+        <div hidden id="pauseReview"></div>
+    </section>
+</dialog>
+<script defer src="g2-core/maintenance.js"></script>
 </body>
 </html>

@@ -37,3 +37,6 @@ html.platform-locked,html.platform-locked body{overflow:hidden!important;overscr
 .platform-review textarea{flex:1;min-width:0;font:inherit;padding:8px;border-radius:12px;background:var(--ann-card,#fff);color:var(--ann-text,#142837);border:1px solid var(--ann-border,#a1cbe3);resize:vertical}
 #platformPause .platform-review :is(textarea,button){background:#eeffff12;color:#eafcff;border:1px solid #ccf8ff40}
 #platformPause .platform-review textarea::placeholder{color:#c9e3eb}
+
+#platformPause[data-guest] .pause-panel{box-sizing:border-box}
+#reviewThankYou{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;box-sizing:border-box;max-width:calc(100vw - 28px);width:max-content;pointer-events:none;padding:12px 17px;border-radius:16px;background:#113f41;color:#f3fffe;box-shadow:0 8px 24px #051b3540;border:1px solid #66e6cf66;text-align:center;font:600 14px/1.4 system-ui,sans-serif}
