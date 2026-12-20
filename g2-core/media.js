@@ -1,9 +1,36 @@
 /* Member media. Authorization stays on the API origin and never enters a URL. */
 (() => {
     'use strict';
+    // The server imports these exact limits through lib/chat-storage-policy.cjs.
+    // The browser uses its own local copy only for preflight and display.
+    const MB=1024*1024;
+    const free=Object.freeze({
+        maxImageBytes:5*MB, maxAudioBytes:5*MB, maxDocumentBytes:25*MB,
+        maxPdfBytes:25*MB, maxVideoBytes:20*MB, mediaRetentionDays:60,
+        storageBudgetBytes:5*1024*MB, // Planning reference only, never an enforced bucket quota.
+        autoDelete:false, pricesMinor:Object.freeze({INR:0,USD:0})
+    });
+    // Retained files stay downloadable after an Owner lowers new-upload limits.
+    const hard=Object.freeze({maxImageBytes:10*MB,maxAudioBytes:10*MB,
+        maxDocumentBytes:50*MB,maxPdfBytes:50*MB,maxVideoBytes:50*MB});
+    function limitBytes(mime,policy=free) {
+        switch(String(mime).split(';')[0].trim().toLowerCase()){
+            case 'application/pdf': return policy.maxPdfBytes;
+            case 'video/mp4': case 'video/webm': return policy.maxVideoBytes;
+            case 'audio/webm': case 'audio/ogg': case 'audio/mp4': case 'audio/mpeg': return policy.maxAudioBytes;
+            case 'image/gif': // Legacy downloads only. Uploads use the server's restricted format list.
+            case 'image/png': case 'image/jpeg': case 'image/webp': return policy.maxImageBytes;
+            case 'text/plain': case 'application/msword':
+            case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': return policy.maxDocumentBytes;
+            default: return 0;
+        }
+    }
+    if(typeof module==='object' && module.exports){
+        module.exports=Object.freeze({free,hard,limitBytes});
+        return;
+    }
     const origin=['localhost','127.0.0.1'].includes(location.hostname)?
         'http://localhost:5000':'https://tcm-bakend.onrender.com';
-    const MB=1024*1024;
     const token=()=>localStorage.getItem('token');
     async function request(path,options={},timeout=120000){
         const session=token();
@@ -15,20 +42,77 @@
             const json=response.headers.get('content-type')?.includes('application/json');
             if(!response.ok){
                 const data=json?await response.json().catch(()=>null):null;
-                throw Error(data?.message||'File unavailable. Please try again.');
+                throw Object.assign(Error(data?.message||'File unavailable. Please try again.'),{status:response.status});
             }
             const result=json?await response.json():await response.blob();
             if(session!==token())throw Error('Please sign in again.');
             return result;
         }finally{clearTimeout(timer);}
     }
-    async function upload(kind,file){
-        const limit=({'chat/images':3,'chat/videos':15,'chat/docs':5,'chat/audio':5,support:3,avatars:300/1024})[kind];
-        if(!limit||!file?.size||!file.name||!file.type)throw Error('Please choose a supported file.');
-        if(file.size>limit*MB)throw Error('Choose a file up to '+limit+' MB.');
-        const data=await request('/api/media/'+kind,{method:'POST',body:file,headers:{
-            'Content-Type':file.type.split(';')[0],'X-File-Name':encodeURIComponent(file.name)
-        }});
+    let current=free,expires=0,scope='',flight=null;
+    const sessionKey=()=>JSON.stringify([localStorage.getItem('uid'),token()]);
+    const policyError=message=>Object.assign(Error(message),{publicMessage:message});
+    const unavailable=()=>policyError('Cannot check upload limits. Reopen attachments to try again.');
+    function refreshPolicy(force=false){
+        const key=sessionKey();
+        if(key!==scope){current=free;scope=key;expires=0;flight=null;}
+        if(!force&&Date.now()<expires)return Promise.resolve(current);
+        if(flight)return flight;
+        const pending=request('/api/media/chat/policy',{},10000).then(data=>{
+            const p=data?.policy;
+            if(!data?.success||scope!==key||sessionKey()!==key||flight!==pending||!p||
+                Object.entries(hard).some(([field,max])=>!Number.isSafeInteger(p[field])||
+                    p[field]<MB||p[field]>max||p[field]%MB!==0)||
+                p.maxDocumentBytes!==p.maxPdfBytes||typeof p.pressureActive!=='boolean'||
+                !(p.dailyLimit===null&&p.remaining===null||Number.isInteger(p.dailyLimit)&&p.dailyLimit>=1&&
+                    p.dailyLimit<=500&&Number.isInteger(p.remaining)&&p.remaining>=0&&p.remaining<=p.dailyLimit))
+                throw unavailable();
+            current=Object.freeze(p);
+            expires=Date.now()+15000;
+            return current;
+        }).catch(()=>{throw unavailable();}).finally(()=>{if(flight===pending)flight=null;});
+        flight=pending;
+        return pending;
+    }
+    const dailyMessage='Daily upload limit reached. Try again after midnight IST.';
+    async function checkUpload(file){
+        const cached=scope===sessionKey()&&Date.now()<expires;
+    let p=await refreshPolicy();
+        const cap=()=>limitBytes(file.type,p);
+        // Retry a cached denial once, including after a midnight reset or a limit increase.
+        if(cached&&(p.remaining===0||file.size>cap()))p=await refreshPolicy(true);
+        if(p.remaining===0)throw policyError(dailyMessage);
+        if(!cap())throw policyError('Please choose a supported file.');
+        if(file.size>cap())throw policyError((p.pressureActive&&file.type.startsWith('video/')?
+            'Storage is busy. Choose a video':'Choose a file')+' up to '+cap()/MB+' MB.');
+    }
+    async function upload(kind,file,active=()=>true){
+        const chat=/^chat\/(?:images|videos|docs|audio)$/.test(kind);
+        if(!file?.size||!file.name||!file.type)throw Error('Please choose a supported file.');
+        if(chat){
+      const session=sessionKey();
+      await checkUpload(file);
+      if(session!==sessionKey()||!active())throw Error('Upload cancelled.');
+    }
+        else{
+            const limit=kind==='support'?3*MB:kind==='avatars'?300*1024:0;
+            if(!limit||file.size>limit)throw Error('Please choose a supported file within the size limit.');
+        }
+        let data;
+        try{
+            data=await request('/api/media/'+kind,{method:'POST',body:file,headers:{
+                'Content-Type':file.type.split(';')[0],'X-File-Name':encodeURIComponent(file.name)
+            }});
+        }catch(error){
+            if(chat){
+                expires=0;
+                if(error.status===429)throw policyError(error.message===dailyMessage?dailyMessage:'Too many uploads. Please wait and try again.');
+                if(error.status===413)throw policyError(/^Choose a file up to \d{1,2} MB\.$/.test(error.message)?
+                    error.message:'File too large. Reopen attachments to check the latest limits.');
+            }
+            throw error;
+        }
+        if(chat&&current.dailyLimit!=null)expires=0;
         if(!data?.success||!/^[a-f0-9]{40}$/.test(data.media?.id))throw Error('Please try uploading again.');
         return data.media;
     }
@@ -73,5 +157,7 @@
             throw Error('Please try uploading again.');
         return media.url;
     }
-    window.TCMedia=Object.freeze({upload,blob,compressAvatar,setAvatar});
+    window.TCMedia=Object.freeze({upload,blob,compressAvatar,setAvatar,refreshPolicy,checkUpload,
+        get policy(){return current;},limitBytes:mime=>limitBytes(mime,current),
+        downloadLimit:mime=>limitBytes(mime,hard)});
 })();

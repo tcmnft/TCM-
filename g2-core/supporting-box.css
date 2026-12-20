@@ -177,3 +177,13 @@
 #userSupportModal .ar-copy code {flex:1;min-width:0;font-size:12px;line-height:1.55;user-select:text;overflow-wrap:anywhere;white-space:normal;color:var(--ar-text)}
 #userSupportModal .ar-copy button {flex:none;background:var(--ar-card);border:1px solid var(--ar-line)}
 #userSupportModal .ar-proof a {display:inline-block;color:var(--ar-ink);padding:9px 0;font-weight:700}
+
+/* Member support tags and verified NFT Earn receipts */
+#userSupportModal .aria-routing {display:grid;grid-template-columns:38% minmax(0,1fr);gap:8px;width:100%;margin-bottom:8px}
+#userSupportModal .aria-routing :is(input,select) {min-width:0;width:100%;border-radius:10px;border:1px solid #35526c;background:#0b192c;color:white;font-size:13px;padding:8px 6px;height:39px}
+#userSupportModal .aria-routing input::placeholder {color:#bbcad9}
+#userSupportModal .ev-help {margin:16px 0;min-width:0}
+#userSupportModal .ev-help .ev-records {grid-template-columns:minmax(0,1fr)}
+#userSupportModal .ev-help .ev-record h3 {font-size:16px;margin:0}
+#userSupportModal .ev-help .ev-fields strong {overflow-wrap:anywhere}
+#userSupportModal .ev-help .ev-chip {min-width:0}

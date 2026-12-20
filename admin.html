@@ -5353,6 +5353,177 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 .tcm-media-dialog::backdrop{background:#0b203680}
 .tcm-media-dialog :is(img,video,audio){display:block;max-width:100%;max-height:66vh;margin:1rem auto}
 </style>
+
+    <style id="chat-storage-admin-style">
+        #section-storage {
+            --cs-card:#fff; --cs-soft:#f1f7fb; --cs-label:#3d5772; --cs-good:#047857;
+            --cs-alert:#ac3543; --cs-tint:#e6f5fe; --cs-track:#e3edf5;
+            --cs-video:#0786cd; --cs-photo:#0eaa94; --cs-audio:#8053cd; --cs-doc:#e69227;
+            color:var(--o-ink);font-variant-numeric:tabular-nums
+        }
+        #section-storage [hidden]{display:none!important}
+        #section-storage .o-card{background:var(--cs-card);margin:0 0 16px;min-width:0}
+        #section-storage .o-card h3{margin:0}
+        #section-storage .o-card p{margin:8px 0 0;color:var(--cs-label)}
+        #section-storage .o-card small,#section-storage .admin-person small{color:var(--cs-label)}
+        #section-storage .o-notice{margin:0 0 14px;background:var(--cs-tint);color:var(--o-ocean)}
+        #section-storage :is(.o-error,.cs-warning){color:var(--cs-alert)}
+        #section-storage .cs-stats{display:grid;gap:16px;grid-template-columns:minmax(0,1.65fr) minmax(265px,1fr)}
+        #section-storage .cs-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+        #section-storage .cs-numeric{font-size:26px;letter-spacing:-.035em;font-weight:700;line-height:1.4}
+        #section-storage .cs-bar{display:flex;overflow:hidden;border-radius:12px;height:13px;background:var(--cs-track);margin:12px 0 18px}
+        #section-storage .cs-bar span{background:var(--color)}
+        #section-storage [data-kind=videos]{--color:var(--cs-video)}
+        #section-storage [data-kind=images]{--color:var(--cs-photo)}
+        #section-storage [data-kind=audio]{--color:var(--cs-audio)}
+        #section-storage [data-kind=docs]{--color:var(--cs-doc)}
+        #section-storage .cs-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 9px}
+        #section-storage .cs-legend span{display:block;color:var(--cs-label);font-size:13px}
+        #section-storage .cs-legend span::before{content:"";width:9px;height:9px;display:inline-block;margin-right:7px;background:var(--color);border-radius:50%}
+        #section-storage .cs-legend strong{display:block;margin-top:4px;font-size:15px}
+        #section-storage .cs-legend small{display:block;font-size:12px}
+        #section-storage .cs-callout{padding:12px 14px;background:var(--cs-soft);border-radius:11px;font-size:13px;margin-top:14px}
+        #section-storage .cs-callout strong{color:var(--o-ocean)}
+        #section-storage .cs-switch{display:flex;align-items:center;gap:8px;min-height:38px;background:transparent;border:none;font-weight:600;color:var(--cs-label);font-size:13px;padding:2px;cursor:pointer}
+        #section-storage .cs-switch::after{content:"";border-radius:20px;height:22px;width:38px;background:radial-gradient(circle at 11px 50%,white 7px,transparent 8px),#667b8d}
+        #section-storage .cs-switch[aria-checked=true]{color:var(--cs-good)}
+        #section-storage .cs-switch[aria-checked=true]::after{background:radial-gradient(circle at 27px 50%,white 7px,transparent 8px),#00896e}
+        #section-storage .cs-options{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-top:16px}
+        #section-storage .cs-options .o-field{flex:1 1 140px;color:var(--cs-label)}
+        #section-storage .cs-options .o-field:first-child{flex:2 1 190px}
+        #section-storage .cs-types{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px}
+        #section-storage .cs-types label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;min-height:32px}
+        #section-storage .cs-types input{width:17px;height:17px;accent-color:#0369a1}
+        #section-storage .cs-options :is(select,input){width:100%;font:inherit;font-size:14px;color:var(--o-ink);background:var(--cs-card);border-color:var(--o-line);min-height:42px}
+        #section-storage .cs-row{border-top:1px solid var(--o-line);padding:15px 0;display:grid;grid-template-columns:minmax(140px,1.4fr) minmax(140px,1.45fr) minmax(110px,1fr) auto;align-items:center;gap:12px;font-size:13px}
+        #section-storage .cs-row small{display:block;font-size:12px}
+        #section-storage .cs-row b{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+        #section-storage .cs-row>div{min-width:0}
+        #section-storage .cs-row .cs-line{gap:12px;justify-content:flex-end}
+        #section-storage .cs-view{grid-column:1/-1;background:var(--cs-soft);padding:14px;border-radius:10px;text-align:center}
+        #section-storage .cs-view :is(img,video,audio,iframe){display:block;margin:0 auto;max-width:100%;max-height:58vh;border-radius:8px;border:none}
+        #section-storage .cs-view iframe{width:100%;height:58vh}
+        #section-storage .cs-view a{display:inline-block;padding:10px;color:var(--o-ocean);text-decoration:underline}
+        #section-storage .cs-view pre{white-space:pre-wrap;overflow:auto;text-align:left;max-height:42vh}
+        #section-storage .cs-pages{border-top:1px solid var(--o-line);padding-top:14px}
+        #section-storage :is(.cs-limits,.cs-rules){display:grid;gap:12px}
+        #section-storage .cs-limits{margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(122px,1fr))}
+        #section-storage .cs-rules{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin:12px 0}
+        #section-storage .cs-rules .cs-callout{margin:0;display:flex;flex-direction:column}
+        #section-storage .cs-rules p{margin:3px 0 12px;flex:1}
+        #section-storage .cs-rules .o-field{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 78px auto;gap:8px}
+        #section-storage :is(.cs-limits,.cs-rules,.cs-search) .o-field{color:var(--cs-label)}
+        #section-storage :is(.cs-limits,.cs-rules,.cs-search) input{background:var(--cs-card);color:var(--o-ink);border-color:var(--o-line);height:42px}
+        #section-storage .cs-limits input:invalid,#section-storage .cs-rules input:invalid{border-color:var(--cs-alert)}
+        #section-storage .cs-limits .o-field{justify-content:flex-end}
+        #section-storage .cs-pressure{color:var(--o-ocean);font-weight:600;background:var(--cs-tint);padding:4px 10px;border-radius:14px}
+        #section-storage .cs-pressure.cs-limited{color:var(--cs-alert);background:var(--cs-soft)}
+        #section-storage .cs-search{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin:12px 0}
+        #section-storage .cs-search .o-field{flex:1 1 190px;max-width:360px}
+        #section-storage .cs-chips{display:flex;gap:6px;flex-wrap:wrap}
+        #section-storage .cs-chips .o-btn{border-radius:24px;font-size:13px;min-height:36px;padding:6px 13px}
+        #section-storage .cs-chips [aria-pressed=true]{background:#0369a1;color:white;border-color:#0369a1}
+        #section-storage .cs-chips .o-btn[aria-pressed=true]:hover{background:#075985;color:white}
+        #section-storage .cs-search input::placeholder{color:var(--cs-label)}
+        @media(max-width:570px){
+            #section-storage .cs-limits{grid-template-columns:repeat(2,minmax(0,1fr))}
+            #section-storage .cs-limits .o-field:last-child{grid-column:1/-1}
+            #section-storage .cs-search .o-field{flex-basis:100%;max-width:none}
+            #section-storage :is(.cs-limits,.cs-rules,.cs-search) input{font-size:16px}
+        }
+        #section-storage .cs-files{margin-top:18px}
+        #section-storage .o-btn{color:var(--o-ocean);background:var(--cs-card);border-color:var(--o-line);padding:8px 13px}
+        #section-storage .o-btn:hover:enabled{background:var(--cs-tint)}
+        #section-storage .o-primary{color:white;background:#0369a1;border-color:#0369a1}
+        #section-storage .o-primary:hover:enabled{background:#075985}
+        #section-storage .o-danger{color:var(--cs-alert);border-color:currentColor}
+        #section-storage .o-btn:disabled{background:var(--cs-soft);color:var(--o-muted)}
+        @media(max-width:1200px){
+            #section-storage .cs-stats{grid-template-columns:minmax(0,1fr);gap:0}
+            #section-storage .cs-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+            #section-storage .cs-row .cs-line{justify-content:flex-start}
+        }
+        @media(max-width:570px){
+            #section-storage .cs-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+            #section-storage .cs-row{grid-template-columns:minmax(0,1fr);gap:8px}
+            #section-storage .cs-row .cs-line{justify-content:space-between}
+            #section-storage .cs-options .o-btn,#section-storage .cs-options .o-field{flex-basis:100%}
+            #section-storage .cs-types label{width:calc(50% - 8px)}
+            #section-storage .cs-numeric{font-size:23px}
+            #section-storage .cs-options :is(select,input){font-size:16px}
+        }
+        @media(prefers-color-scheme:dark){
+            #consoleMain:has(#section-storage:not(.hidden)),#section-storage{
+                color-scheme:dark;background:#0d1a29;color:#edf6ff;
+                --cs-card:#14263b;--cs-soft:#1d354d;--cs-label:#bfd3e4;--cs-track:#324861;
+                --cs-good:#6ce6c1;--cs-alert:#ffadad;--cs-tint:#153a55;
+                --o-ink:#edf6ff;--o-ocean:#80d7ff;--o-line:#36516a;--o-muted:#b4c8db
+            }
+            #consoleMain:has(#section-storage:not(.hidden)) :is(#section-title,.o-time){color:var(--o-ink)}
+            #consoleMain:has(#section-storage:not(.hidden)) .o-header .tcm-brand{--brand-ink:#fff;--brand-note:#bfd3e4}
+            #consoleMain:has(#section-storage:not(.hidden)) > header.o-header{background:var(--cs-card);border-color:var(--o-line)}
+        }
+    </style>
+    <style id="nft-earn-admin-style">
+        #nftEarnLink[hidden],.ne [hidden]{display:none!important}
+        .ne,.ne-stack{display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
+        .ne .o-notice{margin:0}
+        .ne .o-notice:empty{display:none}
+        .ne .o-notice.o-error{background:#fff1f2;color:#be123c}
+        .ne .o-links{flex-wrap:wrap}
+        .ne .ne-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(184px,100%),1fr))}
+        .ne :is(input,select,textarea){min-width:0;max-width:100%;width:100%;min-height:42px;box-sizing:border-box}
+        .ne textarea{resize:vertical}
+        .ne .ne-fields{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+        .ne .ne-tile,.ne .ne-grid>div{border-radius:12px;background:#f5faff;padding:14px;border:1px solid #dcebf7}
+        .ne .ne-grid>div>span,.ne .ne-record span{display:block;font-size:12px;line-height:1.45;color:var(--o-muted)}
+        .ne .ne-grid>div>b{font-weight:650;font-size:21px;line-height:1.35;letter-spacing:-.03em;color:var(--o-ocean)}
+        .ne .ne-badge{font-size:12px;font-weight:650;padding:4px 10px;border-radius:30px;background:#edf2f7;color:#405573}
+        .ne .ne-badge.active{background:#def8ee;color:#036749}
+        .ne img{width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--o-line)}
+        .ne .ne-grid.ne-plans{grid-template-columns:repeat(3,minmax(0,1fr))}
+        .ne .ne-plan{display:grid;gap:8px;min-width:0}
+        .ne .ne-check{display:flex;align-items:center;gap:10px;min-width:0;min-height:38px;font-size:13px;line-height:1.4;color:#324f68;cursor:pointer}
+        .ne .ne-check input{appearance:auto;width:17px;height:17px;min-height:0;padding:0;flex:none;accent-color:#0369a1}
+        .ne .ne-choices{max-height:360px;overflow:auto;overscroll-behavior:contain}
+        .ne .ne-choices label{border-bottom:1px solid var(--o-line);padding:9px 3px;overflow-wrap:anywhere}
+        .ne .ne-record{display:grid;grid-template-columns:1.3fr 1.3fr 1fr 1fr;gap:12px;align-items:start;padding:14px 0;border-top:1px solid var(--o-line);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+        .ne .ne-record strong{display:block;font-size:14px;font-weight:600}
+        .ne .ne-record,.ne .ne-grid b{font-variant-numeric:tabular-nums}
+        .ne summary{cursor:pointer}
+        .ne .ne-banner{height:clamp(90px,16vw,165px);width:100%;object-fit:cover;background:#edf4fa}
+        .ne .ne-preview{display:grid;gap:12px;grid-template-columns:auto minmax(0,1fr);align-items:center}
+        .ne .ne-preview:empty{display:none}
+        .ne .ne-stock{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 14px;padding:10px 4px;border-bottom:1px solid var(--o-line)}
+        .ne .ne-stock .ne-check{border:0;padding:0}
+        .ne .ne-stock .o-btn{padding:6px 10px;font-size:12px;min-height:36px}
+        .ne .ne-stock .o-links{gap:6px}
+        .ne .ne-stock .ne-meta{grid-column:1/-1;color:#994d09}
+        .ne .ne-contract{padding:16px 0;border-top:1px solid var(--o-line)}
+        .ne .ne-contract .ne-record{padding:0;border:0}
+        .ne .ne-contract .o-links{overflow-wrap:anywhere}
+        .ne .ne-contract a{font-weight:600;color:var(--o-ocean);text-decoration:underline}
+        .ne .ne-contract summary{color:var(--o-ocean);font-weight:600}
+        .ne .ne-contract .ne-tile{margin-top:10px}
+        .ne .ne-contract .ne-meta{display:block}
+        @media(max-width:850px){.ne .ne-stock{grid-template-columns:minmax(0,1fr)}}
+        @media(min-width:1280px){
+            .ne .ne-grid.ne-plans{grid-template-columns:repeat(6,minmax(0,1fr))}
+            .ne .ne-grid.ne-plans>div{padding:10px}
+        }
+        .ne .ne-meta{color:#52667c;font-size:13px;line-height:1.55}
+        .ne :is(input,select,textarea,button):focus-visible{outline:2px solid #0369a1;outline-offset:2px}
+        @media(max-width:990px){
+            .ne .ne-record{grid-template-columns:repeat(2,minmax(0,1fr))}
+        }
+        @media(max-width:620px){
+            .ne .ne-fields{grid-template-columns:minmax(0,1fr)}
+            .ne .ne-grid.ne-plans{grid-template-columns:repeat(2,minmax(0,1fr))}
+            .ne .ne-check{font-size:12px;gap:6px}
+            .ne .ne-grid.ne-plans>div{padding:9px}
+            .ne .o-btn{padding:8px 11px}
+        }
+    </style>
 </head>
 
 <body class="flex h-screen w-full relative">
@@ -5401,6 +5572,9 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                 <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5a6 6 0 0 1-7.4 7.4L6 20a2 2 0 1 1-3-3l7.6-7.6A6 6 0 0 1 18 2l-3.5 3.5 3 3Z"/></svg><span>Maintenance</span>
                 <span id="maintenance-unread-badge" class="communication-unread-badge" aria-live="polite" hidden></span>
             </a>
+            <a href="#storage" data-console-route="storage" class="nav-item o-direct-route" onclick="event.preventDefault();switchTab('storage',this)">
+                <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a5 5 0 0 1-1-9.9 7 7 0 0 1 13.5 1.4A4.3 4.3 0 0 1 18 18Z"/><path d="m9 12 3-3 3 3m-3-3v6"/></svg><span>Firebase Storage</span>
+            </a>
             <a href="#kyc" data-console-route="kyc" class="nav-item o-direct-route" onclick="event.preventDefault();switchTab('kyc',this)">
                 <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5z"/><path d="m8.5 11.7 2.3 2.3 4.7-5"/></svg><span>Privacy &amp; System Controls</span>
             </a>
@@ -5424,6 +5598,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                 <div id="console-group-3" class="console-group-links hidden">
                     <a href="#mainnet" data-console-route="mainnet" class="nav-item" onclick="event.preventDefault();switchTab('mainnet',this)"><span>Gallery &amp; price reset</span></a>
                     <a href="#import" data-console-route="import" class="nav-item" onclick="event.preventDefault();switchTab('import',this)"><span>Import &amp; Publish</span></a>
+                    <a id="nftEarnLink" href="#reservations/earn" class="nav-item" hidden onclick="event.preventDefault();switchTab('reservations/earn',this)"><span>Earn Vaults &amp; Plans</span></a>
                     <a href="#reservations" data-console-route="reservations" class="nav-item" onclick="event.preventDefault();switchTab('reservations',this)"><span>Reservations</span></a>
                     <a href="#settlements" data-console-route="settlements" class="nav-item" onclick="event.preventDefault();switchTab('settlements',this)"><span>Settlement History</span></a>
                     <a href="#testnet" data-console-route="testnet" class="nav-item" onclick="event.preventDefault();switchTab('testnet',this)"><span>Testnet Preview</span></a>
@@ -5773,6 +5948,9 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
         <!-- USER MANAGEMENT & VAULT -->
 
+        <div id="section-storage" class="admin-section hidden fade-in">
+            <div id="oChatStorage"></div>
+        </div>
         <div id="section-maintenance" class="admin-section hidden fade-in">
             <p class="o-note">Owner controls for service availability, the maintenance screen and member reviews.</p>
             <div id="oMaintenance"></div>
@@ -6491,7 +6669,10 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
                 <p data-nft-import="status" role="status" aria-live="polite" class="text-xs text-slate-300 mt-4 break-words">Importing a file creates no listing. Verify saves an administrator preview for 15 minutes. Publish rechecks Mainnet and saves the approved NFT and listing together. No mint, gas or financial credit.</p>
 
-            </section></div><div id="section-reservations" class="admin-section hidden fade-in" data-console-status="planned"><div class="glass-card console-planned"><span class="console-status">In development</span><h3>Reservation management is scheduled for the next stage.</h3><p>Existing user reservations continue to use the current backend. This admin page does not cancel, settle or modify reservations.</p><button type="button" class="console-link" onclick="switchTab('mainnet')">Open Mainnet Gallery</button></div></div><div id="section-settlements" class="admin-section hidden fade-in" data-console-status="planned"><div class="glass-card console-planned"><span class="console-status">In development</span><h3>Settlement history is scheduled for the next stage.</h3><p>Saved reservation, principal and profit records will be linked here. Recovery rules for stuck NFT sales are not enabled.</p><button type="button" class="console-link" onclick="switchTab('audit')">Open existing audit logs</button></div></div><div id="section-vault" class="admin-section hidden fade-in"><div class="glass-card p-5 mb-6 border border-emerald-500/30">
+            </section></div>
+            <div id="section-reservations" class="admin-section hidden fade-in"><div id="nftTools-reservations" data-entity="Vault"></div></div>
+            <div id="section-settlements" class="admin-section hidden fade-in"><div id="nftTools-settlements"></div></div>
+            <div id="section-vault" class="admin-section hidden fade-in"><div class="glass-card p-5 mb-6 border border-emerald-500/30">
 
                 <div class="flex justify-between items-center mb-3">
 
@@ -7145,6 +7326,14 @@ function askForAdminFactors(target, payload, signal) {
             <button type="submit" style="background:#0369a1;color:white;border-radius:9px;padding:10px 16px">Confirm once</button></div>
         </form>`;
         dialog.querySelector('strong').textContent = target.split('/').slice(2).join(' / ').replaceAll('-', ' ');
+        if (target === '/admin/chat-storage/settings') dialog.querySelector('strong').textContent =
+            'Save chat upload limits and '+payload.retentionDays+' days of retention? Auto-delete will keep its current setting.';
+        if (target === '/admin/chat-storage/confirm') dialog.querySelector('strong').textContent =
+            'Permanently delete the next batch of up to 20 files from this dry run?';
+        if (target === '/admin/chat-storage/policy') dialog.querySelector('strong').textContent =
+            payload.autoDelete?'Enable automatic expiry for unprotected chat files?':'Disable automatic chat cleanup?';
+        if (target === '/admin/chat-storage/pin') dialog.querySelector('strong').textContent =
+            payload.pinned?'Protect this chat file from deletion?':'Remove protection and allow this file to expire?';
         if (target === '/admin/live-feed') dialog.querySelector('strong').textContent = payload.show_full_live_feed === true
             ? 'Enable detailed Global Live Feed? All signed-in members will see partially masked IDs, avatars, exact amounts, times and available payment references. Public blockchain links can reveal wallet activity.'
             : 'Lock the Global Live Feed for all members except individually unlocked UIDs?';
@@ -7408,6 +7597,7 @@ async function resumeAdminSession(session) {
         return;
     }
     adminSecurityUI.apply(session);
+    document.getElementById('nftEarnLink').hidden = !adminSecurityUI.allows('reservations');
 
     lastAdminActivity = Date.now();
 
@@ -8079,9 +8269,9 @@ window.triggerAdminRecovery = async function () {
 
         // 🧭 UI TAB ROUTING
 
-        const consolePages = {"maintenance":["Maintenance","Privacy & System Controls"],"dashboard":["Overview","Overview & Treasury"],"tracking":["Track an Order","Deposits & Withdrawals"],"deposits":["Deposits","Deposits & Withdrawals"],"withdrawals":["Withdrawals","Deposits & Withdrawals"],"p2p":["P2P Transfers","Deposits & Withdrawals"],"rejected":["Rejected & locked","Deposits & Withdrawals"],"mainnet":["Gallery & price reset","NFT Marketplace"],"import":["Import & Publish","NFT Marketplace"],"reservations":["Reservations","NFT Marketplace"],"settlements":["Settlement History","NFT Marketplace"],"salary":["Salary","Users & Ranks"],"members":["Users & partner tiers","Users & Ranks"],"vault":["Wallet & Vault","Users & Ranks"],"lifecycle":["Account Lifecycle","Users & Ranks"],"account":["Access Control & Staff","Administration"],"kyc":["Privacy & System Controls","Global Live Feed & KYC"],"treasury":["Treasury & transfers","Overview & Treasury"],"referrals":["Referral management","Referral & Bonuses"],"fees":["Fees & Tax Control","Deposits & Withdrawals"],"dividends":["Dividend distribution","Overview & Treasury"],"reconciliation":["Balance Reconciliation","Overview & Treasury"],"airdrop":["Airdrop Engine","Referral & Bonuses"],"broadcast":["Send Announcement","Support & Announcements"],"announcements":["Announcement History","Support & Announcements"],"support":["Support Inbox","Support & Announcements"],"email":["Email Delivery","Support & Announcements"],"recovery":["Settlement Recovery","Cron & Pipelines"],"jobs":["Pipeline health","Cron & Pipelines"],"audit":["Admin Audit Logs","Cron & Pipelines"],"testnet":["Testnet Preview","NFT Marketplace"]};
+        const consolePages = {"storage":["Firebase Storage","Chat media"],"maintenance":["Maintenance","Privacy & System Controls"],"dashboard":["Overview","Overview & Treasury"],"tracking":["Track an Order","Deposits & Withdrawals"],"deposits":["Deposits","Deposits & Withdrawals"],"withdrawals":["Withdrawals","Deposits & Withdrawals"],"p2p":["P2P Transfers","Deposits & Withdrawals"],"rejected":["Rejected & locked","Deposits & Withdrawals"],"mainnet":["Gallery & price reset","NFT Marketplace"],"import":["Import & Publish","NFT Marketplace"],"reservations":["Reservations","NFT Marketplace"],"settlements":["Settlement History","NFT Marketplace"],"salary":["Salary","Users & Ranks"],"members":["Users & partner tiers","Users & Ranks"],"vault":["Wallet & Vault","Users & Ranks"],"lifecycle":["Account Lifecycle","Users & Ranks"],"account":["Access Control & Staff","Administration"],"kyc":["Privacy & System Controls","Global Live Feed & KYC"],"treasury":["Treasury & transfers","Overview & Treasury"],"referrals":["Referral management","Referral & Bonuses"],"fees":["Fees & Tax Control","Deposits & Withdrawals"],"dividends":["Dividend distribution","Overview & Treasury"],"reconciliation":["Balance Reconciliation","Overview & Treasury"],"airdrop":["Airdrop Engine","Referral & Bonuses"],"broadcast":["Send Announcement","Support & Announcements"],"announcements":["Announcement History","Support & Announcements"],"support":["Support Inbox","Support & Announcements"],"email":["Email Delivery","Support & Announcements"],"recovery":["Settlement Recovery","Cron & Pipelines"],"jobs":["Pipeline health","Cron & Pipelines"],"audit":["Admin Audit Logs","Cron & Pipelines"],"testnet":["Testnet Preview","NFT Marketplace"]};
 
-        let consoleCurrentPage = 'dashboard';
+        let consoleCurrentPage = 'dashboard', consoleEarnView = false;
 
 
 
@@ -8506,7 +8696,12 @@ window.triggerAdminRecovery = async function () {
                     link.append(el('small','',group));
                     matches.append(link);
                 }
-                if (!matches.children.length) matches.append(el('p','','No pages found.'));
+                if (byId('nftEarnLink')?.hidden===false && 'nft marketplace earn vaults & plans'.includes(term)) {
+                        const link=button('Earn Vaults & Plans',()=>{dialog.close(); switchTab('reservations/earn');},'o-match');
+                        link.append(el('small','','NFT Marketplace'));
+                        matches.append(link);
+                    }
+                    if (!matches.children.length) matches.append(el('p','','No pages found.'));
             }
             dialog.onclose=()=>{++searchVersion;matches.replaceChildren();query.value='';};
             document.addEventListener('tcm:admin-session-reset',()=>{if(dialog.open)dialog.close();});
@@ -8713,6 +8908,19 @@ window.triggerAdminRecovery = async function () {
                     details.replaceChildren(title,el('p','o-note',
                         data.qualification==='VERIFIED' ? 'Qualified for the tier dividend and Leader Vault. No staff permissions.' :
                             'Qualification remains unverified. A badge never grants staff access. Older badge-only appointments require Owner suspension and reactivation after rank and funding checks.'),controls,grid,rules);
+                    if (w) {
+                        const earnings=el('div','o-data');
+                        for (const [key,label] of Object.entries({
+                            NFT_Earn_Deposited:'Principal deposited',NFT_Earn_Locked:'Principal still locked',
+                            NFT_Earn_Net:'Net profit earned',NFT_Earn_Returned:'Total returned',
+                            Daily_Earn:'Earning today (IST)',Total_Earn:'Total earning',
+                            Daily_Comp:'Comprehensive earn today (IST)',Total_Comp:'Comprehensive earn total'
+                        })) earnings.append(metric(label,Number.isFinite(w[key])?String(w[key])+' USDT':'Unavailable'));
+                        const title=heading('NFT Earn & wallet totals');
+                        if (typeof adminSecurityUI!=='undefined' && adminSecurityUI.allows('reservations'))
+                            title.append(button('View NFT Earn history',()=>openEarnLookup(p.uid)));
+                        details.append(title,el('p','o-note','Total returned includes released principal and net profit. Only profit counts as income.'),earnings);
+                    }
                     if (!data.canManage || adminAuthState.isOwner===false) return controls.append(el('span','','Owner permission required for appointments.'));
                     const select = el('select');
                     select.setAttribute('aria-label','Partner tier');
@@ -9518,6 +9726,345 @@ window.triggerAdminRecovery = async function () {
             }
 
 
+            function chatStorage() {
+                const root=byId('oChatStorage'), active=page('storage',root);
+                const live=()=>active()&&adminAuthState.isOwner===true;
+                if (!live()) return;
+                const kinds={videos:'Video',images:'Photo',audio:'Voice',docs:'PDF / Docs'};
+                const note=status(), stats=el('div','cs-stats'), manual=el('section','o-card'), explorer=el('section','o-card');
+                const files=el('div','cs-files'), pages=el('div','cs-line cs-pages'), preview=el('div','cs-callout'), inputs=el('div','cs-options');
+                let busy=false, plan=null, history=[''], mediaURL='', mediaVersion=0, open=null;
+                const line=(...nodes)=>{const div=el('div','cs-line');div.append(...nodes);return div;};
+                function size(n) {
+                    for (const [unit,power] of [['GB',30],['MB',20],['KB',10]]) if(n>=2**power)
+                        return (n/2**power).toLocaleString('en-US',{maximumFractionDigits:2})+' '+unit;
+                    return n+' B';
+                }
+                const total=(n,b)=>n.toLocaleString('en-US')+' file'+(n===1?'':'s')+' · '+size(b);
+                function invalidate(){
+                    plan=null;preview.hidden=true;preview.replaceChildren();
+                }
+                function closeMedia(){
+                    ++mediaVersion;
+                    if(open){
+                        open.box.querySelector('video,audio')?.pause();
+                        open.box.replaceChildren();open.box.hidden=true;
+                        open.trigger.textContent='Preview';open.trigger.setAttribute('aria-expanded','false');
+                        open=null;
+                    }
+                    if(mediaURL) URL.revokeObjectURL(mediaURL);
+                    mediaURL='';
+                }
+                function leave(){
+                    closeMedia();invalidate();root.replaceChildren();root.inert=false;root.removeAttribute('aria-busy');
+                    document.removeEventListener('tcm:admin-page-leave',leave);
+                    document.removeEventListener('tcm:admin-session-reset',leave);
+                }
+                document.addEventListener('tcm:admin-page-leave',leave);
+                document.addEventListener('tcm:admin-session-reset',leave);
+                async function action(work){
+                    if(!live()||busy)return;
+                    busy=true;root.inert=true;root.setAttribute('aria-busy','true');
+                    message(note,'Working…');
+                    try{await work();}
+                    catch(e){
+                        if(live()){
+                            const cancelled=e.operationCreated===null && e.message.startsWith('Confirmation cancelled');
+                            message(note,cancelled?'Approval cancelled. No request sent.':e.publicText||
+                                'Could not confirm the result. Refresh and check the files before trying again.',true);
+                        }
+                    }finally{
+                        if(live()){
+                            root.inert=false;root.removeAttribute('aria-busy');
+                            if(note.classList.contains('o-error'))note.scrollIntoView({block:'center'});
+                        }
+                        busy=false;
+                    }
+                }
+                const refresh=button('Refresh',()=>action(()=>load([''])));
+                function toggle(name,checked,title,change){
+                    const control=button(name,change,'cs-switch');
+                    control.setAttribute('role','switch');control.setAttribute('aria-label',title);
+                    control.setAttribute('aria-checked',String(checked));
+                    return control;
+                }
+                const settings=el('section','o-card'), pressureState=el('small','cs-pressure');
+                const edit=el('form'), limits=el('div','cs-limits'), rules=el('div','cs-rules');
+                const fields={}, switches={}, save=el('button','o-btn o-primary','Save settings'), changed=el('small');
+                let original=null,autoEnabled=false;
+                function amount(host,key,label,min,max){
+                    const input=fields[key]=field(host,label,'','number');
+                    input.name=key;input.required=true;input.min=min;input.max=max;input.step='1';
+                    input.inputMode='numeric';input.setAttribute('aria-label',label);
+                    input.parentNode.append(el('small','',min+'–'+max));
+                }
+                function optional(key,title,description,label,limit,max){
+                    const box=el('div','cs-callout');
+                    const control=switches[key]=toggle('OFF',false,title,()=>{
+                        setSwitch(key,control.getAttribute('aria-checked')!=='true');
+                        updateDraft();
+                    });
+                    box.append(line(el('strong','',title),control),el('p','',description));
+                    amount(box,limit,label,1,max);
+                    rules.append(box);
+                }
+                function setSwitch(key,value){
+                    switches[key].setAttribute('aria-checked',String(value));
+                    switches[key].textContent=value?'ON':'OFF';
+                }
+                function values(){
+                    const result={};
+                    for(const [key,field] of Object.entries(fields))result[key]=field.valueAsNumber;
+                    for(const [key,control] of Object.entries(switches))result[key]=control.getAttribute('aria-checked')==='true';
+                    return result;
+                }
+                function updateDraft(){
+                    const modified=Object.entries(values()).some(([k,v])=>v!==original?.[k]);
+                    save.disabled=!original||!modified;
+                    changed.textContent=modified?'Unsaved changes':'';
+                }
+                function reflect(s){
+                    autoEnabled=s.autoDelete===true;
+                    settings.hidden=!s.settings;
+                    if(settings.hidden)return;
+                    const current=s.settings;
+                    pressureState.classList.toggle('cs-limited',s.pressureActive===true);
+                    pressureState.textContent=s.pressureActive?
+                        'Storage pressure · Video limit '+Math.min(current.videoMB,5)+' MB'+(s.partial?' (partial totals)':''):
+                        'Current video limit · '+current.videoMB+' MB';
+                    // Preserve unsaved edits on refresh or paging unless another session changed the policy.
+                    if(original&&Object.keys(values()).every(k=>original[k]===current[k]))return;
+                    original=current;
+                    for(const [key,input] of Object.entries(fields))input.value=current[key];
+                    for(const key of Object.keys(switches))setSwitch(key,current[key]===true);
+                    updateDraft();
+                }
+                amount(limits,'videoMB','Video (MB)',1,50);
+                amount(limits,'docsMB','PDF / Docs (MB)',1,50);
+                amount(limits,'photoMB','Photo (MB)',1,10);
+                amount(limits,'audioMB','Voice (MB)',1,10);
+                amount(limits,'retentionDays','Retention (days)',15,180);
+                optional('dailyQuotaEnabled','Daily upload quota','Each successful upload counts once per member across all chat media. Resets at midnight IST.','Files per member','dailyLimit',500);
+                optional('pressureEnabled','Storage pressure','At this threshold or with partial usage totals, videos are capped at 5 MB or your lower limit.','Budget used (%)','pressurePercent',100);
+                save.type='submit';changed.setAttribute('role','status');
+                edit.append(limits,rules,line(changed,save));
+                edit.oninput=updateDraft;
+                edit.onsubmit=e=>{
+                    e.preventDefault();
+                    if(save.disabled||!edit.reportValidity())return;
+                    const data=values();
+                    if(autoEnabled&&data.retentionDays<original.retentionDays&&
+                        !confirm('Shorten retention to '+data.retentionDays+' days? Older unprotected files may be deleted immediately.'))return;
+                    action(async()=>{
+                        invalidate();
+                        await api('chat-storage/settings',data);
+                        if(!live())return;
+                        await load([''],'Storage settings saved.');
+                        if(live())changed.textContent='Settings saved';
+                    });
+                };
+                settings.append(line(el('h3','','Upload limits & retention'),pressureState),
+                    el('p','','Size limits apply to new uploads only. Retention affects existing files when auto-delete is on.'),edit);
+                function overview(s){
+                    const usage=el('section','o-card'),policy=el('section','o-card');
+                    const pct=100*s.bytes/s.budgetBytes;
+                    const bar=el('div','cs-bar'),legend=el('div','cs-legend');
+                    const percent=pct.toLocaleString('en-US',{maximumFractionDigits:2})+'%';
+                    bar.setAttribute('role','meter');bar.setAttribute('aria-label','Chat media budget');
+                    bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');
+                    bar.setAttribute('aria-valuenow',String(Math.min(100,pct)));bar.setAttribute('aria-valuetext',percent);
+                    for(const [key,title] of Object.entries(kinds)){
+                        const item=s.byKind[key],segment=el('span'),box=el('div');
+                        segment.dataset.kind=box.dataset.kind=key;
+                        segment.style.width=(100*item.bytes/Math.max(s.bytes,s.budgetBytes))+'%';
+                        bar.append(segment);
+                        box.append(el('span','',title),el('strong','',size(item.bytes)),el('small','',item.count+' file'+(item.count===1?'':'s')));
+                        legend.append(box);
+                    }
+                    usage.append(line(el('h3','','Chat storage'),refresh),
+                        line(el('strong','cs-numeric',size(s.bytes)),el('small','',percent+' of '+size(s.budgetBytes)+' chat budget')),bar,legend);
+                    if(s.partial)usage.append(el('p','cs-warning','Partial totals. At least one category reached the reporting limit.'));
+                    const on=s.autoDelete===true;
+                    const auto=toggle(on?'ON':'OFF',on,'Auto-delete',()=>action(async()=>{
+                        const warning='Enable automatic deletion of unpinned chat media after '+s.retentionDays+' days? Older files may be removed immediately.';
+                        if(!confirm(on?'Turn off automatic deletion?':warning)){message(note,'No change made.');return;}
+                        invalidate();
+                        await api('chat-storage/policy',{autoDelete:!on});
+                        if(live())await load(history,'Auto-delete turned '+(on?'off.':'on.'));
+                    }));
+                    const advice=el('div','cs-callout');
+                    advice.append(el('strong','','Recommended retention'),el('p','','Keep video and large files for 60 days, and photos for 60–90 days. Pin files you need longer.'));
+                    policy.append(line(el('h3','','Auto-delete'),auto),
+                        el('p','',s.retentionDays+' days for all media · '+s.expiringSoon+' due now or within 7 days'+(s.partial?' (partial)':'')),
+                        el('p','',on?'Only unpinned files expire. Chat text stays.':'Automatic cleanup is off. Chat text stays.'),advice);
+                    stats.replaceChildren(usage,policy);
+                }
+                async function showMedia(item,box,trigger){
+                    const closing=open?.box===box;
+                    closeMedia();
+                    if(closing||!live())return;
+                    open={box,trigger};
+                    const version=mediaVersion;
+                    const current=()=>live()&&box.isConnected&&version===mediaVersion;
+                    trigger.textContent='Close preview';trigger.setAttribute('aria-expanded','true');
+                    box.hidden=false;box.textContent='Opening file…';
+                    try{
+                        const blob=await adminMediaBlob('chat',item.id);
+                        if(!current())return;
+                        if(blob.type.split(';')[0]!==item.mime||blob.size!==item.size)throw Error();
+                        const pdf=item.mime==='application/pdf';
+                        const tag=({images:'img',videos:'video',audio:'audio'})[item.kind];
+                        if(tag){
+                            const player=el(tag);player.controls=true;player.playsInline=true;player.alt=item.name;
+                            player.src=mediaURL=URL.createObjectURL(blob);
+                            box.replaceChildren(player);
+                        }else if(pdf){
+                            const frame=el('iframe'),link=el('a','','Open PDF in new tab');
+                            frame.title=item.name;link.target='_blank';link.rel='noopener noreferrer';
+                            frame.src=link.href=mediaURL=URL.createObjectURL(blob);
+                            box.replaceChildren(frame,link);
+                        }else if(item.mime==='text/plain'){
+                            const text=await blob.slice(0,32768).text();
+                            if(current())box.replaceChildren(el('pre','',text+(blob.size>32768?'…':'')));
+                        }else{
+                            const link=el('a','','Download document');
+                            link.href=mediaURL=URL.createObjectURL(blob);link.download=item.name;
+                            box.replaceChildren(link);
+                        }
+                    }catch{if(current())box.textContent='Preview unavailable. Refresh the file list and try again.';}
+                }
+                function renderFile(item){
+                    const row=el('article','cs-row'),box=el('div','cs-view'),file=el('div');
+                    const type=item.name.split('.').pop().toUpperCase();
+                    box.hidden=true;
+                    const filename=el('b','',item.name);filename.title=item.name;
+                    file.append(filename,el('small','',type+' · '+size(item.size)));
+                    const trigger=button('Preview',()=>showMedia(item,box,trigger));
+                    trigger.setAttribute('aria-expanded','false');
+                    const pin=toggle(item.pinned?'Protected':'Protect',item.pinned,'Pin / Protect '+item.name,()=>action(async()=>{
+                        invalidate();
+                        await api('chat-storage/pin',{id:item.id,pinned:!item.pinned});
+                        if(live())await load(history,item.pinned?'Protection removed.':'Protected from automatic and manual cleanup.');
+                    }));
+                    if(item.deleting){pin.disabled=trigger.disabled=true;trigger.textContent='Deleting';}
+                    row.append(adminMemberCard(item.owner,item.ownerName,item.avatar),file,
+                        el('small','',window.tcmFormatIST(item.createdAt)),line(pin,trigger),box);
+                    return row;
+                }
+                const search=el('form','cs-search'), chips=el('div','cs-chips'), matches=el('p');
+                const uid=field(search,'Uploader UID','','search'), submit=el('button','o-btn o-primary','Search');
+                const labels={all:'All',images:'Photos',videos:'Videos',audio:'Voice',docs:'PDF / Docs',protected:'Protected'};
+                let applied={filter:'all',uid:''};
+                uid.placeholder='Enter a member UID';uid.maxLength=128;uid.pattern='[a-zA-Z0-9_\\x2D]*';
+                uid.title='Enter the full UID using letters, digits, hyphens or underscores.';
+                submit.type='submit';
+                matches.setAttribute('role','status');
+                chips.setAttribute('role','group');chips.setAttribute('aria-label','Filter chat media');
+                function filterBy(filter){
+                    if(!search.reportValidity())return;
+                    const query={filter,uid:uid.value.trim()};
+                    action(()=>load([''],'',query));
+                }
+                for(const [key,label] of Object.entries(labels)){
+                    const chip=button(label,()=>filterBy(key));
+                    chip.dataset.filter=key;
+                    chips.append(chip);
+                }
+                search.append(submit,button('Clear',()=>{uid.value='';filterBy('all');}));
+                search.onsubmit=e=>{e.preventDefault();filterBy(applied.filter);};
+                async function load(stack=history,notice='',query=applied){
+                    closeMedia();invalidate();
+                    const params=new URLSearchParams({filter:query.filter});
+                    if(query.uid)params.set('uid',query.uid);
+                    if(stack.at(-1))params.set('after',stack.at(-1));
+                    const data=await api('chat-storage?'+params);
+                    if(!live())return;
+                    applied=query;
+                    for(const chip of chips.children)chip.setAttribute('aria-pressed',String(chip.dataset.filter===query.filter));
+                    matches.textContent=labels[query.filter]+' · '+(query.uid||'All members')+' · '+data.items.length+' on this page';
+                    overview(data.stats);
+                    reflect(data.stats);
+                    const prev=button('Previous',()=>action(()=>load(history.slice(0,-1))));
+                    const next=button('Next',()=>action(()=>load([...history,data.next])));
+                    history=stack;prev.disabled=stack.length===1;next.disabled=!data.next;
+                    files.replaceChildren(...data.items.map(renderFile));
+                    if(!data.items.length)files.append(el('p','','No chat files on this page.'));
+                    pages.replaceChildren(prev,el('small','','Page '+stack.length),next);
+                    manual.hidden=explorer.hidden=false;
+                    message(note,notice);
+                }
+                const modeField=el('label','o-field','Clear by'),mode=el('select'),types=el('div','cs-types');
+                for(const [value,title] of [['oldest','Oldest files (%)'],['target','Target usage (%)'],['dates','Upload dates (IST)']]){
+                    const option=el('option','',title);option.value=value;mode.append(option);
+                }
+                modeField.append(mode);inputs.append(modeField);
+                const pct=field(inputs,'Oldest files (%)','25','number');
+                pct.min='1';pct.max='100';pct.step='1';
+                const from=field(inputs,'From date','','date'),to=field(inputs,'To date','','date');
+                const boxes=[];
+                for(const [key,title] of Object.entries(kinds)){
+                    const label=el('label'),box=el('input');
+                    box.type='checkbox';box.value=key;box.checked=true;
+                    label.append(box,title);types.append(label);boxes.push(box);
+                }
+                function adjust(){
+                    const dates=mode.value==='dates',target=mode.value==='target';
+                    pct.parentNode.hidden=dates;from.parentNode.hidden=to.parentNode.hidden=!dates;
+                    pct.parentNode.firstChild.textContent=target?'Target budget use (%)':'Files to clear (%)';
+                    pct.value=target?'70':'25';
+                }
+                adjust();mode.onchange=adjust;
+                manual.oninput=manual.onchange=invalidate;
+                const dry=button('Dry Run',()=>action(async()=>{
+                    invalidate();
+                    const filters={mode:mode.value,kinds:boxes.filter(x=>x.checked).map(x=>x.value)};
+                    if(!filters.kinds.length)return message(note,'Select at least one type of media.',true);
+                    if(mode.value==='dates'){
+                        if(!from.value||!to.value||from.value>to.value)return message(note,'Choose a valid date range.',true);
+                        Object.assign(filters,{from:from.value,to:to.value});
+                    }else{
+                        if(!pct.value||!pct.validity.valid)return message(note,'Enter a whole number from 1 to 100.',true);
+                        filters.percent=Number(pct.value);
+                    }
+                    const result=await api('chat-storage/preview',filters);
+                    if(!live())return;
+                    const details=total(result.count,result.bytes)+' ('+result.bytes.toLocaleString('en-US')+' bytes)';
+                    preview.hidden=false;
+                    preview.append(el('strong','','Dry run · '+details+' to clear'));
+                    if(result.count&&result.token){
+                        plan=result;
+                        preview.append(el('p','','Review by '+window.tcmFormatIST(result.expiresAt)+'. Each approval clears up to 20 files.'),
+                            line(el('span','cs-warning','Deletion is permanent.'),erase));
+                    }
+                    message(note,'Dry run complete. No files were deleted.');
+                }),'o-btn o-primary');
+                const erase=button('Confirm Delete',()=>action(async()=>{
+                    if(!plan||!plan.token||Date.now()>=plan.expiresAt){
+                        invalidate();return message(note,'Run a new preview before deleting.',true);
+                    }
+                    const pending=plan;
+                    if(!confirm('Delete up to 20 files from the approved '+total(pending.count,pending.bytes)+'? This cannot be undone.')){
+                        return message(note,'No further changes made.');
+                    }
+                    invalidate();
+                    const result=await api('chat-storage/confirm',{token:pending.token});
+                    if(!live())return;
+                    const summary='Deleted '+total(result.count,result.bytes)+' · '+result.skipped+' skipped.';
+                    await load([''],summary);
+                    if(!live()||!result.more)return;
+                    plan=pending;preview.hidden=false;
+                    preview.append(el('strong','',summary),el('p','','More files remain in this dry run. Approve the next batch or stop here.'),erase);
+                }),'o-btn o-danger');
+                inputs.append(dry);
+                manual.append(el('h3','','Manual cleanup'),el('p','','Applies across all members, regardless of explorer filters. Preview up to 2,500 matching files. Protected files are always skipped.'),
+                    inputs,types,preview);
+                explorer.append(line(el('h3','','Media explorer'),el('small','','20 per page · Upload times in IST')),search,chips,matches,files,pages);
+                settings.hidden=manual.hidden=explorer.hidden=true;invalidate();
+                stats.append(refresh);
+                root.replaceChildren(note,stats,settings,manual,explorer);
+                action(()=>load());
+            }
+
             function mediaLibrary(){
                 const root=byId('oMediaLibrary'),current=page('kyc',root);
                 if(!adminAuthState.isOwner||!current())return;
@@ -9537,11 +10084,12 @@ window.triggerAdminRecovery = async function () {
                     finally{busy=false;upload.disabled=false;}
                 },'o-btn o-primary');
                 tools.append(file,upload);tools.hidden=true;
-                for(const [key,title] of [['chat','Chat media'],['support','Support screenshots'],['promos','Promo banners']]){
+                tabs.append(button('Chat media · Firebase Storage',()=>switchTab('storage')));
+                for(const [key,title] of [['support','Support screenshots'],['promos','Promo banners']]){
                     const tab=button(title,()=>load(key));tab.dataset.kind=key;tabs.append(tab);
                 }
                 root.replaceChildren(heading('Media Management'),tabs,tools,note,content);
-                message(note,'Choose a library to browse. Chat files expire after 90 days once lifecycle is enabled.');
+                message(note,'Manage chat files and retention in Firebase Storage.');
                 async function preview(row,section){
                     const epoch=seq;
                     try{
@@ -10708,7 +11256,493 @@ window.triggerAdminRecovery = async function () {
                     reviewFilters.box,reviewNote,list,reviewNav);
                 await reload();
             }
-            return {mediaLibrary,reviewBadge,maintenance,overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,dashboardTicker,airdropRepair,walletVerification,fees,economy,readEconomy};
+            // Earn uses the existing NFT permission and reservations page lifecycle.
+            function openEarnLookup(reference) {
+                if (!adminAuthState.ready || !adminSecurityUI.allows('reservations')) return;
+                // Transfer the lookup directly to the report without putting member IDs in the URL.
+                byId('nftTools-reservations').dataset.lookup=String(reference || '').trim();
+                switchTab('reservations/earn');
+            }
+            function nftTools(route, earn) {
+                const root = el('div','ne'), pane = el('div','ne-stack'), current = page(route,root);
+                const host=byId('nftTools-'+route), lookup=host.dataset?.lookup;
+                if (lookup!==undefined) delete host.dataset.lookup;
+                host.replaceChildren(root);
+                // Keep the page vocabulary separate from the stable folder API and saved names.
+                const entity=host.dataset?.entity || 'Folder', noun=entity.toLowerCase();
+                const labels={create:'Create '+noun, edit:'Edit '+noun, save:'Save '+noun, name:entity+' name'};
+                const reportError=error=>error.publicText?.replace(/\b[Ff]older(s?)\b/g,(word,s)=> (word[0]==='F'?entity:noun)+s);
+                function close() {
+                    root.remove();
+                    document.removeEventListener('tcm:admin-page-leave',close);
+                    document.removeEventListener('tcm:admin-session-reset',close);
+                }
+                document.addEventListener('tcm:admin-page-leave',close);
+                document.addEventListener('tcm:admin-session-reset',close);
+                let writing=false, generation=0;
+                const levels=[1,2,3,4,5,6];
+                const primary=(label,fn)=>button(label,fn,'o-btn o-primary');
+                const card=()=>el('section','o-card ne-stack');
+                const text=value=>el('p','ne-meta',value);
+                function row(...controls) {
+                    const box=el('div','o-links');
+                    box.append(...controls);
+                    return box;
+                }
+                function select(parent,name,options,value) {
+                    const label=el('label','o-field',name), input=el('select');
+                    for (const [id,caption] of options) {
+                        const option=el('option','',caption);
+                        option.value=id;
+                        input.append(option);
+                    }
+                    input.value=value;
+                    label.append(input);
+                    parent.append(label);
+                    return input;
+                }
+                function check(parent,name,on) {
+                    const label=el('label','ne-check'), input=el('input');
+                    input.type='checkbox';
+                    input.checked=on;
+                    label.append(input,el('span','',name));
+                    parent.append(label);
+                    return input;
+                }
+                const badge=(label,on)=>el('span','ne-badge'+(on?' active':''),label);
+                const date=value=>Number.isFinite(value) ? new Date(value).toLocaleString('en-GB',{
+                    timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false
+                })+' IST' : '—';
+                const amount=value=>money(String(value)).replace(/ USDT$/,'');
+                function pager(pageNo,next,go) {
+                    const prev=button('Previous',()=>go(pageNo-1)), more=button('Next',()=>go(pageNo+1));
+                    prev.disabled=!pageNo;
+                    more.disabled=!next;
+                    return row(prev,text('Page '+(pageNo+1)),more);
+                }
+                function section(mode='vaults', reference='') {
+                    if (!current() || writing) return;
+                    const id=++generation;
+                    const active=()=>generation===id && current();
+                    const live=mode==='live', history=mode==='history';
+                    if (earn) {
+                        const list=button('Vaults & plans',()=>section()), monitor=button('Live Earn stakes',()=>section('live'));
+                        const lookup=button('History & lookup',()=>section('history'));
+                        list.setAttribute('aria-pressed',String(!live && !history));
+                        monitor.setAttribute('aria-pressed',String(live));
+                        lookup.setAttribute('aria-pressed',String(history));
+                        root.replaceChildren(row(list,monitor,lookup),pane);
+                    } else root.replaceChildren(pane);
+                    pane.replaceChildren();
+                    return earn && !live && !history ? folders(active) : records(active,live,history,reference);
+                }
+                function contractRecord(item) {
+                    const settled=item.status==='SETTLED', matured=item.status==='MATURED';
+                    const box=el('article','ne-stack ne-contract'), terms=el('div','ne-record'), amounts=el('div','ne-record');
+                    const level=item.accessMode==='OPEN_NO_LEVEL'?'Open':/^LEVEL_[1-6]$/.test(item.accessMode)?'Level '+item.accessMode.slice(-1):'Access not recorded';
+                    const title=el('div','o-between');
+                    title.append(el('h3','',item.nftName || item.assetId || 'NFT'),badge(settled?'Settled':matured?'Matured':'Active',settled));
+                    function value(label,raw,copy=false) {
+                        const field=el('div'), text=raw==null || raw===''?'—':String(raw);
+                        field.append(el('span','ne-meta',label),el('strong','',text));
+                        if (copy && text!=='—') {
+                            const action=globalThis.tcmCopyButton?.(text,label);
+                            if (action) field.append(action);
+                        }
+                        return field;
+                    }
+                    terms.append(value('Vault · '+level,item.folderName),value('Stake date',date(item.startedAt)),
+                        value('Maturity',date(item.maturesAt)),value('Settlement',settled?date(item.settledAt):'Not yet settled'));
+                    amounts.append(value('Principal (USDT)',amount(item.principalMicro)),
+                        value('Term · Fixed rate',(item.days+' days · ')+(item.ratePercent==null?'—':item.ratePercent+'%')),
+                        value(settled?'Net profit (USDT)':'Expected profit (USDT)',amount(settled?item.netProfitMicro:item.profitMicro)),
+                        value('Total returned (USDT)',settled?amount(item.totalReturnedMicro):'Not yet paid'));
+                    const ids=el('div','ne-record');
+                    ids.append(value('Member UID',item.uid,true),value('Asset ID',item.assetId,true),
+                        value('Token ID',item.tokenId,true),value('Order ID',item.orderId,true));
+                    const chain=el('details'), info=el('div','ne-stack ne-tile');
+                    chain.append(el('summary','','BNB Smart Chain · Contract & mint details'),info);
+                    info.append(text('The mint is on BNB Smart Chain. Earn settles inside TCM. The mint hash does not confirm a payout.'),
+                        value('Contract address',item.contractAddress,true),value('Mint transaction hash',item.mintTxHash,true));
+                    function explorer(caption,path) {
+                        const link=el('a','',caption);
+                        link.href='https://bscscan.com/'+path;
+                        link.target='_blank'; link.rel='noopener noreferrer';
+                        info.append(link);
+                    }
+                    if (/^0x[a-f0-9]{40}$/i.test(item.contractAddress) && /^\d{1,78}$/.test(String(item.tokenId)))
+                        explorer('View NFT on BscScan','token/'+item.contractAddress+'?a='+item.tokenId);
+                    if (/^0x[a-f0-9]{64}$/i.test(item.mintTxHash)) explorer('View mint on BscScan','tx/'+item.mintTxHash);
+                    box.append(title,terms,amounts,ids,chain);
+                    return box;
+                }
+                function records(active,live,history,reference) {
+                    const sold=route==='settlements', endpoint=live?'earn/monitor':history?'earn/history':route;
+                    const box=card(), form=el('form','ne-stack'), inputs=el('div','ne-grid');
+                    const stats=el('div','ne-grid'), note=status(), rows=el('div'), nav=el('div');
+                    const search=field(inputs,'UID, NFT ID or order ID','','search');
+                    search.placeholder='Exact match';
+                    if (history) search.value=reference;
+                    const level=history?null:select(inputs,'Level',[['','All levels'],...levels.map(n=>[String(n),'Level '+n])],'');
+                    const from=field(inputs,earn?'Started from (IST)':'From (IST)','','date'), until=field(inputs,earn?'Started through (IST)':'Through (IST)','','date');
+                    const state=live ? select(inputs,'Contracts',[['ACTIVE','Active'],['SETTLED','Settled']],'ACTIVE') : null;
+                    const mode=earn ? null : select(inputs,'Record type',[['','Dated records'],['1','Older records without a Date field']],'');
+                    const apply=primary('Apply filters'); apply.type='submit';
+                    const refresh=button('Refresh',()=>read(index));
+                    const reset=button('Clear',()=>{ form.reset(); if (state) state.value='ACTIVE'; return applyFilters(); });
+                    form.append(inputs,row(apply,reset));
+                    box.append(heading(history?'NFT Earn history':live?'Earn contracts':sold?'Settlement History':'Reservations',refresh));
+                    if (history) box.append(text('Active, matured and settled contracts. Search by exact UID, order ID or NFT ID. Net profit and total returned reflect any debt recovery.'));
+                    if (live) box.append(stats,text('Totals cover all active stakes. Filters apply to the list below.'));
+                    if (!earn && !sold) box.append(text('Reserved means the gallery still confirms the lock. Recorded entries show earlier reservations or unconfirmed locks.'));
+                    box.append(form,note,rows,nav);
+                    pane.append(box);
+                    let cursors=[''], index=0, filters={}, request=0;
+                    function applyFilters() {
+                        if (from.value && until.value && from.value>until.value) return message(note,'Choose an end date on or after the start date.',true);
+                        filters={search:search.value.trim(),level:level?.value,from:from.value,until:until.value,
+                            ...(state?{status:state.value}:{legacy:mode?.value})};
+                        cursors=['']; index=0;
+                        return read(0);
+                    }
+                    form.onsubmit=event=>{ event.preventDefault(); return applyFilters(); };
+                    async function read(target) {
+                        if (!active()) return;
+                        const ticket=++request, query=new URLSearchParams();
+                        for (const [key,value] of Object.entries({...filters,cursor:cursors[target]})) if (value) query.set(key,value);
+                        rows.replaceChildren(); nav.replaceChildren();
+                        stats.replaceChildren(); message(note,'Loading records…');
+                        try {
+                            const data=await api('nft/'+endpoint+(query.size?'?'+query:''));
+                            if (!active() || ticket!==request) return;
+                            if (live) stats.append(metric('Active stakes',data.summary.active),
+                                metric('Locked USDT',amount(data.summary.totalLockedMicro)),metric('Maturing within 24h',data.summary.maturing24h));
+                            for (const item of data.rows) {
+                                if (history) { rows.append(contractRecord(item)); continue; }
+                                const line=el('article','ne-record');
+                                const col=(label,value,detail)=>{
+                                    const cell=el('div');
+                                    cell.append(el('span','',label),el('strong','',value ?? '—'),el('span','',detail));
+                                    line.append(cell);
+                                };
+                                col('Member · '+(item.level!=null?'L'+item.level:'—'),item.uid,item.assetId || '—');
+                                col('Order ID',item.orderId || '—',date(item.at));
+                                col('Principal (USDT)',amount(item.principalMicro),
+                                    item.profitMicro==null?'':(live && item.status==='ACTIVE'?'Expected profit ':'Profit ')+amount(item.profitMicro)+' USDT');
+                                col('Status',({RESERVATION_RECORDED:'Recorded',RESERVED:'Reserved',SOLD:'Sold',ACTIVE:'Active',SETTLED:'Settled',REVERSED:'Reversed'})[item.status] || item.status,
+                                    item.days?item.days+' days · '+(item.settledAt?'Settled '+date(item.settledAt):'Maturity '+date(item.maturesAt)):'');
+                                rows.append(line);
+                            }
+                            const count=data.rows.length;
+                            message(note,count?count+' shown · 20 per page':data.nextCursor?'No matches on this page. Check the next page.':'No matching records on this page.');
+                            index=target; cursors=cursors.slice(0,index+1);
+                            if (data.nextCursor) cursors.push(data.nextCursor);
+                            nav.append(pager(index,data.nextCursor,read));
+                        } catch(error) {
+                            if (active() && ticket===request) message(note,error.publicText || 'Records unavailable. Refresh to retry.',true);
+                        }
+                    }
+                    return applyFilters();
+                }
+                function folders(active) {
+                    let cursors=[''], number=0, owner=false, request=0;
+                    const claimed=new Set();
+                    function thumbnailUrl(url) {
+                        if (!/^https:\/\//i.test(url) || /[\s\\]/.test(url)) return null;
+                        try {
+                            const parsed=new URL(url);
+                            if (parsed.username || parsed.password || parsed.href.length>1024 ||
+                                !/\.[a-z]{2,}$/i.test(parsed.hostname) || /\.(localhost|internal|local)$/i.test(parsed.hostname)) return null;
+                            return parsed.href;
+                        } catch { return null; }
+                    }
+                    function thumbnail(url, banner=false, fallback='') {
+                        const backup=banner && thumbnailUrl(fallback);
+                        const src=thumbnailUrl(url) || backup;
+                        if (!src) return null;
+                        const image=el('img',banner?'ne-banner':'');
+                        image.referrerPolicy='no-referrer'; image.loading='lazy';
+                        image.alt=banner?'Vault banner':'Vault thumbnail';
+                        image.onerror=()=>{
+                            if (backup && image.src!==backup) image.src=backup;
+                            else image.replaceWith(text('Preview unavailable'));
+                        };
+                        image.src=src;
+                        return image;
+                    }
+                    function lockReason(item) {
+                        if (item?.status==='EarnStaked') return 'Staked. Wait for the member to settle before removing this NFT.';
+                        if (item?.status==='Reserved') return 'Reserved. Wait for the reservation to finish before removing this NFT.';
+                        if (item?.status!=='Available' || ['REVIEW','LOCKED'].includes(item?.disposition))
+                            return 'Unavailable. Check the gallery before changing this assignment.';
+                        return '';
+                    }
+                    async function write(path,payload,prompt,note) {
+                        if (!owner || !active() || writing || !note.isConnected || !adminAuthState.isOwner || !confirm(prompt) || !active()) return;
+                        writing=true; root.inert=true;
+                        message(note,'Saving…');
+                        try {
+                            await api('nft/earn/'+path,payload);
+                        } catch(error) {
+                            if (!active()) return;
+                            if (error.definitive) message(note,reportError(error) || 'The settings could not be saved. Review your changes.',true);
+                            else {
+                                message(note,'Save not confirmed. Check the saved settings before trying again.',true);
+                                pane.replaceChildren(note,button('Reload vaults',()=>read(0)));
+                            }
+                            return;
+                        } finally { writing=false; root.inert=false; }
+                        if (active()) return read(0,path==='policy'?'Policy saved.':payload.action==='delete'?'Vault deleted.':'Vault saved.');
+                    }
+                    async function read(target,saved='') {
+                        if (!active() || writing) return;
+                        const seq=++request, note=status(), area=card();
+                        message(note,(saved?saved+' ':'')+'Loading vaults…');
+                        area.append(note); pane.replaceChildren(area);
+                        try {
+                            const data=await api('nft/earn/folders'+(target?'?cursor='+encodeURIComponent(cursors[target]):''));
+                            if (!active() || seq!==request) return;
+                            owner=adminAuthState.isOwner===true && data.isOwner===true;
+                            number=target; cursors=cursors.slice(0,target+1);
+                            if (data.nextCursor) cursors.push(data.nextCursor);
+                            const {enabled,revision}=data.policy;
+                            const actions=row(button('Refresh',()=>read(number)));
+                            if (owner) actions.append(primary(labels.create,()=>edit()));
+                            const policy=row(badge(enabled?'Enabled':'Paused',enabled));
+                            if (owner) policy.append(button(enabled?'Pause new stakes':'Enable new stakes',()=>
+                                write('policy',{enabled:!enabled,revision},(enabled?'Pause':'Enable')+' new NFT Earn stakes for all vaults? Existing contracts can still settle at maturity.',note)));
+                            area.replaceChildren(heading('New Earn stakes',policy),text('Pausing stops new stakes. Existing contracts keep their terms and can settle at maturity.'),
+                                heading('Earn vaults',actions),note);
+                            message(note,saved || (owner?'':'View only. The Owner manages vaults and plan rates.'));
+                            if (!data.folders.length) area.append(text('No vaults on this page.'));
+                            claimed.clear();
+                            for (const folder of data.folders) {
+                                folder.nftIds.forEach(id=>claimed.add(id));
+                                const tile=el('article','ne-tile ne-stack'), image=thumbnail(folder.thumbnailUrl);
+                                const title=row(el('h3','',folder.name),badge(folder.status,folder.status==='ACTIVE'));
+                                if (image) title.prepend(image);
+                                const head=el('div','o-between');
+                                head.append(title);
+                                const blocked=folder.items.length!==folder.nftIds.length || folder.items.some(lockReason);
+                                if (owner) {
+                                    const remove=button('Delete',()=>{
+                                        if (blocked) return;
+                                        return write('folder',{action:'delete',folder:{id:folder.id,revision:folder.revision}},
+                                            'Delete “'+folder.name+'” and unassign '+folder.nftIds.length+' NFTs? Gallery ownership and contract history will stay intact.',note);
+                                    },'o-btn o-danger');
+                                    remove.disabled=blocked;
+                                    head.append(row(button(labels.edit,()=>edit(folder)),remove));
+                                }
+                                const banner=thumbnail(folder.bannerUrl,true,folder.thumbnailUrl);
+                                if (banner) tile.append(banner);
+                                const plans=row(...folder.plans.map(p=>badge(p.days+' days · '+p.ratePercent+'%')));
+                                const access=folder.accessMode==='OPEN_NO_LEVEL'?'Open to all':'Level '+folder.accessMode.slice(-1)+' and above';
+                                tile.append(head,text('Order '+folder.displayOrder+' · '+access+' · '+(folder.uidVisibility==='FULL'?'Full':'Masked')+' holder UIDs'));
+                                if (owner && blocked) tile.append(text('Deletion blocked while NFTs are in use. Edit the vault to pause or hide it, then wait for every NFT to become available.'));
+                                if (folder.description) tile.append(text(folder.description));
+                                const inventory=el('details');
+                                inventory.append(el('summary','',folder.availableCount+' available · '+folder.nftIds.length+' assigned'));
+                                for (const item of folder.items) inventory.append(text([item.assetId || item.id,item.name,item.status,
+                                    item.holderUid,item.remainingDays!=null?item.remainingDays+' days left':''].filter(Boolean).join(' · ')));
+                                tile.append(plans,inventory);
+                                area.append(tile);
+                            }
+                            area.append(pager(number,data.nextCursor,read));
+                        } catch(error) {
+                            if (!active() || seq!==request) return;
+                            message(note,(saved?saved+' ':'')+(reportError(error) || 'Unable to load vaults.'),true);
+                            area.replaceChildren(note,button('Retry',()=>read(0)));
+                        }
+                    }
+                    function edit(folder={}) {
+                        if (!active() || writing || !owner) return;
+                        const box=card(), form=el('form','ne-stack'), note=status(), data=el('div','ne-fields');
+                        const name=field(data,labels.name,folder.name || ''); name.required=true; name.maxLength=80;
+                        const order=field(data,'Display order',folder.displayOrder ?? 0,'number');
+                        Object.assign(order,{min:0,max:999999,step:1,required:true});
+                        const access=select(data,'Member access',[['OPEN_NO_LEVEL','Open · No level required'],...levels.map(n=>['LEVEL_'+n,'Level '+n+' and above'])],folder.accessMode || 'OPEN_NO_LEVEL');
+                        const presets={
+                            OPEN_NO_LEVEL:'Genesis Open Vault', LEVEL_1:'Pulse Vault', LEVEL_2:'Vanguard Vault',
+                            LEVEL_3:'Nova Vault', LEVEL_4:'Zenith Vault', LEVEL_5:'Eclipse Vault', LEVEL_6:'Apex Vault'
+                        };
+                        const suggestion=text('');
+                        suggestion.setAttribute('aria-live','polite');
+                        let autoName=!folder.id;
+                        const useName=button('Use suggested name',()=>{
+                            autoName=true;
+                            suggestName();
+                            name.focus();
+                        });
+                        function suggestName() {
+                            const value=presets[access.value];
+                            suggestion.textContent='Suggested name · '+value;
+                            if (autoName) name.value=value;
+                            useName.disabled=name.value===value;
+                        }
+                        // A saved or manually edited name survives every access change.
+                        name.oninput=()=>{ autoName=false; useName.disabled=name.value===presets[access.value]; };
+                        access.onchange=suggestName;
+                        suggestName();
+                        const state=select(data,'Visibility',[['ACTIVE','Active'],['PAUSED','Paused'],['HIDDEN','Hidden']],folder.status || 'PAUSED');
+                        const visibility=select(data,'Holder UID',[['MASKED','Masked'],['FULL','Full']],folder.uidVisibility || 'MASKED');
+                        const artwork=el('div','ne-fields');
+                        const thumb=field(artwork,'Thumbnail URL (optional)',folder.thumbnailUrl || '','url');
+                        const banner=field(artwork,'Banner URL (optional)',folder.bannerUrl || '','url');
+                        const preview=el('div','ne-preview');
+                        function showPreview() {
+                            const cover=thumb.value.trim(), wide=banner.value.trim();
+                            message(note,'');
+                            if ((cover && !thumbnailUrl(cover)) || (wide && !thumbnailUrl(wide))) {
+                                preview.replaceChildren(text('Use public HTTPS image URLs without credentials.'));
+                                return;
+                            }
+                            preview.replaceChildren(thumbnail(cover) || text('No thumbnail'),thumbnail(wide,true,cover) || text('No banner'));
+                        }
+                        for (const input of [thumb,banner]) {
+                            input.maxLength=1024; input.placeholder='https://…';
+                            input.oninput=()=>{preview.replaceChildren(); message(note,'');};
+                        }
+                        const description=el('textarea'), label=el('label','o-field','Description (optional)');
+                        description.rows=3; description.maxLength=500; description.value=folder.description || ''; label.append(description);
+                        const plans=el('div','ne-grid ne-plans');
+                        const inputs=[3,7,15,30,60,90].map(days=>{
+                            const plan=folder.plans?.find(p=>p.days===days), cell=el('div','ne-plan');
+                            const on=check(cell,days+' days',!!plan);
+                            const rate=field(cell,'Profit (%)',plan?.ratePercent ?? '');
+                            rate.inputMode='decimal'; rate.placeholder='0–100';
+                            rate.setAttribute('aria-label',days+' day profit (%)');
+                            rate.pattern='(0|[1-9][0-9]?|100)(\\.[0-9]{1,6})?';
+                            rate.required=true; rate.disabled=!on.checked;
+                            on.onchange=()=>{rate.disabled=!on.checked;};
+                            plans.append(cell);
+                            return {days,on,rate};
+                        });
+                        const ids=new Set(folder.nftIds || []), picker=assignments(form,ids,folder.items || [],folder.id);
+                        const submit=primary(folder.id?labels.save:labels.create); submit.type='submit';
+                        const cancel=button('Cancel',()=>read(number));
+                        form.append(data,row(suggestion,useName),text('Paused vaults stop new stakes. Hidden vaults leave the member list. Members can still settle existing contracts.'),label,
+                            heading('Vault artwork',button('Preview images',showPreview)),artwork,
+                            text('Use public HTTPS image links. Without a banner, the thumbnail also appears as the cover.'),preview,
+                            el('h3','','Plans & profit rates'),
+                            text('Choose at least one term. Enter 0–100% with up to six decimals. Profit applies once to the full term at maturity, before debt recovery. Existing contracts keep their rates.'),
+                            plans,picker,note,row(submit,cancel));
+                        form.onsubmit=event=>{
+                            event.preventDefault();
+                            const selected=inputs.filter(p=>p.on.checked).map(p=>({days:p.days,ratePercent:p.rate.value.trim()}));
+                            if (!name.value.trim()) return message(note,'Enter a vault name.',true);
+                            if (thumb.value.trim() && !thumbnailUrl(thumb.value.trim())) return message(note,'Use a public HTTPS thumbnail URL without credentials.',true);
+                            if (banner.value.trim() && !thumbnailUrl(banner.value.trim())) return message(note,'Use a public HTTPS banner URL without credentials.',true);
+                            if (!selected.length || selected.some(p=>Number(p.ratePercent)>100)) return message(note,'Select a plan and set each profit rate from 0 to 100%.',true);
+                            const value={id:folder.id || '',revision:folder.revision ?? 0,name:name.value.trim(),description:description.value.trim(),
+                                thumbnailUrl:thumb.value.trim(),...(banner.value.trim() || folder.bannerUrl?{bannerUrl:banner.value.trim()}:{}),
+                                displayOrder:Number(order.value),accessMode:access.value,status:state.value,
+                                uidVisibility:visibility.value,plans:selected,nftIds:[...ids]};
+                            return write('folder',{action:'save',folder:value},
+                                'Save “'+value.name+'” as '+value.status+' with '+ids.size+' NFTs? '+selected.map(p=>p.days+' days at '+p.ratePercent+'%').join(', '),note);
+                        };
+                        box.append(heading(folder.id?labels.edit:labels.create),form);
+                        pane.replaceChildren(box); name.focus();
+                        if (thumb.value || banner.value) showPreview();
+                    }
+                    function assignments(form,ids,initial,vaultId) {
+                        const box=el('div','ne-stack'), choices=el('div','ne-choices'), note=status(), count=el('b');
+                        const entries=new Map(initial.map(item=>[item.id,item]));
+                        for (const id of ids) if (!entries.has(id)) entries.set(id,{id});
+                        const open=button('Choose from gallery',async()=>{
+                            if (!active() || !form.isConnected || open.disabled) return;
+                            open.disabled=true; message(note,'Loading gallery…');
+                            try {
+                                const gallery=await api('nft/reset-status');
+                                if (!active() || !form.isConnected) return;
+                                for (const item of gallery.items) {
+                                    if ((item.earnFolderId && item.earnFolderId!==vaultId) || (claimed.has(item.id) && !entries.has(item.id))) continue;
+                                    entries.set(item.id,item);
+                                }
+                                message(note,'Select available NFTs. Locked NFTs keep their assignments until released.');
+                                draw(); open.hidden=true;
+                            } catch(error) {
+                                if (active() && form.isConnected) {
+                                    open.disabled=false; message(note,error.publicText || 'Unable to load gallery. Try again.',true);
+                                }
+                            }
+                        });
+                        box.append(heading('Assigned NFTs',row(count,open)),
+                            text('Export your custody NFTs from /multi, then use Import & Publish to verify them in the gallery. In this Vault Editor, select available NFTs, arrange them, and save. Removing one only releases its vault assignment.'),note);
+                        const search=field(box,'Find an NFT by name or ID','','search');
+                        const stockRows=new Map();
+                        function draw(focusId) {
+                            const visible=[];
+                            count.textContent=ids.size+' / 100';
+                            const term=search.value.trim().toLowerCase();
+                            const order=[...ids];
+                            let focus;
+                            const catalog=order.concat([...entries.keys()].filter(id=>!ids.has(id)));
+                            for (const [position,id] of catalog.entries()) {
+                                const item=entries.get(id);
+                                const title=[item.assetId || id,item.name,item.level?'L'+item.level:'',item.status].filter(Boolean).join(' · ');
+                                if (term && !(title+' '+id).toLowerCase().includes(term)) continue;
+                                const assigned=ids.has(id), reason=lockReason(item);
+                                // Preserve the checkbox itself when its row moves into the selected group.
+                                if (!stockRows.has(id)) {
+                                    const entry=el('div','ne-stock'), label=el('label','ne-check');
+                                    const option=el('input'), caption=el('span');
+                                    option.type='checkbox';
+                                    label.append(option,caption);
+                                    stockRows.set(id,{entry,label,option,caption});
+                                }
+                                const {entry,label,option,caption}=stockRows.get(id);
+                                caption.textContent=(assigned?(position+1)+'. ':'')+title;
+                                entry.replaceChildren(label);
+                                option.checked=assigned;
+                                if (focusId===id) focus=option;
+                                option.disabled=!!reason;
+                                function change(add) {
+                                    if (reason) { option.checked=assigned; return message(note,reason,true); }
+                                    if (add && ids.size>=100) {
+                                        option.checked=false;
+                                        return message(note,'Choose up to 100 NFTs per vault.',true);
+                                    }
+                                    if (add) ids.add(id); else ids.delete(id);
+                                    draw(add?id:null);
+                                    message(note,add?'Added. Save to apply changes.':'Removed from this draft. Save to release the NFT.');
+                                }
+                                option.onchange=()=>change(option.checked);
+                                if (assigned) {
+                                    function move(delta) {
+                                        const next=position+delta;
+                                        if (next<0 || next>=order.length) return;
+                                        [order[position],order[next]]=[order[next],order[position]];
+                                        ids.clear();
+                                        for (const key of order) ids.add(key);
+                                        draw(id);
+                                        message(note,'Display order changed. Save to apply.');
+                                    }
+                                    const up=button('Move up',()=>move(-1)), down=button('Move down',()=>move(1));
+                                    const remove=button('Remove',()=>change(false),'o-btn o-danger');
+                                    up.disabled=position===0;
+                                    down.disabled=position===order.length-1;
+                                    remove.disabled=!!reason;
+                                    if (reason) remove.title=reason;
+                                    entry.append(row(up,down,remove));
+                                }
+                                if (reason) entry.append(text(reason));
+                                visible.push(entry);
+                            }
+                            choices.replaceChildren(...visible);
+                            if (!choices.children.length) choices.append(text(entries.size?'No matches.':'No NFTs selected.'));
+                            if (focus && !focus.disabled) focus.focus();
+                        }
+                        search.oninput=()=>draw();
+                        search.onkeydown=event=>{ if (event.key==='Enter') event.preventDefault(); };
+                        box.append(choices);
+                        draw();
+                        return box;
+                    }
+                    return read(0);
+                }
+                return earn && lookup!==undefined ? section('history',lookup) : section();
+            }
+            return {mediaLibrary,nftTools,openEarnLookup,reviewBadge,maintenance,overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,dashboardTicker,airdropRepair,walletVerification,fees,economy,readEconomy,chatStorage};
         })();
 
         /* NFT base price reset — every confirmation is bound to one server preview. */
@@ -10866,6 +11900,7 @@ window.triggerAdminRecovery = async function () {
                 (consoleCurrentPage==='dashboard' && Date.now()-m1Terminal.summarySeenAt>=60000)) m1QueueSummaryRefresh();
 
             const page = consoleCurrentPage;
+            if (page === 'reservations' || page === 'settlements') return oceanAdmin.nftTools(page,consoleEarnView);
 
             if (page === 'airdrop' && adminAuthState.isOwner === true) oceanAdmin.airdropRepair();
             if (page === 'kyc' && adminAuthState.isOwner === true) {
@@ -10875,6 +11910,7 @@ window.triggerAdminRecovery = async function () {
                 void oceanAdmin.dashboardTicker();
                 void oceanAdmin.walletVerification();
             }
+            if (page === 'storage' && adminAuthState.isOwner === true) return oceanAdmin.chatStorage();
             if (page === 'maintenance' && adminAuthState.isOwner === true) return oceanAdmin.maintenance();
             if (page === 'fees') return oceanAdmin.fees();
             if (page === 'treasury') void oceanAdmin.economy();
@@ -10967,6 +12003,8 @@ window.triggerAdminRecovery = async function () {
         }
 
         function switchTab(sectionId, element) {
+            const earn = sectionId === 'reservations/earn';
+            if (earn) sectionId = 'reservations';
 
             if (!Object.prototype.hasOwnProperty.call(consolePages, sectionId)) return;
 
@@ -10974,15 +12012,16 @@ window.triggerAdminRecovery = async function () {
 
             if (!target) return;
 
-            const changedPage = sectionId !== consoleCurrentPage;
+            const changedPage = sectionId !== consoleCurrentPage || consoleEarnView !== earn;
 
             if (changedPage) consoleClosePageUI();
+            consoleEarnView = earn;
 
             document.querySelectorAll('.admin-section').forEach(node => node.classList.toggle('hidden', node !== target));
 
-            document.querySelectorAll('[data-console-route]').forEach(node => {
+            document.querySelectorAll('[data-console-route], #nftEarnLink').forEach(node => {
 
-                const active = node.dataset.consoleRoute === sectionId;
+                const active = earn ? node.id === 'nftEarnLink' : node.dataset.consoleRoute === sectionId;
 
                 node.classList.toggle('active', active);
 
@@ -11008,7 +12047,8 @@ window.triggerAdminRecovery = async function () {
 
             consoleCurrentPage = sectionId;
 
-            document.getElementById('section-title').textContent = consolePages[sectionId][0];
+            const pageTitle = earn ? 'Earn Vaults & Plans' : consolePages[sectionId][0];
+            document.getElementById('section-title').textContent = pageTitle;
 
             document.getElementById('section-subtitle').textContent = ({
                 dashboard:'Account activity and pending requests', mainnet:'Verified listings and price controls',
@@ -11018,9 +12058,10 @@ window.triggerAdminRecovery = async function () {
 
             document.getElementById('consoleBreadcrumb').textContent = consolePages[sectionId][1];
 
-            document.title = consolePages[sectionId][0] + ' | TCM Admin';
+            document.title = pageTitle + ' | TCM Admin';
 
-            if (location.hash !== '#' + sectionId) history.pushState(null, '', '#' + sectionId);
+            const nextHash = '#' + sectionId + (earn ? '/earn' : '');
+            if (location.hash !== nextHash) history.pushState(null, '', nextHash);
 
             document.getElementById('consoleMain').scrollTop = 0;
 
@@ -11034,9 +12075,12 @@ window.triggerAdminRecovery = async function () {
 
         }
 
-        window.addEventListener('hashchange', () => switchTab(consolePages[location.hash.slice(1)] ? location.hash.slice(1) : 'dashboard'));
-
-        window.addEventListener('load', () => switchTab(consolePages[location.hash.slice(1)] ? location.hash.slice(1) : 'dashboard'));
+        function openConsoleHash() {
+            const key = location.hash.slice(1);
+            switchTab(key === 'reservations/earn' || Object.hasOwn(consolePages,key) ? key : 'dashboard');
+        }
+        window.addEventListener('hashchange', openConsoleHash);
+        window.addEventListener('load', openConsoleHash);
 
         window.addEventListener('keydown', event => { if (event.key === 'Escape' && document.body.classList.contains('console-menu-open')) consoleSetMenu(false); });
 
@@ -12988,6 +14032,8 @@ window.triggerAdminRecovery = async function () {
 
             if (!adminAuthState.ready || !adminSecurityUI.allows(consoleCurrentPage)) return;
 
+            // Storage refreshes its own bounded list. Its dry runs and pin calls never affect treasury or order totals.
+            if (path.startsWith('/api/admin/chat-storage/')) return;
             if (path === '/api/admin/deposit-action' && window.bulkDepositApprovalRunning) return;
             if (path === '/api/admin/withdrawal-action' && window.bulkWithdrawalRunning) return;
             if (summarySignal) m1QueueSummaryRefresh(true);
@@ -17329,7 +18375,9 @@ window.TCMSupportKit=(()=>{
     return (await window.uploadAdminMedia('support',f,f.name)).url;
  };
 
- const bubble=(r,adminSide=false)=>{const own=r.sender===(adminSide?'admin':'user'),n=node('article',{class:'s5-bubble '+(own?'s5-own':'s5-other'),'data-message-id':r.id});n.append(node('small',{},(r.sender==='ai'?'AI Assistant':r.sender==='admin'?'Support Admin':'User')+' · '+time(r.timestamp)));if(r.message)n.append(node('p',{},r.message));if(typeof r.image==='string'&&/^\/api\/media\/support\/[a-f0-9]{40}$/.test(r.image)){
+ const bubble=(r,adminSide=false)=>{const own=r.sender===(adminSide?'admin':'user'),n=node('article',{class:'s5-bubble '+(own?'s5-own':'s5-other'),'data-message-id':r.id});n.append(node('small',{},(r.sender==='ai'?'AI Assistant':r.sender==='admin'?'Support Admin':'User')+' · '+time(r.timestamp)));
+if(r.category)n.append(node('small',{},r.category+(r.orderId?' · '+r.orderId:'')));
+if(r.message)n.append(node('p',{},r.message));if(typeof r.image==='string'&&/^\/api\/media\/support\/[a-f0-9]{40}$/.test(r.image)){
     const link=button('View screenshot',async()=>{
         if(link.disabled)return;
         link.disabled=true;link.textContent='Opening…';
@@ -17448,7 +18496,7 @@ window.TCMSupportPending = function(validate) {
 
  const statusBadgeClass=st=>st==='Open'?'s6-badge s6-badge-open':st==='Waiting for user'?'s6-badge s6-badge-waiting':st==='Resolved'?'s6-badge s6-badge-resolved':'s6-badge s6-badge-closed';
 
- const notice=node('p',{class:'s5-notice',role:'status'}),toolbar=node('div',{class:'s5-toolbar'}),search=node('input',{type:'search',placeholder:'Search loaded names, UID, ticket or reference','aria-label':'Search loaded conversations'}),filter=node('select',{'aria-label':'Filter loaded conversation status'}),lookup=node('input',{placeholder:'Exact UID','aria-label':'Find conversation by exact UID'});
+ const notice=node('p',{class:'s5-notice',role:'status'}),toolbar=node('div',{class:'s5-toolbar'}),search=node('input',{type:'search',placeholder:'Search name, UID, category or order','aria-label':'Search loaded conversations'}),filter=node('select',{'aria-label':'Filter loaded conversation status'}),lookup=node('input',{placeholder:'Exact UID','aria-label':'Find conversation by exact UID'});
 
  for(const v of ['All statuses','Open','Waiting for user','Escalated / Waiting for Admin','Resolved','Closed'])filter.append(node('option',{value:v},v));
 
@@ -17511,7 +18559,7 @@ window.TCMSupportPending = function(validate) {
 
     const tag=isAct?'Active':isClosed(item)?'Completed':'Historical';
 
-    ticketSelect.append(node('option',{value:tid},`${tid} · ${item.status||'Open'} (${tag})`));
+    ticketSelect.append(node('option',{value:tid},[tid,item.category,(item.status||'Open')+' ('+tag+')'].filter(Boolean).join(' · ')));
 
    }
 
@@ -17650,7 +18698,16 @@ window.TCMSupportPending = function(validate) {
 
    const actText=node('span',{},'Last activity: '+time(c.lastTime)+(c.orderId?' · Order ref: '+c.orderId:''));
 
-   meta.append(tSpan);if(cpUid)meta.append(cpUid);meta.append(stBadge,modeBadge,actText);
+   meta.append(tSpan);if(cpUid)meta.append(cpUid);meta.append(stBadge,modeBadge);
+if(c.category)meta.append(node('span',{class:'s6-badge s6-badge-open'},c.category));
+meta.append(actText);
+if(c.category==='NFT Earn' && adminSecurityUI.allows('reservations')){
+    meta.append(button('Look up NFT Earn',()=>{
+        if (busy) return;
+        if ((input.value.trim() || order.value.trim() || image) && !confirm('Leave this unsent reply and open NFT Earn history?')) return;
+        oceanAdmin.openEarnLookup(c.orderId || c.uid);
+    }));
+}
 
    state.value=c.status;
 
@@ -17707,7 +18764,7 @@ window.TCMSupportPending = function(validate) {
 
    if(filter.value!=='All statuses'&&c.status!==filter.value)continue;
 
-   if(q&&!(c.name+' '+c.uid+' '+(c.ticketId||'')+' '+(c.lastMsg||'')+' '+(c.orderId||'')).toLowerCase().includes(q))continue;
+   if(q&&!(c.name+' '+c.uid+' '+(c.ticketId||'')+' '+(c.lastMsg||'')+' '+(c.orderId||'')+' '+(c.category||'')).toLowerCase().includes(q))continue;
 
    shown++;
 
@@ -17716,6 +18773,7 @@ window.TCMSupportPending = function(validate) {
    b.dataset.uid=c.uid;
 
    b.append(node('strong',{},c.name),node('small',{},c.uid+(c.ticketId?' · #'+c.ticketId:'')));
+if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:'')));
 
    b.append(node('p',{},c.lastMsg||'No message recorded'));
 

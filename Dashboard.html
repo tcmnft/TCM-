@@ -4065,6 +4065,8 @@ html[data-chat-locked] :is(#chat-head-badge,#unreadMessagesBanner,#dashboardPrev
 #chat-attach-options button:focus-visible,#chat-attach-options button:hover{background:var(--voice-tint)}
 #chat-attach-options i{color:var(--voice-ink);width:20px;text-align:center}
 #chat-attach-options small{margin-left:auto;color:var(--text-sub)}
+#chat-attach-options .m15-storage-note{margin:4px 12px 8px;color:var(--text-main);font-size:12px;line-height:1.45}
+#chat-attach-options .m15-storage-note:empty{display:none}
 #chat-composer.is-recording>:not(#chat-studio){display:none!important}
 #chat-studio{width:100%;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #chat-studio[hidden],#chat-attach-options[hidden]{display:none}
@@ -4084,18 +4086,7 @@ html[data-chat-locked] :is(#chat-head-badge,#unreadMessagesBanner,#dashboardPrev
 .m15-voice-track::after{content:"";position:absolute;bottom:-2px;left:0;width:var(--progress,0%);height:2px;background:currentColor}
 .m15-voice-track input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;touch-action:pan-y}
 .m15-voice-track:focus-within{outline:2px solid var(--voice-ink);border-radius:4px}
-#chat-window .m15-file-open:has(audio){padding:6px}
-#chat-window .m15-file-open.m15-clip{width:288px;max-width:100%;padding:0;overflow:hidden;cursor:default;border:0;border-radius:14px;background:transparent}
-#chat-window .m15-clip>button{display:block;width:100%;min-height:94px;background:#102737;color:#e4faff;font:600 13px system-ui;border:0;cursor:pointer}
-#chat-window .m15-clip video{display:block;width:100%;height:auto;max-height:none;object-fit:cover;margin-inline:auto;border-radius:14px;cursor:pointer}
-#chat-window .m15-clip-tools{display:flex;align-items:center;gap:4px;margin-top:5px;border-radius:12px;padding:2px 4px;background:#102737;color:#f8fafc}
-#chat-window .m15-clip-tools :is(button,select){background:transparent;border:0;min-height:36px;min-width:32px;border-radius:9px;padding:0;color:inherit;cursor:pointer;font:600 12px system-ui}
-#chat-window .m15-clip-tools select{width:54px;color-scheme:dark;background:#203c4d;text-align:center}
-#chat-window .m15-clip-tools input{flex:1 1 38px;min-width:0;margin:0;height:30px;padding:0;background:none;accent-color:#58e2d1;cursor:pointer}
-#chat-window .m15-save{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 12px/1.25 system-ui;min-height:34px;padding:5px 10px;border:1px solid #739ba04d;border-radius:18px;background:#e4f5f7;color:#065c6f;cursor:pointer;max-width:100%;margin-top:5px}
-#chat-window .m15-save svg{width:15px;height:15px;flex:none}
-[data-theme=dark] #chat-window .m15-save{background:#123441;color:#a2efe7}
-#chat-window .m15-save[aria-busy=true]{opacity:.65;cursor:progress}
+
 
 @media(max-width:360px){#chat-window #chat-composer{gap:4px!important;padding-inline:7px!important}#chat-window #chat-input{padding-inline:8px!important}#chat-studio{gap:4px}#chat-studio button{padding-inline:7px}}
 #chat-composer{box-sizing:border-box;align-items:center;gap:8px!important;padding:10px 12px!important;min-width:0;width:100%}
@@ -4134,6 +4125,60 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.main-container::-webkit-scrollb
 #chat-window .m15-image-caption{padding:2px 3px}
 #chat-window .m15-image-retry,#chat-window .m15-image-loading{display:flex;align-items:center;justify-content:center;min-height:80px;padding:8px;font-size:.72rem;color:var(--text-sub);background:var(--bg-card);overflow-wrap:anywhere}
 #chat-window .m15-image-retry{text-decoration:underline;}
+/* Thread media cards share the image layout, without a second message bubble. */
+#chat-window .m15-asset{position:relative;max-width:100%;min-width:0;display:flex;align-items:center;isolation:isolate;box-sizing:border-box}
+#chat-window .m15-asset:is(.is-doc,.is-audio){background:var(--bg-card);border:1px solid var(--border);border-radius:16px;gap:5px;padding:7px 8px;box-shadow:0 2px 7px #003b5910;color:var(--text-main)}
+#chat-window .m15-asset :is(.m15-doc-open,.m15-audio-open){display:flex;flex:1;min-width:0;align-items:center;gap:9px;background:none;border:none;padding:0;font:inherit;text-align:left}
+#chat-window .m15-doc-open span{min-width:0}
+#chat-window .m15-doc-open b,#chat-window .m15-doc-open small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chat-window .m15-doc-open b{font:600 13px/1.45 system-ui}
+#chat-window .m15-doc-open small{font:600 11px/1.6 system-ui;color:var(--text-sub)}
+#chat-window .m15-doc-open>svg{color:var(--voice-ink);width:24px;height:28px;flex:none}
+#chat-window .m15-asset .m15-voice-note{display:grid;width:100%;min-width:0;grid-template-columns:34px minmax(28px,1fr) auto;gap:6px;align-items:center}
+#chat-window .m15-asset .m15-voice-time{grid-column:auto;font:600 11px/1.1 system-ui;font-variant-numeric:tabular-nums}
+#chat-window .m15-asset .m15-voice-track{min-width:0;border:0}
+#chat-window .m15-asset .m15-voice-track::after{display:none}
+#chat-window .m15-asset .m15-voice-track canvas{height:24px}
+#chat-window .m15-asset .m15-voice-note :is(button,.m15-start){width:34px;height:34px;border:0;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--voice-ink);color:var(--bg-card)}
+#chat-window .m15-asset svg,.m15-screen svg{width:18px;height:18px;display:block;flex:none}
+#chat-window .m15-save,#chat-window .m15-expand,.m15-screen button{display:inline-flex;align-items:center;justify-content:center;flex:none;border:0;width:34px;height:34px;border-radius:50%;padding:0;margin:0;cursor:pointer;background:var(--voice-tint);color:var(--voice-ink)}
+#chat-window .m15-save[aria-busy=true],.m15-screen button:disabled{opacity:.55}
+#chat-window .m15-asset:is(.is-photo,.is-video) :is(.m15-save,.m15-expand){position:absolute;z-index:1;top:7px;right:7px;background:#041221b8;color:#fff;border:1px solid #ffffff38}
+#chat-window .m15-asset:is(.is-photo,.is-video) .m15-save{right:46px}
+#chat-window .m15-asset.is-video{width:min(260px,72vw);margin-left:0}
+#chat-window .is-me .m15-asset.is-video{margin-left:auto}
+#chat-window .m15-file-open.m15-clip{width:100%;max-width:min(260px,72vw);max-height:320px;position:relative;padding:0;overflow:hidden;cursor:default;border:0;border-radius:15px;background:#102737}
+#chat-window .m15-clip>button{display:block;width:100%;min-height:122px;padding-top:22px;background:#102737;color:#e4faff;font:600 13px system-ui;border:0;cursor:pointer}
+#chat-window .m15-clip video{display:block;width:100%;height:auto;max-height:320px;object-fit:cover;cursor:pointer}
+#chat-window .m15-expired{color:var(--text-sub);font-size:13px;padding:10px}
+:is(:where(#chat-window),.m15-screen) .m15-clip-tools{display:flex;align-items:center;gap:4px;position:absolute;inset:auto 7px 7px;box-sizing:border-box;padding:2px 5px;border-radius:12px;background:#031321bc;color:white;border:1px solid #ffffff2a}
+:is(#chat-window,.m15-screen) .m15-clip-tools :is(button,select){display:grid;place-items:center;background:transparent;border:0;min-height:32px;width:32px;border-radius:9px;padding:0;margin:0;color:inherit;cursor:pointer;font:600 12px system-ui}
+:is(#chat-window,.m15-screen) .m15-clip-tools select{width:48px;color-scheme:dark;background:#23364b;text-align:center}
+:is(#chat-window,.m15-screen) .m15-clip-tools input{flex:1;min-width:26px;height:24px;min-height:0;width:0;border:none;box-shadow:none;margin:0 3px;padding:0;background:none;accent-color:#5ce6d3;cursor:pointer}
+.m15-screen{position:fixed;inset:0;z-index:2147483600;margin:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;padding:0;border:0;color:white;background:rgba(3,9,18,.95);overflow:hidden;overscroll-behavior:contain;font:600 14px system-ui;color-scheme:dark}
+.m15-screen::backdrop{background:transparent}
+.m15-screen button{background:#182635d6;color:white;width:42px;height:42px;border:1px solid #ffffff42}
+.m15-screen .m15-top{position:absolute;z-index:2;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;align-items:center;gap:8px}
+.m15-screen .m15-count{margin-right:auto;padding:7px 12px;background:#06111aa6;color:#fff;border-radius:22px;font-variant-numeric:tabular-nums}
+.m15-screen .m15-auto{width:auto;border-radius:24px;padding-inline:13px;font:700 13px system-ui}
+.m15-screen .m15-auto[aria-pressed=true]{color:#8dffec;background:#093b3aed;border-color:#54ffe594}
+.m15-screen .m15-snap{height:100%;width:100%;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
+.m15-screen .m15-snap::-webkit-scrollbar{display:none}
+.m15-screen .m15-slide{position:relative;display:grid;place-items:center;width:100%;height:100%;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always}
+.m15-screen .m15-slide :is(video,img){position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain;max-height:none;user-select:none}
+.m15-screen .m15-slide img{touch-action:none;-webkit-user-drag:none}
+.m15-screen .m15-slide iframe{position:absolute;inset:10% 0;width:100%;height:80%;border:none;background:white}
+.m15-screen .m15-caption{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));width:min(90%,600px);text-align:center;line-height:1.45;text-shadow:0 1px 5px black;overflow-wrap:anywhere;pointer-events:none;background:#020811b0;padding:8px 12px;border-radius:12px;max-height:4.35em;overflow:hidden;box-sizing:border-box}
+.m15-screen .m15-snap .m15-caption{bottom:calc(80px + env(safe-area-inset-bottom))}
+dialog.m15-screen .m15-slide .m15-clip-tools{inset:auto auto calc(18px + env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);width:min(94%,620px);gap:8px;padding:6px 12px}
+.m15-screen .m15-arrow{position:absolute;top:50%;transform:translateY(-50%);left:max(10px,env(safe-area-inset-left))}
+.m15-screen .m15-arrow.next{left:auto;right:max(10px,env(safe-area-inset-right))}
+.m15-screen .m15-arrow[hidden]{display:none}
+.m15-screen .m15-arrow:disabled{opacity:.4}
+.m15-screen .m15-browse{position:absolute;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:1}
+.m15-screen .m15-browse button{font:600 12px system-ui;white-space:nowrap;height:34px;width:auto;padding:0 13px;border-radius:20px}
+.m15-screen .m15-retry{width:auto;border-radius:20px;padding:0 12px}
+
 
 @media(prefers-reduced-motion:reduce){#settingsWipeArea #unreadMessagesBanner{transition:none!important}#h-status-svg-container .chat-presence-line tspan{animation:none!important;opacity:1;stroke-dashoffset:0;fill:currentColor;stroke-width:.3}}
 
@@ -5506,6 +5551,289 @@ window.DashboardMotion = (() => {
     }
 </style>
     <link rel="stylesheet" href="g2-core/responsive.css">
+<style id="earn-vault-style">
+/* NFT Earn · all layout and palette overrides are scoped to this view or its dialog. */
+:is(#ev,#earnVaultModal,.ev-wallet,.ev-help) {
+    --ev-accent:#007267; --ev-tint:#e2f7f1; --ev-muted:#56677b; --ev-surface:#fff;
+    --ev-canvas:#f2f6f9; --ev-edge:#e0e8ef; --ev-ink:#12283b; --ev-warm:#955012; --ev-sand:#fff2da;
+    --ev-button:#007d71; --ev-on:#fff;
+    text-align:left; color:var(--ev-ink); line-height:1.4; font-size:14px; font-variant-numeric:tabular-nums;
+}
+[data-theme="dark"] :is(#ev,#earnVaultModal,.ev-wallet,.ev-help) {
+    --ev-accent:#5af4d3; --ev-tint:#103733; --ev-muted:#aabbcf; --ev-surface:#141b2c;
+    --ev-canvas:#1f2a3e; --ev-edge:#2b384e; --ev-ink:#f2f8ff; --ev-warm:#ffcb88; --ev-sand:#3e3026;
+    --ev-button:#50e5c5; --ev-on:#082c30;
+}
+#ev [hidden], #earnVaultModal [hidden] {display:none!important}
+#ev {padding-bottom:36px}
+#ev button,#earnVaultModal :is(button:not(.dm-x,.dm-foot),a) {
+    cursor:pointer; border:0; font:inherit; font-weight:650; color:inherit; background:transparent;
+    border-radius:12px; text-decoration:none; touch-action:manipulation;
+}
+#ev button:focus-visible,#earnVaultModal :is(button,a):focus-visible,#ev .ev-strip:focus-visible {outline:3px solid #5095ec;outline-offset:2px}
+#ev svg,#earnVaultModal svg {width:17px;height:17px;flex:none;vertical-align:middle}
+.ev-line,.ev-tabs,.ev-metrics,.ev-ticker,.ev-actionrow,.ev-time,.ev-detail-top,.ev-more {display:flex;align-items:center;gap:10px}
+.ev-line,.ev-time {justify-content:space-between;flex-wrap:wrap;gap:6px}
+#ev h1 {font-size:clamp(23px,3vw,30px);letter-spacing:-.04em;font-weight:780}
+.ev-heading {margin:0 0 12px}
+#ev .ev-icon {display:grid;place-items:center;color:var(--ev-muted);width:36px;height:36px;background:var(--ev-surface);border:1px solid var(--ev-edge);border-radius:50%;flex:none}
+#ev .ev-icon:hover {color:var(--ev-accent)}
+#ev .ev-tabs {border-radius:15px;background:var(--ev-edge);padding:4px;gap:0;margin:0 0 14px}
+#ev .ev-tabs button {flex:1;min-height:40px;color:var(--ev-muted);font-size:clamp(12px,3.35vw,14px);padding:0 4px}
+#ev .ev-tabs button[aria-pressed="true"] {background:var(--ev-surface);color:var(--ev-accent);box-shadow:0 2px 7px #14274010}
+.ev-summary {
+    display:grid;grid-template-columns:.8fr 1fr 1.2fr;position:relative;isolation:isolate;overflow:hidden;align-items:start;
+    color:#fff;padding:20px 6px;border-radius:20px;
+    background:radial-gradient(ellipse at 96% 150%,#119b8f 0,transparent 62%),linear-gradient(110deg,#102138,#0f384b 75%,#075f65);
+    box-shadow:inset 0 0 0 1px #ffffff1c,0 6px 16px #06294610;
+}
+.ev-summary::before {content:"";z-index:-1;position:absolute;inset:0;mask-image:linear-gradient(90deg,transparent 12%,black 88%);
+    background:repeating-radial-gradient(circle at 84% 110%,transparent 0 9px,#92fff422 9.5px 10px,transparent 10.5px 13px)}
+.ev-summary div {text-align:center;padding:0 5px;min-width:0}
+.ev-summary div+div {border-left:1px solid #e1f8ff36}
+.ev-summary span {display:block;font-size:clamp(10px,2.9vw,13px);font-weight:500;color:#d5ebf2}
+.ev-summary strong {display:block;font-size:clamp(17px,4.6vw,27px);letter-spacing:-.035em;margin-top:4px;overflow-wrap:anywhere}
+.ev-summary div:last-child strong {color:#75ffe0}
+.ev-summary strong.ev-small {font-size:clamp(12px,3.3vw,19px)}
+.ev-ticker {padding:7px 0;gap:6px}
+.ev-live {display:inline-flex;gap:6px;align-items:center;color:var(--ev-accent);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.ev-live i,.ev-stock b::before {content:"";width:6px;height:6px;border-radius:100%;background:#15bd93;display:inline-block;box-shadow:0 0 0 3px #1cc79920;margin:0 2px 0 4px}
+#ev .ev-ticker button {background:transparent;border:none;width:32px;height:32px}
+.ev-strip {overflow:hidden;min-width:0;flex:1;font-size:12px;color:var(--ev-muted);mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent)}
+.ev-track {width:max-content;display:flex;white-space:nowrap;animation:ev-run var(--ev-speed,36s) linear infinite}
+.ev-track>span,.ev-track span span {display:flex;align-items:center;gap:8px;padding-inline:9px}
+.ev-track span span::after {content:"✦";color:var(--ev-accent);padding-inline:10px;opacity:.7}
+.ev-track b {color:var(--ev-ink);font-weight:650}
+@keyframes ev-run {to {transform:translateX(-50%)}}
+.ev-strip:is(:focus-within,:active,.ev-touch) .ev-track,#ev.ev-paused .ev-track,#ev.ev-away .ev-track {animation-play-state:paused}
+@media (hover:hover) { .ev-strip:hover .ev-track {animation-play-state:paused} }
+#ev-body {margin-top:14px}
+#ev-ticker:not([hidden]) ~ #ev-body {margin-top:0}
+.ev-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,296px),1fr));gap:16px;align-items:stretch}
+.ev-card {background:var(--ev-surface);border-radius:20px;box-shadow:0 4px 16px #10203b08;border:1px solid var(--ev-edge);min-width:0;display:flex;flex-direction:column;overflow:hidden;padding:10px}
+.ev-art {position:relative;border-radius:14px;overflow:hidden;isolation:isolate;aspect-ratio:2.45;background-color:#103747}
+.ev-art img {width:100%!important;height:100%!important;display:block;position:absolute;inset:0;object-fit:cover;z-index:-1}
+.ev-flag,.ev-pill,.ev-chain {display:inline-flex;align-items:center;justify-content:center;gap:5px;max-width:100%;font-weight:700;line-height:1.2;letter-spacing:.005em}
+.ev-flag {position:absolute;top:10px;left:10px;border-radius:8px;padding:6px 9px;font-size:10px;letter-spacing:.06em;color:white;background:#0a203cc9;border:1px solid #ffffff48}
+.ev-flag.ev-staked {background:#5633a6}.ev-flag.ev-free {background:#01685e}
+.ev-noart {height:100%;display:grid;place-items:center;color:#def2ee;font-size:11px;text-align:center}
+.ev-copy {padding:13px 5px 4px;display:flex;flex-direction:column;flex:1;gap:9px;overflow-wrap:anywhere}
+#ev h2,#earnVaultModal h2,#ev h3 {color:var(--ev-ink);line-height:1.25;letter-spacing:-.025em;font-weight:740;margin:0;font-size:18px;overflow-wrap:anywhere}
+.ev-copy h3 {flex:1 1 140px}
+.ev-pill {border-radius:20px;font-size:10.5px;padding:6px 9px;color:var(--ev-accent);background:var(--ev-tint)}
+.ev-pill.ev-dim {color:var(--ev-muted);background:var(--ev-canvas)}
+.ev-chain {align-self:flex-start;color:var(--ev-muted);font-size:11px;border:1px solid var(--ev-edge);padding:4px 8px;border-radius:9px;font-weight:550}
+#ev :is(.ev-flag,.ev-pill,.ev-chain) svg,#earnVaultModal .ev-chain svg {width:14px;height:14px}
+.ev-caption,.ev-copy p,.ev-stock,.ev-empty p {color:var(--ev-muted);font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.ev-metrics {border-radius:12px;background:var(--ev-canvas);align-items:stretch;gap:0;padding:11px 0;margin-top:auto}
+.ev-metrics>div {flex:1;padding-inline:12px;min-width:0}
+.ev-metrics>div+div {border-left:1px solid var(--ev-edge)}
+.ev-value {display:flex;gap:3px;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.ev-value small {font-size:11px;color:var(--ev-muted);font-weight:500}
+.ev-value strong {font-size:14px;font-weight:700;letter-spacing:-.015em}
+.ev-metrics .ev-value:last-child strong,#ev .ev-gain,#earnVaultModal .ev-gain {color:var(--ev-accent)}
+.ev-stock b {color:var(--ev-accent);font-weight:650}
+.ev-stock b::before {margin-right:7px}
+.ev-stock.ev-zero b {color:var(--ev-muted)}.ev-stock.ev-zero b::before {background:var(--ev-muted);box-shadow:none}
+.ev-copy .ev-strip {flex:0 0 auto;line-height:18px;font-size:11px}
+#ev button.ev-primary,#earnVaultModal button.ev-primary {
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ev-button);color:var(--ev-on);
+    width:100%;padding:11px 8px;min-height:43px;font-size:14px;font-weight:700;
+}
+#ev button:disabled,#earnVaultModal button.ev-primary:disabled {cursor:default;background:var(--ev-canvas);color:var(--ev-muted)}
+#ev button.ev-primary:enabled:hover,#earnVaultModal button.ev-primary:enabled:hover {filter:brightness(1.06)}
+.ev-more {justify-content:center;margin:16px auto}
+#ev button.ev-link {color:var(--ev-accent);padding:10px 12px;background:var(--ev-surface);border:1px solid var(--ev-edge);font-size:13px}
+.ev-empty {background:var(--ev-surface);text-align:center;padding:34px 20px;border:1px solid var(--ev-edge);border-radius:18px}
+.ev-empty p {margin:8px 0 16px}
+.ev-notice {background:var(--ev-sand);color:var(--ev-warm);margin:10px 0;padding:11px 14px;border-radius:12px;font-size:13px}
+.ev-inside {margin-bottom:15px;display:grid;gap:7px}
+.ev-inside button {justify-self:start}
+#ev .ev-inside h2 {font-size:22px}
+.ev-stock-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ev-unit {padding:8px;border-radius:17px}
+.ev-unit .ev-art {aspect-ratio:1.12}
+.ev-unit .ev-art img {object-fit:contain;background:var(--ev-canvas)}
+.ev-unit .ev-copy {padding:10px 2px 2px;gap:6px}
+#ev .ev-unit h3 {font-size:15px;flex:none}
+.ev-unit .ev-flag {font-size:9px;top:7px;left:7px}
+#ev .ev-unit button {font-size:12px;margin-top:auto}
+.ev-unit .ev-caption {font-size:11px}
+.ev-stake {padding:18px;gap:12px}
+.ev-stake .ev-time {flex-wrap:wrap;font-size:12px;color:var(--ev-muted);gap:3px}
+.ev-time strong {color:var(--ev-accent);font-size:14px}
+.ev-stake progress {height:7px;border:0;background:var(--ev-edge);width:100%;border-radius:9px;overflow:hidden}
+.ev-stake progress::-webkit-progress-bar {background:var(--ev-edge)}
+.ev-stake progress::-webkit-progress-value {background:linear-gradient(90deg,#0dbbaf,#60e4c6);border-radius:9px}
+.ev-stake progress::-moz-progress-bar {background:#0dbbaf}
+#earnVaultModal {padding:12px}
+#earnVaultModal .modal-box {width:min(420px,100%);max-width:none;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;text-align:left;position:relative;border-radius:22px;background:var(--ev-surface);padding:20px;border:1px solid var(--ev-edge)}
+#earnVaultModal .dm-x {top:13px;right:14px;color:var(--ev-muted);background:var(--ev-canvas)}
+#earnVaultModal .dm-foot {margin:8px auto 0;display:block;min-height:36px;color:var(--ev-muted);background:transparent;box-shadow:none;border:none}
+#ev-detail {display:grid;gap:13px;overflow-wrap:anywhere}
+#ev-detail h2 {padding-right:34px}
+.ev-detail-top .ev-art {width:27%;flex:none;aspect-ratio:1}
+.ev-detail-top img {object-fit:contain;background:var(--ev-canvas)}
+.ev-detail-top>div+div {display:grid;gap:5px;justify-items:start;min-width:0}
+.ev-actionrow {gap:8px}
+#earnVaultModal .ev-actionrow :is(a,button) {display:flex;align-items:center;justify-content:center;gap:5px;flex:1;border-radius:10px;background:var(--ev-canvas);color:var(--ev-accent);min-height:39px;font-size:12px}
+.ev-plans {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#earnVaultModal .ev-plans button {padding:9px 0;font-size:13px;color:var(--ev-muted);background:var(--ev-canvas);border:1px solid var(--ev-edge)}
+#earnVaultModal .ev-plans button[aria-pressed="true"] {border-color:var(--ev-accent);background:var(--ev-tint);color:var(--ev-accent)}
+.ev-quote {display:grid;grid-template-columns:1fr 1.2fr;gap:12px 8px;background:var(--ev-canvas);border-radius:14px;padding:14px}
+.ev-quote .ev-value:last-child strong {font-size:12px;letter-spacing:0}
+.ev-disclosure {display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.5;color:var(--ev-muted)}
+#ev-detail .ev-notice {margin:0}
+@media(min-width:560px) { .ev-stock-grid {grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px} }
+@media(min-width:768px) {
+    .ev-heading {margin-bottom:16px}
+    #ev .ev-tabs {max-width:440px}
+    .ev-summary {padding:23px 0;grid-template-columns:repeat(3,1fr)}
+    .ev-ticker {padding:11px 0;gap:14px}
+    .ev-strip {font-size:13px}
+    #ev-body {margin-top:20px}
+}
+@media(max-width:374px) {
+    #earnVaultModal .modal-box {padding:16px}
+    .ev-copy {padding-inline:2px}
+    .ev-quote {padding:12px 10px}
+    .ev-actionrow {gap:5px}
+    .ev-card.ev-unit {padding:7px}
+}
+@media(prefers-reduced-motion:reduce) {
+    #ev .ev-track {animation:none}
+    #ev .ev-track span[aria-hidden] {display:none}
+    #ev .ev-strip {overflow-x:auto;mask-image:none}
+    #ev .ev-ticker button {display:none}
+}
+
+/* NFT Earn records, account breakdown and accessible local header artwork */
+.header-top #announcementButton {display:grid;place-items:center;padding:0}
+.header-top .header-actions svg,.header-top #announcementButton svg {display:block;flex:none;color:var(--text-main)}
+#ev .ev-tabs {max-width:545px}
+#ev .ev-tabs #ev-mine {flex:1.85}
+.ev-banner {width:100%;max-height:210px;aspect-ratio:3.5;object-fit:cover;border-radius:16px}
+.ev-lifetime {font-size:13px;color:var(--ev-ink);padding:11px 4px 5px}
+.ev-lifetime>summary,.ev-record-info>summary {cursor:pointer;font-weight:650;color:var(--ev-accent);padding-block:4px}
+.ev-lifetime>summary::marker,.ev-record-info>summary::marker {color:var(--ev-accent)}
+.ev-lifetime-grid {display:grid;gap:8px;padding-block:10px}
+.ev-lifetime-grid .ev-value {display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ev-lifetime-grid .ev-value strong {text-align:right;font-size:13px}
+.ev-lifetime p {font-size:12px;color:var(--ev-muted);line-height:1.45}
+.ev-wallet {text-align:left;margin:0 4px}
+.ev-search,.ev-pages,.ev-record-actions {display:flex;align-items:center;gap:8px}
+.ev-records {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start;gap:14px}
+.ev-record {min-width:0;background:var(--ev-surface);border:1px solid var(--ev-edge);border-radius:18px;padding:16px;color:var(--ev-ink);font-size:13px;display:grid;gap:10px;overflow-wrap:anywhere}
+.ev-record .ev-metrics {margin:0}
+.ev-record .ev-value strong {font-size:14px}
+.ev-record .ev-due {background:var(--ev-sand);color:var(--ev-warm)}
+.ev-record .ev-line h3 {min-width:0;flex:1}
+.ev-fields>div {display:grid;align-items:center;grid-template-columns:minmax(78px,.7fr) minmax(0,1fr) auto;gap:6px;font-size:12px;padding:10px 0;border-top:1px solid var(--ev-edge)}
+.ev-fields {margin-block:10px}
+.ev-fields span {color:var(--ev-muted)}
+.ev-fields strong {font-weight:600;text-align:right;grid-column:2/-1;overflow-wrap:anywhere}
+.ev-fields strong:not(:last-child) {grid-column:2}
+.ev-fields textarea {grid-column:1/-1}
+.ev-pages,.ev-record-actions {flex-wrap:wrap;margin-top:10px}
+.ev-pages {justify-content:center}
+:is(#ev,#userSupportModal) .ev-chip {display:inline-flex;justify-content:center;align-items:center;min-height:36px;padding:7px 10px;background:var(--ev-tint);color:var(--ev-accent);border:0;border-radius:10px;font-size:12px;font-weight:650;text-decoration:none;cursor:pointer}
+:is(#ev,#userSupportModal) .ev-search input {min-width:0;flex:1;height:42px;margin:0;padding:0 12px;font-size:14px;background:var(--ev-surface);border:1px solid var(--ev-edge);border-radius:12px;color:var(--ev-ink)}
+:is(#ev,#userSupportModal) .ev-search button {min-height:42px;background:var(--ev-button);color:var(--ev-on);padding-inline:16px}
+.ev-search+.ev-caption {margin:10px 2px}
+:is(#ev,#userSupportModal) .ev-search input::placeholder {color:var(--ev-muted);opacity:1}
+#userSupportModal.aria-screen :is(.aria-card,#ariaArticle) button:disabled {
+    opacity:1; color:var(--ar-sub); background:var(--ar-page); border-color:var(--ar-line);
+}
+#ev .ev-chip:disabled {opacity:.6;cursor:wait}
+@media(max-width:767px) {
+    #appUpdateBanner[hidden] ~ #economyMaintenanceBanner[hidden] ~ #view-earn {margin-top:-32px}
+    #ev {padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+    #ev .ev-tabs button {font-size:clamp(11px,3.25vw,14px);padding:0 2px}
+}
+
+</style>
+<style id="team-legibility">
+/* Network Tree uses local theme inks for hand summaries, expanded rows and bonus receipts. */
+#teamModal {
+    --text-sub:#475569;
+    --success:#056146;
+    --primary:#075985;
+    --team-purple:#86198f;
+}
+[data-theme="dark"] #teamModal {
+    --text-sub:#bcc9dc;
+    --success:#60e9bd;
+    --primary:#7ce4fc;
+    --team-purple:#efaafb;
+}
+#teamModal .team-hand-box {background:var(--bg-card); transition:background-color .15s}
+#teamModal .team-hand-box:is(:hover,:active) {background:var(--bg-main)}
+#teamModal .team-hand-box .badge {box-shadow:none}
+#teamModal .glow-green {color:var(--success)}
+#teamModal .glow-blue {color:var(--primary)}
+#teamModal .glow-released {color:var(--team-purple)}
+#teamModal .team-user-row {gap:8px; overflow-wrap:anywhere}
+#teamModal .team-user-row > div:first-child {min-width:0}
+#teamModal .team-user-row > div:last-child {max-width:48%; flex-shrink:0}
+#teamModal .team-u-id {flex-wrap:wrap}
+#teamBonusHistoryBox .tx-item {overflow-wrap:anywhere}
+#teamBonusHistoryBox .tx-item > div:last-child {max-width:48%; text-align:right}
+</style>
+<style id="contrast-legibility">
+/* Surface-specific contrast. Wallet and portfolio cards remain dark in both themes. */
+[data-theme="light"] :is(#view-my .profile-card,#view-reserve,#view-assets,#txModal,.bottom-nav) {
+    --primary:#076377;
+    --success:#066046;
+    --error:#a21338;
+    --text-sub:#475569;
+}
+[data-theme="light"] #view-my :is(.w-temp,.btn-dep,.btn-dep .tx-icon-capsule),
+[data-theme="light"] #view-assets .btn-dep {color:#075985}
+[data-theme="light"] #view-my :is(.btn-wd,.btn-wd .tx-icon-capsule) {color:#b0143a}
+[data-theme="light"] #view-my :is(.capsule-bolt-circle i,.capsule-pts-text) {color:var(--success)}
+[data-theme="light"] #view-my #liveFeedContainer {--text-sub:#ffe4e6}
+#view-my .wallet-card .t-header {color:#f1f5f9}
+#view-my .wallet-card .ev-wallet {
+    --ev-accent:#6ef8df; --ev-muted:#dfe8f5; --ev-ink:var(--wallet-text);
+    color:var(--ev-ink);
+}
+:is(#view-stake,#view-assets) .portfolio-hero {
+    --text-sub:#d2dfec; --success:#5cf4be; --error:#ff9aae;
+}
+#view-reserve .v-btn {background:linear-gradient(135deg,#0575a9,#075985)}
+[data-theme="light"] #view-reserve .cyber-timer {text-shadow:none}
+
+/* Printed staking card labels need contrast against each card's own surface. */
+#view-stake .tier-staked-badge span {opacity:1!important}
+[data-theme="light"] #view-stake .tier-staked-badge {background:rgba(255,255,255,.78)}
+#view-stake .card-gold .atm-card-name + div {color:#271303}
+#view-stake .card-gold .engraved-tx-badge {color:#451a03;text-shadow:none}
+[data-theme="dark"] #view-stake .tier-staked-badge {background:rgba(3,9,24,.82)}
+#view-stake .atm-input-row input::placeholder {opacity:.95}
+#view-stake .atm-roi {opacity:1}
+#view-stake .card-diamond .atm-roi {color:#dbeafe!important}
+#view-stake .atm-card-name + div div span {color:inherit!important}
+#view-stake .card-silver :is(.atm-card-name + div,.engraved-tx-badge) {
+    background:rgba(255,255,255,.55);border-radius:5px;color:#0f172a;text-shadow:none;
+}
+#view-stake .card-platinum .atm-card-name + div {color:white}
+#view-stake .card-platinum .atm-input-row input {background:rgba(0,0,0,.32)}
+
+[data-theme="light"] #view-assets :is(.asset-toggle-box,.chart-time-filters) {background:#dae4ef}
+[data-theme="light"] #view-assets :is(.a-toggle,.c-filter):not(.active) {color:var(--text-main)}
+#view-assets :is(.sync-btn,.lt-uid) {color:#c4b5fd}
+[data-theme="light"] #view-assets :is(.sync-btn,.lt-uid) {color:#5826a9}
+#view-assets .wv-input::placeholder,#txModal input::placeholder {color:var(--text-sub);opacity:1}
+#txModal :is(#healthScoreText,#wdLockTimerText) {color:var(--text-main)!important;text-shadow:none!important}
+[data-theme="light"] #txModal {--warning:#884009}
+[data-theme="light"] #healthSpeedometerArea {background:var(--bg-card)!important}
+[data-theme="light"] #healthSpeedometerArea path:first-of-type {stroke:var(--border)}
+#txModal #subBtn.normal,[data-theme] #txModal #depArea .deposit-method-tabs button[aria-pressed="true"] {
+    background:linear-gradient(135deg,#047857,#065f46);color:white;
+}
+#txModal #subBtn:disabled {opacity:1;background:var(--bg-main);color:var(--text-sub);border:1px solid var(--border);box-shadow:none;text-shadow:none}
+#txModal #subBtn.emergency-wait {color:var(--warning)}
+</style>
 </head>
 <body class="tcm-dashboard" data-wallet-view="loading">
 <!-- HTML 01 | GLOBAL OVERLAYS & TOASTS | START -->
@@ -6009,30 +6337,30 @@ window.DashboardMotion = (() => {
             <div id="teamDepositVolume" style="color:var(--text-main);font-size:.85rem;font-weight:700;"></div>
             <div class="team-hand-box" style="border-color: rgba(16, 185, 129, 0.3);" onclick="toggleTeamList('A')">
                 <div style="display:flex; justify-content:space-between; margin-bottom: 5px;">
-                    <strong style="color:#10b981; font-size: 0.9rem;"><i class="fas fa-level-down-alt"></i> A-Hand</strong><span class="badge glow-green" id="tAMem">0 Users</span>
+                    <strong style="color:var(--success); font-size: 0.9rem;"><i class="fas fa-level-down-alt"></i> A-Hand</strong><span class="badge glow-green" id="tAMem">0 Users</span>
                 </div>
                 <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-sub);">
-                    <span>Qualified:</span> <span style="color:#fff; font-weight:700;" id="tARes">—</span>
+                    <span>Qualified:</span> <span style="color:var(--text-main); font-weight:700;" id="tARes">—</span>
                 </div>
             </div>
             <div class="team-list-container" id="listABox"></div>
 
             <div class="team-hand-box" style="border-color: rgba(0, 188, 212, 0.3);" onclick="toggleTeamList('B')">
                 <div style="display:flex; justify-content:space-between; margin-bottom: 5px;">
-                    <strong style="color:#00bcd4; font-size: 0.9rem;"><i class="fas fa-level-down-alt"></i> B-Hand</strong><span class="badge glow-blue" id="tBMem">0 Users</span>
+                    <strong style="color:var(--primary); font-size: 0.9rem;"><i class="fas fa-level-down-alt"></i> B-Hand</strong><span class="badge glow-blue" id="tBMem">0 Users</span>
                 </div>
                 <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-sub);">
-                    <span>Qualified:</span> <span style="color:#fff; font-weight:700;" id="tBRes">—</span>
+                    <span>Qualified:</span> <span style="color:var(--text-main); font-weight:700;" id="tBRes">—</span>
                 </div>
             </div>
             <div class="team-list-container" id="listBBox"></div>
 
             <div class="team-hand-box" style="border-color: rgba(192, 38, 211, 0.3);" onclick="toggleTeamList('C')">
                 <div style="display:flex; justify-content:space-between; margin-bottom: 5px;">
-                    <strong style="color:#c026d3; font-size: 0.9rem;"><i class="fas fa-level-down-alt"></i> C-Hand</strong><span class="badge glow-released" id="tCMem">0 Users</span>
+                    <strong style="color:var(--team-purple); font-size: 0.9rem;"><i class="fas fa-level-down-alt"></i> C-Hand</strong><span class="badge glow-released" id="tCMem">0 Users</span>
                 </div>
                 <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-sub);">
-                    <span>Qualified:</span> <span style="color:#fff; font-weight:700;" id="tCRes">—</span>
+                    <span>Qualified:</span> <span style="color:var(--text-main); font-weight:700;" id="tCRes">—</span>
                 </div>
             </div>
             <div class="team-list-container" id="listCBox"></div>
@@ -6087,6 +6415,32 @@ window.DashboardMotion = (() => {
     #mainLedgerModal .t8-balances strong { overflow-wrap:anywhere; }
     #mainLedgerModal details { margin-top:10px; font-size:.7rem; color:var(--text-sub); overflow-wrap:anywhere; }
     #mainLedgerModal .t8-more { width:100%; margin-top:10px; cursor:pointer; }
+    /* Ledger-local colors keep small financial labels readable on both card surfaces. */
+    #mainLedgerModal { --text-sub:#475569; --success:#056045; --error:#ad2042; --ledger-tint:#dcf6ee; }
+    [data-theme="dark"] #mainLedgerModal { --text-sub:#bbc9dc; --success:#65eac5; --error:#ff90a3; --ledger-tint:#103833; }
+    #mainLedgerModal .t8-toolbar { gap:8px; margin:12px 0 6px; }
+    #mainLedgerModal .t8-toolbar select { flex:1 1 175px; min-height:40px; padding-inline:7px; font-size:13px !important; font-weight:600; }
+    #mainLedgerModal #t8Count { margin-left:auto; font-variant-numeric:tabular-nums; }
+    #mainLedgerModal .t8-filter { background:var(--bg-card); border:1px solid var(--border); color:var(--text-main); border-radius:22px; cursor:pointer; min-height:40px; font:inherit; font-size:13px; font-weight:700; padding:8px 11px; }
+    #mainLedgerModal .t8-filter[aria-pressed="true"] { color:var(--success); background:var(--ledger-tint); border-color:currentColor; }
+    #mainLedgerModal .t8-filter[aria-pressed="true"]::before { content:"✓ "; }
+    #mainLedgerModal .t8-more:disabled { opacity:1; color:var(--text-sub); cursor:default; }
+    #mainLedgerModal .t8-balances { font-variant-numeric:tabular-nums; color:var(--text-main); }
+    #mainLedgerModal .t8-balances small { font-size:.72rem; }
+    #mainLedgerModal .t8-time { font-size:.73rem; }
+    #mainLedgerModal .t8-asset { margin-top:6px; color:var(--text-main); font-size:.8rem; overflow-wrap:anywhere; line-height:1.5; }
+    #mainLedgerModal .t8-earn .t8-title > span:last-child { background:var(--ledger-tint); color:var(--success); font-size:.69rem; padding:3px 8px; border-radius:12px; }
+    #mainLedgerModal .t8-parts { display:grid; gap:6px; padding-block:9px; margin-bottom:10px; border-block:1px solid var(--border); }
+    #mainLedgerModal .t8-parts > div { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:3px 6px; font-size:.74rem; }
+    #mainLedgerModal .t8-parts strong { margin-left:auto; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    #mainLedgerModal .t8-parts strong.t8-in { color:var(--success); }
+    #mainLedgerModal .t8-parts strong.t8-out { color:var(--error); }
+    #mainLedgerModal .t8-earn summary { color:var(--text-main); font-size:.77rem; }
+    @media(max-width:480px) {
+        #mainLedgerModal .modal-box { padding:18px 14px; }
+        #mainLedgerModal #t8Count { flex-basis:100%; text-align:left; }
+        #mainLedgerModal .t8-scroll { max-height:min(52vh,calc(100dvh - 335px)); }
+    }
 /* CSS 16 | TRANSACTIONS MODAL | END */
 </style>
 <div id="mainLedgerModal" class="modal">
@@ -6100,6 +6454,7 @@ window.DashboardMotion = (() => {
                 <option value="transactions">Transaction Records</option>
                 <option value="reservations">Reservation Records</option>
             </select>
+            <button id="t8Earn" class="t8-filter" type="button" aria-pressed="false" aria-controls="t8Rows">NFT Earn</button>
             <span id="t8Count" style="font-size:.7rem; color:var(--text-sub);"></span>
         </div>
         <p id="t8Status" role="status" style="font-size:.72rem; color:var(--text-sub); margin-bottom:10px; text-align:left;"></p>
@@ -6751,9 +7106,9 @@ window.DashboardMotion = (() => {
 <header class="header-top">
     <div class="logo-box tcm-brand"><img src="g2-core/tcm-cube.svg" alt=""><span class="tcm-type"><span class="tcm-name">TCM <b>NFT</b></span><span class="tcm-caption">MAINNET ECOSYSTEM</span></span></div>
     <div class="crypto-ticker" id="marketTicker" role="region" data-scope="dashboard" hidden></div>
-    <button id="announcementButton" class="announcement-header-button" type="button" onclick="openMessageModal()" aria-label="Announcements"><i class="fas fa-bell" aria-hidden="true"></i><span id="announcementUnread" class="announcement-unread" hidden>0</span></button>
-    <div class="header-actions" onclick="toggleSidebar(true)">
-        <i class="fas fa-bars-staggered" style="font-size:1.3rem;"></i>
+    <button id="announcementButton" class="announcement-header-button" type="button" onclick="openMessageModal()" aria-label="Announcements"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10a6.5 6.5 0 1 1 13 0c0 5 2.5 5 2.5 7H3c0-2 2.5-2 2.5-7ZM10 20a2.3 2.3 0 0 0 4 0M12 2v1.5"/></svg><span id="announcementUnread" class="announcement-unread" hidden>0</span></button>
+    <div class="header-actions" role="button" aria-label="Open menu" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="toggleSidebar(true)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M8 12h13M3 19h18"/></svg>
         <div class="h-badge" id="headerBadge">0</div>
     </div>
 </header>
@@ -6903,6 +7258,11 @@ window.DashboardMotion = (() => {
                         <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Staking</span> <span class="v-daily" id="dStaking">—</span> <span class="v-total" id="tStaking">—</span></div>
                         <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Airdrop</span> <span class="v-daily" id="dAir">—</span> <span class="v-total" id="tAir">—</span></div>
                     </div>
+            <details class="ev-lifetime ev-wallet">
+                <summary>NFT Earn breakdown</summary>
+                <div id="wallet-earn-values" class="ev-lifetime-grid"></div>
+                <p>Only settled net profit counts as Earning. Returned principal is included in total returned.</p>
+            </details>
                 </div>
 
                 <!-- MEMO: TCM-DASH-LEDGER-R1 | 2026-10-10 | Asia/Kolkata -->
@@ -7257,18 +7617,36 @@ window.DashboardMotion = (() => {
         </div>
     </div>
 
-    <!-- 🟢 Earn View (Live Bidding Arena) -->
+    <!-- NFT Earn · Vault browser. Folders remain the storage and API name. -->
     <div id="view-earn" class="app-view">
-        <div class="portfolio-hero" style="background: linear-gradient(135deg, #0f172a, #1e1b4b); border: 1px solid rgba(0, 245, 255, 0.3);">
-            <p class="ph-title"><i class="fas fa-gavel" style="color:var(--primary);"></i> Live Bidding & Auction Arena</p>
-            <h1 class="ph-value" style="font-size:1.8rem; margin: 12px 0; color:#00f5ff; text-shadow: 0 0 20px rgba(0, 245, 255, 0.5);">P2P War Room</h1>
-            <p style="font-size:0.8rem; color:var(--text-sub); line-height:1.5;">Compete, stake and bid in real-time decentralized NFT battles.</p>
-        </div>
-        <div class="empty-state" style="margin-top: 20px; border: 1px dashed rgba(0, 245, 255, 0.2); background: rgba(15, 23, 42, 0.6);">
-            <i class="fas fa-dragon" style="color: var(--primary); font-size: 2.5rem; opacity: 0.8; margin-bottom: 12px;"></i>
-            <h4 style="color:#fff; font-size:1rem; margin-bottom:6px;">Multiplayer Arena Incoming</h4>
-            <p style="font-size:0.8rem; color:var(--text-sub);">High-roller live auction room with voice banter & staking power is activating soon.</p>
-        </div>
+        <section id="ev" aria-label="NFT Earn">
+            <div class="ev-line ev-heading">
+                <h1>NFT Earn</h1>
+                <button type="button" id="ev-refresh" class="ev-icon" aria-label="Refresh vaults and stakes" title="Refresh"></button>
+            </div>
+            <div class="ev-tabs" role="group" aria-label="Earn views">
+                <button type="button" id="ev-all" aria-pressed="true">All Vaults</button>
+                <button type="button" id="ev-mine" aria-pressed="false">My Active Stakes (<span id="ev-count">—</span>)</button>
+                <button type="button" id="ev-history" aria-pressed="false">History</button>
+            </div>
+            <div class="ev-summary">
+                <div><span>Active stakes</span><strong id="ev-active">—</strong></div>
+                <div><span>Locked USDT</span><strong id="ev-locked">—</strong></div>
+                <div><span>Expected profit</span><strong id="ev-profit">—</strong></div>
+            </div>
+            <details class="ev-lifetime">
+                <summary>NFT Earn · Lifetime</summary>
+                <div id="ev-lifetime" class="ev-lifetime-grid"></div>
+                <p>Deposited includes active stakes. Total returned includes settled principal and net profit.</p>
+            </details>
+            <div class="ev-ticker" id="ev-ticker" hidden>
+                <span class="ev-live"><i></i>Live</span>
+                <div class="ev-strip" id="ev-recent" role="region" aria-label="Recent NFT activity" tabindex="0"></div>
+                <button type="button" id="ev-pause" class="ev-icon" aria-label="Pause scrolling"></button>
+            </div>
+            <p class="ev-notice" id="ev-note" role="status" hidden></p>
+            <div id="ev-body"></div>
+        </section>
     </div>
 
     <!-- Monthly salary and team history -->
@@ -7822,6 +8200,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
 
         setText('dComp', smartDailyComp, true); setText('tComp', smartTotalComp, true);
         setText('dEarning', dE, true); setText('tEarning', tE, true);
+    window.earnVaults?.updateIncome?.(w);
         setText('dReserve', dR, true); setText('tReserve', tR, true);
         setText('dTeam', dT, true);    setText('tTeam', tT, true);
         setText('dStaking', dS, true); setText('tStaking', tS, true);
@@ -8138,6 +8517,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
             let autoBtn = document.querySelector(`[onclick*="('${targetId}'"]`);
             if(autoBtn) autoBtn.classList.add('active');
         }
+        window.earnVaults?.sync(targetId === 'earn');
         window.syncLiveFeedView?.();
         // View switch scroll fix: Always start from top when changing views
         if (window.modalScrollSnapshot) window.modalScrollSnapshot.y = 0;
@@ -10279,8 +10659,52 @@ window.applyWithdrawalPayoutRecord = row => {
         if (!/^-?\d+\.\d{6}$/.test(text)) return null;
         return BigInt(text.replace('.', ''));
     };
-     function t8ValidHistoryRow(row, uid, id) {
-        if (!row || row.UID !== uid || typeof row.id !== 'string' ||
+     const earnType = row => row.Type === 'NFT Earn stake' || row.Type === 'NFT Earn maturity';
+    function validEarn(row) {
+        if (row.NFT_Earn === undefined) return true; // Earlier entries only stored the combined movement.
+        const m = row.NFT_Earn;
+        if (!earnType(row) || row.Audit_Version !== 2 || !m ||
+            !/^NFTE-[0-9a-f]{40}$/i.test(row.Reference) ||
+            !/^TCM-[A-Z0-9-]{1,48}$/.test(m.assetId) ||
+            typeof m.folderName !== 'string' || !Number.isInteger(m.level) ||
+            !/^[1-9]\d{0,15}$/.test(m.principalMicro) || !/^(0|[1-9]\d{0,15})$/.test(m.netProfitMicro)) return false;
+        const principal = BigInt(m.principalMicro), net = BigInt(m.netProfitMicro);
+        return row.Type === 'NFT Earn stake' ? net === 0n && String(-principal) === row.Balance_Delta_micro
+            : String(principal + net) === row.Balance_Delta_micro;
+    }
+    const exactMoney = n => {
+        const amount = n < 0n ? -n : n;
+        const cents = String(amount % 1000000n).padStart(6,'0').replace(/0+$/,'').padEnd(2,'0');
+        return (amount / 1000000n).toLocaleString('en-US') + '.' + cents + ' USDT';
+    };
+    function earnBreakdown(node, row, time, delta) {
+        const m = row.NFT_Earn;
+        if (m) {
+            const asset = document.createElement('div');
+            asset.className = 't8-asset';
+            const access = m.accessMode === 'OPEN_NO_LEVEL' ? 'Open' :
+                /^LEVEL_[1-6]$/.test(m.accessMode) ? 'Level '+m.accessMode.slice(-1) : 'Access not recorded';
+            asset.append([m.nftName,m.assetId].filter(Boolean).join(' · '),document.createElement('br'),
+                m.folderName+' · '+access);
+            node.append(asset);
+        }
+        const parts = document.createElement('div');
+        parts.className = 't8-parts';
+        const part = (title, amount) => {
+            const line = document.createElement('div'), value = document.createElement('strong');
+            value.className = amount < 0n ? 't8-out' : 't8-in';
+            value.textContent = (amount < 0n ? '−' : amount > 0n ? '+' : '') + exactMoney(amount);
+            line.append(title,value); parts.append(line);
+        };
+        if (row.Type === 'NFT Earn stake') part('Debit to Locked Balance',delta);
+        else if (m) {
+            part('NFT Earn Principal Return', BigInt(m.principalMicro));
+            part('NFT Earn Profit', BigInt(m.netProfitMicro));
+        } else part('Credit to Main Balance',delta);
+        node.append(time,parts);
+    }
+    function t8ValidHistoryRow(row, uid, id) {
+        if (!row || !validEarn(row) || row.UID !== uid || typeof row.id !== 'string' ||
             !/^[A-Za-z0-9_-]{1,80}$/.test(row.id) || (id !== undefined && row.id !== id) ||
             ![1, 2].includes(row.Audit_Version) ||
             (row.Previous !== null && (typeof row.Previous !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(row.Previous)))) return false;
@@ -10347,6 +10771,9 @@ window.applyWithdrawalPayoutRecord = row => {
             cursor:source === 'balance' ? window.lastWalletData?.Main_Ledger_Head || null : null,
             head:window.lastWalletData?.Main_Ledger_Head || null,
             version:recordVersion(), rows:[], seen:new Set(), busy:false, ended:false, volatile:false };
+        el('t8Earn').setAttribute('aria-pressed', String(source === 'earn'));
+        el('t8Source').value = source === 'earn' ? 'balance' : source;
+        el('t8Count').textContent = '';
         el('t8Rows').replaceChildren(); el('t8Scroll').scrollTop = 0;
         return state;
     };
@@ -10357,17 +10784,26 @@ window.applyWithdrawalPayoutRecord = row => {
         const depositTitle = 'Verified deposit: full principal credit';
         name.textContent = row.Type === depositTitle || (row.Type === 'Deposit' && row.Reference === depositTitle)
             ? 'USDT Deposit' : row.Type || 'Transaction';
+        const earn = !row.Legacy && earnType(row);
+        if (earn) {
+            node.classList.add('t8-earn');
+            name.textContent = row.Type === 'NFT Earn stake' ? 'NFT Earn Stake' : 'NFT Earn Settlement';
+        }
         const badge = document.createElement('span'); badge.textContent = row.Type==='Withdraw'?window.withdrawalStatusLabel(row):(row.Status || 'Recorded');
         title.append(name, badge);
         const time = document.createElement('div'); time.className = 't8-time';
-        time.textContent = window.formatDisplayDate(row.Date, { seconds:true, fallback:'Time not recorded' });
+        time.textContent = window.formatDisplayDate(row.Date, { seconds:true, timeZone:'Asia/Kolkata',
+            suffix:' IST', fallback:'Time not recorded' });
         const grid = document.createElement('div'); grid.className = 't8-balances';
         const exact = row.Audit_Version === 2 || row.Balance_Snapshot_Version === 2;
         const before = exact ? BigInt(row.Balance_Old_micro) : micros(row.Balance_Old);
         const after = exact ? BigInt(row.Balance_New_micro) : micros(row.Balance_New);
         const hasSnapshot = before !== null && after !== null;
         const delta = before === null || after === null ? null : after - before;
-        const cells = hasSnapshot ? [
+        const cells = earn && hasSnapshot ? [
+            ['Previous balance', exactMoney(before), 'var(--text-main)'],
+            ['New balance', exactMoney(after), 'var(--text-main)']
+        ] : hasSnapshot ? [
             ['Previous balance', money(row.Balance_Old), 'var(--text-main)'],
             ['Debit', money(delta < 0n ? Number(-delta) / 1000000 : 0), 'var(--error)'],
             [row.Balance_Scope === 'Combined_NFT_Commission' ? 'Credit (combined order)' : 'Credit', money(delta > 0n ? Number(delta) / 1000000 : 0), 'var(--success)'],
@@ -10378,7 +10814,10 @@ window.applyWithdrawalPayoutRecord = row => {
             caption.textContent = label; amount.textContent = value; amount.style.color = color;
             cell.append(caption, amount); grid.append(cell);
         }
-        node.append(title, time, grid);
+        node.append(title);
+        if (earn && hasSnapshot) earnBreakdown(node, row, time, delta);
+        else node.append(time);
+        node.append(grid);
         let note = '';
         if (!hasSnapshot && row.Type === 'Debt Recovery') note = 'This amount settled debt; it is not a second Main Balance credit.';
         else if (!hasSnapshot) note = row.Balance_Source === 'Invalid_Snapshot'
@@ -10399,12 +10838,42 @@ window.applyWithdrawalPayoutRecord = row => {
             line.append(key, val);
             text.append(line);
         };
-        detail('Order ID', row.Order_ID || row.orderId);
+        detail('Order ID', earn ? row.Reference : row.Order_ID || row.orderId);
+        if (earn && row.NFT_Earn) {
+            detail('Asset ID', row.NFT_Earn.assetId);
+            detail('NFT level', 'Level ' + row.NFT_Earn.level);
+            if (delta > 0n) detail('Total credit to Main Balance', exactMoney(delta));
+        }
         detail('Transaction ID', row.TXID || row.Tx_ID || row.transactionId);
         detail('Transaction hash', row.Payout_TxHash || row.TxHash || row.txHash);
-        detail('Reference', row.Reference === depositTitle ? 'USDT Deposit' : row.Reference || 'Not recorded');
+        if (!earn) detail('Reference', row.Reference === depositTitle ? 'USDT Deposit' : row.Reference || 'Not recorded');
         detail('Record ID', row.Main_Ledger_Entry_ID || row.id);
         if (row.Legacy && hasSnapshot) detail('Transaction amount', money(row.Amount));
+        if (row.Audit_On_Request && !hasSnapshot) {
+            const s = state, lookup = document.createElement('button');
+            lookup.type = 'button'; lookup.className = 't8-filter';
+            lookup.textContent = 'Check saved balance';
+            lookup.onclick = async () => {
+                if (!current(s) || lookup.disabled) return;
+                lookup.disabled = true; lookup.textContent = 'Checking…';
+                try {
+                    const result = await window.fetchAPI('/finance/ledger-records?source=' + s.source + '&auditId=' + encodeURIComponent(row.id));
+                    if (!current(s) || !node.isConnected) return;
+                    const saved = result?.record;
+                    if (!result?.success || result.uid !== s.uid || saved?.UID !== s.uid || saved.id !== row.id ||
+                        (saved.Balance_Snapshot_Version !== undefined && !t9ValidSnapshot(saved, s.uid))) throw Error();
+                    if (saved.Balance_Old == null || saved.Balance_New == null) {
+                        lookup.textContent = 'No saved balance found'; return;
+                    }
+                    const updated = rowNode(saved);
+                    updated.querySelector('details').open = true;
+                    node.replaceWith(updated);
+                } catch {
+                    lookup.disabled = false; lookup.textContent = 'Retry balance check';
+                }
+            };
+            text.append(lookup);
+        }
         text.append(row.Legacy
             ? (row.Balance_Source === 'Linked_Audit' ? 'Matched to a committed Main Balance audit.' : hasSnapshot ? 'Saved balance snapshot.' : '')
             : delta > 0n ? 'Credited to Main Wallet'
@@ -10418,7 +10887,7 @@ window.applyWithdrawalPayoutRecord = row => {
         for (const row of fresh) { s.seen.add(row.id); fragment.append(rowNode(row)); }
         if (prepend) { s.rows.unshift(...fresh); el('t8Rows').prepend(fragment); }
         else { s.rows.push(...fresh); el('t8Rows').append(fragment); }
-        el('t8Count').textContent = s.rows.length + ' entries · group ' + Math.max(1, Math.ceil(s.rows.length / 20));
+        el('t8Count').textContent = s.rows.length + (s.rows.length === 1 ? ' entry' : ' entries');
     };
     const finish = s => {
         if (!current(s)) return;
@@ -10461,6 +10930,24 @@ window.applyWithdrawalPayoutRecord = row => {
                     }
                     s.ended = !s.cursor;
                 }
+            } else if (s.source === 'earn') {
+                // A category page follows the member's indexed sequence, not the unfiltered Previous chain.
+                const result = await window.fetchAPI('/finance/main-ledger?category=NFT_EARN&limit=' + count +
+                    (s.cursor ? '&cursor=' + encodeURIComponent(s.cursor) : ''));
+                if (!current(s)) return;
+                if (!result?.success || !Array.isArray(result.data) || result.data.length > count)
+                    throw new Error(result?.message || 'NFT Earn history unavailable.');
+                const ids = new Set();
+                for (const row of result.data) {
+                    if (!t8ValidHistoryRow(row, s.uid) || !earnType(row) || s.seen.has(row.id) || ids.has(row.id))
+                        throw new Error('Invalid NFT Earn entry.');
+                    ids.add(row.id);
+                }
+                const next = result.nextCursor;
+                if (result.hasMore !== Boolean(next) || (next !== null && (!result.data.length ||
+                    typeof next !== 'string' || !/^[1-9]\d{0,15}$/.test(next) || !Number.isSafeInteger(Number(next)) ||
+                    (s.cursor && Number(next) >= Number(s.cursor))))) throw new Error('Invalid NFT Earn continuation.');
+                add(s, result.data); s.cursor = next; s.ended = !next;
             } else {
                 const version = s.version;
                 const pageKey = key(s, JSON.stringify([s.cursor, count, version]));
@@ -10479,8 +10966,10 @@ window.applyWithdrawalPayoutRecord = row => {
                     result.data.some(row => row.UID !== s.uid || (row.Balance_Snapshot_Version !== undefined && !t9ValidSnapshot(row, s.uid)))) throw new Error('Invalid cached record page.');
                 add(s, result.data); s.cursor = result.nextCursor; s.ended = !result.hasMore;
             }
-            if (current(s)) status(s.source === 'balance'
-                ? (s.rows.length ? 'Verified balance snapshots. Older entries stay cached.' : 'Balance tracking starts after these patches. Choose Transaction Records or Reservation Records for existing history.') +
+            if (current(s)) status(s.source === 'earn'
+                ? (s.rows.length ? 'Maturity credits include principal and net profit.' : 'No NFT Earn movements yet.')
+                : s.source === 'balance'
+                ? (s.rows.length ? 'Verified balance snapshots. Older entries stay cached.' : 'No Main Balance entries. Choose a different source to see earlier records.') +
                     (s.volatile ? ' Persistent cache unavailable; this session still works.' : '')
                 : 'Existing records. Missing balance snapshots are shown as Not recorded.');
         } catch (error) { if (current(s)) status(error.message || 'History unavailable. Retry using Load next entry.'); }
@@ -10499,8 +10988,13 @@ window.applyWithdrawalPayoutRecord = row => {
         el('t8CurrentBalance').textContent = money(window.lastWalletData?.Main_Balance);
         if (!state || !current(state) || (state.source === 'balance'
             ? state.head !== (window.lastWalletData?.Main_Ledger_Head || null)
-            : state.version !== recordVersion())) reset(el('t8Source').value);
+            : state.version !== recordVersion())) reset(state?.source === 'earn' && current(state) ? 'earn' : el('t8Source').value);
         if (!state.rows.length) void load(pageSize);
+    };
+    el('t8Earn').onclick = () => {
+        if (!current(state)) return;
+        reset(state.source === 'earn' ? 'balance' : 'earn');
+        void load(pageSize);
     };
     window.t8ChangeSource = source => { if (['balance', 'transactions', 'reservations'].includes(source)) { reset(source); void load(pageSize); } };
     window.t8LoadMore = () => { void load(pageSize); };
@@ -11434,7 +11928,8 @@ window.fetchAPI = async (endpoint, method = 'GET', body = null) => {
     const mutatesFinance = method !== 'GET' && (
         path.startsWith('/finance/') || path === '/p2p/transfer' ||
         path === '/phase3/salary/claim' || path === '/phase3/salary/cancel' ||
-        path === '/nft/reserve' || path === '/nft/sell' || path === '/phase3/claim'
+        path === '/nft/reserve' || path === '/nft/sell' || path === '/phase3/claim' ||
+            path === '/nft/earn/stake' || path === '/nft/earn/settle'
     );
     if (mutatesFinance && !window.dashboardSession.verified) {
         return { success: false, message: 'Wait for a verified wallet refresh before starting a financial action.' };
@@ -17520,7 +18015,7 @@ window.withdrawalLimits = createWithdrawalLimits();
             bonusBox.innerHTML = `
             <div style="text-align: center; padding: 25px 15px; animation: fadeIn 0.4s ease;">
                 <div style="width: 50px; height: 50px; background: rgba(255,255,255,0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; border: 1px dashed rgba(255,255,255,0.1);">
-                    <i class="fas fa-users-slash" style="font-size: 1.3rem; color: var(--text-sub); opacity: 0.7;"></i>
+                    <i class="fas fa-users-slash" style="font-size: 1.3rem; color: var(--text-sub);"></i>
                 </div>
                 <h3 style="color: var(--text-main); margin-bottom: 5px; font-size: 0.95rem; font-weight: 700;">No Records Found</h3>
                 <p style="color: var(--text-sub); font-size: 0.78rem; max-width: 260px; margin: 0 auto; line-height: 1.4;">
@@ -17570,7 +18065,7 @@ window.withdrawalLimits = createWithdrawalLimits();
             html += `
             <div class="tx-item" style="display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border);">
                 <div style="display: flex; gap: 10px; flex: 1; min-width: 0;">
-                    <div class="tx-icon" style="flex-shrink: 0; margin-top: 2px; width: 36px; height: 36px; background: rgba(16, 185, 129, 0.1); color: #10b981; border-radius: 10px; display: flex; justify-content: center; align-items: center;">
+                    <div class="tx-icon" style="flex-shrink: 0; margin-top: 2px; width: 36px; height: 36px; background: rgba(16, 185, 129, 0.1); color: var(--success); border-radius: 10px; display: flex; justify-content: center; align-items: center;">
                         <i class="fas fa-users"></i>
                     </div>
                     <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1;">
@@ -17646,7 +18141,7 @@ window.withdrawalLimits = createWithdrawalLimits();
         let html = '';
         currentUsers.forEach(u => {
             html += `
-            <div class="team-user-row" style="background:rgba(0,0,0,0.15); padding:10px 12px; border-radius:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; border: 1px solid rgba(255,255,255,0.02);">
+            <div class="team-user-row" style="background:var(--bg-card); padding:10px 12px; border-radius:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; border: 1px solid rgba(255,255,255,0.02);">
                 <div>
                     <span class="team-u-name" style="font-weight:700; color:var(--text-main); display:block; margin-bottom:2px;"><i class="fas fa-user-circle" style="color:var(--text-sub); margin-right:4px;"></i>${window.escapeTeamLedgerText(u.name)}</span>
                     <span class="team-u-id" style="font-size:0.65rem; color:var(--text-sub); font-family:monospace; display: flex; align-items: center; gap: 6px;">
@@ -19310,13 +19805,14 @@ window.withdrawalLimits = createWithdrawalLimits();
     window.formatChatListTime=ms=>{if(!ms)return '';const d=new Date(ms),today=new Date();const diff=Math.round((new Date(today.getFullYear(),today.getMonth(),today.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/86400000);return diff===0?window.formatTimeShort(ms):diff===1?'Yesterday':diff>1&&diff<7?d.toLocaleDateString('en-US',{weekday:'long'}):window.formatDisplayDate(ms,{dateOnly:true});};
     window.isSelectMode=false;window.selectedMessages=new Set();
     let busy=false,menuId='',longPress=null,typingTimer=null,presence={online:false,lastActive:0},typing=false,roomVersion=0;
-    let fileEpoch=0,imageObserver=null,imageBusy=0;const imageQueue=[];
+    let fileEpoch=0,viewer=null,visibleMedia=[],imageObserver=null,imageBusy=0;const imageQueue=[];
     const urls=new Map(),fileFlights=new Map(),deleted=new Set();
     let activeSave=null,waitingPort=null;
     function releaseFiles(){
         // Discard file selections only when the conversation or session ends.
         picking=null;$('chat-attachment-notice')?.remove();
         activeSave?.abort();
+        viewer?.close();visibleMedia=[];
         messageDOM=null;fileEpoch++;imageObserver?.disconnect();imageQueue.length=0;
         for(const [url,entry] of urls){entry.player?.pause();URL.revokeObjectURL(url);}
         urls.clear();fileFlights.clear();
@@ -19333,7 +19829,7 @@ window.withdrawalLimits = createWithdrawalLimits();
         }
     }
     function clearMenus(){for(const id of ['tcm-chat-context-menu','tcm-bulk-del-popup'])DashboardMotion.hideLayer($(id),'active');}
-    function stopLive(keepPrompt=false){hideChoices();if(!keepPrompt)cancelVoice();for(const entry of urls.values())entry.player?.pause();window.socket?.emit('chat_v15_unwatch');clearTimeout(typingTimer);typing=false;window.cancelLongPress();clearMenus();}
+    function stopLive(keepPrompt=false){viewer?.pause();hideChoices();if(!keepPrompt)cancelVoice();for(const entry of urls.values())entry.player?.pause();window.socket?.emit('chat_v15_unwatch');clearTimeout(typingTimer);typing=false;window.cancelLongPress();clearMenus();}
     const header=document.querySelector('#active-chat-view > div:first-child');
     if(header){
         header.classList.add('chat-header-glass');
@@ -19357,10 +19853,10 @@ window.withdrawalLimits = createWithdrawalLimits();
     };
     const acceptTypes=kind=>[...new Set(Object.values(attachmentTypes[kind]))].join(',');
     const picks={
-        images:['Images','fa-image',3,acceptTypes('images')],
-        audio:['Voice Message','fa-microphone',5,'audio/webm,audio/ogg,audio/mp4,audio/mpeg'],
-        videos:['Short Video','fa-video',15,acceptTypes('videos')],
-        docs:['Documents','fa-file-alt',5,acceptTypes('docs')]
+        images:['Images','fa-image','maxImageBytes',acceptTypes('images')],
+        audio:['Audio','fa-microphone','maxAudioBytes','audio/webm,audio/ogg,audio/mp4,audio/mpeg'],
+        videos:['Short Video','fa-video','maxVideoBytes',acceptTypes('videos')],
+        docs:['Documents','fa-file-alt','maxDocumentBytes',acceptTypes('docs')]
     };
     const chatAvailable=()=>!window.memberChatAccess?.locked()&&!window.TCMMaintenance?.chatPaused?.();
     const usable=s=>same(s)&&chatAvailable()&&DashboardMotion.chatOpen()&&['global','private'].includes(s.mode);
@@ -19385,21 +19881,21 @@ window.withdrawalLimits = createWithdrawalLimits();
         }
         paint.globalAlpha=1;
     }
-    function voicePlayer(url){
+    function voicePlayer(url,compact=false){
         const track=document.createElement('div'),root=document.createElement('div'),audio=document.createElement('audio');
         const seek=document.createElement('input'),time=document.createElement('span'),canvas=document.createElement('canvas');
         const play=makeButton('Play voice message','fa-play'),speed=makeButton('1x'),levels=new Uint8Array(28);
         root.className='m15-voice-note';time.className='m15-voice-time';track.className='m15-voice-track';
         canvas.width=224;canvas.height=60;canvas.setAttribute('aria-hidden','true');
         seek.type='range';seek.min=0;seek.max=1000;seek.value=0;seek.disabled=true;seek.setAttribute('aria-label','Seek voice message');
-        speed.setAttribute('aria-label','Playback speed');track.append(canvas,seek);root.append(play,track,speed,time,audio);
+        speed.setAttribute('aria-label','Playback speed');track.append(canvas,seek);root.append(play,track,...(compact?[]:[speed]),time,audio);
         audio.preload='metadata';audio.src=url;
         let probing=false;
         function paint(){
             const full=audio.duration,t=probing?0:audio.currentTime;
             const ready=Number.isFinite(full)&&full>0,pct=ready?Math.min(1,t/full):0;
             seek.disabled=!ready;seek.value=Math.round(pct*1000);
-            time.textContent=clock(t)+' / '+(ready?clock(full):'—');
+            time.textContent=compact?clock(ready&&audio.paused&&!t?full:t):clock(t)+' / '+(ready?clock(full):'—');
             seek.setAttribute('aria-valuetext',time.textContent);
             track.style.setProperty('--progress',pct*100+'%');
             const phase=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:t*8;
@@ -19409,7 +19905,9 @@ window.withdrawalLimits = createWithdrawalLimits();
         function sync(){
             const label=audio.paused?'Play voice message':'Pause voice message';
             play.title=label;play.setAttribute('aria-label',label);
-            play.firstChild.className='fas '+(audio.paused?'fa-play':'fa-pause');paint();
+            if(compact)play.innerHTML=glyph(audio.paused?'play':'pause');
+            else play.firstChild.className='fas '+(audio.paused?'fa-play':'fa-pause');
+            paint();
         }
         play.onclick=()=>{
             if(!audio.paused)return audio.pause();
@@ -19427,10 +19925,11 @@ window.withdrawalLimits = createWithdrawalLimits();
             if(probing){probing=false;play.disabled=false;audio.currentTime=0;}
             paint();
         };
-        audio.onplay=audio.onpause=audio.onended=sync;
+        audio.onplay=()=>{for(const media of $('chat-window').querySelectorAll('audio,video'))if(media!==audio)media.pause();sync();};
+        audio.onpause=audio.onended=sync;
         audio.ontimeupdate=audio.ondurationchange=paint;
         audio.onerror=()=>{play.disabled=true;time.textContent='Audio unavailable';};
-        time.textContent='0:00 / —';requestAnimationFrame(paint);
+        time.textContent='0:00 / —';requestAnimationFrame(sync);
         return root;
     }
     let studio=null,outgoing=null,picking=null;
@@ -19478,9 +19977,13 @@ window.withdrawalLimits = createWithdrawalLimits();
             if(!mime)return abort('Please choose a voice recording on this device.');
             const audio=location.origin==='https://appassets.androidplatform.net'
                 ? true : {noiseSuppression:true,echoCancellation:true,autoGainControl:true};
+            const policyReady=window.TCMedia.refreshPolicy().catch(()=>null);
             task.stream=await navigator.mediaDevices.getUserMedia({audio,video:false});
+            const limits=await policyReady;
             task.waiting=false;
             if(task!==studio||!usable(s)){endMic(task);if(task===studio)cancelVoice();return;}
+            if(!limits)return abort('Cannot check upload limits. Please try again.');
+            if(limits.remaining===0)return abort('Daily upload limit reached. Try again after midnight IST.');
             if(document.hidden)return abort('Return to chat and tap Retry to record.');
             const rec=task.recorder=new MediaRecorder(task.stream,{mimeType:mime,audioBitsPerSecond:64000});
             // An unavailable analyser must not turn a valid recording into a permission failure.
@@ -19494,7 +19997,7 @@ window.withdrawalLimits = createWithdrawalLimits();
                     task.ctx.createMediaStreamSource(task.stream).connect(analyser);
                 }
             }catch{analyser=null;}
-            const bins=new Uint8Array(32),chunks=[],limit=5*1024*1024;
+            const bins=new Uint8Array(32),chunks=[],limit=window.TCMedia.policy.maxAudioBytes;
             let bytes=0,last=-100;
             rec.onerror=()=>abort('Recording stopped. Please try again.');
             rec.ondataavailable=e=>{
@@ -19591,13 +20094,31 @@ window.withdrawalLimits = createWithdrawalLimits();
         options.id='chat-attach-options';area.id='chat-studio';
         options.hidden=area.hidden=true;
         button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',options.id);
+        const hints=new Map(),note=document.createElement('div');
+        note.className='m15-storage-note';note.setAttribute('role','status');
         for(const [kind,[label,icon,size]] of Object.entries(picks)){
             const choice=makeButton(label,icon),sizeHint=document.createElement('small');
-            sizeHint.textContent=size+' MB';choice.append(document.createTextNode(label),sizeHint);
+            hints.set(size,sizeHint);
+            choice.append(document.createTextNode(label),sizeHint);
             choice.onclick=()=>{hideChoices();if(kind==='audio')void recordVoice();else chooseFile(kind);};
             options.append(choice);
         }
-        button.onclick=()=>{options.hidden=!options.hidden;button.setAttribute('aria-expanded',String(!options.hidden));};
+        options.append(note);
+        button.onclick=async()=>{
+            options.hidden=!options.hidden;button.setAttribute('aria-expanded',String(!options.hidden));
+            if(options.hidden)return;
+            note.textContent='';
+            for(const hint of hints.values())hint.textContent='…';
+            try{
+                const limits=await window.TCMedia.refreshPolicy();
+                if(options.hidden)return;
+                for(const [key,hint] of hints)hint.textContent=limits[key]/1048576+' MB';
+                const info=[];
+                if(limits.remaining!==null)info.push(limits.remaining+' of '+limits.dailyLimit+' uploads left. Resets at midnight IST.');
+                if(limits.pressureActive)info.push('Video uploads are temporarily limited.');
+                note.textContent=info.join(' ');
+            }catch(_){note.textContent='Cannot check upload limits. Reopen attachments to try again.';}
+        };
         mic.onclick=recordVoice;file.onchange=e=>window.handleFileUpload(e);
         file.oncancel=()=>{picking=null;file.value='';};
         composer.insertBefore(button,input);composer.insertBefore(mic,$('chat-send-button'));composer.append(file,options,area);
@@ -19719,32 +20240,58 @@ window.withdrawalLimits = createWithdrawalLimits();
         }
         messageDOM = { box, scope, rows: next };
     }
+    const glyphs={
+        save:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',expand:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',
+        doc:'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4',close:'M6 6l12 12M18 6 6 18',
+        prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',play:'M7 5v14l11-7z',pause:'M8 5v14M16 5v14'
+    };
+    const glyph=key=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyphs[key]+'"/></svg>';
+    const mediaButton=(key,label)=>'<button type="button" class="m15-'+key+'" aria-label="'+label+'" title="'+label+'">'+glyph(key)+'</button>';
+    function fileBadge(m){
+        const type=extensions.get(m.fileType)?.toUpperCase()||'FILE',n=m.fileSize;
+        if(!Number.isSafeInteger(n)||n<1)return type;
+        return type+' · '+(n<1024?n+' B':n<1048576?Math.ceil(n/1024)+' KB':(n/1048576).toFixed(1)+' MB');
+    }
+    function mediaCard(m,photo){
+        if(m.mediaExpired)return '<div class="m15-expired">Media expired</div>';
+        const id=esc(m.fileId),name=esc(m.fileName||'Attachment');
+        const kind=photo?'photo':m.mediaKind==='videos'?'video':m.mediaKind==='audio'?'audio':'doc';
+        const common=' data-file-id="'+id+'" class="m15-file-open ';
+        let inner;
+        if(kind==='video')inner='<div'+common+'m15-clip"><button type="button" aria-label="Load short video">▶ Short video</button></div>';
+        if(kind==='photo')inner='<button type="button"'+common+'m15-image-open" aria-label="View photo"><span class="m15-file-preview"></span></button>';
+        if(kind==='audio')inner='<button type="button"'+common+'m15-audio-open" aria-label="Play audio"><span class="m15-voice-note"><span class="m15-start">'+glyph('play')+'</span><span class="m15-voice-track"><canvas width="224" height="60"></canvas></span><span class="m15-voice-time">'+(m.fileDuration?clock(m.fileDuration):'–:––')+'</span></span></button>';
+        if(kind==='doc')inner='<button type="button"'+common+'m15-doc-open" aria-label="Open '+name+'" title="'+name+'">'+glyph('doc')+'<span><b>'+name+'</b><small>'+fileBadge(m)+'</small></span></button>';
+        return '<div class="m15-asset is-'+kind+'">'+inner+mediaButton('save','Download')+
+            (kind==='video'||photo?mediaButton('expand',photo?'Expand photo':'Fullscreen'):'')+'</div>';
+    }
+    function markExpired(m){
+        m.mediaExpired=true;
+        const row=$('msg-'+m.id),frame=row?.querySelector('.m15-asset');
+        if(!frame)return;
+        window.releaseChatMedia(m.fileId,frame.querySelector('[data-file-id]'));
+        const note=document.createElement('div');note.className='m15-expired';note.textContent='Media expired';
+        frame.replaceWith(note);
+    }
     window.renderChatMessages=messages=>{
         const box=$('chat-content');if(!box)return;const s=current(),nearBottom=box.scrollHeight-box.clientHeight-box.scrollTop<80,scroll=box.scrollTop;
         const map=new Map();for(const m of messages||[])if(m&&valid(m.id)&&!(m.deletedFor||[]).includes(s.uid)&&!deleted.has([s.uid,s.mode,s.target,m.id].join(':')))map.set(m.id,m);
         const list=[...map.values()].sort((a,b)=>time(a.timestamp||a.Date)-time(b.timestamp||b.Date));let html='',day='';const fragments=[];
+        visibleMedia=list.filter(m=>valid(m.fileId));
         for(const m of list){
             const own=m.senderUid===s.uid,pending=/^temp-/.test(m.id),id=esc(m.id),ms=time(m.timestamp||m.Date),date=window.formatChatDividerDate(ms||Date.now());
             if(date!==day){const markup='<div class="m15-date"><span>'+esc(date)+'</span></div>';html+=markup;fragments.push({key:'day:'+date,markup});day=date;}
             const text=esc(m.message||'').replace(/\n/g,'<br>'),isImage=valid(m.fileId)&&String(m.fileType).startsWith('image/');let content=text?'<div class="m15-message-text">'+text+'</div>':'';
-            if(valid(m.fileId)){
-                const fid=esc(m.fileId),name=esc(m.fileName||'Attachment');
-                const open=m.mediaKind==='videos'
-                    ?'<div class="m15-file-open m15-clip" data-file-id="'+fid+'"><button type="button" aria-label="Load short video">▶ Short video</button></div>'
-                    :'<button type="button" class="m15-file-open'+(isImage?' m15-image-open':m.mediaKind==='audio'?' m15-audio-open':'')+'" data-file-id="'+fid+'" aria-label="'+name+'" title="'+name+'">'+
-                        (isImage?'':m.mediaKind==='audio'?'<i class="fas fa-play"></i> Voice message':'<i class="fas fa-file"></i> '+name)+
-                        '<span class="m15-file-preview"></span></button>';
-                const save='<button type="button" class="m15-save" aria-label="Download '+name+'"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download</button>';
-                content=open+save+(isImage&&text?'<div class="m15-image-caption">'+content+'</div>':content);
-            }
+            const attachment=valid(m.fileId);
+            if(attachment)content=mediaCard(m,isImage)+(text?'<div class="m15-image-caption">'+content+'</div>':'');
             const ticks=own&&s.mode==='private'&&!pending?window.renderChatReceipt(m.status):'';
             const circle='<div class="select-circle'+(window.selectedMessages.has(m.id)?' selected':'')+'" id="circle-'+id+'" data-message-id="'+id+'"></div>';
             const metadata='<span class="time-tick-wrap" style="font-size:0.6rem;font-weight:600;opacity:0.8;display:flex;align-items:center;white-space:nowrap">'+esc(window.formatTimeShort(ms))+ticks+(pending?'<small class="chat-delivery-status">Sending...</small>':'')+'</span>';
             let body='';
-            if(isImage){body='<div class="m15-image-bubble"><div class="m15-image-body">'+content+'</div>'+metadata+'</div>';if(!own&&s.mode==='global')body='<div class="chat-crater m15-avatar" data-chat-peer="'+esc(m.senderUid)+'"><div class="chat-dp"><img alt="Member avatar" src="'+esc(window.chatSafeAvatar(m.avatar)||fallbackAvatar)+'"></div></div><div class="m15-global-body"><div class="m15-bubble-heading"><span class="sender-name-3d">'+esc(m.senderName||'TCM Member')+'</span></div>'+body+'</div>';}else if(!own&&s.mode==='global'){
+            if(attachment){body='<div class="m15-image-bubble"><div class="m15-image-body">'+content+'</div>'+metadata+'</div>';if(!own&&s.mode==='global')body='<div class="chat-crater m15-avatar" data-chat-peer="'+esc(m.senderUid)+'"><div class="chat-dp"><img alt="Member avatar" src="'+esc(window.chatSafeAvatar(m.avatar)||fallbackAvatar)+'"></div></div><div class="m15-global-body"><div class="m15-bubble-heading"><span class="sender-name-3d">'+esc(m.senderName||'TCM Member')+'</span></div>'+body+'</div>';}else if(!own&&s.mode==='global'){
                 body='<div class="chat-crater m15-avatar" data-chat-peer="'+esc(m.senderUid)+'"><div class="chat-dp"><img alt="Member avatar" src="'+esc(window.chatSafeAvatar(m.avatar)||fallbackAvatar)+'"></div></div><div class="m15-global-body"><div class="msg-bubble-content msg-bubble-them global-crescent-bubble"><div class="m15-bubble-heading"><span class="sender-name-3d">'+esc(m.senderName||'TCM Member')+'</span>'+metadata+'</div>'+content+'</div></div>';
             }else body='<div class="msg-bubble-content '+(own?'msg-bubble-me':'msg-bubble-them')+'" style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end;gap:4px 8px"><div style="flex:1 1 auto;text-align:left;min-width:0">'+content+'</div>'+metadata+'</div>';
-            const markup='<div id="msg-'+id+'" data-message-id="'+id+'"'+(pending?' data-pending="true"':'')+' class="no-select chat-msg-row '+(own?'is-me':'not-me')+(s.mode==='global'&&!own?' m15-global-row':'')+'" style="display:flex;justify-content:'+(own?'flex-end':'flex-start')+';align-items:'+(own?'flex-end':'flex-start')+';margin-bottom:12px;transition:transform 0.3s ease;width:100%;cursor:pointer">'+(!own?circle:'')+'<div class="msg-wrapper'+(isImage?' m15-media-wrapper':'')+'" style="display:flex;gap:0;align-items:flex-start;max-width:'+(own?'80%':'85%')+';position:relative;min-width:0">'+body+'</div>'+(own?circle:'')+'</div>';
+            const markup='<div id="msg-'+id+'" data-message-id="'+id+'"'+(pending?' data-pending="true"':'')+' class="no-select chat-msg-row '+(own?'is-me':'not-me')+(s.mode==='global'&&!own?' m15-global-row':'')+'" style="display:flex;justify-content:'+(own?'flex-end':'flex-start')+';align-items:'+(own?'flex-end':'flex-start')+';margin-bottom:12px;transition:transform 0.3s ease;width:100%;cursor:pointer">'+(!own?circle:'')+'<div class="msg-wrapper'+(attachment?' m15-media-wrapper':'')+'" style="display:flex;gap:0;align-items:flex-start;max-width:'+(own?'80%':'85%')+';position:relative;min-width:0">'+body+'</div>'+(own?circle:'')+'</div>';
             html+=markup;fragments.push({key:'message:'+m.id,markup});
         }
         const visible=new Set(list.map(m=>m.id));for(const id of window.selectedMessages)if(!visible.has(id))window.selectedMessages.delete(id);
@@ -19756,6 +20303,7 @@ window.withdrawalLimits = createWithdrawalLimits();
         window.chatRestoreMessageNodes?.();
         window.chatPaintPrivateRetries();
         window.updateSelectCount();
+        viewer?.check();
         imageObserver?.disconnect();imageQueue.length=0;
         if(typeof IntersectionObserver!=='undefined')imageObserver=new IntersectionObserver((entries,observer)=>{
             if(observer!==imageObserver)return;
@@ -19768,12 +20316,14 @@ window.withdrawalLimits = createWithdrawalLimits();
                     continue;
                 }
                 if(!el.classList.contains('m15-clip'))observer.unobserve(el);
-                if(!el.querySelector('img,video')&&!el.disabled&&!el.manualPreview)imageQueue.push({id:el.dataset.fileId,el,epoch:fileEpoch});
+                if(!el.querySelector('img,audio,video')&&!el.disabled&&!el.manualPreview)imageQueue.push({id:el.dataset.fileId,el,epoch:fileEpoch});
             }
             drainImages();
         },{root:box});
-        for(const el of box.querySelectorAll('.m15-image-open,.m15-clip')){
-            if(el.querySelector('img'))continue;
+        for(const el of box.querySelectorAll('.m15-image-open,.m15-clip,.m15-audio-open')){
+            if(el.querySelector('img,audio'))continue;
+            const canvas=el.querySelector('canvas');
+            if(canvas)bars(canvas,Array.from({length:28},(_,i)=>45+165*Math.abs(Math.cos(i*.37)*Math.sin(i*.71))),0);
             if(imageObserver)imageObserver.observe(el);
             else if(el.classList.contains('m15-image-open'))imageQueue.push({id:el.dataset.fileId,el,epoch:fileEpoch});
         }
@@ -19781,17 +20331,22 @@ window.withdrawalLimits = createWithdrawalLimits();
     };
     const box=$('chat-content');if(box){
         box.addEventListener('contextmenu',e=>{const row=e.target.closest('.chat-msg-row');if(row&&!row.dataset.pending)window.showContextMenu(e,row.dataset.messageId);});
-        box.addEventListener('touchstart',e=>{const row=e.target.closest('.chat-msg-row');if(row&&!row.dataset.pending&&!window.isSelectMode&&!e.target.closest('.m15-voice-note,.m15-clip,.m15-save,video'))window.startLongPress(e,row.dataset.messageId);},{passive:true});
+        box.addEventListener('touchstart',e=>{const row=e.target.closest('.chat-msg-row');if(row&&!row.dataset.pending&&!window.isSelectMode&&!e.target.closest('.m15-voice-note,.m15-clip,.m15-save,.m15-expand,video'))window.startLongPress(e,row.dataset.messageId);},{passive:true});
         for(const name of ['touchmove','touchend','touchcancel','scroll'])box.addEventListener(name,()=>window.cancelLongPress(),{passive:true});
         box.addEventListener('click',e=>{
             const row=e.target.closest('.chat-msg-row');if(!row)return;
             if(window.isSelectMode){window.toggleMessageSelection(row.dataset.messageId);return;}
             const file=e.target.closest('[data-file-id]'),save=e.target.closest('.m15-save');
             if(save){void downloadFile(save);return;}
+            if(e.target.closest('.m15-expand,.m15-image-open')){
+                openViewer(row,row.querySelector('.m15-clip')?'video':'photo');return;
+            }
             if(file){
                 if(file.querySelector('audio,video'))return;
-                if(file.classList.contains('m15-clip')&&file.disabled){file.playWhenReady=true;return;}
+                if(file.matches('.m15-clip,.m15-audio-open')&&file.disabled){file.playWhenReady=true;return;}
                 if(!file.matches('.m15-clip,.m15-image-open,.m15-audio-open')){
+                    const m=visibleMedia.find(item=>item.id===row.dataset.messageId);
+                    if(m?.fileType==='application/pdf'&&!nativeDashboard&&navigator.pdfViewerEnabled)return openViewer(row,'pdf');
                     const button=row.querySelector('.m15-save');if(button)void downloadFile(button);
                 }else void openFile(file.dataset.fileId,file);
                 return;
@@ -19848,7 +20403,7 @@ window.withdrawalLimits = createWithdrawalLimits();
     }
     async function saveAttachment(blob,mime,signal){
         const ext=extensions.get(mime);
-        if(!ext||!blob.size||blob.size>15*1024*1024)throw Error('Invalid attachment');
+        if(!ext||!blob.size||blob.size>window.TCMedia.downloadLimit(mime))throw Error('Invalid attachment');
         const name='TCM-'+Date.now()+'.'+ext;
         if(!nativeDashboard){
             const url=URL.createObjectURL(blob);
@@ -19911,8 +20466,8 @@ window.withdrawalLimits = createWithdrawalLimits();
         }
         return flight;
     }
-    async function downloadFile(button){
-        const row=button.closest('.chat-msg-row'),s=current(),epoch=fileEpoch;
+    async function downloadFile(button,row=button.closest('.chat-msg-row')){
+        const s=current(),epoch=fileEpoch;
         const id=row?.querySelector('[data-file-id]')?.dataset.fileId;
         if(!valid(id)||!usable(s)||!button.isConnected||button.disabled)return;
         if(activeSave)return window.showToast?.('A download is in progress.');
@@ -19926,17 +20481,214 @@ window.withdrawalLimits = createWithdrawalLimits();
             const mime=blob.type.split(';')[0].trim().toLowerCase();
             if(mime!==message.fileType)throw Error('Unexpected file type');
             await saveAttachment(blob,mime,operation.signal);
-        }catch{
+        }catch(error){
+            if(same(s)&&epoch===fileEpoch&&error.status===410){markExpired(message);window.showToast('Media expired');return;}
             if(same(s)&&epoch===fileEpoch)attachmentError('Download failed. Check storage access and try again.');
         }finally{
             button.disabled=false;button.removeAttribute('aria-busy');
             if(activeSave===operation)activeSave=null;
         }
     }
-    function clipPlayer(holder,url,autoPlay){
+    // Only attachments already authorized for this conversation participate.
+    // The history pager can extend the list without fetching all media bodies.
+    function threadMedia(messages,kind){
+        return messages.filter(m=>valid(m.fileId)&&!m.mediaExpired&&
+            (kind==='video'?m.mediaKind==='videos':kind==='photo'?String(m.fileType).startsWith('image/'):m.fileType==='application/pdf'));
+    }
+    function adjacent(index,delta,count){
+        const next=index+delta;
+        return next>=0&&next<count?next:index;
+    }
+    function zoomPhoto(img,move){
+        const contacts=new Map();let scale=1,x=0,y=0,start,gap,previousTap=0;
+        const distance=()=>{const [a,b]=contacts.values();return Math.hypot(a.x-b.x,a.y-b.y);};
+        function paint(){
+            const fit=Math.min(img.width/img.naturalWidth,img.height/img.naturalHeight);
+            const bound=(v,n)=>Math.sign(v)*Math.min(Math.abs(v),Math.max(0,n/2));
+            x=bound(x,img.naturalWidth*fit*scale-img.width);y=bound(y,img.naturalHeight*fit*scale-img.height);
+            img.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+        }
+        img.onpointerdown=e=>{
+            img.setPointerCapture(e.pointerId);
+            contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+            if(contacts.size===1)start={x:e.clientX,y:e.clientY};
+            else if(contacts.size===2){gap=distance();start=null;}
+        };
+        img.onpointermove=e=>{
+            const old=contacts.get(e.pointerId);if(!old||!img.naturalWidth)return;
+            contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+            if(contacts.size===2){
+                const d=distance();scale=Math.max(1,Math.min(5,scale*d/Math.max(1,gap)));gap=d;
+            }else if(scale>1){x+=e.clientX-old.x;y+=e.clientY-old.y;}
+            paint();
+        };
+        img.onpointercancel=e=>{contacts.delete(e.pointerId);start=null;previousTap=0;};
+        img.onpointerup=e=>{
+            contacts.delete(e.pointerId);if(!start||contacts.size)return;
+            const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;
+            if(scale===1&&Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.4){previousTap=0;move(dx<0?1:-1);return;}
+            if(Math.hypot(dx,dy)>10)return;
+            const now=Date.now();
+            if(now-previousTap<320&&img.naturalWidth){
+                scale=scale===1?2.5:1;x=(img.width/2-e.clientX)*(scale-1);y=(img.height/2-e.clientY)*(scale-1);
+                paint();previousTap=0;
+            }else previousTap=now;
+        };
+    }
+    function openViewer(row,kind){
+        const s=current(),epoch=fileEpoch,box=$('chat-content');
+        if(!usable(s)||!row||!box.contains(row))return;
+        viewer?.close();
+        let items=threadMedia(visibleMedia,kind);
+        let index=items.findIndex(m=>m.id===row.dataset.messageId);
+        if(index<0)return;
+        const shorts=kind==='video',photo=kind==='photo',from=row.querySelector('video');
+        const controls={muted:from?.muted??false,speed:from?.playbackRate||1,start:from?.ended?0:from?.currentTime||0};
+        for(const player of box.querySelectorAll('audio,video'))player.pause();
+        const screen=document.createElement('dialog');screen.className='m15-screen';
+        screen.setAttribute('aria-label',shorts?'Short videos':photo?'Photo gallery':'PDF preview');
+        screen.innerHTML='<div class="m15-top"><span class="m15-count" aria-live="polite"></span>'+
+            (shorts?'<button type="button" class="m15-auto" aria-pressed="true">Auto ON</button>':'')+
+            mediaButton('save','Download')+mediaButton('close','Close')+'</div>';
+        const find=sel=>screen.querySelector(sel),stage=document.createElement('div');
+        stage.className=shorts?'m15-snap':'m15-slide';
+        screen.append(stage);
+        const slides=shorts?[]:[stage];
+        const browse=document.createElement('div');browse.className='m15-browse';screen.append(browse);
+        // Reuse the same bounded history cursors as the chat, only on explicit request.
+        function navigation(){
+            find('.m15-count').textContent=kind==='pdf'?'PDF':(index+1)+' / '+items.length;
+            if(prev){prev.disabled=index===0;next.disabled=index===items.length-1;prev.hidden=next.hidden=items.length<2;}
+            browse.replaceChildren();
+            if(!shorts&&!photo)return;
+            for(const dir of ['older','newer']){
+                if(!window.ChatHistory?.hasPage?.(dir))continue;
+                const button=makeButton(dir==='older'?'Earlier messages':'Later messages');
+                button.onclick=async()=>{
+                    button.disabled=true;button.textContent='Loading…';
+                    await window.ChatHistory.loadPage(dir);
+                    if(validView())navigation();
+                };
+                browse.append(button);
+            }
+        }
+        function alignSlides(){
+            if(!shorts)return;
+            const added=items.map((_,i)=>{
+                const page=i===index&&active?active:document.createElement('div');
+                page.className='m15-slide';return page;
+            });
+            if(active)active.querySelector('video')?.pause();
+            stage.replaceChildren(...added);slides.splice(0,slides.length,...added);
+            stage.scrollTop=index*stage.clientHeight;
+        }
+        let auto=true,url='',serial=0,active=null,timer,closed=false,prev,next;
+        const validView=()=>!closed&&epoch===fileEpoch&&usable(s);
+        function release(){
+            serial++;
+            if(active){
+                const playing=active.querySelector('video');
+                if(playing){playing.onended=null;playing.pause();playing.removeAttribute('src');playing.load();}
+                active.replaceChildren();active=null;
+            }
+            if(url){URL.revokeObjectURL(url);url='';}
+        }
+        function close(){
+            if(closed)return;
+            closed=true;clearTimeout(timer);release();
+            changes.disconnect();screen.close?.();screen.remove();viewer=null;
+        }
+        function move(step){
+            const dest=adjacent(index,step,items.length);
+            if(dest===index)return;
+            if(shorts)stage.scrollTo({top:dest*stage.clientHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+            else void display(dest);
+        }
+        const check=()=>{
+            const id=items[index].id;
+            if(!validView()||!box.contains($('msg-'+id))||!$('msg-'+id).querySelector('[data-file-id]'))return close();
+            const updated=threadMedia(visibleMedia,kind);
+            if(updated.length===items.length&&updated.every((m,i)=>m.id===items[i].id))return;
+            const position=updated.findIndex(m=>m.id===id);
+            if(position<0)return close();
+            items=updated;index=position;alignSlides();navigation();
+        };
+        const changes=new MutationObserver(()=>{
+            if(!validView()||!box.contains($('msg-'+items[index].id)))close();
+        });
+        changes.observe(box,{childList:true});
+        changes.observe($('chat-window'),{attributes:true,attributeFilter:['class']});
+        viewer={close,check,pause:()=>active?.querySelector('video')?.pause()};
+        find('.m15-close').onclick=close;
+        screen.oncancel=e=>{e.preventDefault();close();};
+        find('.m15-save').onclick=()=>{if(validView())void downloadFile(find('.m15-save'),$('msg-'+items[index].id));};
+        if(shorts){
+            const pill=find('.m15-auto');
+            pill.onclick=()=>{auto=!auto;pill.setAttribute('aria-pressed',String(auto));pill.textContent=auto?'Auto ON':'Auto OFF';};
+            stage.onscroll=()=>{
+                if(Math.abs(stage.scrollTop-index*stage.clientHeight)>stage.clientHeight/2)viewer?.pause();
+                clearTimeout(timer);timer=setTimeout(()=>{
+                    if(!validView()||!stage.clientHeight)return;
+                    const n=Math.round(stage.scrollTop/stage.clientHeight);
+                    if(n!==index&&items[n])void display(n);
+                },80);
+            };
+        }else if(photo){
+            prev=makeButton('Previous photo');next=makeButton('Next photo');
+            prev.innerHTML=glyph('prev');next.innerHTML=glyph('next');
+            prev.className='m15-arrow';next.className='m15-arrow next';
+            prev.onclick=()=>move(-1);next.onclick=()=>move(1);screen.append(prev,next);
+        }
+        screen.onkeydown=e=>{
+            if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return;}
+            if(e.target.matches('select,input'))return;
+            const step=(shorts?{ArrowDown:1,ArrowUp:-1}:{ArrowRight:1,ArrowLeft:-1})[e.key];
+            if(step){e.preventDefault();move(step);}
+        };
+        document.body.append(screen);
+        if(screen.showModal)screen.showModal();else screen.setAttribute('open','');
+        alignSlides();
+        async function display(n){
+            release();index=n;
+            const ticket=serial,m=items[n],slot=active=slides[shorts?n:0];
+            const existing=$('msg-'+m.id);
+            if(!existing?.querySelector('[data-file-id]')||!box.contains(existing))return close();
+            navigation();
+            slot.textContent='Loading…';
+            try{
+                const blob=await fetchFile(m.fileId,m,s);
+                if(!validView()||ticket!==serial)return;
+                if(blob.type.split(';')[0]!==m.fileType)throw Error();
+                url=URL.createObjectURL(blob);slot.replaceChildren();
+                if(shorts){
+                    const end=()=>{if(auto&&!document.hidden&&validView()&&ticket===serial)move(1);};
+                    clipPlayer(slot,url,!document.hidden,{controls,end});
+                    controls.start=0;
+                }else if(photo){
+                    const img=new Image();img.alt=m.fileName||'Shared photo';img.src=url;
+                    img.onerror=()=>{if(ticket===serial)slot.textContent='Photo preview unavailable';};
+                    zoomPhoto(img,move);slot.append(img);
+                }else{
+                    const frame=document.createElement('iframe');frame.title='PDF preview';frame.src=url;
+                    slot.append(frame);
+                }
+                const note=document.createElement('div');note.className='m15-caption';
+                const ms=time(m.timestamp||m.Date);
+                note.textContent=[m.message||m.fileName,ms&&window.formatChatDividerDate(ms)+' · '+window.formatTimeShort(ms)].filter(Boolean).join('  ·  ');
+                if(note.textContent)slot.append(note);
+            }catch(error){
+                if(!validView()||ticket!==serial)return;
+                if(error.status===410){markExpired(m);slot.textContent='Media expired';return;}
+                const retry=makeButton('Preview unavailable · Retry');retry.className='m15-retry';
+                retry.onclick=()=>void display(n);slot.replaceChildren(retry);
+            }
+        }
+        void display(index);
+    }
+    function clipPlayer(holder,url,autoPlay,fullscreen=null){
         // Bound decoded previews in long histories. Evicted clips stay available by tap.
         const clips=[...urls.values()].filter(entry=>entry.player?.tagName==='VIDEO');
-        if(clips.length>=3){
+        if(!fullscreen&&clips.length>=3){
             const stale=clips.find(entry=>entry.player.paused&&!entry.owner.inView);
             if(!stale&&!autoPlay){
                 URL.revokeObjectURL(url);
@@ -19957,7 +20709,9 @@ window.withdrawalLimits = createWithdrawalLimits();
         seek.type='range';seek.min='0';seek.max='100';seek.step='0.1';seek.value='0';seek.setAttribute('aria-label','Video position');
         speed.setAttribute('aria-label','Playback speed');
         for(const rate of [0.5,1,1.5,2])speed.add(new Option(rate+'x',String(rate),rate===1,rate===1));
-        speed.onchange=()=>{video.playbackRate=Number(speed.value);};
+        const prefs=fullscreen?.controls;
+        if(prefs){video.muted=prefs.muted;speed.value=String(prefs.speed);}
+        speed.onchange=()=>{video.playbackRate=Number(speed.value);if(prefs)prefs.speed=video.playbackRate;};
         seek.oninput=()=>{if(Number.isFinite(video.duration))video.currentTime=video.duration*Number(seek.value)/100;};
         video.ontimeupdate=()=>{if(video.duration)seek.value=100*video.currentTime/video.duration;};
         const icon=(button,label,kind)=>{
@@ -19973,23 +20727,27 @@ window.withdrawalLimits = createWithdrawalLimits();
             else video.pause();
         };
         video.onclick=play.onclick=toggle;
-        volume.onclick=()=>{video.muted=!video.muted;};
+        volume.onclick=()=>{video.muted=!video.muted;if(prefs)prefs.muted=video.muted;};
         video.onvolumechange=()=>icon(volume,video.muted?'Unmute':'Mute',video.muted?'volume-mute':'volume-up');
         video.onplay=()=>{
+            if(document.hidden||!holder.isConnected||(!fullscreen&&(viewer||holder.inView===false)))return video.pause();
             for(const other of $('chat-content').querySelectorAll('audio,video'))if(other!==video)other.pause();
             icon(play,'Pause','pause');
         };
-        video.onpause=video.onended=()=>icon(play,'Play','play');
+        video.onpause=()=>icon(play,'Play','play');
+        video.onended=()=>{icon(play,'Play','play');fullscreen?.end();};
         video.onloadedmetadata=()=>{
             if(!video.videoHeight||!video.videoWidth)return;
-            // Match the intrinsic frame, including vertical clips. Never crop a tall video to landscape.
-            const ratio=video.videoWidth/video.videoHeight;
-            video.style.aspectRatio=String(ratio);
-            video.style.maxWidth=Math.min(288,Math.round(420*ratio))+'px';
+            if(fullscreen){
+                video.playbackRate=prefs.speed;
+                if(initialTime>0&&initialTime<video.duration)video.currentTime=initialTime;
+                return;
+            }
             if(video.paused&&video.currentTime===0&&video.duration>0.1)video.currentTime=0.05;
         };
         video.onerror=()=>{
             if(!holder.isConnected)return;
+            if(fullscreen){holder.textContent='Preview unavailable. Use the download arrow.';return;}
             holder.manualPreview=true;
             window.releaseChatMedia(holder.dataset.fileId,holder);
             holder.replaceChildren(makeButton('Cannot preview · Retry'));
@@ -19997,14 +20755,20 @@ window.withdrawalLimits = createWithdrawalLimits();
         tools.append(play,volume,seek,speed);
         holder.replaceChildren(video,tools);
         holder.manualPreview=false;
-        urls.set(url,{fileId:holder.dataset.fileId,owner:holder,player:video});
+        if(!fullscreen)urls.set(url,{fileId:holder.dataset.fileId,owner:holder,player:video});
+        const initialTime=prefs?.start||0;
         video.src=url;
-        if(autoPlay)void video.play().catch(()=>{ /* Gesture playback remains available. */ });
+        if(autoPlay)void video.play().catch(err=>{
+            if(fullscreen&&err.name==='NotAllowedError'&&holder.isConnected&&!document.hidden){
+                prefs.muted=video.muted=true;
+                void video.play().catch(()=>{ /* Tap to play on restricted WebViews. */ });
+            }
+        });
     }
     async function readAttachment(id,storage,s){
         if(storage){
             const blob=await window.TCMedia.blob('/api/chat/media/'+encodeURIComponent(id));
-            if(!blob?.size||blob.size>15*1024*1024)throw Error('File unavailable.');
+            if(!blob?.size||blob.size>window.TCMedia.downloadLimit(blob.type))throw Error('File unavailable.');
             return blob;
         }
         // Older chat history is fetched with current room permission, never from
@@ -20035,32 +20799,47 @@ window.withdrawalLimits = createWithdrawalLimits();
             const url=URL.createObjectURL(blob);
             if(photo&&/^image\/(png|jpeg|gif|webp)$/.test(mime))showFile(target,url,mime);
             else if(message.mediaKind==='audio'&&/^audio\/(mp4|webm|ogg|mpeg)$/.test(mime)){
+                // Retain only a few decoded voice notes, even after scrolling a long history.
+                const audioEntries=[...urls.values()].filter(u=>u.player?.tagName==='AUDIO');
+                if(audioEntries.length>=4){
+                    const stale=audioEntries.find(u=>u.player.paused);
+                    if(stale){
+                        window.releaseChatMedia(stale.fileId,stale.owner);
+                        stale.owner.replaceWith(stale.original);
+                        stale.original.disabled=false;
+                    }
+                }
                 const holder=document.createElement('div');
                 holder.className=target.className;holder.dataset.fileId=id;
-                holder.append(voicePlayer(url));
+                holder.append(voicePlayer(url,true));
                 const player=holder.querySelector('audio');
-                urls.set(url,{fileId:id,owner:holder,player});
+                urls.set(url,{fileId:id,owner:holder,player,original:target});
                 target.replaceWith(holder);
-                void player.play().catch(()=>{ /* The visible play control is always available. */ });
+                if((!previewOnly||el.playWhenReady)&&!document.hidden&&!viewer)void player.play().catch(()=>{ /* The visible play control is always available. */ });
             }else if(message.mediaKind==='videos'&&/^video\/(mp4|webm)$/.test(mime)){
                 const shouldPlay=(!previewOnly||el.playWhenReady)&&!document.hidden&&target.inView!==false;
                 clipPlayer(target,url,shouldPlay);
             }else{URL.revokeObjectURL(url);throw Error('File unavailable.');}
-        }catch(_){
+        }catch(error){
             if(same(s)&&version===fileEpoch){
+                if(error.status===410){markExpired(message);return;}
                 const target=findTarget();
                 if(photo)imageFailure(target);
-                else if(previewOnly&&target){target.manualPreview=true;target.replaceChildren(makeButton('Load short video'));}
+                else if(previewOnly&&target){
+                    target.manualPreview=true;
+                    if(target.classList.contains('m15-clip'))target.replaceChildren(makeButton('Load short video'));
+                }
                 else window.showToast('File unavailable. Please try again.',true);
             }
         }finally{el.disabled=false;el.playWhenReady=false;}
     }
     async function sendMedia(s,kind,file,draft={}){
         if(!usable(s)||outgoing||!file||!picks[kind])return false;
-        const max=picks[kind][2];
         const warn=kind==='audio'?message=>window.showToast(message,true):attachmentError;
         if(!file.size){warn('This file is empty or unreadable. Choose another file.');return false;}
-        if(file.size>max*1024*1024){warn('Choose a file up to '+max+' MB.');return false;}
+        if(kind==='docs'&&!file.name.includes('.')&&/^application\/(x-)?pdf$/i.test(file.type)){
+            file=new File([file],file.name+'.pdf',{type:'application/pdf',lastModified:file.lastModified});
+        }
         if(kind!=='audio'){
             const types=attachmentTypes[kind],ext=/\.([a-z0-9]+)$/i.exec(file.name)?.[1].toLowerCase();
             const expected=Object.prototype.hasOwnProperty.call(types,ext)&&types[ext];
@@ -20080,7 +20859,7 @@ window.withdrawalLimits = createWithdrawalLimits();
         $('chat-file-upload-btn').disabled=$('chat-record').disabled=true;
         window.showToast('Sending…');
         try{
-            draft.media??=await window.TCMedia.upload('chat/'+kind,file);
+            draft.media??=await window.TCMedia.upload('chat/'+kind,file,()=>uploadEpoch===fileEpoch&&usable(s));
             if(uploadEpoch!==fileEpoch||!usable(s))return false;
             if(!valid(draft.media?.id)||draft.media.kind!==kind)throw Error('Upload failed.');
             const result=await window.fetchAPI('/chat/v15/send-file','POST',{mode:s.mode,target:s.target,mediaId:draft.media.id});
@@ -20096,8 +20875,10 @@ window.withdrawalLimits = createWithdrawalLimits();
             return true;
         }catch(error){
             if(uploadEpoch===fileEpoch&&same(s)){
-                if(error?.name==='AbortError')warn('Upload timed out. Check your connection and try again.');
+                if(error?.publicMessage)warn(error.publicMessage);
+                else if(error?.name==='AbortError')warn('Upload timed out. Check your connection and try again.');
                 else if(error?.name==='NotReadableError')warn('Cannot read this file. Choose a local copy.');
+                else if(error?.status===400&&error.message==='Choose a plain PDF. Try printing to PDF without links, forms or a password.')warn(error.message);
                 else warn('Could not send. Check the file format and your connection, then try again.');
             }
             return false;
@@ -20776,6 +21557,9 @@ window.TCMSupportPending = function(validate) {
             }
 
             const chartView = { model, buckets, timeframe: window.currentChartTimeframe };
+            const darkChart = document.documentElement.getAttribute('data-theme') === 'dark';
+            const chartInk = darkChart ? '#cbd5e1' : '#334155';
+            const traces = darkChart ? ['#34d399','#00f5ff','#fb7185'] : ['#047857','#0369a1','#be123c'];
             const chartKey = JSON.stringify([
                 uid, chartView.timeframe, window.balFormatIndex,
                 document.documentElement.getAttribute('data-theme'),
@@ -20791,8 +21575,12 @@ window.TCMSupportPending = function(validate) {
                     }
                     chart.data.labels = buckets.map(bucket => bucket.label);
                     for (const [index, category] of ['income', 'deposit', 'withdraw'].entries()) {
-                        chart.data.datasets[index].data = series(category);
+                        const trace = chart.data.datasets[index];
+                        trace.data = series(category);
+                        trace.borderColor = trace.pointBackgroundColor = traces[index];
                     }
+                    chart.options.plugins.legend.labels.color = chartInk;
+                    chart.options.scales.x.ticks.color = chart.options.scales.y.ticks.color = chartInk;
                     chart.options.scales.x.ticks.maxTicksLimit = chartView.timeframe === '1D' ? 6 : 7;
                     chart.$assetFlowKey = chartKey;
                     chart.$assetFlowTimeframe = chartView.timeframe;
@@ -20872,7 +21660,8 @@ window.TCMSupportPending = function(validate) {
                 label, data: series(category), borderColor: color, borderWidth: 2,
                 borderDash: dash, pointStyle, pointRadius: 3, pointHoverRadius: 6,
                 pointBackgroundColor: color, tension: 0.35, capBezierPoints: true,
-                backgroundColor: ({ chart }) => {
+                backgroundColor: ({ chart, dataset }) => {
+                    const color = dataset.borderColor;
                     const area = chart.chartArea;
                     if (!area) return color + '00';
                     const gradient = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
@@ -20887,9 +21676,9 @@ window.TCMSupportPending = function(validate) {
                 data: {
                     labels: buckets.map(bucket => bucket.label),
                     datasets: [
-                        dataset('Income — solid', 'income', '#10b981', [], 'circle'),
-                        dataset('Deposit — dashed', 'deposit', '#00f5ff', [7, 4], 'rect'),
-                        dataset('Withdraw — dotted', 'withdraw', '#f43f5e', [2, 4], 'triangle')
+                        dataset('Income — solid', 'income', traces[0], [], 'circle'),
+                        dataset('Deposit — dashed', 'deposit', traces[1], [7, 4], 'rect'),
+                        dataset('Withdraw — dotted', 'withdraw', traces[2], [2, 4], 'triangle')
                     ]
                 },
                 plugins: [{
@@ -20908,7 +21697,7 @@ window.TCMSupportPending = function(validate) {
                     events: ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'],
                     interaction: { mode: 'nearest', axis: 'xy', intersect: false },
                     plugins: {
-                        legend: { display: true, labels: { color: '#94a3b8', usePointStyle: true, font: { size: 10 } } },
+                        legend: { display: true, labels: { color: chartInk, usePointStyle: true, font: { size: 10 } } },
                         tooltip: {
                             enabled: false, mode: 'nearest', axis: 'xy', intersect: false,
                             filter: (item, index) => index === 0,
@@ -20919,14 +21708,14 @@ window.TCMSupportPending = function(validate) {
                         x: {
                             grid: { display: false },
                             ticks: {
-                                color: '#64748b', autoSkip: true,
+                                color: chartInk, autoSkip: true,
                                 maxRotation: 0, minRotation: 0,
                                 maxTicksLimit: window.currentChartTimeframe === '1D' ? 6 : 7,
                                 font: { size: 10 }
                             }
                         },
                         y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' },
-                            ticks: { color: '#64748b', maxTicksLimit: 5, callback: value => window.balFormatIndex === 3 ? '****' : value } }
+                            ticks: { color: chartInk, maxTicksLimit: 5, callback: value => window.balFormatIndex === 3 ? '****' : value } }
                     }
                 }
             });
@@ -22827,7 +23616,7 @@ window.TCMSupportPending = function(validate) {
         const s=context(),key=[s.uid,s.token,s.mode,s.target].join('|'),sameRoom=key===renderRoom;if(!sameRoom){renderRoom=key;signatures.clear();}
         messages=(messages||[]).filter(m=>m&&!deletedMessages.has([s.uid,s.mode,s.target,m.id].join('|')));
         const nodes=new Map();if(sameRoom)for(const row of document.querySelectorAll('#chat-content .chat-msg-row'))nodes.set(row.dataset.messageId,row);
-        const next=new Map(messages.map(m=>[m.id,JSON.stringify([m.message,m.fileId,m.fileType,m.senderName,m.avatar,window.chatTimestamp(m.timestamp),m.deletedFor])]));
+        const next=new Map(messages.map(m=>[m.id,JSON.stringify([m.message,m.fileId,m.fileType,m.mediaExpired,m.fileSize,m.fileName,m.senderName,m.avatar,window.chatTimestamp(m.timestamp),m.deletedFor])]));
         const previousRestore=window.chatRestoreMessageNodes;
         window.chatRestoreMessageNodes=()=>{
             for(const [id,signature]of next){const old=nodes.get(id),fresh=$('msg-'+id);if(!old||!fresh||fresh===old)continue;
@@ -23180,7 +23969,10 @@ window.TCMSupportPending = function(validate) {
         const active=state;if(active&&current(active)&&active.mode===mode&&active.target===target){persist(active);return;}
         const local=mode==='global'?window.localChatCache.global:window.localChatCache.private[target];cached.rows=(local?.length?local:cached.rows).filter(m=>!ids.includes(m.id)).slice(-200);void window.ChatDiskCache?.put('history',mode+':'+target,cached);
     }
-    window.ChatHistory=Object.freeze({open,invalidate,markVisible,isReadyFor:target=>!!(state&&state.mode==='private'&&state.target===target&&visible(state)&&state.loaded&&!state.loading&&!state.error&&state.positioned),preview:(friends,count)=>window.DashboardPreview?.syncFriends(friends,count),recover,persist:()=>state&&persist(state),forget,followSent,afterSent,get generation(){return epoch;}});
+    window.ChatHistory=Object.freeze({
+        hasPage:dir=>!!(state&&current(state)&&(dir==='older'?state.hasOlder:dir==='newer'&&state.hasNewer)),
+        loadPage:dir=>state&&['older','newer'].includes(dir)?load(state,dir):undefined,
+        open,invalidate,markVisible,isReadyFor:target=>!!(state&&state.mode==='private'&&state.target===target&&visible(state)&&state.loaded&&!state.loading&&!state.error&&state.positioned),preview:(friends,count)=>window.DashboardPreview?.syncFriends(friends,count),recover,persist:()=>state&&persist(state),forget,followSent,afterSent,get generation(){return epoch;}});
     if(window.socket){window.socket.on('connect',recover);window.socket.on('session_error',dispose);}
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)recover();});window.addEventListener('pageshow',recover);window.addEventListener('pagehide',dispose);window.addEventListener('storage',e=>{if(e.key==='uid'||e.key==='token')dispose();});
     const clearSession=window.clearDashboardSession;window.clearDashboardSession=()=>{dispose();return clearSession();};
@@ -24328,6 +25120,13 @@ window.TCMSupportPending = function(validate) {
         </div>
     </div>
 </div>
+    <div class="modal" id="earnVaultModal" role="dialog" aria-modal="true" aria-labelledby="ev-title">
+        <div class="modal-box">
+            <button type="button" class="univ-close-btn" aria-label="Close NFT details" onclick="window.closeModal('earnVaultModal')">×</button>
+            <div id="ev-detail"></div>
+            <button type="button" data-dm-foot onclick="window.closeModal('earnVaultModal')">Close Window</button>
+        </div>
+    </div>
 <div id="servicePopover" role="status" hidden>Checking services…</div>
 <dialog id="platformPause" aria-labelledby="pauseTitle" aria-describedby="pauseNote" closedby="none">
     <video id="pauseVideo" autoplay muted loop playsinline preload="none" aria-hidden="true"></video>
@@ -24344,6 +25143,685 @@ window.TCMSupportPending = function(validate) {
     </section>
 </dialog>
 <script defer src="g2-core/maintenance.js"></script>
+<script>
+/* NFT EARN VAULTS START */
+(() => {
+    'use strict';
+    const $ = id => document.getElementById('ev-' + id);
+    const root = document.getElementById('ev'), area = $('body');
+    const modal = document.getElementById('earnVaultModal');
+    const day = 86400000, refreshMs = 50000;
+    const paths = {
+        lock:'M6 10V7a6 6 0 0 1 12 0v3 M5 10h14v11H5z M12 14v3',
+        vault:'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',
+        refresh:'M20 11a8 8 0 0 0-14-4L4 9m0-6v6h6M4 13a8 8 0 0 0 14 4l2-2m0 6v-6h-6',
+        play:'M6 4l13 8-13 8z', pause:'M9 5v14M15 5v14', copy:'M9 9h11v12H9zM5 16H3V3h11v2',
+        bnb:'M12 2l5 5-2 2-3-3-3 3-2-2zM5 9l3 3-3 3-3-3zM19 9l3 3-3 3-3-3zM12 9l3 3-3 3-3-3zM7 17l2-2 3 3 3-3 2 2-5 5z'
+    };
+    function el(tag, cls, text) {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text != null) node.textContent = text;
+        return node;
+    }
+    function icon(key) {
+        const ns='http://www.w3.org/2000/svg';
+        const svg=document.createElementNS(ns,'svg'), path=document.createElementNS(ns,'path');
+        svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('aria-hidden','true');
+        path.setAttribute('d',paths[key]);
+        path.setAttribute('stroke',key==='bnb'?'#e9ac08':'currentColor');
+        path.setAttribute('stroke-linecap','round'); path.setAttribute('stroke-linejoin','round');
+        path.setAttribute('stroke-width',key==='pause'?3:key==='bnb'?1:1.8);
+        path.setAttribute('fill',key==='bnb'?'#e9ac08':'none');
+        svg.append(path);
+        return svg;
+    }
+    function button(label, action, cls='ev-primary') {
+        const b=el('button',cls,label); b.type='button'; b.onclick=action; return b;
+    }
+    function line(...nodes) { const n=el('div','ev-line'); n.append(...nodes); return n; }
+    function value(label,text,cls='') {
+        const n=el('div','ev-value');
+        n.append(el('small','',label),el('strong',cls,text)); return n;
+    }
+    const chain=()=>{const p=el('span','ev-chain','BNB Smart Chain');p.prepend(icon('bnb'));return p;};
+    const money=raw=>{
+        const amount=BigInt(raw);
+        const fraction=String(amount%1000000n).padStart(6,'0').replace(/0+$/,'').padEnd(2,'0');
+        return (amount/1000000n).toLocaleString('en-US')+'.'+fraction;
+    };
+    function preview(price,rate) {
+        const [int,frac='']=String(rate).split('.');
+        const amount=BigInt(price), percent=BigInt(int)*1000000n+BigInt(frac.padEnd(6,'0'));
+        const profit=amount*percent/100000000n;
+        return {profit:money(profit),total:money(amount+profit)};
+    }
+    const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',
+        hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    const date=ms=>clock.format(ms)+' IST';
+    const range=values=>{
+        const sorted=[...new Set(values.map(Number))].sort((a,b)=>a-b);
+        return sorted.length>1 ? sorted[0]+'–'+sorted.at(-1) : String(sorted[0]);
+    };
+    // Local, decorative covers for vaults without a custom thumbnail.
+    function landscape(mode) {
+        const i=Number(mode.slice(-1))||0;
+        const [sky,haze,ridge,base]=[
+            ['#0d4058','#96f7cf','#299c95','#0b374a'],['#242d6d','#86deff','#477ceb','#141c50'],
+            ['#462377','#ffbfb1','#b071ca','#321d60'],['#20275d','#f59ae5','#9863cc','#28235f'],
+            ['#0d3653','#ffdc8a','#4187a4','#163551'],['#352142','#ffc18b','#c16d82','#301f43'],
+            ['#2b2247','#ffe196','#ba8248','#352543']
+        ][i];
+        const sun=440-i%4*64;
+        const lines=Array.from({length:15},(_,k)=>'<path d="M'+(sun-70+k*6)+' '+(172+5*k)+'h'+(135-8*k)+'"/>').join('');
+        const art='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 264" width="640" height="264">'+
+            '<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="'+sky+'"/><stop offset=".62" stop-color="'+haze+'"/><stop offset="1" stop-color="'+sky+'"/></linearGradient></defs>'+
+            '<path fill="url(#a)" d="M0 0h640v264H0z"/><circle cx="'+sun+'" cy="114" r="58" fill="#fff9db"/>'+
+            '<g stroke="white" fill="none" opacity=".5"><circle cx="'+sun+'" cy="114" r="74"/><circle cx="'+sun+'" cy="114" r="82"/>'+
+            '<path d="M76 83h109m282-41h93M43 100h67m-12-8h54m342-47h40"/></g>'+
+            '<path fill="'+ridge+'" d="M0 75l70 37 65-46 78 53 41-14 101 48 31-13 40 8 91-53 30 9 59-49 34 20v93H0z"/>'+
+            '<path fill="'+sky+'" d="M0 108l96 28 68-24 54 24 114 31H0zm440 59l51-24 42-6 107-54v84z"/>'+
+            '<path fill="'+base+'" d="M0 122l113 33 81-5 60 20H0zm490 48l92-21 58-25v46zM0 186l212 43 122 35H0zm640-4l-116 49-42 33h158z"/>'+
+            '<g fill="none" stroke="#fffce8" stroke-width="2" opacity=".55">'+lines+'</g></svg>';
+        return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art);
+    }
+    function artwork(vault,item) {
+        const frame=el('div','ev-art'), image=el('img');
+        image.alt=item ? item.name || item.assetId : '';
+        image.loading='lazy'; image.decoding='async'; image.referrerPolicy='no-referrer';
+        const url=item?item.imageUrl:vault.thumbnailUrl;
+        const fallback=()=>{
+            image.onerror=null;
+            if (item) {
+                frame.replaceChild(el('span','ev-noart','Artwork unavailable'),image);
+            } else image.src=landscape(vault.accessMode);
+        };
+        frame.append(image); image.onerror=fallback;
+        if (typeof url==='string' && /^https:\/\//i.test(url)) image.src=url; else fallback();
+        return frame;
+    }
+
+    let open=false, suspended=false, pollTimer, feedRequest, tickTimer, nextFeed=0, etag='', activity=[];
+    let lastFeedAt=0;
+    let vaultEpoch=0;
+    let page='all', inside=null, editing=null, busy=false, offset=0, revision=0;
+    let vaults=[], stakes=[], stats=null, vaultPage=null, stakePage=null, paused=false;
+    const now=()=>Date.now()+offset;
+    const live=()=>open && !suspended && document.visibilityState==='visible' &&
+        !window.dashboardSession?.closed && !window.dashboardSession?.blocked;
+    function message(text='') {
+        $('note').textContent=text; $('note').hidden=!text;
+    }
+    function strip(node,events,small=false) {
+        node.hidden=!events.length;
+        node.replaceChildren();
+        if (!events.length) return;
+        const track=el('div','ev-track'), segment=el('span');
+        const n=Math.max(events.length,small?2:4);
+        for (let i=0;i<n;i++) {
+            const event=events[i%events.length];
+            const item=el('b','',event.uid);
+            const suffix=event.kind==='STAKE'?' staked ':' reserved ';
+            const extra=event.days?' · '+event.days+' days':'';
+            const entry=el('span');
+            entry.append(item,suffix+event.assetId+(small?'':' · '+event.vaultName)+extra);
+            if (i>=events.length) entry.setAttribute('aria-hidden','true');
+            segment.append(entry);
+        }
+        const repeat=segment.cloneNode(true); repeat.setAttribute('aria-hidden','true');
+        track.style.setProperty('--ev-speed',n*(small?9:13)+'s');
+        track.append(segment,repeat); node.append(track);
+    }
+    function activityBars() {
+        $('ticker').hidden=!activity.length;
+        strip($('recent'),activity);
+        area.querySelectorAll('[data-ev-feed]').forEach(node=>{
+            strip(node,activity.filter(e=>e.folderId===node.dataset.evFeed).slice(0,5),true);
+        });
+    }
+    function expireActivity() {
+        if (activity.length && Date.now()-lastFeedAt>90000) {
+            activity=[]; etag=''; activityBars();
+        }
+    }
+    function scheduleFeed() {
+        clearTimeout(pollTimer);
+        if (live() && !feedRequest) pollTimer=setTimeout(readFeed,Math.max(0,nextFeed-Date.now()));
+    }
+    async function readFeed() {
+        if (!live() || feedRequest) return;
+        const abort=new AbortController();
+        feedRequest=abort;
+        const timer=setTimeout(()=>abort.abort(),12000);
+        nextFeed=Date.now()+refreshMs;
+        try {
+            const response=await fetch(API_BASE_URL+'/nft/earn/recent-feed',{
+                credentials:'omit', cache:resetFeed?'no-store':'default', headers:etag?{'If-None-Match':etag}:{},signal:abort.signal
+            });
+            if (!live() || abort.signal.aborted) return;
+            if (response.status===304) { lastFeedAt=Date.now(); return; }
+            if (!response.ok) return;
+            const data=await response.json();
+            if (!live() || abort.signal.aborted || !Array.isArray(data.items)) return;
+            resetFeed=false; etag=response.headers.get('ETag')||'';
+            lastFeedAt=Date.now();
+            activity=data.items.slice(0,20);
+            activityBars();
+        } catch { /* Activity is optional. A failed feed never blocks the wallet. */ }
+        finally {
+            clearTimeout(timer);
+            if (feedRequest===abort) { feedRequest=null; scheduleFeed(); }
+        }
+    }
+    function toggleScroll() {
+        const stopped=root.classList.toggle('ev-paused');
+        $('pause').replaceChildren(icon(stopped?'play':'pause'));
+        $('pause').setAttribute('aria-label',stopped?'Resume scrolling':'Pause scrolling');
+    }
+    $('pause').onclick=toggleScroll;
+    $('pause').append(icon('pause'));
+    root.addEventListener('pointerdown',e=>e.target.closest('.ev-strip')?.classList.add('ev-touch'));
+    for(const name of ['pointerup','pointercancel','pointerleave'])
+        root.addEventListener(name,()=>root.querySelectorAll('.ev-touch').forEach(n=>n.classList.remove('ev-touch')));
+    function clockTick() {
+        if (!live()) return;
+        expireActivity();
+        const time=now();
+        for (const card of area.querySelectorAll('[data-maturity]')) {
+            const end=Number(card.dataset.maturity), start=Number(card.dataset.start);
+            const seconds=Math.max(0,Math.ceil((end-time)/1000));
+            const parts=[Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0'));
+            card.querySelector('.ev-time strong').textContent=seconds?Math.floor(seconds/86400)+'d '+parts.join(':'):'Ready to claim';
+            card.querySelector('progress').value=Math.min(1,Math.max(0,(time-start)/(end-start)));
+            card.querySelector('button').disabled=busy || seconds>0;
+        }
+    }
+    function summary() {
+        const amount=stats?money(stats.totalProfitMicro):'';
+        $('count').textContent=$('active').textContent=stats?.active??'—';
+        for (const [id,text] of [['locked',stats?money(stats.totalLockedMicro):'—'],['profit',stats?(stats.totalProfitMicro?'+':'')+amount:'—']]) {
+            $(id).textContent=text; $(id).classList.toggle('ev-small',text.length>9);
+        }
+    }
+    function loadMore(cursor,mine) {
+        if (!cursor) return;
+        const row=el('div','ev-more');
+        const state=mine?stakePage:vaultPage;
+        const more=button(mine?'Load more stakes':'Load more vaults',async ()=>{
+            if (state.loading || state!==(mine?stakePage:vaultPage) || loading) return;
+            state.loading=true; more.disabled=true;
+            await readPage(mine,cursor,revision);
+        },'ev-link');
+        more.disabled=!!state.loading;
+        row.append(more);
+        area.append(row);
+    }
+    function empty(title,body,retry=false) {
+        const box=el('div','ev-empty');
+        box.append(el('h3','',title),el('p','',body));
+        if(retry) box.append(button('Try again',reload,'ev-link'));
+        area.append(box);
+    }
+    function vaultCard(v) {
+        const card=el('article','ev-card'), art=artwork(v), badge=el('span','ev-flag','VAULT');
+        badge.prepend(icon('vault')); art.append(badge);
+        const level=v.accessMode.slice(-1);
+        const access=el('span','ev-pill'+(v.locked?' ev-dim':''),v.accessMode==='OPEN_NO_LEVEL'
+            ?'OPEN TO ALL':v.locked?'Unlocks at Level '+level:'Level '+level+' Unlocked');
+        if (v.locked) access.prepend(icon('lock'));
+        const body=el('div','ev-copy'), fields=el('div','ev-metrics');
+        fields.append(value('Duration',range(v.plans.map(p=>p.days))+' Days'),
+            value('Fixed return',range(v.plans.map(p=>p.ratePercent))+'%'));
+        const stock=el('div','ev-stock'+(v.soldOut?' ev-zero':''));
+        stock.append(el('b','',v.availableCount+' Available'),' · '+v.soldOutCount+' Sold Out / Locked');
+        const feed=el('div','ev-strip'); feed.dataset.evFeed=v.id; feed.tabIndex=0;
+        feed.setAttribute('aria-label','Recent activity in '+v.name);
+        const locked=v.locked, hold=paused || v.status!=='ACTIVE';
+        const go=button(locked?'Locked':hold?'Paused':'Explore Vault →',()=>{
+            inside=v.id; render(); window.scrollTo(0,0);
+        });
+        go.disabled=locked || hold;
+        if (locked) go.prepend(icon('lock'));
+        body.append(line(el('h3','',v.name),access),chain(),fields,stock,feed,go);
+        card.append(art,body);
+        return card;
+    }
+    function nftCard(v,item) {
+        const card=el('article','ev-card ev-unit'), art=artwork(v,item);
+        const free=item.status==='Available', staked=item.status==='EarnStaked';
+        art.append(el('span','ev-flag'+(staked?' ev-staked':free?' ev-free':''),free?'AVAILABLE':staked?'STAKED':'SOLD OUT'));
+        const body=el('div','ev-copy');
+        body.append(el('h3','',item.name || item.assetId || 'Unavailable NFT'));
+        if (item.priceMicro) body.append(el('strong','ev-gain',money(item.priceMicro)+' USDT'));
+        if(item.holderUid) body.append(el('div','ev-caption','Holder · '+item.holderUid));
+        if(staked && item.maturesAt) {
+            const days=Math.max(0,Math.ceil((item.maturesAt-now())/day));
+            body.append(el('div','ev-caption',(item.days?item.days+' Days Plan · ':'')+(days?days+'d left':'Awaiting claim')));
+        }
+        const action=button(!free?(staked?'Staked':'Sold out'):v.canStake?'View & stake':'Unavailable',()=>detail(v,item));
+        action.disabled=!free || !v.canStake;
+        body.append(action); card.append(art,body);
+        return card;
+    }
+    function activeCard(c) {
+        const card=el('article','ev-card ev-stake');
+        card.dataset.maturity=c.maturesAt; card.dataset.start=c.startedAt;
+        const detail=el('div','ev-metrics');
+        detail.append(value('Principal · USDT',money(c.principalMicro)),value('Expected profit',money(c.profitMicro)+' USDT'));
+        const bar=el('progress'); bar.max=1; bar.setAttribute('aria-label','Term progress');
+        const time=el('div','ev-time'); time.append('Time left',el('strong'));
+        const claim=button('Claim / Settle',()=>settle(c,claim)); claim.disabled=true;
+        card.append(line(el('h3','',c.folderName),el('span','ev-pill',c.days+' Days')),
+            el('div','ev-caption',c.assetId+' · Level '+c.level+' · '+Number(c.ratePercent)+'% fixed'),
+            detail,time,bar,el('div','ev-caption','Matures '+date(c.maturesAt)),claim);
+        return card;
+    }
+    // Both the Help Center and History use the same authenticated, UID-scoped projection.
+    function recordCard(c,expanded,contact) {
+        const card=el('article','ev-record'), settled=c.status==='SETTLED', ready=c.status==='MATURED';
+        const status=settled?'Settled':ready?'Matured':'Active';
+        const access=c.accessMode==='OPEN_NO_LEVEL'?'Open':/^LEVEL_[1-6]$/.test(c.accessMode)?
+            'Level '+c.accessMode.slice(-1):'Access not recorded';
+        const amount=micro=>micro==null?'—':money(micro)+' USDT';
+        const heading=line(el('h3','',c.nftName||c.assetId),el('span','ev-pill'+(ready?' ev-due':''),status));
+        const sub=el('div','ev-caption',c.assetId+' · '+c.folderName+' · '+access);
+        const amounts=el('div','ev-metrics');
+        amounts.append(value('Staked principal',amount(c.principalMicro)),
+            value(settled?'Net profit earned':'Expected profit',amount(settled?c.netProfitMicro:c.profitMicro),'ev-gain'));
+        const info=el('details','ev-record-info'); info.open=expanded;
+        const terms=el('summary','',c.days+' days · '+Number(c.ratePercent)+'% fixed · Details');
+        const fields=el('div','ev-fields');
+        function field(label,val,canCopy=false) {
+            const row=el('div');
+            row.append(el('span','',label),el('strong','',val||'Not recorded'));
+            if(canCopy && val) {
+                const b=button('Copy',()=>copy(String(val),row),'ev-chip');
+                b.setAttribute('aria-label','Copy '+label);row.append(b);
+            }
+            fields.append(row);
+        }
+        field('NFT level','Level '+c.level);
+        field('Staked',date(c.startedAt));
+        field('Matures',date(c.maturesAt));
+        field('Settled',settled?date(c.settledAt):'Pending');
+        field(settled?'Generated ROI':'Expected ROI',amount(c.profitMicro));
+        field('Total returned',settled?amount(c.totalReturnedMicro):'Pending');
+        field('Order ID',c.orderId,true);
+        field('Asset ID',c.assetId,true);
+        field('Network','BNB Smart Chain');
+        field('Contract',c.contractAddress,true);
+        field('Token ID',c.tokenId,true);
+        field('Mint transaction',c.mintTxHash,true);
+        const actions=el('div','ev-record-actions');
+        function explorer(label,path) {
+            const link=el('a','ev-chip',label+' ↗');
+            link.href='https://bscscan.com/'+path;link.target='_blank';link.rel='noopener noreferrer';
+            actions.append(link);
+        }
+        if (/^0x[0-9a-f]{40}$/i.test(c.contractAddress)&&/^[1-9]\d*$/.test(c.tokenId))
+            explorer('NFT on BscScan','nft/'+c.contractAddress+'/'+c.tokenId);
+        if (/^0x[0-9a-f]{64}$/i.test(c.mintTxHash)) explorer('Mint on BscScan','tx/'+c.mintTxHash);
+        if (contact) actions.append(button('Ask about this order',()=>contact(c.orderId),'ev-chip'));
+        else actions.append(button('Get help',()=>window.openSupportChat({earnOrder:c.orderId}),'ev-chip'));
+        info.append(terms,fields,el('div','ev-caption',
+            'Settlement is off-chain in your Main Wallet. BscScan verifies the NFT and its mint only.'),actions);
+        card.append(heading,sub,amounts,info);
+        if(ready) card.append(el('div','ev-caption','Ready to claim in My Active Stakes.'));
+        return card;
+    }
+    function records(host,{help=false,initial='',contact=null}={}) {
+        const form=el('form','ev-search'), field=el('input'), go=el('button','ev-chip',help?'Look up':'Search');
+        const label=help?'Check your NFT Earn order':'Search your records';
+        field.type='search';field.placeholder='Order ID or NFT ID';field.maxLength=100;
+        field.autocomplete='off';field.spellcheck=false;field.setAttribute('aria-label',label);field.value=initial;
+        const output=el('div','ev-records'), note=el('div','ev-caption'), pager=el('div','ev-pages');
+        note.setAttribute('role','status');go.type='submit';
+        form.append(field,go);
+        host.replaceChildren(form,note,output,pager);
+        let sequence=0, cursors=[null], query='', index=0;
+        function reset() {
+            ++sequence;go.disabled=false;pager.replaceChildren();output.replaceChildren();note.textContent='';
+            index=0;cursors=[null];
+        }
+        async function show(n) {
+            const generation=++sequence,session=window.dashboardSession;
+            go.disabled=true;note.textContent='Checking your records…';
+            pager.replaceChildren();
+            const params=new URLSearchParams();
+            if(query)params.set('search',query);
+            if(cursors[n])params.set('cursor',cursors[n]);
+            let result;
+            try { result=await window.fetchAPI('/nft/earn/history'+(params.toString()?'?'+params:'')); }
+            catch { result=null; }
+            if (sequence!==generation || !host.isConnected || session!==window.dashboardSession || session?.closed || session?.blocked) return;
+            go.disabled=false;
+            if(!result?.success || !Array.isArray(result.rows)){
+                note.textContent=result?.status===404?'Not found in your account.':onFailure(result);
+                pager.append(button('Try again',()=>show(n),'ev-chip'));return;
+            }
+            index=n;
+            const rows=result.rows.slice(0,20);
+            output.replaceChildren(...rows.map(c=>recordCard(c,help||!!query,contact)));
+            note.textContent=!rows.length?(query?'Not found in your account.':'No NFT Earn records yet.'):
+                'Page '+(index+1)+' · '+rows.length+' record'+(rows.length===1?'':'s')+' · Times in IST';
+            if(index>0)pager.append(button('← Previous',()=>show(index-1),'ev-chip'));
+            if(result.nextCursor){
+                cursors[index+1]=result.nextCursor;
+                pager.append(button('Next →',()=>show(index+1),'ev-chip'));
+            }
+            if(n || field.dataset.paged)form.scrollIntoView({block:'center'});
+            field.dataset.paged=n?'yes':'';
+        }
+        field.oninput=reset;
+        form.onsubmit=event=>{
+            event.preventDefault(); if(go.disabled)return;
+            reset();query=field.value.trim();
+            if ((help || query) && !/^(?:NFTE-[a-f0-9]{40}|TCM-[A-Z0-9-]{1,48}|BSC_56_[a-f0-9]{40}_[1-9]\d{0,3})$/i.test(query)){
+                note.textContent='Enter an NFT Earn order ID or an NFT ID such as TCM-001.';return;
+            }
+            void show(0);
+        };
+        if (!help) void show(0);
+        else note.textContent='Only your own NFT Earn records are available.';
+        return {field,submit:()=>form.requestSubmit()};
+    }
+    function updateIncome(w) {
+        const rows=[
+            ['Principal deposited',w?.NFT_Earn_Deposited_micro??w?.NFT_Earn_Locked_micro],
+            ['Net profit earned',w?.NFT_Earn_Net_micro],
+            ['Total returned',w?.NFT_Earn_Returned_micro]
+        ];
+        for (const id of ['ev-lifetime','wallet-earn-values']) {
+            const grid=document.getElementById(id);
+            if(!grid)continue;
+            grid.replaceChildren(...rows.map(([label,raw])=>value(label,
+                !w||!/^\d+$/.test(raw??'0')?'—':window.balFormatIndex===3?'****':money(raw??'0')+' USDT')));
+        }
+    }
+
+    function render() {
+        const mine=page==='mine';
+        $('all').setAttribute('aria-pressed',String(page==='all'));
+        $('history').setAttribute('aria-pressed',String(page==='history'));
+        $('mine').setAttribute('aria-pressed',String(mine));
+        summary(); area.replaceChildren();
+        if (page==='history') {
+            const panel=el('div','ev-history');
+            area.append(panel);records(panel);activityBars();return;
+        }
+        const selected=!mine && vaults.find(v=>v.id===inside && !v.locked && v.status==='ACTIVE' && !paused);
+        const grid=el('div','ev-grid');
+        if (selected) {
+            const head=el('div','ev-inside');
+            head.append(button('← Back',()=>choose(false),'ev-link'),line(el('h2','',selected.name),chain()));
+            const banner=selected.bannerUrl || selected.thumbnailUrl;
+            if (banner) {
+                const cover=el('img','ev-banner');cover.alt='';cover.referrerPolicy='no-referrer';
+                cover.onerror=()=>{
+                    if(selected.thumbnailUrl && cover.getAttribute('src')!==selected.thumbnailUrl)
+                        cover.src=selected.thumbnailUrl;
+                    else cover.remove();
+                };
+                cover.src=banner;head.append(cover);
+            }
+            const description=selected.description?.trim().replace(/^Choose a crystal and a fixed term\.?$/i,'Choose an NFT and a fixed term.');
+            head.append(el('p','ev-caption',description||'Choose an NFT and a fixed term.'));
+            if (!selected.canStake && !selected.soldOut)
+                head.append(el('p','ev-caption','New stakes are unavailable. Check your wallet and try again later.'));
+            area.append(head);
+            grid.classList.add('ev-stock-grid');
+            selected.items.forEach(item=>grid.append(nftCard(selected,item)));
+            if (grid.childElementCount) area.append(grid);
+            else empty('No NFTs here yet','Come back when the next collection is added.');
+        } else {
+            inside=null;
+            const list=mine?stakes:vaults;
+            const state=mine?stakePage:vaultPage;
+            list.forEach(item=>grid.append(mine?activeCard(item):vaultCard(item)));
+            if (grid.childElementCount) area.append(grid);
+            if (state?.error) empty('Couldn’t refresh '+(mine?'stakes':'vaults'),state.error,true);
+            else if (!state) empty('Loading…','Checking your latest vault data.');
+            else if (!list.length) empty(mine?'No active stakes':'No vaults on this page',
+                mine?'Choose a vault to explore the available terms.':'Check the next page or try again later.');
+            if (state?.next) loadMore(state.next,mine);
+        }
+        activityBars(); clockTick();
+    }
+    function choose(mine) {
+        page=mine?'mine':'all'; inside=null;
+        render(); window.scrollTo(0,0);
+    }
+    function onFailure(result) {
+        return result?.outcomeUnknown?'Not confirmed yet. Check My Active Stakes before trying again.':
+            result?.message || 'Couldn’t connect. Please try again.';
+    }
+    function mergePage(current,items,key) {
+        const result=new Map(current.map(row=>[row[key],row]));
+        for (const row of items) result.set(row[key],row);
+        return [...result.values()];
+    }
+    async function readPage(mine,cursor,stamp) {
+        const epoch=vaultEpoch;
+        const path=mine?'my-stakes?active=1':'folders?view=vaults';
+        const endpoint='/nft/earn/'+path+(cursor?'&cursor='+encodeURIComponent(cursor):'');
+        let data;
+        try { data=await window.fetchAPI(endpoint); } catch { data=null; }
+        if (stamp!==revision || (!mine && epoch!==vaultEpoch) || !open || window.dashboardSession?.closed) return;
+        if (cursor && (mine?stakePage:vaultPage)?.next!==cursor) return;
+        const state={next:null};
+        if (!data?.success || !Array.isArray(mine?data.rows:data.folders)) {
+            state.error=onFailure(data);
+            if (!cursor && mine) { stats=null; stakes=[]; }
+            if (!cursor && !mine) vaults=[];
+        } else {
+            if(Number.isSafeInteger(data.serverNow)) offset=data.serverNow-Date.now();
+            state.next=data.nextCursor;
+            if (mine) {
+                stats=data.summary;
+                stakes=cursor?mergePage(stakes,data.rows,'orderId'):data.rows;
+            } else {
+                paused=data.policy?.enabled===false;
+                vaults=cursor?mergePage(vaults,data.folders,'id'):data.folders;
+            }
+        }
+        if (mine) stakePage=state; else vaultPage=state;
+        if (page===(mine?'mine':'all')) render(); else {
+            summary();
+            if (mine && state.error) message('Your stake totals are unavailable. Refresh to try again.');
+        }
+    }
+    let loading=false;
+    async function reload(event) {
+        if (!open || loading || busy || window.dashboardSession?.closed) return;
+        if (event && page==='history') {render(); return;}
+        loading=true; $('refresh').disabled=true;
+        const stamp=++revision;
+        message();
+        try {
+            if (event?.currentTarget===$('refresh') && window.dashboardSession?.verified===false)
+                await window.fetchWalletData?.(true);
+            if (stamp===revision) await Promise.all([readPage(false,null,stamp),readPage(true,null,stamp)]);
+        }
+        finally { if (revision===stamp) { loading=false; $('refresh').disabled=false; refreshVaults(); } }
+    }
+    async function copy(text,host=$('detail')) {
+        try {
+            await navigator.clipboard.writeText(text);
+            window.showToast('Copied');
+        } catch {
+            const field=el('textarea');
+            field.value=text; field.readOnly=true; host.append(field); field.select();
+            try {
+                if(document.execCommand('copy')) { field.remove(); window.showToast('Copied'); return; }
+            } catch { /* The selected text remains available for a manual copy. */ }
+            window.showToast('Select the text to copy it.');
+        }
+    }
+    // Bind a retry to the same account, NFT and exact quoted terms. Keep its
+    // request ID on network ambiguity, including a WebView refresh.
+    function request(v,item,days) {
+        const account=localStorage.getItem('uid');
+        if (!account) throw Error('Sign in again.');
+        const key=['tcm.earn',account,v.id,v.revision,item.id,item.priceMicro,days].join(':');
+        let requestId=sessionStorage.getItem(key);
+        if (!requestId) {
+            requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+            sessionStorage.setItem(key,requestId);
+        }
+        return { key, body:{folderId:v.id,folderRevision:v.revision,nftId:item.id,priceMicro:item.priceMicro,days,requestId} };
+    }
+    async function stake(ctx) {
+        if (busy || editing!==ctx || !live()) return;
+        const {v,item,plan,action,note,terms}=ctx;
+        let req;
+        try { req=request(v,item,plan.days); }
+        catch { note.hidden=false; note.textContent='Enable session storage and sign in again before staking.'; return; }
+        busy=true; action.disabled=true; action.textContent='Confirming…'; note.hidden=true;
+        terms.querySelectorAll('button').forEach(b=>b.disabled=true);
+        let result;
+        try { result=await window.fetchAPI('/nft/earn/stake','POST',req.body); }
+        catch { result={outcomeUnknown:true}; }
+        finally { busy=false; refreshVaults(); action.disabled=false; action.textContent='Stake for '+plan.days+' days';
+            terms.querySelectorAll('button').forEach(b=>b.disabled=false); }
+        if (result?.success || (result?.status>=400 && result.status<500 && result.code!=='NFT_EARN_REPLAY_CONFLICT')) {
+            try { sessionStorage.removeItem(req.key); } catch { /* Server replay protection still applies. */ }
+        }
+        if (!open || window.dashboardSession?.closed) return;
+        if (!result?.success) {
+            if (!stakePage || !vaultPage) await reload();
+            note.textContent=onFailure(result); note.hidden=false;
+            if(editing!==ctx || !modal.classList.contains('show')) message(note.textContent);
+            return;
+        }
+        if (editing===ctx && modal.classList.contains('show')) window.closeModal(modal.id);
+        page='mine'; inside=null;
+        window.showToast(result.replay?'Stake already recorded.':'NFT staked for '+plan.days+' days.');
+        loading=false;
+        await reload();
+        if(open) render();
+    }
+    async function settle(c,b) {
+        if (busy || !live() || now()<c.maturesAt) return;
+        busy=true; clockTick(); b.textContent='Settling…';
+        let result;
+        try { result=await window.fetchAPI('/nft/earn/settle','POST',{orderId:c.orderId}); }
+        catch { result={outcomeUnknown:true}; }
+        finally { busy=false; refreshVaults(); b.textContent='Claim / Settle'; clockTick(); }
+        if (!open || window.dashboardSession?.closed) return;
+        if (!result?.success) {
+            if (!stakePage || !vaultPage) await reload();
+            message(onFailure(result)); window.showToast(onFailure(result),true); return;
+        }
+        window.showToast(result.replay?'Stake already settled.':'Stake settled. Check your Main Balance.');
+        loading=false; await reload();
+    }
+    function detail(v,item) {
+        if (busy || !v.canStake || item.status!=='Available' || !live()) return;
+        const body=$('detail'), header=el('div','ev-detail-top'), name=el('div');
+        const title=el('h2','',item.name); title.id='ev-title';
+        name.append(title,el('div','ev-caption',v.name+' · Level '+item.level),
+            el('strong','ev-gain',money(item.priceMicro)+' USDT'),chain());
+        header.append(artwork(v,item),name);
+        const links=el('div','ev-actionrow'), verify=el('a','','BscScan ↗');
+        verify.target='_blank'; verify.rel='noopener noreferrer'; verify.setAttribute('aria-label','Verify on BscScan');
+        verify.href='https://bscscan.com/nft/'+encodeURIComponent(item.contractAddress)+'/'+encodeURIComponent(item.tokenId);
+        links.append(button('Copy ID',()=>copy(item.assetId),'ev-link'),
+            button('Copy contract',()=>copy(item.contractAddress),'ev-link'),verify);
+        const label=line(el('strong','','Choose a term'),el('span','ev-caption',item.assetId));
+        const terms=el('div','ev-plans'), quote=el('div','ev-quote');
+        terms.setAttribute('role','group'); terms.setAttribute('aria-label','Staking term');
+        quote.setAttribute('aria-live','polite');
+        const notice=el('p','ev-disclosure','Your NFT stays in platform custody. Your USDT is locked until maturity. You can’t exit through Sell. Claim the principal and fixed profit here when the term ends. Any outstanding debt is paid from profit first.');
+        notice.prepend(icon('lock'));
+        const note=el('p','ev-notice'); note.hidden=true; note.setAttribute('role','alert');
+        const ctx={v,item,note,terms};
+        const action=button('',()=>stake(ctx)); ctx.action=action;
+        function select(plan,btn) {
+            if (busy) return;
+            ctx.plan=plan;
+            Array.from(terms.children).forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+            const {profit,total}=preview(item.priceMicro,plan.ratePercent);
+            quote.replaceChildren(value('Fixed term rate',Number(plan.ratePercent)+'%'),
+                value('Expected profit',profit+' USDT','ev-gain'),value('Total at maturity',total+' USDT'),
+                value('Estimated maturity',date(now()+plan.days*day)));
+            action.textContent='Stake for '+plan.days+' days';
+            note.hidden=true;
+        }
+        for (const plan of v.plans) {
+            const b=button(plan.days+' Days',()=>select(plan,b),'ev-term');
+            terms.append(b);
+        }
+        editing=ctx; select(v.plans[0],terms.firstElementChild);
+        body.replaceChildren(header,links,label,terms,quote,notice,note,action);
+        window.openModal(modal.id);
+        modal.firstElementChild.scrollTop=0;
+    }
+    let deferredVaultRefresh=false, resetFeed=false, disconnected=false, changeTimer;
+    function invalidateVaults() {
+        // Purge stale holder identities immediately, even when backgrounded. No private event payload.
+        ++vaultEpoch;activity=[];etag='';nextFeed=0;resetFeed=true;
+        if (feedRequest) { feedRequest.abort(); feedRequest=null; }
+        activityBars();
+        if (!open) return;
+        if (editing && modal.classList.contains('show')) window.closeModal(modal.id);
+        editing=null;
+        if (page==='all') area.replaceChildren();
+        vaults=[];vaultPage=null;
+        deferredVaultRefresh=true;
+        clearTimeout(changeTimer);
+        changeTimer=setTimeout(refreshVaults,120);
+    }
+    function refreshVaults(){
+        if (!deferredVaultRefresh || !live() || busy || loading) return;
+        deferredVaultRefresh=false;
+        void readPage(false,null,revision);
+        scheduleFeed();
+    }
+    if(window.socket) {
+        window.socket.on('nft:earn:changed',invalidateVaults);
+        window.socket.on('disconnect',()=>{disconnected=true;invalidateVaults();});
+        window.socket.on('connect',()=>{
+            if(disconnected)invalidateVaults();
+            disconnected=false;
+        });
+    }
+
+    function visibility() {
+        clearInterval(tickTimer); clearTimeout(pollTimer);
+        root.classList.toggle('ev-away',!live());
+        if (!live()) {
+            if(feedRequest) { feedRequest.abort(); feedRequest=null; nextFeed=0; }
+            return;
+        }
+        refreshVaults(); clockTick(); tickTimer=setInterval(clockTick,1000); scheduleFeed();
+    }
+    function sync(isEarn) {
+        if (isEarn===open) return;
+        open=isEarn;
+        if(!open) {
+            ++revision; clearTimeout(changeTimer); deferredVaultRefresh=false; loading=false; editing=null; $('refresh').disabled=false;
+            vaults=[]; stakes=[]; stats=null; vaultPage=null; stakePage=null; inside=null;
+            area.replaceChildren(); $('detail').replaceChildren(); summary();
+        } else {
+            page='all'; updateIncome(window.dashboardSync?.wallet||window.lastWalletData); expireActivity(); render(); void reload();
+        }
+        visibility();
+    }
+    $('refresh').append(icon('refresh')); $('refresh').onclick=reload;
+    $('all').onclick=()=>choose(false);
+    $('mine').onclick=()=>choose(true);
+    document.addEventListener('visibilitychange',visibility);
+    window.addEventListener('pagehide',()=>{suspended=true; visibility();});
+    window.addEventListener('pageshow',()=>{suspended=false; visibility();});
+    $('history').onclick=()=>{
+        if (page==='history') return;
+        page='history';inside=null;render();window.scrollTo(0,0);
+    };
+    window.earnVaults={sync};
+    Object.assign(window.earnVaults,{records,updateIncome});
+})();
+/* NFT EARN VAULTS END */
+</script>
 </body>
 </html>
 
