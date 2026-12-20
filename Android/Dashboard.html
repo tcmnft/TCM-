@@ -4059,6 +4059,7 @@ html[data-chat-locked] :is(#chat-head-badge,#unreadMessagesBanner,#dashboardPrev
 #chat-window{--voice-ink:#006b67;--voice-tint:rgba(0,139,126,.10);--voice-track:rgba(15,107,103,.22)}
 [data-theme="dark"] #chat-window{--voice-ink:#5cefff;--voice-tint:rgba(0,226,255,.11);--voice-track:rgba(124,231,248,.28)}
 #chat-composer #chat-record{flex:none;color:var(--voice-ink);min-width:32px;min-height:38px}
+#chat-attachment-notice{position:absolute;bottom:calc(100% + 6px);inset-inline:10px;padding:10px 14px;border:1px solid var(--border);border-inline-start:4px solid #e05353;border-radius:12px;background:var(--bg-card);color:var(--text-main);box-shadow:0 6px 20px rgba(17,39,58,.16);font-size:13px;line-height:1.4;overflow-wrap:anywhere;pointer-events:none}
 #chat-attach-options{position:absolute;left:10px;bottom:calc(100% + 6px);padding:6px;width:min(284px,calc(100% - 20px));box-sizing:border-box;border:1px solid var(--border);border-radius:18px;background:var(--bg-card);box-shadow:0 10px 32px rgba(17,39,58,.16)}
 #chat-attach-options button{display:flex;align-items:center;width:100%;gap:12px;padding:12px;border:0;background:none;color:var(--text-main);text-align:left;font:inherit;font-size:.88rem;border-radius:12px;cursor:pointer}
 #chat-attach-options button:focus-visible,#chat-attach-options button:hover{background:var(--voice-tint)}
@@ -19279,6 +19280,8 @@ window.withdrawalLimits = createWithdrawalLimits();
     let fileEpoch=0,imageObserver=null,imageBusy=0;const imageQueue=[];
     const urls=new Map(),fileFlights=new Map(),deleted=new Set();
     function releaseFiles(){
+        // Discard file selections only when the conversation or session ends.
+        picking=null;$('chat-attachment-notice')?.remove();
         messageDOM=null;fileEpoch++;imageObserver?.disconnect();imageQueue.length=0;
         for(const [url,entry] of urls){entry.player?.pause();URL.revokeObjectURL(url);}
         urls.clear();fileFlights.clear();
@@ -19288,7 +19291,7 @@ window.withdrawalLimits = createWithdrawalLimits();
     }
     function drainImages(){while(imageBusy<2&&imageQueue.length){const item=imageQueue.shift();if(item.epoch!==fileEpoch)continue;imageBusy++;openFile(item.id,item.el).finally(()=>{imageBusy--;drainImages();});}}
     function clearMenus(){for(const id of ['tcm-chat-context-menu','tcm-bulk-del-popup'])DashboardMotion.hideLayer($(id),'active');}
-    function stopLive(keepPrompt=false){hideChoices();picking=null;if(!keepPrompt)cancelVoice();for(const entry of urls.values())entry.player?.pause();window.socket?.emit('chat_v15_unwatch');clearTimeout(typingTimer);typing=false;window.cancelLongPress();clearMenus();}
+    function stopLive(keepPrompt=false){hideChoices();if(!keepPrompt)cancelVoice();for(const entry of urls.values())entry.player?.pause();window.socket?.emit('chat_v15_unwatch');clearTimeout(typingTimer);typing=false;window.cancelLongPress();clearMenus();}
     const header=document.querySelector('#active-chat-view > div:first-child');
     if(header){
         header.classList.add('chat-header-glass');
@@ -19304,11 +19307,18 @@ window.withdrawalLimits = createWithdrawalLimits();
     const crater=$('header-avatar-crater');if(crater){crater.style.width='44px';crater.style.height='44px';crater.style.padding='3px';crater.querySelector('.chat-dp').style.cssText='width:100%;height:100%;';}
     // Voice notes are recorded locally. Nothing is sent before Preview → Send.
     const composer=$('chat-composer');
+    const attachmentTypes={
+        images:{png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'},
+        videos:{webm:'video/webm',mp4:'video/mp4'},
+        docs:{pdf:'application/pdf',txt:'text/plain',doc:'application/msword',
+            docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}
+    };
+    const acceptTypes=kind=>[...new Set(Object.values(attachmentTypes[kind]))].join(',');
     const picks={
-        images:['Images','fa-image',3,'image/png,image/jpeg,image/webp'],
+        images:['Images','fa-image',3,acceptTypes('images')],
         audio:['Voice Message','fa-microphone',5,'audio/webm,audio/ogg,audio/mp4,audio/mpeg'],
-        videos:['Short Video','fa-video',15,'video/webm,video/mp4'],
-        docs:['Documents','fa-file-alt',5,'.pdf,.txt,.doc,.docx']
+        videos:['Short Video','fa-video',15,acceptTypes('videos')],
+        docs:['Documents','fa-file-alt',5,acceptTypes('docs')]
     };
     const chatAvailable=()=>!window.memberChatAccess?.locked()&&!window.TCMMaintenance?.chatPaused?.();
     const usable=s=>same(s)&&chatAvailable()&&DashboardMotion.chatOpen()&&['global','private'].includes(s.mode);
@@ -19505,9 +19515,30 @@ window.withdrawalLimits = createWithdrawalLimits();
             abort('Microphone unavailable. Close other audio apps and retry.');
         }
     }
+    function attachmentError(message){
+        $('chat-attachment-notice')?.remove();
+        const notice=document.createElement('div');
+        notice.id='chat-attachment-notice';notice.setAttribute('role','alert');
+        notice.textContent=message;composer.append(notice);
+        setTimeout(()=>notice.remove(),5000);
+    }
     function chooseFile(kind){
-        const input=$('chat-file-input');picking={kind,s:current(),epoch:fileEpoch};
-        input.accept=picks[kind][3];input.click();
+        const input=$('chat-file-input');
+        $('chat-attachment-notice')?.remove();
+        picking={kind,s:current(),epoch:fileEpoch};
+        try{
+            input.value='';input.accept=picks[kind][3];input.click();
+        }catch(_){
+            picking=null;attachmentError('Could not open the file picker. Please try again.');
+        }
+    }
+    async function resumePickedFile(){
+        // Android can return the file before or after the WebView becomes visible.
+        if(document.hidden||!picking?.file)return;
+        const choice=picking;picking=null;
+        if(choice.epoch!==fileEpoch||!usable(choice.s))return;
+        if(outgoing||studio){attachmentError('Finish your current message, then choose the file again.');return;}
+        await sendMedia(choice.s,choice.kind,choice.file);
     }
     const input=$('chat-input');
     if(input&&!$('chat-file-input')){
@@ -19526,6 +19557,7 @@ window.withdrawalLimits = createWithdrawalLimits();
         }
         button.onclick=()=>{options.hidden=!options.hidden;button.setAttribute('aria-expanded',String(!options.hidden));};
         mic.onclick=recordVoice;file.onchange=e=>window.handleFileUpload(e);
+        file.oncancel=()=>{picking=null;file.value='';};
         composer.insertBefore(button,input);composer.insertBefore(mic,$('chat-send-button'));composer.append(file,options,area);
         document.addEventListener('click',e=>{if(!options.hidden&&!composer.contains(e.target))hideChoices();});
         document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!options.hidden){hideChoices();button.focus();}});
@@ -19759,10 +19791,22 @@ window.withdrawalLimits = createWithdrawalLimits();
     async function sendMedia(s,kind,file,draft={}){
         if(!usable(s)||outgoing||!file||!picks[kind])return false;
         const max=picks[kind][2];
-        if(!file.size||file.size>max*1024*1024){window.showToast('Choose a file up to '+max+' MB.',true);return false;}
-        const ext=file.name.split('.').pop().toLowerCase();
-        if(kind==='docs'&&(!file.name.includes('.')||!['pdf','txt','doc','docx'].includes(ext))){
-            window.showToast('Choose a PDF, TXT, DOC or DOCX file.',true);return false;
+        const warn=kind==='audio'?message=>window.showToast(message,true):attachmentError;
+        if(!file.size){warn('This file is empty or unreadable. Choose another file.');return false;}
+        if(file.size>max*1024*1024){warn('Choose a file up to '+max+' MB.');return false;}
+        if(kind!=='audio'){
+            const types=attachmentTypes[kind],ext=/\.([a-z0-9]+)$/i.exec(file.name)?.[1].toLowerCase();
+            const expected=Object.prototype.hasOwnProperty.call(types,ext)&&types[ext];
+            const mime=file.type.split(';')[0].trim().toLowerCase();
+            const alias=(mime==='image/jpg'&&expected==='image/jpeg')||(mime==='application/x-pdf'&&expected==='application/pdf');
+            if(!expected||(mime&&mime!=='application/octet-stream'&&mime!==expected&&!alias)){
+                warn('Choose a supported file ('+Object.keys(types).join(', ').toUpperCase()+').');return false;
+            }
+            // Some Android providers return a generic MIME. The server still validates the bytes.
+            if(mime!==expected){
+                try{file=new File([file],file.name,{type:expected,lastModified:file.lastModified});}
+                catch(_){warn('Cannot read this file. Choose a local copy.');return false;}
+            }
         }
         const uploadEpoch=fileEpoch;
         outgoing=draft;
@@ -19775,23 +19819,31 @@ window.withdrawalLimits = createWithdrawalLimits();
             const result=await window.fetchAPI('/chat/v15/send-file','POST',{mode:s.mode,target:s.target,mediaId:draft.media.id});
             if(!live(s)||!chatAvailable())return false;
             if(!result.success){
-                window.showToast(result.message||'Could not send. Please try again.',true);return false;
+                if(uploadEpoch===fileEpoch&&same(s))warn(result.message||'Could not send. Please try again.');
+                return false;
             }
             if(same(s))window.ChatHistory?.followSent();
             mergeMessage(result.data,s);
             if(same(s))window.ChatHistory?.afterSent();
             void window.syncChatListRadar();
             return true;
-        }catch(_){
-            if(live(s))window.showToast('Could not send. Check your file and try again.',true);
+        }catch(error){
+            if(uploadEpoch===fileEpoch&&same(s)){
+                if(error?.name==='AbortError')warn('Upload timed out. Check your connection and try again.');
+                else if(error?.name==='NotReadableError')warn('Cannot read this file. Choose a local copy.');
+                else warn('Could not send. Check the file format and your connection, then try again.');
+            }
             return false;
         }finally{
             if(outgoing===draft){outgoing=null;$('chat-file-upload-btn').disabled=$('chat-record').disabled=false;}
         }
     }
     window.handleFileUpload=async e=>{
-        const file=e.target.files?.[0],choice=picking;picking=null;e.target.value='';
-        if(choice?.epoch===fileEpoch&&file)await sendMedia(choice.s,choice.kind,file);
+        const file=e.target.files?.[0];e.target.value='';
+        if(!file){picking=null;return;}
+        if(!picking)return; // The user left this conversation while the picker was open.
+        picking.file=file;
+        await resumePickedFile();
     };
     let asking=false;
     window.askTeamMember=async({uid,name,avatar})=>{
@@ -19859,10 +19911,9 @@ window.withdrawalLimits = createWithdrawalLimits();
         window.socket.on('session_error',()=>{roomVersion++;stopLive();releaseFiles();window.exitSelectMode();window.localChatCache={global:[],private:{}};if($('chat-content'))$('chat-content').replaceChildren();});
     }
     document.addEventListener('visibilitychange',()=>{
-        // Android may cover the WebView while waiting for the system permission prompt.
-        // Only retain the pending request. Never record in the background.
+        // External pickers and permission prompts temporarily cover Android WebView.
         if(document.hidden){roomVersion++;stopLive(studio?.waiting===true);}
-        else watch();
+        else {watch();void resumePickedFile();}
     });
     if($('chat-window'))new MutationObserver(()=>{if($('chat-window').style.display==='none'){stopLive();releaseFiles();}}).observe($('chat-window'),{attributes:true,attributeFilter:['style']});
     window.addEventListener('pagehide',()=>{stopLive();releaseFiles();});
