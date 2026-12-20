@@ -83,7 +83,12 @@
     banner.hidden=!states.length;
     banner.replaceChildren(...states.map(s=>text('p',s)));
     if(!p&&!loading)banner.append(button(words.refresh,refresh,'aria-link'));
-    by('ariaHome').hidden=!!topic;by('ariaDetail').hidden=!topic;
+    const reading=topic==='manual';
+    by('ariaManual').hidden=!reading;
+    by('ariaTopicsTab').setAttribute('aria-pressed',String(!reading));
+    by('ariaGuideTab').setAttribute('aria-pressed',String(reading));
+    by('ariaHome').hidden=!!topic;by('ariaDetail').hidden=!topic||reading;
+    if(reading){manual();return;}
     if(topic)detail(topic);else home();
  }
  // Keep presentation exact for micro amounts and zero-minute cooldowns.
@@ -189,40 +194,124 @@
         }
     }
  }
- function bindLookup({form,field,output,submit,session,labels,auth,base}){
+
+ function manual(){
+    const panel=by('ariaManual'),opened=panel.querySelector('details[open]')?.dataset.guide;
+    panel.replaceChildren(text('h3',words.userGuide));
+    for(const key of ['deposit','withdrawal','referral','salary','iphone']){
+        const entry=node('details',{'data-guide':key});
+        const title=key==='salary'?words.monthlySalary:key==='referral'?words.referral+' · 8.4%':words[key];
+        const steps=node('ol');
+        for(const step of (words[key+'Steps']||words[key+'Help']).replace(/([.।])\s+/g,'$1|').split('|'))steps.append(text('li',step));
+        entry.append(text('summary',title),steps);
+        if(key!=='iphone'&&guidance){
+            const indicators=node('dl');
+            if(key==='salary'){
+                const s=guidance.salary;
+                entry.append(text('p',s?.enabled==null?words.unavailable:s.period+' · '+(!s.enabled?words.paused:s.windowOpen?'1–5 IST · '+words.monthlySalary:words.closed)));
+            }else{
+                try{
+                    const pairs=metrics(key,guidance,words);
+                    if(!pairs)throw Error();
+                    for(const [label,value] of pairs)indicators.append(text('dt',label),text('dd',value));
+                    entry.append(indicators);
+                }catch{entry.append(text('p',words.unavailable));}
+            }
+        }
+        entry.open=opened===key;
+        panel.append(entry);
+    }
+    panel.append(button(words.refresh,refresh,'aria-link'));
+ }
+ function receiptCard(output,r,words){
+    const complete=['SUCCESS','CONFIRMED','COMPLETED','PAID','CREDITED','RETURNED','DEBT_SETTLED'].includes(r.status);
+    const stopped=['REJECTED','CANCELLED','FAILED','REVIEW','REVIEW_REQUIRED','CLAWED_BACK','PURGED','BLOCKED','UNCONFIRMED','REFUNDED','LOCKED'].includes(r.status);
+    const status={RETURNED:'Returned to wallet',REVIEW_REQUIRED:'Under review',SIGNED:'Processing',SIGNING:'Processing',
+        DEBT_SETTLED:'Debt paid',SUSPENDED_HOLDING:'On hold',PENDING_TREASURY_FUNDING:'Waiting for funds',
+        UNCONFIRMED:'Needs review',PENDING_SPONSOR_ACTIVATION:'Waiting for sponsor',BROADCAST:'Sent for confirmation',
+        CLAIM_RECORDED:'Claim received',CLAWED_BACK:'Reversed',PURGED:'Expired',CREDITED:'Credited'}[r.status]||String(r.status).replaceAll('_',' ').toLowerCase();
+    const head=text('header','','ar-receipt-head'), details=node('dl'),proof=text('div','','ar-proof');
+    head.append(text('strong',r.type),text('span',status,complete?'ar-good':stopped?'ar-stop':'ar-wait'));
+    function copyLine(parent,label,value){
+        const row=text('div','','ar-copy');
+        const copy=button(words.copyValue,async()=>{
+            try{await navigator.clipboard.writeText(value);copy.textContent=words.copied;}
+            catch{
+                const box=node('input',{readonly:'','aria-label':label});
+                box.value=value;row.replaceChildren(box);box.focus();box.select();
+            }
+        });
+        copy.setAttribute('aria-label',words.copyValue+' '+label);
+        row.append(text('code',value),copy);parent.append(row);
+    }
+    copyLine(head,'Order ID',r.orderId);
+    const money=v=>typeof v==='string'&&/^\d+(\.\d{1,6})?$/.test(v)?v+' USDT':'—';
+    const field=(k,v)=>details.append(text('dt',k),text('dd',v));
+    field('Amount',money(r.amount));
+    if(r.network)field('Network',r.network);
+    field('Fee / tax',money(r.fee));
+    if(r.deduction!=null&&!/^0(\.0+)?$/.test(r.deduction))field('Debt paid',money(r.deduction));
+    field('Net',money(r.net));
+    field('Date',Number.isFinite(r.at)?window.formatDisplayDate(r.at,{timeZone:'Asia/Kolkata',seconds:true,suffix:' IST'}):'—');
+    if(r.internal)proof.append(text('strong',words.paidToWallet));
+    else if(r.wallet||r.txHash){
+        if(r.wallet){proof.append(text('small','Wallet'));copyLine(proof,'Wallet',r.wallet);}
+        if(r.txHash){
+            proof.append(text('small','Transaction ID'));copyLine(proof,'Transaction ID',r.txHash);
+            const url=r.network==='BEP20'&&/^0x[a-f0-9]{64}$/i.test(r.txHash)?'https://bscscan.com/tx/'+r.txHash:
+                r.network==='TRC20'&&/^[a-f0-9]{64}$/i.test(r.txHash)?'https://tronscan.org/#/transaction/'+r.txHash:null;
+            if(url&&r.explorerUrl===url)proof.append(node('a',{href:url,target:'_blank',rel:'noopener noreferrer'},
+                r.network==='BEP20'?'BscScan ↗':'TronScan ↗'));
+        }
+    }else if(!complete)proof.append(text('small',stopped?'Check your order history for details.':
+        r.status==='MATURED'?'Open Referral Staking to check your bonus.':'Check again later.'));
+    else proof.append(text('small',r.status==='DEBT_SETTLED'?'Applied to your balance.':'See your order history for details.'));
+    output.replaceChildren(head,details,proof);
+ }
+ function bindLookup({form,field,output,submit,session,labels,auth,base,quickButtons=[]}){
     let controller=null;
     function reset(){
         controller?.abort();controller=null;
-        output.textContent='';output.hidden=true;submit.disabled=false;
+        output.textContent='';output.hidden=true;busy(false);
     }
     field.addEventListener('input',reset);
-    form.addEventListener('submit',async event=>{
-        event.preventDefault();
+    const busy=value=>{submit.disabled=value;for(const b of quickButtons)b.disabled=value;};
+    for(const b of quickButtons)b.addEventListener('click',()=>{
+        if(controller)return;
+        field.value='';void lookup(b.dataset.quick);
+    });
+    form.addEventListener('submit',event=>{event.preventDefault();return lookup();});
+    async function lookup(quick){
         const ctx=session(),reference=field.value.trim();
         if(controller||!ctx||document.hidden)return;
         output.hidden=false;
-        if(!/^[a-z0-9:_-]{3,160}$/i.test(reference)||/^(otp|password|mnemonic|seed|private.?key|2fa|token)[:-]/i.test(reference)){
+        if(!quick&&(!/^[a-z0-9:_-]{3,160}$/i.test(reference)||/^(otp|password|mnemonic|seed|private.?key|2fa|token)[:-]/i.test(reference))){
             output.textContent=labels().invalid;return;
         }
         const ctl=controller=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);
         const current=()=>session()===ctx&&controller===ctl&&field.value.trim()===reference&&!document.hidden;
-        submit.disabled=true;output.textContent=labels().loading;
+        busy(true);output.textContent=labels().loading;
         try{
             const resp=await fetch(base+'/support/lookup',{method:'POST',headers:{Authorization:'Bearer '+ctx.token,'Content-Type':'application/json'},
-                body:JSON.stringify({reference}),cache:'no-store',signal:ctl.signal});
+                body:JSON.stringify(quick?{quick}:{reference}),cache:'no-store',signal:ctl.signal});
             const result=await resp.json();
             if(!current())return;
             if([401,403].includes(resp.status)){reset();auth(resp.status,result.message,result.code);return;}
+            if(resp.ok&&result.success&&result.found&&result.receipt){
+                receiptCard(output,result.receipt,labels());return;
+            }
             output.textContent=resp.ok&&result.success&&typeof result.reply==='string'?result.reply:
                 resp.status===429?labels().wait:resp.status===400?labels().invalid:labels().unavailable;
         }catch{if(current())output.textContent=labels().unavailable;}
-        finally{clearTimeout(timer);if(ctl===controller){submit.disabled=false;controller=null;}}
-    });
+        finally{clearTimeout(timer);if(ctl===controller){busy(false);controller=null;}}
+    }
     return reset;
  }
  const resetLookup=bindLookup({form:by('ariaCheck'),field:by('ariaReference'),output:by('supportAccountLookup'),
-    submit:by('ariaCheckButton'),session:()=>active()&&!guide.hidden?ctx:null,labels:()=>words,
+    submit:by('ariaCheckButton'),quickButtons:by('ariaQuick').querySelectorAll('[data-quick]'),session:()=>active()&&!guide.hidden?ctx:null,labels:()=>words,
     auth:(...a)=>window.handleDashboardAccess?.(...a),base:API_BASE_URL});
+ by('ariaTopicsTab').onclick=()=>showTopic(null);
+ by('ariaGuideTab').onclick=()=>{topic='manual';renderGuide();guide.scrollTop=0;};
  by('ariaMore').onclick=()=>{expanded=!expanded;home();};
  by('ariaBack').onclick=()=>showTopic(null);
  by('ariaHomeButton').onclick=()=>{if(active())openGuide();};
@@ -350,6 +439,7 @@
    n.append(node('small',{'data-delivery-state':sendError?'failed':'pending'},sendError|| (busy?'Sending…':'Pending delivery')));box.append(n);
   }
   if(!box.children.length)box.append(node('p',{class:'s5-notice'},words.empty));
+  if(valid()&&!document.hidden&&selectedTicket)window.TCMAnnouncements?.seenSupport?.(selectedTicket,rows);
   if(older)box.scrollTop=box.scrollHeight-h+top;else if(nearBottom)box.scrollTop=box.scrollHeight;more.hidden=!cursor;
  }
  async function load(older=false,refresh=false){if(!valid()||older&&!cursor)return;controller?.abort();controller=new AbortController();const c=ctx,gen=version,v=++loadVersion,events=liveRevision;notice.textContent='';try{const response=await fetch(API_BASE_URL+'/support/messages?uid='+encodeURIComponent(c.uid)+(selectedTicket?'&ticketId='+encodeURIComponent(selectedTicket):'')+(older?'&before='+encodeURIComponent(cursor):''),{headers:{Authorization:'Bearer '+c.token},cache:'no-store',signal:controller.signal}),r=await response.json();if(!valid()||gen!==version||v!==loadVersion)return;if(response.status===401||response.status===403)window.handleDashboardAccess?.(response.status,r.message,r.code);if(!response.ok||!r.success)throw new Error(r.message||'Support unavailable.');if(events!==liveRevision&&r.conversation?.ticketId!==activeTicket&&(!selectedTicket||selectedTicket===activeTicket))return;if(!older&&!refresh&&events===liveRevision)rows.clear();for(const m of r.items||r.data)rows.set(m.id,m);if(!refresh)cursor=r.nextCursor;if(!currentConversation||!r.conversation||r.conversation.revision>=currentConversation.revision)activeTicket=r.activeTicketId;selectedTicket=r.conversation?.ticketId||null;viewConversation=selectedTicket===currentConversation?.ticketId&&currentConversation.revision>r.conversation.revision?currentConversation:r.conversation;ready=true;if(!selectedTicket&&!activeTicket)newDraft=true;if(selectedTicket===activeTicket||!activeTicket)currentConversation=viewConversation;paintStatus();render(older);notice.textContent='';pendingUI();resumeSaved();}catch(e){if(e.name!=='AbortError'&&gen===version&&valid())notice.textContent=e.message;}}
@@ -376,18 +466,19 @@
     closeButton.style.translate='';expanded=moreLanguages=false;
  }
  function openGuide(){
-    stopChat();guide.hidden=false;showTopic(null);
+    stopChat();guide.hidden=false;showTopic(null);if(!guidance)void refresh();
  }
- async function openHuman(tickets){
+ async function openHuman(tickets,replyTicket){
     if(!active()||!chat.hidden)return;
     resetLookup();guide.hidden=true;chat.hidden=false;pendingUI();
     const generation=version;
+    if(replyTicket)selectedTicket=replyTicket;
     if(tickets)menu.click();
     else by('ariaHomeButton').focus({preventScroll:true});
     await load();
     if(!valid()||generation!==version)return;
     startStream();
-    if(!tickets&&ready&&isClosed(currentConversation))beginNew();
+    if(!tickets&&!replyTicket&&ready&&isClosed(currentConversation))beginNew();
  }
  function fitViewport(){const v=window.visualViewport;modal.style.setProperty('--s5-visible-height',Math.round(v?.height||innerHeight)+'px');modal.style.setProperty('--s5-visible-top',Math.round(v?.offsetTop||0)+'px');}
  window.leaveSupportChat=leave;
@@ -402,7 +493,8 @@
     window.openModal('userSupportModal');
     topic=Object.hasOwn(paths,key)?key:null;
     guide.scrollTop=0;renderGuide();closeButton.focus({preventScroll:true});
-    void refresh();
+    if(typeof key==='object'&&key?.replyTicket)void openHuman(false,key.replyTicket);
+    else void refresh();
  };
  const acknowledged=new Set();let resendTimer=null,resendAttempt=0,sendError='';
  function acknowledge(op){acknowledged.add(op.requestId);pending.clear(key(ctx),op);clearTimeout(resendTimer);resendTimer=null;resendAttempt=0;sendError='';if(busy)sendController?.abort();}

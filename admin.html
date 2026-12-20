@@ -2707,6 +2707,23 @@ dialog.bg-slate-900::backdrop,
 </style>
 
 <style id="announcements-admin-style">
+.ann-release-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px;margin-top:12px}
+.ann-release-fields>label,.ann-admin-card .ann-release-fields label{display:grid;align-items:stretch;align-content:start;gap:6px;min-width:0;font-size:13px;font-weight:600;color:#264866}
+.ann-release-fields label:last-child{grid-column:1/-1}
+.ann-release-fields :is(input,select,textarea),.ann-admin-card .ann-release-fields input{font:inherit;box-sizing:border-box;font-weight:400;width:100%;min-width:0;margin:0;border:1px solid #cad9e5;border-radius:9px;background:#fff;color:#163455;padding:10px}
+.ann-release-history article{border-top:1px solid #ddeaf5;padding:12px 0;overflow-wrap:anywhere}
+.ann-release-history p{margin:6px 0}
+.ann-reaction-buttons,.ann-release-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ann-reaction-buttons{margin-top:12px;border-top:1px solid #e3eef6}
+.ann-reaction-buttons .ann-admin-button{border-radius:20px;display:inline-flex;align-items:center;gap:6px}
+.ann-reaction-buttons .ann-admin-button:last-child:not(:hover){background:#fff5ed;border-color:#ffd3ac;color:#9a410c}
+#announcementReactors .ann-reactor-row{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;border-bottom:1px solid #e3eef6;gap:10px;padding:10px 0}
+#announcementReactors .ann-reactor-row time{color:#526d84;font-size:12px}
+#announcementReactors .ann-admin-toolbar{margin:12px 0}
+#annReleaseControl .ann-release-history small{font-family:inherit}
+#announcementReactors .ann-admin-head h3{overflow-wrap:anywhere}
+#section-announcements .ann-admin-card>button{margin-right:8px}
+
 
 .ann-admin-button{
 
@@ -4845,6 +4862,22 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 .o-dialog{padding:22px;width:min(540px,94vw);border-radius:16px}
 .o-dialog input{width:100%;margin:14px 0}
 #oMatches{overflow:auto;max-height:52dvh}
+.o-order-result{margin:8px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 12px;background:#f6fafe;padding:14px;border-radius:12px;font-size:13px}
+.o-order-result :is(dt,dd){margin:0;padding:6px 0;overflow-wrap:anywhere}
+.o-order-result dt{color:#456078}
+.o-order-result dd{font-weight:600}
+.admin-person{display:inline-flex;gap:9px;align-items:center;max-width:100%;vertical-align:middle}
+.admin-person>span{min-width:0;overflow-wrap:anywhere}
+.admin-person small{display:block;color:#426785}
+#consoleMain .admin-photo,.admin-photo{width:34px;height:34px;display:inline-grid;place-items:center;vertical-align:middle;flex:none;overflow:hidden;cursor:zoom-in;padding:0;margin:0;border-radius:50%;border:1px solid #b4d9ed;color:#075985;background:#e1f5ff;font:700 12px var(--font-sans)}
+.admin-photo img,.admin-portrait img{width:100%;height:100%;object-fit:cover;display:block}
+.admin-lightbox{width:min(352px,94vw);text-align:center;overflow-wrap:anywhere}
+.admin-portrait{margin:16px auto;display:grid;place-items:center;overflow:hidden;width:min(240px,66vw);aspect-ratio:1;border-radius:22px;background:#e1f5ff;font-size:50px;color:#075985}
+.admin-contact{display:flex;align-items:center;gap:8px}
+.admin-contact .s5-conversation{flex:1;min-width:0}
+#member-tbody .admin-photo{float:left;margin-right:8px}
+#consoleMain #oMemberControls .mc-actions .mc-revoke{background:#b91c1c;color:white;border-color:#991b1b;font-weight:700}
+#consoleMain #oMemberControls .mc-actions .mc-revoke:hover{background:#991b1b}
 .o-dialog .o-match{display:flex;width:100%;padding:11px;justify-content:space-between;align-items:center;gap:14px;border-radius:8px}
 .o-match small{color:var(--o-muted);text-align:right}
 .o-match:hover{background:#edf8ff}
@@ -5309,7 +5342,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                     <a href="#withdrawals" data-console-route="withdrawals" class="nav-item" onclick="event.preventDefault();switchTab('withdrawals',this)"><span>Withdrawals</span><span id="wd-badge" class="bg-rose-500/20 border border-rose-500/40 text-[10px] font-bold text-rose-400 px-2 py-0.5 rounded hidden">0</span></a>
                     <div id="console-group-1"><a href="#tracking" data-console-route="tracking" class="nav-item" onclick="event.preventDefault();switchTab('tracking',this)"><span>Track an Order</span></a></div>
                     <a href="#p2p" data-console-route="p2p" class="nav-item" onclick="event.preventDefault();switchTab('p2p',this)"><span>P2P Transfers</span></a>
-                    <a href="#fees" data-console-route="fees" class="nav-item" onclick="event.preventDefault();switchTab('fees',this)"><span>Fee settings</span></a>
+                    <a href="#fees" data-console-route="fees" class="nav-item" onclick="event.preventDefault();switchTab('fees',this)"><span>Fees &amp; Tax Control</span></a>
                     <a href="#rejected" data-console-route="rejected" class="nav-item" onclick="event.preventDefault();switchTab('rejected',this)"><span>Rejected &amp; locked</span><span id="rej-badge" class="bg-amber-500/20 border border-amber-500/40 text-[10px] font-bold text-amber-400 px-2 py-0.5 rounded hidden">0</span></a>
                 </div>
             </div>
@@ -5379,7 +5412,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
         <header class="o-header">
             <button type="button" id="consoleMenuButton" class="console-menu-button" aria-label="Open navigation" aria-expanded="false" aria-controls="consoleSidebar" onclick="consoleSetMenu(true)"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
             <div class="tcm-brand"><img src="g2-core/tcm-cube.svg" alt=""><span class="tcm-type"><span class="tcm-name">TCM <b>NFT</b></span><span class="tcm-caption">MAINNET ECOSYSTEM</span></span></div>
-            <button type="button" id="oFind" aria-haspopup="dialog" aria-label="Find an admin page"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg> <span>Find a page</span><kbd>Ctrl K</kbd></button>
+            <button type="button" id="oFind" aria-haspopup="dialog" aria-label="Find an admin page or order"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg> <span>Find a page or order</span><kbd>Ctrl K</kbd></button>
             <div class="o-tools">
                 <div class="o-time"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-9-5v5l3 2"/></svg> <time id="systemClock">--:--:--</time></div>
                 <button type="button" id="adminAiToggleBtn" class="cyber-btn ai-header-btn" aria-expanded="false" aria-controls="adminAiDrawer" onclick="window.toggleAdminAiAssistant(this)"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2ZM20 1v5m-2.5-2.5h5"/></svg> <span>AI Assistant</span></button>
@@ -5387,8 +5420,8 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
         </header>
         <button id="as-alert" type="button" role="alert" hidden><strong>Security Alert</strong> Repeated unauthorized attempts detected. View Staff Activity Logs →</button>
         <dialog id="oPages" class="o-dialog" aria-labelledby="oFindTitle">
-            <div class="o-between"><h3 id="oFindTitle">Find a page</h3><button type="button" aria-label="Close search" onclick="this.closest('dialog').close()"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
-            <input type="search" id="oQuery" placeholder="Search admin tools…" aria-label="Search admin tools" autocomplete="off">
+            <div class="o-between"><h3 id="oFindTitle">Find a page or order</h3><button type="button" aria-label="Close search" onclick="this.closest('dialog').close()"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+            <input type="search" id="oQuery" placeholder="Search pages or paste an Order ID…" aria-label="Search pages or paste an Order ID" maxlength="160" autocomplete="off">
             <div id="oMatches"></div>
         </dialog>
         <div class="o-hero"><div><p id="consoleBreadcrumb" class="console-breadcrumb">Overview &amp; Treasury</p><h2 id="section-title">Overview</h2></div>
@@ -6025,7 +6058,11 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                 </div>
                 <div class="as-row">
                     <h3 id="as-log-title" tabindex="-1">Staff Activity Logs</h3>
-                    <button id="as-refresh-logs" type="button">Refresh logs</button>
+                    <div class="o-links">
+                        <button id="as-prev-logs" type="button" disabled>Previous</button>
+                        <button id="as-next-logs" type="button" disabled>Next</button>
+                        <button id="as-refresh-logs" type="button">Refresh logs</button>
+                    </div>
                 </div>
                 <p id="as-log-status" role="status"></p>
                 <div class="as-scroll">
@@ -6114,6 +6151,18 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                 </div>
 
             </div>
+
+            <article class="ann-admin-card" id="annReleaseControl">
+                <h3>App Release / Update Control</h3>
+                <p>Send an app update now. The date is shown to members in IST. This notice does not publish an APK.</p>
+                <div id="annReleaseFields"></div>
+                <div class="ann-release-actions">
+                    <button type="button" class="ann-admin-button" id="annReleasePreview">Preview update</button>
+                    <button type="button" class="ann-admin-button" id="annReleaseHistory">Release history</button>
+                </div>
+                <p role="status" class="ann-admin-notice" id="annReleaseStatus"></p>
+                <div class="ann-release-history" id="annReleaseEntries"></div>
+            </article>
 
         <details class="glass-card p-5"><summary>Quick banner — existing sender</summary><div class="glass-card p-5">
 
@@ -6559,25 +6608,9 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
                 </div>
 
-            </div></div><div id="section-fees" class="admin-section hidden fade-in"><div class="console-page-head"><h3>Transaction Fee Settings</h3><button type="button" class="console-link" onclick="refreshAdminTreasury()">Refresh fee rates</button></div><div class="mt-4 border-t border-white/10 pt-4 glass-card p-5">
-
-                        <h4 class="text-sm font-bold text-white mb-3">Transaction Fee Settings</h4>
-
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-
-                            <label class="text-xs">BEP-20 withdrawal %<input id="feeBEP20" type="number" min="0.01" max="99.99" step="0.01" disabled=""></label>
-
-                            <label class="text-xs">TRC-20 withdrawal %<input id="feeTRC20" type="number" min="0.01" max="99.99" step="0.01" disabled=""></label>
-
-                            <label class="text-xs">P2P transfer %<input id="feeP2P" type="number" min="0.01" max="99.99" step="0.01" disabled=""></label>
-
-                        </div>
-
-                        <button id="saveFeeConfig" type="button" disabled="" onclick="saveAdminFeeConfig()" class="cyber-btn mt-3 bg-sky-500/20 text-sky-400 px-3 py-2 rounded disabled:opacity-50">Update Fee Rates</button>
-
-                        <p id="feeConfigMessage" role="status" class="text-xs text-slate-400 mt-2">Refresh treasury to load fee rates. Pending orders keep their saved fees.</p>
-
-                    </div><p data-console-treasury-message="" class="console-finance-message" role="status" aria-live="polite"></p></div><div id="section-dividends" class="admin-section hidden fade-in"><div class="glass-card console-dividend-card"><h3>Partner dividends</h3>
+            </div></div><div id="section-fees" class="admin-section hidden fade-in">
+                <div id="oFees" class="salary-board"></div>
+            </div><div id="section-dividends" class="admin-section hidden fade-in"><div class="glass-card console-dividend-card"><h3>Partner dividends</h3>
                 <p>Distribute once per IST month with Owner approval. Each tier shares its allocation equally. Empty tiers and rounding remainders stay in Treasury.</p>
                 <div class="o-tier-split">
                     <b style="--accent:#059669">Emerald · L3<span>10%</span></b>
@@ -7040,6 +7073,7 @@ function askForAdminFactors(target, payload, signal) {
             ? 'Enable detailed Global Live Feed? All signed-in members will see partially masked IDs, avatars, exact amounts, times and available payment references. Public blockchain links can reveal wallet activity.'
             : 'Lock the Global Live Feed for all members except individually unlocked UIDs?';
         if (target === '/admin/member-controls') dialog.querySelector('strong').textContent =
+            payload.uid && !payload.feed && !payload.chat ? 'Remove both exceptions for '+payload.uid+'? Both features will follow their global switches.' :
             payload.uid ? 'Set exceptions for '+payload.uid+'? Feed: '+(payload.feed?'unlocked':'global')+
                 ' · Chat: '+(payload.chat?'unlocked':'global')+'.' :
                 (payload.chatEnabled?'Enable member chat globally?':'Lock member chat except for individually unlocked UIDs?');
@@ -7942,7 +7976,7 @@ window.triggerAdminRecovery = async function () {
 
         // 🧭 UI TAB ROUTING
 
-        const consolePages = {"dashboard":["Overview","Overview & Treasury"],"tracking":["Track an Order","Deposits & Withdrawals"],"deposits":["Deposits","Deposits & Withdrawals"],"withdrawals":["Withdrawals","Deposits & Withdrawals"],"p2p":["P2P Transfers","Deposits & Withdrawals"],"rejected":["Rejected & locked","Deposits & Withdrawals"],"mainnet":["Gallery & price reset","NFT Marketplace"],"import":["Import & Publish","NFT Marketplace"],"reservations":["Reservations","NFT Marketplace"],"settlements":["Settlement History","NFT Marketplace"],"salary":["Salary","Users & Ranks"],"members":["Users & partner tiers","Users & Ranks"],"vault":["Wallet & Vault","Users & Ranks"],"lifecycle":["Account Lifecycle","Users & Ranks"],"account":["Access Control & Staff","Administration"],"kyc":["Privacy & System Controls","Global Live Feed & KYC"],"treasury":["Treasury & transfers","Overview & Treasury"],"referrals":["Referral management","Referral & Bonuses"],"fees":["Fee settings","Deposits & Withdrawals"],"dividends":["Dividend distribution","Overview & Treasury"],"reconciliation":["Balance Reconciliation","Overview & Treasury"],"airdrop":["Airdrop Engine","Referral & Bonuses"],"broadcast":["Send Announcement","Support & Announcements"],"announcements":["Announcement History","Support & Announcements"],"support":["Support Inbox","Support & Announcements"],"email":["Email Delivery","Support & Announcements"],"recovery":["Settlement Recovery","Cron & Pipelines"],"jobs":["Pipeline health","Cron & Pipelines"],"audit":["Admin Audit Logs","Cron & Pipelines"],"testnet":["Testnet Preview","NFT Marketplace"]};
+        const consolePages = {"dashboard":["Overview","Overview & Treasury"],"tracking":["Track an Order","Deposits & Withdrawals"],"deposits":["Deposits","Deposits & Withdrawals"],"withdrawals":["Withdrawals","Deposits & Withdrawals"],"p2p":["P2P Transfers","Deposits & Withdrawals"],"rejected":["Rejected & locked","Deposits & Withdrawals"],"mainnet":["Gallery & price reset","NFT Marketplace"],"import":["Import & Publish","NFT Marketplace"],"reservations":["Reservations","NFT Marketplace"],"settlements":["Settlement History","NFT Marketplace"],"salary":["Salary","Users & Ranks"],"members":["Users & partner tiers","Users & Ranks"],"vault":["Wallet & Vault","Users & Ranks"],"lifecycle":["Account Lifecycle","Users & Ranks"],"account":["Access Control & Staff","Administration"],"kyc":["Privacy & System Controls","Global Live Feed & KYC"],"treasury":["Treasury & transfers","Overview & Treasury"],"referrals":["Referral management","Referral & Bonuses"],"fees":["Fees & Tax Control","Deposits & Withdrawals"],"dividends":["Dividend distribution","Overview & Treasury"],"reconciliation":["Balance Reconciliation","Overview & Treasury"],"airdrop":["Airdrop Engine","Referral & Bonuses"],"broadcast":["Send Announcement","Support & Announcements"],"announcements":["Announcement History","Support & Announcements"],"support":["Support Inbox","Support & Announcements"],"email":["Email Delivery","Support & Announcements"],"recovery":["Settlement Recovery","Cron & Pipelines"],"jobs":["Pipeline health","Cron & Pipelines"],"audit":["Admin Audit Logs","Cron & Pipelines"],"testnet":["Testnet Preview","NFT Marketplace"]};
 
         let consoleCurrentPage = 'dashboard';
 
@@ -8145,11 +8179,94 @@ window.triggerAdminRecovery = async function () {
                 } finally {clearTimeout(timer);}
             }
 
+            // Page APIs supply only visible, permitted member profiles in one batch.
+            function adminMemberCard(uid,name,avatar,compact=false) {
+                name=String(name || '').trim();
+                uid=String(uid || '');
+                const initials=(name || uid || '?').split(/\s+/).slice(0,2).map(x=>Array.from(x)[0]).join('').toUpperCase();
+                function portrait(box) {
+                    box.textContent=initials;
+                    if (typeof avatar==='string' && avatar.length<=300000 &&
+                        /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar)) {
+                        const img=el('img');
+                        img.alt='';img.loading='lazy';img.decoding='async';
+                        img.onerror=()=>{box.textContent=initials;};
+                        img.src=avatar;
+                        box.replaceChildren(img);
+                    }
+                }
+                const photo=button('',()=>{
+                    if (!adminAuthState.ready) return;
+                    const box=el('dialog','o-dialog admin-lightbox'),picture=el('div','admin-portrait');
+                    portrait(picture);
+                    box.setAttribute('aria-label','Profile of '+uid);
+                    box.append(el('h3','',name || 'Member'),el('p','o-note',uid),picture,button('Close',()=>box.close(),'o-text'));
+                    const close=()=>box.close();
+                    box.onclose=()=>{
+                        document.removeEventListener('tcm:admin-page-leave',close);
+                        document.removeEventListener('tcm:admin-session-reset',close);
+                        box.remove();
+                    };
+                    document.addEventListener('tcm:admin-page-leave',close);
+                    document.addEventListener('tcm:admin-session-reset',close);
+                    document.body.append(box);box.showModal();
+                },'admin-photo');
+                photo.setAttribute('aria-label','View profile photo · '+(name||uid)+' · '+uid);
+                portrait(photo);
+                if (compact) return photo;
+                const card=el('span','admin-person'),text=el('span','',name || 'Member');
+                text.append(el('small','',uid));
+                card.append(photo,text);return card;
+            }
+            window.adminMemberCard=adminMemberCard;
+
             // Search the same pages and reuse switchTab, including its existing session checks.
             const dialog = byId('oPages'), query = byId('oQuery'), matches = byId('oMatches');
-            function search() {
-                const term = query.value.trim().toLowerCase();
+            let searchVersion=0;
+            const orderFormat=/^(DEP|WD|P2P|SAL-WD|SAL-TR|REF)-[A-Za-z0-9_-]{2,150}$/i;
+            async function exactOrder(orderId,version) {
+                const session=adminAuthState.generation;
+                const valid=()=>session===adminAuthState.generation && adminAuthState.ready && dialog.open && version===searchVersion;
+                const scope=/^P2P-/i.test(orderId)?'p2p':/^(?:SAL-|REF-)/i.test(orderId)?'salary':'deposits';
+                if (!adminSecurityUI.allows(scope)) {
+                    matches.append(el('p','o-error','Permission required to view this order.'));
+                    return;
+                }
+                matches.append(el('p','o-note','Looking up this order…'));
+                try {
+                    const data=await api('order-lookup?orderId='+encodeURIComponent(orderId));
+                    if (!valid()) return;
+                    const r=data.receipt;
+                    if (!data.found || !r) return matches.replaceChildren(el('p','o-note',data.status==='MULTIPLE'?'More than one match. Review the original records.':'No order found.'));
+                    const details=el('dl','o-order-result');
+                    function add(label,value) {
+                        if (value==null || value==='') return;
+                        details.append(el('dt','',label),el('dd','',String(value)));
+                    }
+                    const time=ms=>Number.isFinite(ms)?new Date(ms).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST':'';
+                    add('Order ID',r.orderId);add('Type',r.type);add('Status',r.status);
+                    add('Member',data.name);add('UID',data.uid);add('Current level',data.level);add('Salary level',r.level);
+                    add('Date',time(r.at));add('Period',r.period);add('24h target',time(r.targetAt));
+                    for (const [key,label] of [['amount','Amount'],['fee','Fee / tax'],['deduction','Deductions'],['net','Net']])
+                        if (r[key]!=null) add(label,r[key]+' USDT');
+                    add('From',r.sender);add('To',r.receiver);add('Network',r.network);
+                    add('Wallet',r.wallet);add('Transaction',r.txHash);add('Confirmations',r.confirmations);
+                    if (r.internal) add('Delivery','Main Wallet');
+                    if (data.pendingReason) add('Reason',data.pendingReason);
+                    matches.replaceChildren(details);
+                } catch(error) {
+                    if (valid()) matches.replaceChildren(el('p','o-error',error.publicText || 'Order lookup unavailable. Try again.'));
+                }
+            }
+            function search(event) {
+                const raw=query.value.trim(), term=raw.toLowerCase(), version=++searchVersion;
                 matches.replaceChildren();
+                if (orderFormat.test(raw)) {
+                    if (event?.inputType==='insertFromPaste' || event?.key==='Enter' || /^(?:(?:DEP|WD|P2P)-\d{6}-[A-Z0-9]+-[A-Z0-9]{4}|(?:SAL-(?:WD|TR)|REF)-[A-F0-9]{20}|REF-[A-F0-9]{64}|SAL-(?:WD|TR)-[A-Z0-9_-]+_\d{4}-\d{2})$/i.test(raw))
+                        return exactOrder(raw,version);
+                    matches.append(button('Look up exact Order ID',()=>search({key:'Enter'}),'o-match'));
+                    return;
+                }
                 for (const [key,[title,group]] of Object.entries(consolePages)) {
                     if (!(key + ' ' + title + ' ' + group).toLowerCase().includes(term)) continue;
                     const link = button(title, () => {dialog.close(); switchTab(key);}, 'o-match');
@@ -8158,6 +8275,8 @@ window.triggerAdminRecovery = async function () {
                 }
                 if (!matches.children.length) matches.append(el('p','','No pages found.'));
             }
+            dialog.onclose=()=>{++searchVersion;matches.replaceChildren();query.value='';};
+            document.addEventListener('tcm:admin-session-reset',()=>{if(dialog.open)dialog.close();});
             query.oninput = search;
             query.onkeydown = e => { if (e.key === 'Enter') matches.querySelector('button')?.click(); };
             byId('oFind').onclick = () => {
@@ -8961,8 +9080,7 @@ window.triggerAdminRecovery = async function () {
                     const master = toggle('p2pMaster','P2P transfers',p.enabled);
                     const enforce = toggle('p2pEnforce','Enforce custom verified minimum',p.enforceVerified);
                     const threshold = number(settings,'p2pThreshold','Verified minimum (USDT)',p.threshold,50,1000000000);
-                    const fee = number(settings,'p2pFeePct','P2P transfer fee (%)',p.feePct,0.01,99.99,'0.01');
-                    const tax = number(settings,'p2pExitTaxPct','Level 0 exit tax (18–26%)',p.exitTaxPct,18,26,'0.01');
+                    settings.append(feeSummary('P2P fee '+p.feePct+'% · Level 0 exit tax '+p.exitTaxPct+'%'));
                     const rows = [];
                     for (let level=1;level<=6;level++) {
                         const tile = el('div','o-tier'), rule = p.levels[level];
@@ -8996,7 +9114,7 @@ window.triggerAdminRecovery = async function () {
                         event.preventDefault();
                         if (!edit || pending || !current() || !form.reportValidity()) return;
                         const next = {version:p.version, enabled:master.value==='ON', enforceVerified:enforce.value==='ON',
-                            threshold:threshold.value, feePct:Number(fee.value), exitTaxPct:Number(tax.value), levels:{}};
+                            threshold:threshold.value, feePct:p.feePct, exitTaxPct:p.exitTaxPct, levels:{}};
                         const lines = [];
                         for (const {level,count,gross} of rows) {
                             next.levels[level] = {count:Number(count.value), gross:gross.value};
@@ -9191,17 +9309,29 @@ window.triggerAdminRecovery = async function () {
                     label.append(box,el('span','',title)); parent.append(label);
                     return box;
                 }
-                function draw({chatEnabled,grants,version}) {
+                const cursors=[''];
+                function draw({chatEnabled,grants,version,nextCursor,total=grants.length},index=0) {
                     if (typeof chatEnabled!=='boolean' || !Array.isArray(grants) || !Number.isSafeInteger(version)) throw Error();
                     const wrap=el('div','mc-wrap'), tools=el('div','mc-tools');
                     const panel=accessPanel('Chat',chatEnabled,value=>sync({chatEnabled:value,expectedVersion:version}));
                     const input=field(tools,'Member UID','');input.maxLength=80;input.placeholder='Enter UID (e.g. TCM6FGU28)';
                     const feed=choice(tools,'Live Feed',false),chat=choice(tools,'Chat',false);
-                    const save=button('Add Exception / Unlock Member',()=>{
+                    const save=button('Add Exception / Unlock Member',async()=>{
                         const uid=input.value.trim();
                         if (!/^[a-zA-Z0-9_-]{1,80}$/.test(uid) || !(feed.checked || chat.checked))
                             return message(note,'Enter a UID and select at least one feature.',true);
-                        const old=grants.find(g=>g.uid===uid);
+                        let old=grants.find(g=>g.uid===uid);
+                        if (!old && total>grants.length) {
+                            save.disabled=true;
+                            try {
+                                const currentGrant=await api('member-controls?page=1&lookup='+encodeURIComponent(uid));
+                                if (!current() || !save.isConnected || uid!==input.value.trim()) return;
+                                if (currentGrant.version!==version) throw Error();
+                                old=currentGrant.grants.find(g=>g.uid===uid);
+                            } catch {
+                                return message(note,'Refresh before updating this member.',true);
+                            } finally { save.disabled=false; }
+                        }
                         void sync({uid,feed:feed.checked || !!old?.feed,chat:chat.checked || !!old?.chat,expectedVersion:version});
                     },'o-btn o-primary');
                     tools.append(save);
@@ -9213,7 +9343,7 @@ window.triggerAdminRecovery = async function () {
                         const body=table.createTBody();
                         for (const g of grants) {
                             const row=body.insertRow(),actions=el('div','mc-actions');
-                            row.insertCell().textContent=g.uid;
+                            row.insertCell().append(adminMemberCard(g.uid,g.member?.name,g.member?.avatar));
                             for (const key of ['feed','chat']) {
                                 const cell=row.insertCell(), title=key==='feed'?'Feed':'Chat';
                                 cell.dataset.feature=title;
@@ -9227,32 +9357,45 @@ window.triggerAdminRecovery = async function () {
                                 action.setAttribute('aria-label',text+' for '+g.uid);
                                 actions.append(action);
                             }
+                            if (g.feed && g.chat) {
+                                const both=button('Remove All (Lock Both)',()=>sync({uid:g.uid,feed:false,chat:false,expectedVersion:version}),'o-btn mc-revoke');
+                                both.title='Both features will follow their global switches.';
+                                actions.append(both);
+                            }
                             row.insertCell().append(actions);
                         }
                         scroll.append(table);wrap.append(scroll);
                     }
+                    if (index || nextCursor) {
+                        const nav=el('div','o-links'),previous=button('Previous',()=>sync(null,index-1));
+                        const next=button('Next',()=>{cursors[index+1]=nextCursor;void sync(null,index+1);});
+                        previous.disabled=!index;next.disabled=!nextCursor;
+                        nav.append(previous,el('small','','Page '+(index+1)),next);wrap.append(nav);
+                    }
                     const exceptions=el('section','o-card mc-card');
                     exceptions.append(el('div','mc-head'),wrap,note);
-                    exceptions.firstChild.append(el('h3','','Individual Member Unlocks & Exceptions ('+grants.length+')'));
+                    exceptions.firstChild.append(el('h3','','Individual Member Unlocks & Exceptions ('+total+')'));
                     card.replaceChildren(header,panel);
                     root.replaceChildren(card,exceptions);
                 }
-                async function sync(change) {
+                async function sync(change,index=0) {
                     if (!current() || busy) return;
                     busy=refresh.disabled=true;
                     card.replaceChildren(header,note);
                     root.replaceChildren(card);
                     message(note,change?'Waiting for Owner confirmation…':'Checking access…');
                     try {
-                        const result=await api('member-controls',change);
+                        if (change) await api('member-controls',change);
                         if (!current()) return;
-                        draw(result);
+                        const result=await api('member-controls?page=1&after='+encodeURIComponent(cursors[index]));
+                        if (!current()) return;
+                        draw(result,index);
                         message(note,change?.uid?'Saved. Exceptions updated for '+change.uid+'.':change?'Chat visibility saved.':'');
                     } catch (e) {
                         if (!current()) return;
                         const reason=e.publicText || 'Change unconfirmed. Refresh before retrying.';
                         if (change) {
-                            try { const result=await api('member-controls');if(current())draw(result); } catch {}
+                            try { const result=await api('member-controls?page=1');if(current())draw(result); } catch {}
                         }
                         message(note,reason,true);
                     } finally {
@@ -9443,6 +9586,110 @@ window.triggerAdminRecovery = async function () {
                 if(gen===adminAuthState.generation)cacheEconomy(result);
                 return result;
             }
+            function feeSummary(text) {
+                const wrap=el('div','o-links ec-span');
+                wrap.append(el('span','o-note',text));
+                if (adminAuthState.isOwner) wrap.append(button('Manage Fees',()=>switchTab('fees'),'o-text'));
+                return wrap;
+            }
+            async function fees(receipt='') {
+                const root=byId('oFees'), active=page('fees',root);
+                if (!active() || !adminAuthState.isOwner) return;
+                const shell=el('div','salary-board'), note=status();
+                const current=()=>active() && shell.isConnected && adminAuthState.isOwner;
+                const refresh=button('Refresh fee rates',()=>fees());
+                const intro=el('section','o-card o-work');
+                intro.append(heading('Fees & Tax Control',refresh),
+                    el('p','o-note','Save one group at a time. Pending orders keep their existing fees. Debt-only repayment is fee-free.'),note);
+                shell.append(intro);root.replaceChildren(shell);
+                message(note,'Loading current rates…');
+                let config,p2p,econ;
+                try {
+                    [config,p2p,econ]=await Promise.all([treasuryFetch('/api/finance/fee-config'),api('p2p-policy'),api('economy-policy')]);
+                    if (!current()) return;
+                    if (config.data.p2pFeePct!==p2p.policy.feePct || ![config.data,p2p.policy,econ.policy].every(x=>Number.isSafeInteger(x.version))) throw Error();
+                    cacheEconomy(econ);
+                } catch {
+                    if (current()) message(note,'Could not confirm rates. Refresh to try again.',true);
+                    return;
+                }
+                const schedule=config.data, policy=econ.policy, p=p2p.policy, centralized=policy.version>0;
+                message(note,receipt || 'Current rates loaded.');
+                function number(parent,id,label,value,min,max,step) {
+                    const input=field(parent,label,value,'number');
+                    Object.assign(input,{id,min:String(min),max:String(max),step:String(step),required:true,inputMode:'decimal'});
+                    return input;
+                }
+                let busy=false;
+                const forms=[];
+                function group(title,description,action,enabled,submit) {
+                    const form=el('form','o-card o-work o-form'), inputs=el('div','salary-caps');
+                    const save=el('button','o-btn o-primary',action);
+                    save.type='submit';save.disabled=!enabled;
+                    form.append(el('h4','',title),el('p','o-note',description),inputs,save);
+                    shell.append(form);forms.push(form);
+                    form.onsubmit=async e=>{
+                        e.preventDefault();
+                        if (!current() || busy || !enabled || !form.reportValidity()) return;
+                        if (forms.some(other=>other!==form && other.dataset.dirty==='yes') &&
+                            !confirm('Saving reloads all fees. Discard unsaved changes in other groups?')) return;
+                        const request=submit();
+                        if (!request) return;
+                        busy=true;refresh.disabled=true;
+                        for(const f of forms) for(const control of f.elements)control.disabled=true;
+                        message(note,'Waiting for Owner approval…');
+                        try {
+                            const [path,payload]=request;
+                            const saved=await api(path,payload);
+                            const previous=payload.expectedVersion ?? payload.version;
+                            if ((saved.policy || saved.data)?.version!==previous+1)throw Error();
+                            economySnapshot=null;
+                            if(current()) await fees('Saved · '+title+'. Existing orders are unchanged.');
+                        } catch(error) {
+                            if(current()){
+                                message(note,error.publicText || 'Change unconfirmed. Refresh before trying again.',true);
+                                refresh.disabled=false;
+                            }
+                        }
+                    };
+                    form.oninput=()=>{form.dataset.dirty='yes';};
+                    return inputs;
+                }
+                const network=group('Network & P2P rates · v'+schedule.version,centralized?
+                    'BEP20 and TRC20 use the standard rate below. Only the P2P fee is editable in this group.':
+                    'Separate withdrawal rates apply until the first Economy save. Updating this group keeps them separate.',
+                    centralized?'Save P2P fee':'Save network & P2P rates',true,()=>{
+                        const payload={expectedVersion:schedule.version};
+                        for(const [key,input] of Object.entries(rates))
+                            payload[key]=input.disabled?schedule[key]:Number(input.value);
+                        return ['fee-config',payload];
+                    });
+                const rates={};
+                for (const [id,key,label] of [['feeBEP20','wdFeePctBEP20','BEP20 withdrawal %'],
+                    ['feeTRC20','wdFeePctTRC20','TRC20 withdrawal %'],['feeP2P','p2pFeePct','P2P transfer %']]) {
+                    const value=centralized && id!=='feeP2P'?policy.standardWithdrawalFeePercent:schedule[key];
+                    const input=number(network,id,label,value,0.01,99.99,0.01);
+                    input.disabled = centralized && id!=='feeP2P';
+                    rates[key]=input;
+                }
+                network.nextElementSibling.id='saveFeeConfig';
+                const tax=group('Level 0 exit tax · v'+p.version,
+                    'Full clearance · 18% by default, up to 26%. Replaces the standard rate and flat fee.',
+                    'Save exit tax',p2p.canEdit===true,()=>['p2p-policy',{...p,exitTaxPct:Number(rate.value)}]);
+                const rate=number(tax,'p2pExitTaxPct','Level 0 exit tax (%)',p.exitTaxPct,18,26,0.01);
+                const common=group('Standard withdrawal fees · Economy v'+policy.version,centralized?
+                    'Applies to both networks for Levels 1–6.':'Preview only. First save adopts the full Economy policy and replaces both network rates.',
+                    centralized?'Save standard fees':'Adopt Economy & save fees',econ.canManage===true,()=>{
+                        const {version,...next}=policy;
+                        next.standardWithdrawalFeePercent=standard.value;
+                        next.flatWithdrawalFeeUsdt=flat.value;
+                        if (!centralized && !confirm('Adopt Economy v1 for all controls? This also enables the verified minimum for P2P and replaces BEP20 '+
+                            schedule.wdFeePctBEP20+'% and TRC20 '+schedule.wdFeePctTRC20+'% with '+standard.value+'% + '+flat.value+' USDT.')) return;
+                        return ['economy-policy',{expectedVersion:version,policy:next}];
+                    });
+                const standard=number(common,'eco-standardWithdrawalFeePercent','Standard fee (%)',policy.standardWithdrawalFeePercent,0.001,25,0.001);
+                const flat=number(common,'eco-flatWithdrawalFeeUsdt','Additional flat fee (USDT)',policy.flatWithdrawalFeeUsdt,0,50,0.000001);
+            }
             async function economy() {
                 const root=byId('oEconomy'),active=page('treasury',root);
                 const shell=el('section'), note=status(), form=el('form'), flags=el('div','ec-status');
@@ -9527,8 +9774,8 @@ window.triggerAdminRecovery = async function () {
                         'Level 0 uses its exit tax without a flat fee. Debt-only repayment stays fee-free. Level limits apply before fees.');
                     add(wd,'minWithdrawalUsdt','Minimum withdrawal');
                     add(wd,'monthlyWithdrawalCountLimit','Withdrawal limit','per month',1,10000);
-                    add(wd,'standardWithdrawalFeePercent','Standard fee','%',.001,25);
-                    add(wd,'flatWithdrawalFeeUsdt','Additional flat fee','USDT',0,50);
+                    wd.append(feeSummary(p.version?'Both networks · '+p.standardWithdrawalFeePercent+'% + '+p.flatWithdrawalFeeUsdt+' USDT':
+                        'Current network rates apply. On first save · '+p.standardWithdrawalFeePercent+'% + '+p.flatWithdrawalFeeUsdt+' USDT'));
                     add(wd,'dailyGlobalAutoPayoutCapUsdt','Global daily auto-payout cap','USDT',.001,1e9,true);
                     for(let l=1;l<=6;l++)add(wd,'maxWithdrawalByLevel.'+l,'L'+l+' maximum per withdrawal');
                     const product=group('Staking, NFT & referrals','Each stake also respects its plan minimum. An optional maximum below a plan minimum closes that plan to new stakes. NFT limits reset at 05:30 IST.');
@@ -9553,7 +9800,8 @@ window.triggerAdminRecovery = async function () {
                         return null;
                     }
                     function policy(){
-                        const next={maxWithdrawalByLevel:{},maxSingleDepositUsdt:null};
+                        const next={maxWithdrawalByLevel:{},maxSingleDepositUsdt:null,
+                            standardWithdrawalFeePercent:p.standardWithdrawalFeePercent,flatWithdrawalFeeUsdt:p.flatWithdrawalFeeUsdt};
                         for(const f of inputs){
                             const {input,unit,key,min,max}=f;
                             const value=input.value.trim();
@@ -9584,7 +9832,8 @@ window.triggerAdminRecovery = async function () {
                         if(!editable||busy||!current())return;
                         const next=isReset?defaults:policy();
                         if(!next)return;
-                        const prompt=(isReset?'Restore all economy defaults?':'Apply this policy now?')+
+                        const prompt=(isReset?'Restore all economy defaults, including fees?':'Apply this policy now?')+
+                            (p.version===0?'\nFirst adoption will replace separate network fees with one rate for both networks.':'')+
                             '\nMinimum deposit · '+next.minDepositUsdt+' USDT · No upper limit per transfer'+
                             '\nBEP20 and TRC20 standard fee · '+next.standardWithdrawalFeePercent+'% + '+next.flatWithdrawalFeeUsdt+
                             ' USDT\nMaintenance · '+describe(next.maintenanceMode)+'\nAutomatic payouts · '+describe(next.autoPayoutEnabled);
@@ -9739,8 +9988,8 @@ window.triggerAdminRecovery = async function () {
                 find.type='submit';form.append(find);
                 const cursor=[], previous=button('Previous',()=>load(cursor.length-2)),next=button('Next',()=>load(cursor.length,next.value));
                 const nav=el('div','o-links');nav.append(previous,next);
-                activity.append(heading('Member activity',form),tabs,feedback,list,nav);
-                const views=[['progress','Current progress'],['eligible','Eligible members'],['main','Main Balance'],['queue','Direct withdrawals']];
+                activity.append(heading('Salary Withdrawals',form),tabs,feedback,list,nav);
+                const views=[['progress','Current progress'],['eligible','Eligible members'],['main','Main Wallet'],['queue','Direct Withdraw · 24h']];
                 for (const [key,name] of views) {
                     const b=button(name,()=>{if(current()&&!busy){tab=key;searchUid=uid.value.trim();void load(0);}});
                     b.dataset.view=key;
@@ -9764,9 +10013,20 @@ window.triggerAdminRecovery = async function () {
                         for (const r of data.rows) {
                             const job=r.job;
                             const row=el('article','salary-row'), lead=el('div'), tools=el('div','o-links');
-                            lead.append(el('b','',r.uid),el('small','',[r.period,r.level].filter(Boolean).join(' · ')));
-                            row.append(lead,metric('A / B+C',(r.a??'—')+' / '+(r.bc??'—')),metric('Volume · USDT',r.volumeUSDT),
-                                metric('Gross / Net · USDT',(r.grossUSDT??'—')+' / '+(r.netUSDT??'—')),
+                            lead.append(adminMemberCard(r.uid,r.member?.name,r.member?.avatar),
+                                el('small','',[r.period,r.level].filter(Boolean).join(' · ')));
+                            row.append(lead);
+                            if (tab==='queue' || tab==='main') {
+                                const order=metric('Order ID',r.displayOrderId || r.id);
+                                row.append(metric('Payout type',job?'Direct Withdraw':'Main Wallet'),order);
+                                if (job) {
+                                    const due=job.targetAt;
+                                    const sla=job.status==='RETURNED'?'Returned to wallet':job.status==='COMPLETED'?'Delivered':
+                                        !Number.isFinite(due)?'Target unavailable':Date.now()>=due?'Overdue':'Within target';
+                                    order.append(el('small','','24h · '+sla));
+                                }
+                            } else row.append(metric('A / B+C',(r.a??'—')+' / '+(r.bc??'—')),metric('Volume · USDT',r.volumeUSDT));
+                            row.append(metric('Gross / Net · USDT',(r.grossUSDT??'—')+' / '+(r.netUSDT??'—')),
                                 el('span','o-flag',label(job?.status || r.status)));
                             if(tab==='progress' && edit && volume?.state==='SEALED' && ['QUALIFIED','UPGRADE_REQUIRED'].includes(r.status)) {
                                 tools.append(button('Prepare',()=>write('salary-prepare',{uid:r.uid,period:r.period},
@@ -9862,7 +10122,7 @@ window.triggerAdminRecovery = async function () {
                 };
             }
 
-            return {overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,dashboardTicker,airdropRepair,walletVerification,economy,readEconomy};
+            return {overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,dashboardTicker,airdropRepair,walletVerification,fees,economy,readEconomy};
         })();
 
         /* NFT base price reset — every confirmation is bound to one server preview. */
@@ -10028,6 +10288,7 @@ window.triggerAdminRecovery = async function () {
                 void oceanAdmin.dashboardTicker();
                 void oceanAdmin.walletVerification();
             }
+            if (page === 'fees') return oceanAdmin.fees();
             if (page === 'treasury') void oceanAdmin.economy();
             if (page === 'salary') return oceanAdmin.salaries();
             if (page === 'members' && adminAuthState.isOwner) oceanAdmin.vaultEditor();
@@ -10337,7 +10598,9 @@ window.triggerAdminRecovery = async function () {
 
             }
 
-            cell(log.Target_UID || '-', 'p-4 text-xs text-slate-300 font-mono');
+            const target=cell(log.Target_UID || '-', 'p-4 text-xs text-slate-300 font-mono');
+            if(log.Target_UID && !/^(?:system|all|treasury|global)$/i.test(log.Target_UID))
+                target.replaceChildren(adminMemberCard(log.Target_UID,log.member?.name,log.member?.avatar));
 
             let details = log.Details || '';
 
@@ -10778,73 +11041,6 @@ window.triggerAdminRecovery = async function () {
 
 
 
-        let c2AdminFees = null, c2AdminFeeBusy = false;
-
-        async function loadAdminFeeConfig() {
-
-            if (c2AdminFeeBusy) return;
-
-            const result = await treasuryFetch('/api/finance/fee-config');
-
-            c2AdminFees = result.data;
-            const centralized=consoleCurrentPage==='fees' && (await oceanAdmin.readEconomy()).policy.version>0;
-
-            for (const [id, key] of [['feeBEP20', 'wdFeePctBEP20'], ['feeTRC20', 'wdFeePctTRC20'], ['feeP2P', 'p2pFeePct']]) {
-
-                const input = document.getElementById(id);
-
-                input.value = c2AdminFees[key]; input.disabled = centralized && id!=='feeP2P';
-
-            }
-
-            document.getElementById('saveFeeConfig').disabled = false;
-
-            document.getElementById('feeConfigMessage').textContent = centralized?'Network fields are archived rates. Withdrawal fees are managed under Treasury → Dynamic Economy.':'Current fee version: ' + c2AdminFees.version;
-
-        }
-
-        async function saveAdminFeeConfig() {
-
-            if (c2AdminFeeBusy || !c2AdminFees) return;
-
-            c2AdminFeeBusy = true;
-
-            const button = document.getElementById('saveFeeConfig'); button.disabled = true;
-
-            try {
-
-                const payload = { expectedVersion: c2AdminFees.version };
-
-                for (const [id, key] of [['feeBEP20', 'wdFeePctBEP20'], ['feeTRC20', 'wdFeePctTRC20'], ['feeP2P', 'p2pFeePct']]) {
-
-                    const value = document.getElementById(id).value.trim();
-
-                    if (!/^\d{1,2}(?:\.\d{1,2})?$/.test(value) || Number(value) < 0.01 || Number(value) > 99.99) {
-
-                        throw new Error('Enter percentages from 0.01 to 99.99 with up to two decimal places.');
-
-                    }
-
-                    payload[key] = Number(value);
-
-                }
-
-                const result = await treasuryFetch('/api/admin/fee-config', payload);
-
-                c2AdminFees = result.data;
-
-                document.getElementById('feeConfigMessage').textContent = 'Fee rates updated. Existing orders are unchanged.';
-
-                showToast('Fee rates updated.');
-
-            } catch (error) { document.getElementById('feeConfigMessage').textContent = error.message + ' Refresh treasury before retrying.'; }
-
-            finally { c2AdminFeeBusy = false; button.disabled = false; }
-
-        }
-
-
-
         async function refreshAdminTreasury() {
 
             if (!adminAuthState.ready || !['treasury', 'fees', 'dividends'].includes(consoleCurrentPage)) return;
@@ -10887,7 +11083,6 @@ window.triggerAdminRecovery = async function () {
 
 
 
-                await loadAdminFeeConfig();
 
                 adminTreasuryState.snapshot = data;
                 treasuryNode('eligible-pool').textContent = treasuryMoney(data.treasuryMicro.Dividend_Pool_Wallet);
@@ -11553,7 +11748,8 @@ window.triggerAdminRecovery = async function () {
 
             }
 
-            tr.dataset.m1Signature = JSON.stringify(row);
+            if (row.uid && tr.cells[1]) tr.cells[1].replaceChildren(adminMemberCard(row.uid,row.member?.name,row.member?.avatar));
+            tr.dataset.m1Signature = JSON.stringify(row,(key,v)=>key==='member'?undefined:v);
 
             if (window.adminRecordDetailsButton) tr.lastElementChild.appendChild(window.adminRecordDetailsButton(row));
 
@@ -11581,7 +11777,7 @@ window.triggerAdminRecovery = async function () {
 
                 const node = existing.get(row.id);
 
-                if (node && node.dataset.m1Signature === JSON.stringify(row)) continue;
+                if (node && node.dataset.m1Signature === JSON.stringify(row,(key,v)=>key==='member'?undefined:v)) continue;
 
                 const replacement = m1TransactionRow(row, kind);
 
@@ -11647,7 +11843,7 @@ window.triggerAdminRecovery = async function () {
 
                 const cursor = append ? page.cursor : '';
 
-                const result = await m1Read('/api/admin/terminal-page?kind=' + kind + '&limit=20' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '') + (force ? '&refresh=1' : ''));
+                const result = await m1Read('/api/admin/terminal-page?kind=' + kind + '&cards=1&limit=20' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '') + (force ? '&refresh=1' : ''));
 
                 if (!adminAuthState.ready || generation !== adminAuthState.generation || sequence !== page.sequence) return;
 
@@ -11891,6 +12087,7 @@ window.triggerAdminRecovery = async function () {
                 if (m1Terminal.stream !== controller || controller.signal.aborted) return;
                 // Navigation and visibility already load the inbox. A network reconnect may have missed changes.
                 if (recovering && consoleCurrentPage === 'support') void initAdminSupportInbox();
+                if (recovering && consoleCurrentPage === 'announcements') document.dispatchEvent(new CustomEvent('tcm:announcement-reactions'));
                 const openedAt = Date.now();
 
                 const reader = response.body.getReader();
@@ -11932,6 +12129,10 @@ window.triggerAdminRecovery = async function () {
 
                         if (event.kind === 'unavailable') throw new Error(event.message);
 
+                        if (event.kind === 'announcement-reactions') {
+                            document.dispatchEvent(new CustomEvent('tcm:announcement-reactions', { detail:event }));
+                            continue;
+                        }
                         if (event.kind === 'support-unread') {
                             if (m1Terminal.stream === controller && generation === adminAuthState.generation && token === adminAuthState.token)
                                 m1SupportBadge.apply(event.summary, controller);
@@ -12360,7 +12561,10 @@ window.triggerAdminRecovery = async function () {
                     </tr>`;
 
             }).join('');
-
+            for (const [i,u] of users.entries()) {
+                const profile=tbody.rows?.[i]?.querySelector('[data-inspect-uid]');
+                if (profile) profile.before(adminMemberCard(u.uid,u.name,u.member?.avatar,true));
+            }
         }
 
 
@@ -15489,7 +15693,9 @@ window.triggerAdminRecovery = async function () {
             (query.uid ? 'UID ' + query.uid + ' · ' : '') + records.size + ' loaded';
         for (const row of records.values()) {
             const card = node('section', {class:'r3-detail-section'});
-            const labels = [['Order ID', row.order], ['State', row.state], ['Created', when(row.createdAt * 1000)],
+            const holder=row.beneficiaryUid || row.downlineUid;
+            if (holder) card.append(adminMemberCard(holder,row.member?.name,row.member?.avatar));
+            const labels = [['Order ID', row.displayOrderId || row.order], ['State', row.state], ['Created', when(row.createdAt * 1000)],
                 ['UID', row.beneficiaryUid], ['Downline UID', row.downlineUid]];
             if (query.shadow) {
                 labels.push(['Projected leader', money(row.leaderMicro)], ['Projected welcome', money(row.welcomeMicro)],
@@ -15830,6 +16036,7 @@ window.triggerAdminRecovery = async function () {
       results.replaceChildren();
       for(const item of items.values()) {
         const card=node('section',{class:'r3-detail-section'});
+        if (item.uid) card.append(adminMemberCard(item.uid,item.member?.name,item.member?.avatar));
         card.append(grid([['Order ID',item.orderId],['UID',item.uid],['Network',item.network],['State',item.state],
           ['Approval',item.approvalSource],['Reason',item.reason],['Saved transaction hash',item.txHash]]));
         const actions=node('div',{class:'r3-filters'});
@@ -15981,10 +16188,11 @@ window.triggerAdminRecovery = async function () {
   for(const r of records){trackAiRecord(r);const tr=node('tr'),id=node('td');id.append(node('div',{},when(r.date)));const ordLine=node('strong',{},show(r.orderId));const cpOrd=window.tcmCopyButton?.(r.orderId,'Order ID');if(cpOrd)ordLine.append(cpOrd);id.append(ordLine);tr.append(id);const user=node('td');const isDeposit=/^deposit$/i.test(r.type||'');
     if (isDeposit && r.source === 'transactions' && r.bucket === 'pending') {
         tr.dataset.m1Id = r.id;
-        tr.dataset.m1Signature = JSON.stringify(r);
+        tr.dataset.m1Signature = JSON.stringify(r,(key,v)=>key==='member'?undefined:v);
     }
-    if(isDeposit)depositIdentity(user,r);
-    else user.append(node('div',{},show(r.name)));
+    if(r.uid)user.append(adminMemberCard(r.uid,r.member?.name || r.name,r.member?.avatar,true));
+    if(isDeposit)depositIdentity(user,r.member?.name?{...r,name:r.member.name}:r);
+    else user.append(node('div',{},show(r.member?.name || r.name)));
     const uidLine=node('div',{},isDeposit && !r.uid?'':show(r.uid));const cpUid=window.tcmCopyButton?.(r.uid,'UID');if(cpUid)uidLine.append(cpUid);user.append(uidLine);if(!isDeposit && (r.sender||r.receiver))user.append(node('small',{},show(r.sender)+' → '+show(r.receiver)));tr.append(user);const type=node('td');type.append(node('div',{},show(r.type)),node('small',{},show(r.network)));tr.append(type);const amounts=node('td');amounts.append(node('strong',{},dollars(r.amount)),node('div',{},'Fee: '+dollars(r.fee)),node('small',{},'Net: '+dollars(r.net)));tr.append(amounts);const status=node('td');status.append(node('span',{class:'r3-status'},show(r.status)));if(r.archived)status.append(node('small',{},'Archived from action list; retained'));tr.append(status);const action=node('td');const actWrap=node('div',{class:'flex flex-wrap gap-1.5'});actWrap.append(detailsButton(r));if(adminSecurityUI.allows('support'))actWrap.append(askAiRowButton(r));withdrawalRow(r,status,actWrap,allowWithdrawalActions);action.append(actWrap);tr.append(action);body.append(tr);}
 
   if(!records.length){const tr=node('tr');tr.append(node('td',{colspan:'6',class:'r3-empty'},'No matching records in this page.'));body.append(tr);}t.append(body);wrap.append(t);container.append(wrap);if(records.length)container.append(computeLoadedTotals(records));return container;
@@ -16063,7 +16271,7 @@ window.triggerAdminRecovery = async function () {
      const id = tr.dataset.m1Id;
      const row = view.rows.get(view.filtered ? 'transactions:' + id : id);
      return id && row?.id === id && /^deposit$/i.test(row.type) && /^pending$/i.test(row.status) &&
-         tr.dataset.m1Signature === JSON.stringify(row) && !tr.closest('[hidden]') &&
+         tr.dataset.m1Signature === JSON.stringify(row,(key,v)=>key==='member'?undefined:v) && !tr.closest('[hidden]') &&
          tr.getClientRects().length > 0 && getComputedStyle(tr).visibility === 'visible';
  }
  window.depositApprovalScope = function depositApprovalScope() {
@@ -16209,9 +16417,9 @@ window.triggerAdminRecovery = async function () {
 
  function savedIntent(){const raw=sessionStorage.getItem(intentKey());return raw?JSON.parse(raw):null;}
 
- function preview(currentTitle,currentMessage){requireAdminSession();if(sending)return;const saved=savedIntent();draft=saved?.payload||{title:currentTitle.trim(),message:currentMessage.trim()};if(!draft.title||draft.title.length>200||!draft.message||draft.message.length>4000||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(draft.title+draft.message)){status.textContent='Enter a title (up to 200 characters) and message (up to 4000 characters), without unsupported control characters.';draft=null;return;}
+ function preview(currentTitle,currentMessage,release){requireAdminSession();if(sending)return;const saved=savedIntent();draft=saved?.payload||{title:currentTitle.trim(),message:currentMessage.trim(),...(release?{release}:{})};if(!draft.title||draft.title.length>200||!draft.message||draft.message.length>4000||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(draft.title+draft.message)){status.textContent='Enter a title (up to 200 characters) and message (up to 4000 characters), without unsupported control characters.';draft=null;return;}
 
-  ++fullVersion;previewBody.replaceChildren(node('h4',{},draft.title),node('p',{class:'ann-admin-full'},draft.message),node('p',{class:'ann-admin-notice'},saved?'A previous send has an unconfirmed result. Retry returns that same announcement; the current form will not replace its contents.':'Online popup: three seconds. Clicking opens the full message. Inbox history remains available after the popup closes.'));send.textContent=saved?'Retry the same send':'Send announcement';send.hidden=false;send.disabled=false;if(!dialog.open)dialog.showModal();
+  ++fullVersion;previewBody.replaceChildren(node('h4',{},draft.title),...(draft.release?[node('p',{},releaseDescription(draft.release))]:[]),node('p',{class:'ann-admin-full'},draft.message),node('p',{class:'ann-admin-notice'},saved?'A previous send has an unconfirmed result. Retry returns that same announcement; the current form will not replace its contents.':'Online popup: three seconds. Clicking opens the full message. Inbox history remains available after the popup closes.'));send.textContent=saved?'Retry the same send':'Send announcement';send.hidden=false;send.disabled=false;if(!dialog.open)dialog.showModal();
 
  }
 
@@ -16221,7 +16429,7 @@ window.triggerAdminRecovery = async function () {
 
  async function publish(){if(sending||!draft)return;requireAdminSession();const epoch=consolePageEpoch,generation=adminAuthState.generation,previewVersion=fullVersion,storageKey=intentKey();let intent;
 
-  try{intent=savedIntent();if(!intent){intent={requestId:crypto.randomUUID(),payload:{...draft}};sessionStorage.setItem(intentKey(),JSON.stringify(intent));}sending=true;send.disabled=true;status.textContent='Publishing announcement…';const response=await adminApiFetch('/api/admin/broadcast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...intent.payload,requestId:intent.requestId})}),answer=await response.json();if(!response.ok||!answer.success)throw new Error(answer.message||'Send result is unconfirmed. Retry this same announcement.');sessionStorage.removeItem(storageKey);if(generation!==adminAuthState.generation)return;if(title.value.trim()===intent.payload.title&&message.value.trim()===intent.payload.message){title.value='';message.value='';}if(document.getElementById('quickBroadcastInput').value.trim()===intent.payload.message)document.getElementById('quickBroadcastInput').value='';if(epoch===consolePageEpoch){status.textContent=answer.message+' ID: '+answer.item.id;if(previewVersion===fullVersion)closePreview();}
+  try{intent=savedIntent();if(!intent){intent={requestId:crypto.randomUUID(),payload:{...draft}};sessionStorage.setItem(intentKey(),JSON.stringify(intent));}sending=true;send.disabled=true;status.textContent='Publishing announcement…';const response=await adminApiFetch('/api/admin/broadcast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...intent.payload,requestId:intent.requestId})}),answer=await response.json();if(!response.ok||!answer.success)throw new Error(answer.message||'Send result is unconfirmed. Retry this same announcement.');sessionStorage.removeItem(storageKey);if(generation!==adminAuthState.generation)return;if(!intent.payload.release&&title.value.trim()===intent.payload.title&&message.value.trim()===intent.payload.message){title.value='';message.value='';}if(!intent.payload.release&&document.getElementById('quickBroadcastInput').value.trim()===intent.payload.message)document.getElementById('quickBroadcastInput').value='';if(epoch===consolePageEpoch){status.textContent=answer.message+' ID: '+answer.item.id;if(previewVersion===fullVersion)closePreview();if(intent.payload.release)void loadReleases();}
 
   }catch(e){if(epoch===consolePageEpoch&&generation===adminAuthState.generation)status.textContent=e.message+' The saved send is retained.';}
 
@@ -16253,36 +16461,167 @@ window.triggerAdminRecovery = async function () {
  function closeManagement(){++managementView;managementDraft=null;recoveringOperation=false;if(management.open)management.close();}
  function storageKey(){requireAdminSession();return 'tcm_announcement_management_'+adminAuthState.actorUid;}
  function savedManagement(){const raw=sessionStorage.getItem(storageKey());return raw?JSON.parse(raw):null;}
+ const releaseNote=document.getElementById('annReleaseStatus'),releaseHistory=document.getElementById('annReleaseEntries');
+ const istTime=ms=>new Date(ms).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST';
+ const releaseDescription=r=>'v'+r.version+' · '+r.status+' · '+istTime(r.releaseAt);
+ function releaseEditor(item){
+  const fields=node('div',{class:'ann-release-fields'}),r=item?.release;
+  const version=node('input',{placeholder:'v1.0.7',maxlength:'15',required:''}),state=node('select');
+  for(const label of ['Upcoming','Live Now'])state.append(node('option',{value:label},label));
+  const date=node('input',{type:'datetime-local',min:'2000-01-01T05:30',max:'2100-01-01T05:29',required:''});
+  const note=node('textarea',{placeholder:'What’s changing?',rows:'3',maxlength:'500',required:''});
+  if(r){
+   version.value='v'+r.version;
+   state.value=r.status;
+   date.value=new Date(r.releaseAt+330*60000).toISOString().slice(0,16);
+   note.value=item.message;
+  }
+  for(const [label,input] of [['Version',version],['Status',state],['Release date and time (IST)',date],['Short note',note]]){
+   const wrap=node('label',{},label);wrap.append(input);fields.append(wrap);
+  }
+  function read(){
+   const v=version.value.trim().replace(/^v/i,'');
+   version.setCustomValidity(/^(?:0|[1-9]\d{0,3})(?:\.(?:0|[1-9]\d{0,3})){2}$/.test(v)?'':'Use a version like v1.0.7.');
+   note.setCustomValidity(note.value.trim()?'':'Enter a short note.');
+   if(!version.reportValidity()||!date.reportValidity()||!note.reportValidity())return;
+   return {title:'App update · v'+v,message:note.value.trim(),release:{version:v,status:state.value,releaseAt:Date.parse(date.value+'+05:30')}};
+  }
+  return {fields,read};
+ }
+ const creator=releaseEditor();
+ document.getElementById('annReleaseFields').append(creator.fields);
+ document.getElementById('annReleasePreview').onclick=()=>{
+  const draft=creator.read();
+  if(draft)preview(draft.title,draft.message,draft.release);
+ };
+ let releaseView=0;
+ async function loadReleases(before=null,stack=[]){
+  if(consoleCurrentPage!=='broadcast'||!adminAuthState.ready)return;
+  const current=++releaseView;
+  releaseNote.textContent='Loading release history…';
+  try{
+   const response=await consoleReadFetch('/api/admin/announcements/releases'+(before?'?before='+encodeURIComponent(before):''));
+   const data=await response.json();
+   if(current!==releaseView||consoleCurrentPage!=='broadcast')return;
+   if(!response.ok||!data.success)throw new Error(data.message||'History unavailable.');
+   releaseHistory.replaceChildren();
+   releaseNote.textContent=data.items.length?'Saved versions are kept here. Editing opens the latest notice.':'No app updates yet.';
+   for(const row of data.items){
+    const entry=node('article');
+    entry.append(node('strong',{},releaseDescription(row.release)),node('p',{},row.message),
+      node('small',{},row.action+' · '+(row.actor||'Admin')+' · '+istTime(row.time)+' · revision '+row.version));
+    if(row.status==='Published')entry.append(button('Edit latest update',async()=>{
+     try{
+      const response=await consoleReadFetch('/api/admin/announcements/releases?id='+encodeURIComponent(row.id));
+      const latest=await response.json();
+      if(current!==releaseView)return;
+      if(!response.ok||!latest.item)throw new Error(latest.message||'Update unavailable.');
+      switchTab('announcements');
+      const epoch=consolePageEpoch;
+      await checkReadiness();
+      if(epoch===consolePageEpoch&&consoleCurrentPage==='announcements'&&adminAuthState.ready)edit(latest.item);
+     }catch(e){if(current===releaseView&&e.name!=='AbortError')releaseNote.textContent=e.message;}
+    }));
+    releaseHistory.append(entry);
+   }
+   const nav=node('div',{class:'ann-release-actions'});
+   if(stack.length)nav.append(button('Previous page',()=>loadReleases(stack.at(-1),stack.slice(0,-1))));
+   if(data.nextCursor)nav.append(button('Next page',()=>loadReleases(data.nextCursor,[...stack,before])));
+   releaseHistory.append(nav);
+  }catch(e){if(current===releaseView&&e.name!=='AbortError')releaseNote.textContent=e.message;}
+ }
+ document.getElementById('annReleaseHistory').onclick=()=>loadReleases();
+ const reactors=node('dialog',{class:'ann-admin-dialog',id:'announcementReactors','aria-labelledby':'annReactorsHeading'});
+ const reactorsTitle=node('h3',{id:'annReactorsHeading'}),reactorsHead=node('div',{class:'ann-admin-head'}),people=node('div',{class:'ann-admin-body'});
+ reactorsHead.append(reactorsTitle,button('Close',()=>reactors.close()));
+ reactors.append(reactorsHead,people);document.body.append(reactors);
+ let voterView=0;
+ reactors.addEventListener('close',()=>{++voterView;people.replaceChildren();});
+ function applyTotals(summary){
+  const row=historyRows.get(summary.id);
+  if(!row||summary.reactionVersion<(row.reactionVersion||0))return;
+  for(const field of ['likesCount','dislikesCount','reactionVersion'])row[field]=summary[field];
+  for(const el of list.querySelectorAll('[data-count]')){
+   if(el.dataset.post===row.id)el.textContent=row[el.dataset.count];
+  }
+ }
+ document.addEventListener('tcm:announcement-reactions',e=>{
+  if(consoleCurrentPage!=='announcements'||!adminAuthState.ready)return;
+  if(e.detail)applyTotals(e.detail);else if(!management.open&&!reactors.open)void loadHistory();
+ });
+ function voteActions(item){
+  const bar=node('div',{class:'ann-reaction-buttons'});
+  for(const kind of ['like','dislike']){
+   const field=kind+'sCount',b=button('',()=>openReactions(item,kind));
+   b.append(node('i',{class:'fa-regular fa-thumbs-'+(kind==='like'?'up':'down'),'aria-hidden':'true'}),
+     document.createTextNode(kind==='like'?'Likes':'Dislikes'),node('strong',{'data-post':item.id,'data-count':field},item[field]||0));
+   bar.append(b);
+  }
+  return bar;
+ }
+ async function openReactions(item,kind,after=null,stack=[]){
+  const current=++voterView;
+  reactorsTitle.textContent=(kind==='like'?'Likes':'Dislikes')+' · '+item.title;
+  people.replaceChildren(node('p',{},'Loading…'));
+  if(!reactors.open)reactors.showModal();
+  try{
+   const params=new URLSearchParams({id:item.id,reaction:kind});if(after)params.set('after',after);
+   const response=await consoleReadFetch('/api/admin/announcements/reactions?'+params),data=await response.json();
+   if(current!==voterView||!reactors.open||consoleCurrentPage!=='announcements')return;
+   if(!response.ok||!data.success)throw new Error(data.message||'List unavailable.');
+   applyTotals(data);
+   people.replaceChildren();
+   for(const row of data.items){
+    const line=node('div',{class:'ann-reactor-row'});
+    line.append(adminMemberCard(row.uid,row.member?.name,row.member?.avatar),node('time',{},istTime(row.at)));
+    people.append(line);
+   }
+   if(!data.items.length)people.append(node('p',{},'No matching reactions on this page.'));
+   const nav=node('div',{class:'ann-admin-toolbar'});
+   if(stack.length)nav.append(button('Previous page',()=>openReactions(item,kind,stack.at(-1),stack.slice(0,-1))));
+   if(data.nextCursor)nav.append(button('Next page',()=>openReactions(item,kind,data.nextCursor,[...stack,after])));
+   people.append(nav);reactors.scrollTop=0;
+  }catch(e){if(current===voterView&&e.name!=='AbortError')people.replaceChildren(node('p',{},e.message));}
+ }
  function visibleRows(){const query=filter.value.trim().toLowerCase();return [...historyRows.values()].filter(item=>!query||(item.title+' '+item.message+' '+item.id).toLowerCase().includes(query));}
  filter.addEventListener('input',()=>{selected.clear();renderHistory();});scope.addEventListener('change',()=>{currentBefore=null;pageStack=[];void loadHistory();});
  function renderHistory(){for(const b of managementActions)if(b.announcementRow)managementActions.delete(b);list.replaceChildren();for(const key of [...selected])if(!visibleRows().some(x=>x.id===key))selected.delete(key);for(const item of visibleRows()){
   const card=node('article',{class:'ann-admin-card'}),check=node('input',{type:'checkbox','aria-label':'Select '+item.title}),label=node('label');check.checked=selected.has(item.id);check.addEventListener('change',()=>{if(check.checked){if(selected.size>=20){check.checked=false;notice.textContent='Maximum 20 selected.';return;}selected.add(item.id);}else selected.delete(item.id);selectionLabel.textContent=selected.size+' selected on this page';});label.append(check,node('span',{},' Select'));
-  card.append(label,node('small',{},'#'+item.seq+' Â· '+item.status+(item.archived?' Â· Admin archived':'')+(item.edited?' Â· Edited':'')+' Â· '+(item.actorName||item.actor)),node('h3',{},item.title),node('p',{},item.message.length>180?item.message.slice(0,180)+'â€¦':item.message),node('small',{},'ID: '+item.id));
+  card.append(label,node('small',{},'#'+item.seq+' · '+item.status+(item.archived?' · Admin archived':'')+(item.edited?' · Edited':'')+' · '+(item.actorName||item.actor)),node('h3',{},item.title),node('p',{},item.message.length>180?item.message.slice(0,180)+'…':item.message),node('small',{},'ID: '+item.id));
+  if(item.release)card.append(node('p',{},releaseDescription(item.release)));
+  card.append(voteActions(item));
   card.append(button('View full message',()=>{closePreview();send.hidden=true;previewBody.replaceChildren(node('h4',{},item.title),node('p',{class:'ann-admin-full'},item.message));dialog.showModal();}),button('Audit history',()=>audit(item)));
   if(item.status==='Published')card.append(managedButton('Edit',()=>edit(item),true),managedButton('Withdraw for everyone',()=>prepare('withdraw',[item]),true));
   card.append(managedButton(item.archived?'Unarchive (Admin list)':'Archive (Admin list)',()=>prepare(item.archived?'unarchive':'archive',[item]),true));list.append(card);
  }
  if(!list.children.length)list.append(node('p',{},'No matching records on this page. Next page can still contain matches.'));selectionLabel.textContent=selected.size+' selected on this page';more.hidden=!cursor;previous.hidden=!pageStack.length;
  }
- async function loadHistory(){if(consoleCurrentPage!=='announcements'||!adminAuthState.ready)return;void checkReadiness();controller?.abort();controller=new AbortController();const current=++view;selected.clear();historyRows.clear();list.replaceChildren();notice.textContent='Loading announcement pageâ€¦';more.disabled=true;refresh.disabled=true;
+ async function loadHistory(){if(consoleCurrentPage!=='announcements'||!adminAuthState.ready)return;void checkReadiness();controller?.abort();controller=new AbortController();const current=++view;selected.clear();historyRows.clear();list.replaceChildren();notice.textContent='Loading announcement page…';more.disabled=true;refresh.disabled=true;
   try{const response=await consoleReadFetch('/api/admin/announcements?filter='+scope.value+(currentBefore?'&before='+encodeURIComponent(currentBefore):''),{signal:controller.signal}),answer=await response.json();if(!response.ok||!answer.success)throw new Error(answer.message||'History unavailable.');if(current!==view||consoleCurrentPage!=='announcements')return;for(const item of answer.items)historyRows.set(item.id,item);cursor=answer.nextCursor;renderHistory();notice.textContent='This page: '+historyRows.size+' records. Select page selects only visible records here (maximum 20). Archive affects the shared Admin list; Withdraw removes active user content.';
    const saved=savedManagement();if(saved)notice.append(button('Recover unconfirmed operation',()=>showSaved(saved)));
   }catch(e){if(e.name!=='AbortError'&&current===view)notice.textContent=e.message;}finally{if(current===view){more.disabled=false;refresh.disabled=false;}}
  }
- function effect(action){return action==='withdraw'?'Remove these announcements from every userâ€™s active list and popup. Audit stays. Delivered email cannot be recalled.':action==='edit'?'Update this announcement for users. Existing read state stays read; the Edited label appears.':action==='archive'?'Archive only in the shared Admin management list. Users still see published announcements. Withdrawn content stays withdrawn.':'Return to the shared Admin list. This never republishes withdrawn content.';}
- function edit(item){if(managing)return;const saved=savedManagement();if(saved){showSaved(saved);return;}if(!managementReady){notice.textContent='New changes are disabled. Check the readiness notice.';return;}closeManagement();const titleInput=node('input',{maxlength:'200','aria-label':'Announcement title'}),messageInput=node('textarea',{maxlength:'4000','aria-label':'Announcement message',rows:'8'});titleInput.value=item.title;messageInput.value=item.message;managementBody.replaceChildren(node('h3',{},'Edit one announcement'),titleInput,messageInput,button('Preview edit',()=>prepare('edit',[item],{title:titleInput.value,message:messageInput.value})));managementConfirm.hidden=true;management.showModal();}
- async function prepare(action,items=null,content={}){if(managing)return;requireAdminSession();const saved=savedManagement();if(saved){showSaved(saved);return;}if(!managementReady){notice.textContent='New changes are disabled. Check the readiness notice.';return;}recoveringOperation=false;const targets=items||[...selected].map(id=>historyRows.get(id));if(!targets.length||targets.length>20){notice.textContent='Select 1â€“20 announcements on this page.';return;}const payload={action,items:targets.map(x=>({id:x.id,version:x.version})),...content},generation=adminAuthState.generation,epoch=consolePageEpoch,previewVersion=++managementView;
-  try{const response=await adminApiFetch('/api/admin/announcements/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),answer=await response.json();if(!response.ok||!answer.success)throw Object.assign(new Error(answer.message||'Preview failed.'),{readiness:answer.readiness});if(generation!==adminAuthState.generation||epoch!==consolePageEpoch||previewVersion!==managementView)return;managementDraft={...payload,previewHash:answer.previewHash,requestId:crypto.randomUUID()};managementBody.replaceChildren(node('h3',{},answer.selected+' selected Â· '+answer.changes+' changes'),node('p',{},effect(action)));for(const row of answer.items){managementBody.append(node('p',{},row.item.title+' Â· '+row.item.id+(row.change?'':' Â· no change')));}if(action==='edit')managementBody.append(node('h4',{},payload.title),node('p',{class:'ann-admin-full'},payload.message));managementConfirm.hidden=false;managementConfirm.disabled=false;if(!management.open)management.showModal();
+ function effect(action){return action==='withdraw'?'Remove these announcements from every user’s active list and popup. Audit stays. Delivered email cannot be recalled.':action==='edit'?'Update this announcement for users. Existing read state stays read; the Edited label appears.':action==='archive'?'Archive only in the shared Admin management list. Users still see published announcements. Withdrawn content stays withdrawn.':'Return to the shared Admin list. This never republishes withdrawn content.';}
+ function edit(item){if(managing)return;const saved=savedManagement();if(saved){showSaved(saved);return;}if(!managementReady){notice.textContent='New changes are disabled. Check the readiness notice.';return;}closeManagement();if(item.release){
+   const editor=releaseEditor(item);
+   managementBody.replaceChildren(node('h3',{},'Edit app update'),editor.fields,button('Preview update',()=>{
+    const content=editor.read();if(content)prepare('edit',[item],content);
+   }));
+   managementConfirm.hidden=true;management.showModal();return;
+  }
+  const titleInput=node('input',{maxlength:'200','aria-label':'Announcement title'}),messageInput=node('textarea',{maxlength:'4000','aria-label':'Announcement message',rows:'8'});titleInput.value=item.title;messageInput.value=item.message;managementBody.replaceChildren(node('h3',{},'Edit one announcement'),titleInput,messageInput,button('Preview edit',()=>prepare('edit',[item],{title:titleInput.value,message:messageInput.value})));managementConfirm.hidden=true;management.showModal();}
+ async function prepare(action,items=null,content={}){if(managing)return;requireAdminSession();const saved=savedManagement();if(saved){showSaved(saved);return;}if(!managementReady){notice.textContent='New changes are disabled. Check the readiness notice.';return;}recoveringOperation=false;const targets=items||[...selected].map(id=>historyRows.get(id));if(!targets.length||targets.length>20){notice.textContent='Select 1–20 announcements on this page.';return;}const payload={action,items:targets.map(x=>({id:x.id,version:x.version})),...content},generation=adminAuthState.generation,epoch=consolePageEpoch,previewVersion=++managementView;
+  try{const response=await adminApiFetch('/api/admin/announcements/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),answer=await response.json();if(!response.ok||!answer.success)throw Object.assign(new Error(answer.message||'Preview failed.'),{readiness:answer.readiness});if(generation!==adminAuthState.generation||epoch!==consolePageEpoch||previewVersion!==managementView)return;managementDraft={...payload,previewHash:answer.previewHash,requestId:crypto.randomUUID()};managementBody.replaceChildren(node('h3',{},answer.selected+' selected · '+answer.changes+' changes'),node('p',{},effect(action)));for(const row of answer.items){managementBody.append(node('p',{},row.item.title+' · '+row.item.id+(row.change?'':' · no change')));}if(action==='edit')managementBody.append(node('h4',{},payload.title),...(payload.release?[node('p',{},releaseDescription(payload.release))]:[]),node('p',{class:'ann-admin-full'},payload.message));managementConfirm.hidden=false;managementConfirm.disabled=false;if(!management.open)management.showModal();
   }catch(e){if(epoch===consolePageEpoch&&generation===adminAuthState.generation){notice.textContent=e.message;if(e.readiness)applyReadiness(false,e.readiness.message);}}
  }
- function showSaved(saved){closeManagement();recoveringOperation=true;managementDraft=saved;managementBody.replaceChildren(node('h3',{},'Recover the same unconfirmed operation'),node('p',{},saved.items.length+' selected Â· '+saved.action),node('p',{},effect(saved.action)),node('p',{},'Retry uses the same request ID and contents. It cannot apply a second mutation.'));managementConfirm.hidden=false;managementConfirm.disabled=false;management.showModal();}
+ function showSaved(saved){closeManagement();recoveringOperation=true;managementDraft=saved;managementBody.replaceChildren(node('h3',{},'Recover the same unconfirmed operation'),node('p',{},saved.items.length+' selected · '+saved.action),node('p',{},effect(saved.action)),node('p',{},'Retry uses the same request ID and contents. It cannot apply a second mutation.'));managementConfirm.hidden=false;managementConfirm.disabled=false;management.showModal();}
  async function commitManagement(){if(managing||!managementDraft)return;requireAdminSession();const epoch=consolePageEpoch,generation=adminAuthState.generation,key=storageKey(),payload=savedManagement()||managementDraft;sessionStorage.setItem(key,JSON.stringify(payload));managing=true;managementConfirm.disabled=true;
   try{const response=await adminApiFetch('/api/admin/announcements/manage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),answer=await response.json();if(!response.ok||!answer.success){if(response.status===409||response.status===400||response.status===404)sessionStorage.removeItem(key);throw Object.assign(new Error(answer.message||'Result unconfirmed; retry this same operation.'),{readiness:answer.readiness});}sessionStorage.removeItem(key);if(generation!==adminAuthState.generation||epoch!==consolePageEpoch)return;closeManagement();await loadHistory();notice.textContent=answer.changed+' announcement changes committed. Audit retained.';
   }catch(e){if(generation===adminAuthState.generation&&epoch===consolePageEpoch){notice.textContent=e.message;if(e.readiness)applyReadiness(false,e.readiness.message);if(!sessionStorage.getItem(key))closeManagement();else recoveringOperation=true;}}finally{managing=false;managementConfirm.disabled=!managementReady&&!recoveringOperation;}
  }
- async function audit(item,before=null,append=false){const epoch=consolePageEpoch,generation=adminAuthState.generation,version=++managementView;try{const response=await consoleReadFetch('/api/admin/announcements/audit?id='+encodeURIComponent(item.id)+(before?'&before='+encodeURIComponent(before):'')),answer=await response.json();if(!response.ok||!answer.success)throw new Error(answer.message||'Audit unavailable.');if(epoch!==consolePageEpoch||generation!==adminAuthState.generation||version!==managementView)return;if(!append)managementBody.replaceChildren(node('h3',{},'Audit Â· '+item.title));for(const row of answer.items){managementBody.append(node('h4',{},row.action+' Â· '+row.admin+' ('+row.adminUid+') Â· '+new Date(row.time).toLocaleString()),node('p',{class:'ann-admin-full'},'Before: '+row.before.title+'\n'+row.before.message+'\n'+row.before.status+' / archived: '+row.before.archived),node('p',{class:'ann-admin-full'},'After: '+row.after.title+'\n'+row.after.message+'\n'+row.after.status+' / archived: '+row.after.archived));}if(!answer.items.length)managementBody.append(node('p',{},'No management changes recorded. Original publication is retained.'));if(answer.nextCursor){const next=button('Older audit entries',()=>{next.remove();void audit(item,answer.nextCursor,true);});managementBody.append(next);}managementConfirm.hidden=true;if(!management.open)management.showModal();}catch(e){if(epoch===consolePageEpoch)notice.textContent=e.message;}}
+ async function audit(item,before=null,append=false){const epoch=consolePageEpoch,generation=adminAuthState.generation,version=++managementView;try{const response=await consoleReadFetch('/api/admin/announcements/audit?id='+encodeURIComponent(item.id)+(before?'&before='+encodeURIComponent(before):'')),answer=await response.json();if(!response.ok||!answer.success)throw new Error(answer.message||'Audit unavailable.');if(epoch!==consolePageEpoch||generation!==adminAuthState.generation||version!==managementView)return;if(!append)managementBody.replaceChildren(node('h3',{},'Audit · '+item.title));for(const row of answer.items){managementBody.append(node('h4',{},row.action+' · '+row.admin+' ('+row.adminUid+') · '+new Date(row.time).toLocaleString()),node('p',{class:'ann-admin-full'},'Before: '+row.before.title+'\n'+row.before.message+'\n'+row.before.status+' / archived: '+row.before.archived),node('p',{class:'ann-admin-full'},'After: '+row.after.title+'\n'+row.after.message+'\n'+row.after.status+' / archived: '+row.after.archived));}if(!answer.items.length)managementBody.append(node('p',{},'No management changes recorded. Original publication is retained.'));if(answer.nextCursor){const next=button('Older audit entries',()=>{next.remove();void audit(item,answer.nextCursor,true);});managementBody.append(next);}managementConfirm.hidden=true;if(!management.open)management.showModal();}catch(e){if(epoch===consolePageEpoch)notice.textContent=e.message;}}
  const previousEnter=window.adminRecordsEnter;window.adminRecordsEnter=function(id){if(id==='announcements'){currentBefore=null;pageStack=[];void loadHistory();return true;}return previousEnter?.(id)||false;};
- document.addEventListener('tcm:admin-page-leave',()=>{++view;++readinessEpoch;readinessController?.abort();readinessFlight=null;recheck.disabled=false;applyReadiness(false,'Readiness not checked.');for(const b of managementActions)if(b.announcementRow)managementActions.delete(b);controller?.abort();closePreview();closeManagement();selected.clear();});
+ document.addEventListener('tcm:admin-page-leave',()=>{++releaseView;++voterView;if(reactors.open)reactors.close();releaseHistory.replaceChildren();releaseNote.textContent='';++view;++readinessEpoch;readinessController?.abort();readinessFlight=null;recheck.disabled=false;applyReadiness(false,'Readiness not checked.');for(const b of managementActions)if(b.announcementRow)managementActions.delete(b);controller?.abort();closePreview();closeManagement();selected.clear();});
 })();
 
 </script>
@@ -16693,7 +17032,9 @@ window.TCMSupportPending = function(validate) {
 
    if(c.unread)b.append(node('span',{class:'s5-new'},'Unread'));
 
-   list.append(b);
+   const contact=node('div',{class:'admin-contact'});
+   contact.append(adminMemberCard(c.uid,c.member?.name || c.name,c.member?.avatar,true),b);
+   list.append(contact);
 
   }
 
@@ -16827,7 +17168,7 @@ window.TCMSupportPending = function(validate) {
 
    if(e.conversation.ticketId&&(!archived.has(e.conversation.ticketId)||e.conversation.revision>=archived.get(e.conversation.ticketId).revision))archived.set(e.conversation.ticketId,e.conversation);
 
-   if(!old||e.conversation.revision>=old.revision)conversations.set(e.uid,e.conversation);
+   if(!old||e.conversation.revision>=old.revision)conversations.set(e.uid,old?.member?{...e.conversation,member:old.member}:e.conversation);
 
   }
 

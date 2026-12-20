@@ -590,7 +590,7 @@
             line.append(node('strong',[monthName(row.period),destination].join(' · ')),
                 node('b',human(status) || 'Status unavailable'),
                 node('span','Salary '+(row.grossUSDT ?? '—')+' USDT · After deductions '+(row.netUSDT ?? '—')+' USDT'),
-                node('small','Reference · '+(row.Order_ID || row.claimId || row.id || '—')));
+                node('small','Reference · '+(row.displayOrderId || row.Order_ID || row.claimId || row.id || '—')));
             if (row.txHash && /^(0x)?[A-Fa-f0-9]{64}$/.test(row.txHash) && ['BEP20','TRC20'].includes(row.payoutChain)) {
                 const link=node('a','View transaction ↗');
                 link.href=(row.payoutChain==='TRC20'?'https://tronscan.org/#/transaction/':'https://bscscan.com/tx/')+row.txHash;

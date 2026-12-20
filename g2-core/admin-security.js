@@ -408,15 +408,27 @@ const adminSecurityUI = (() => {
             if (version === listVersion) byId('as-refresh').disabled = false;
         }
     }
-    async function logs() {
+    const previousLogPage=byId('as-prev-logs'),nextLogPage=byId('as-next-logs');
+    const logCursors=[''];
+    let logPage=0;
+    previousLogPage.onclick=()=>void logs(logPage-1);
+    nextLogPage.onclick=()=>void logs(logPage+1);
+    async function logs(index=0) {
+        if(index<0 || index && !logCursors[index])return;
         const epoch = consolePageEpoch, version = ++logsVersion;
         if (!current(epoch)) return;
-        byId('as-refresh-logs').disabled = true;
+        previousLogPage.disabled=nextLogPage.disabled=byId('as-refresh-logs').disabled=true;
         notice(logStatus,'Checking recent staff activity…');
         try {
-            const result = await api('/logs');
+            const result = await api('/logs'+(index?'?after='+encodeURIComponent(logCursors[index]):''));
             if (!current(epoch) || version !== logsVersion) return;
-            alertOwner(result);
+            // An older activity page must never clear the current session alert.
+            if(result.alert) alertOwner(result);
+            logPage=index;
+            logCursors.length=index+1;
+            if(result.nextCursor) logCursors.push(result.nextCursor);
+            previousLogPage.disabled=index===0;
+            nextLogPage.disabled=!result.nextCursor;
             rows.replaceChildren(...result.logs.map(entry => {
                 const row = document.createElement('tr');
                 if (entry.alert === true) row.className = 'as-alert-row';
@@ -428,7 +440,7 @@ const adminSecurityUI = (() => {
                 return row;
             }));
             notice(logStatus,result.alert ? 'Security Alert · Repeated unauthorized access attempts detected.' :
-                result.logs.length ? 'Recent sign-ins, actions and denied requests.' : 'No recent activity.',result.alert === true);
+                result.logs.length ? 'Page '+(index+1)+' · Sign-ins, actions and denied requests.' : 'No recent activity.',result.alert === true);
         } catch {
             if (!current(epoch) || version !== logsVersion) return;
             rows.replaceChildren();
@@ -491,6 +503,8 @@ const adminSecurityUI = (() => {
     function leave() {
         ++listVersion;
         ++logsVersion;
+        logPage=0;logCursors.length=1;
+        previousLogPage.disabled=nextLogPage.disabled=true;
         staff.hidden = true;
         closeEditor();
         rows.replaceChildren();

@@ -151,3 +151,29 @@
     #userSupportModal #ariaChat {overflow-y:auto;}
 }
 
+
+/* Supporting Box — compact guide and receipt, including narrow WebViews. */
+#userSupportModal .aria-tabs, #userSupportModal #ariaQuick {display:flex;flex-wrap:wrap;gap:7px}
+#userSupportModal .aria-tabs {margin:-6px 0 18px}
+#userSupportModal #ariaManual details {margin:12px 0;padding:14px 16px;border-radius:16px;background:var(--ar-card);border:1px solid var(--ar-line)}
+#userSupportModal #ariaManual summary {cursor:pointer;font-weight:650;color:var(--ar-ink)}
+#userSupportModal #ariaManual ol {padding-inline-start:22px;margin:10px 0 0}
+#userSupportModal #ariaManual li {padding:3px 0;font-size:14px}
+#userSupportModal :is(#ariaQuick,.ar-copy) button {background:var(--ar-soft);color:var(--ar-ink);font-size:13px;padding:6px 10px;min-height:38px}
+#userSupportModal #ariaQuick button {flex:1 1 auto}
+#userSupportModal :is(#ariaManual,#supportAccountLookup) dl {display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;margin:14px 0 0;font-size:13px}
+#userSupportModal :is(#ariaManual,#supportAccountLookup) dt {color:var(--ar-sub)}
+#userSupportModal :is(#ariaManual,#supportAccountLookup) dd {text-align:right;margin:0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#userSupportModal #supportAccountLookup:not([hidden]) {border:1px solid var(--ar-line);padding:0;background:var(--ar-page);color:var(--ar-text);overflow:hidden}
+#userSupportModal #supportAccountLookup:not(:has(header)) {padding:12px}
+#userSupportModal .ar-receipt-head {position:static;display:flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:space-between;background:var(--ar-soft);padding:12px}
+#userSupportModal .ar-receipt-head span {font-size:12px;font-weight:700;border-radius:20px;padding:4px 8px;text-transform:capitalize}
+#userSupportModal .ar-good {background:#d1fae5;color:#065f46}
+#userSupportModal .ar-stop {background:#ffe4e6;color:#9f1239}
+#userSupportModal .ar-wait {background:#fef3c7;color:#854d0e}
+#userSupportModal #supportAccountLookup dl {margin:0;padding:14px 12px;background:var(--ar-card)}
+#userSupportModal .ar-proof {padding:12px;border-top:1px dashed var(--ar-line);font-size:13px}
+#userSupportModal .ar-copy {display:flex;align-items:center;gap:5px;width:100%;min-width:0}
+#userSupportModal .ar-copy code {flex:1;min-width:0;font-size:12px;line-height:1.55;user-select:text;overflow-wrap:anywhere;white-space:normal;color:var(--ar-text)}
+#userSupportModal .ar-copy button {flex:none;background:var(--ar-card);border:1px solid var(--ar-line)}
+#userSupportModal .ar-proof a {display:inline-block;color:var(--ar-ink);padding:9px 0;font-weight:700}

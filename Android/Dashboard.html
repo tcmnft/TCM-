@@ -5057,7 +5057,33 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.main-container::-webkit-scrollb
     #announcementPopup { top: max(8px,env(safe-area-inset-top)); max-height: calc(100dvh - 24px); padding: 10px; }
     #announcementPopup .ann-popup-message { max-height: 22dvh; }
 }
-#announcementPopup .dm-foot { color: var(--ann-text); margin-top: 8px; }
+/* Announcement header and actions stay visible while the message scrolls. */
+#announcementPopup{width:min(388px,calc(100vw - 28px));display:flex;flex-direction:column;gap:11px;max-height:calc(100dvh - 106px);overflow:hidden;border-radius:20px;box-shadow:0 12px 44px #071b3630}
+#announcementPopup>.ann-popup-head,#announcementPopup>.ann-actions{flex:none}
+#announcementPopup .ann-heading{border:0;background:none;color:var(--ann-text);font-family:inherit;font-weight:700;font-size:17px;line-height:1.35;text-align:left;cursor:pointer;padding:0;max-height:2.7em;overflow:auto;overflow-wrap:anywhere}
+#announcementPopup>.ann-popup-message{margin:0;max-height:42dvh;line-height:1.6;font-size:14px;color:var(--ann-text)}
+:is(#announcementPopup,#messageModal) .ann-stamp{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:var(--ann-muted);font-size:11px;letter-spacing:normal;line-height:1.4}
+#messageModal .ann-stamp{margin-bottom:8px}
+:is(#announcementPopup,#messageModal) .ann-stamp i{color:var(--ann-accent);font-size:14px}
+:is(#announcementPopup,#messageModal) .ann-ring{display:inline-flex;gap:5px;align-items:center;font-weight:700;color:var(--ann-accent)}
+.ann-ring:not(.general)::before{content:'';display:inline-grid;place-content:center;width:15px;height:15px;border:2px solid;border-radius:50%;font-size:10px}
+.ann-ring.soon::before{border-color:#368aff #e8b234 #368aff #368aff}
+.ann-ring.ready::before{border-color:#f59e0b #ef4444 #ef4444 #f59e0b;animation:ann-beat .9s ease-in-out 3 alternate}
+.ann-ring.done::before{content:'✓';color:#059669;background:#ecfdf5}
+:is(#announcementPopup,#messageModal) :is(.ann-detail-body,.ann-popup-message) ul{padding-inline-start:20px;margin:6px 0}
+:is(#announcementPopup,#messageModal) .ann-actions{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;border-top:1px solid var(--ann-border);padding-top:10px}
+#messageModal .ann-actions{margin-top:12px}
+.ann-votes{display:flex;gap:5px}
+:is(#announcementPopup,#messageModal) .ann-vote{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:20px;min-width:48px;min-height:38px;padding:6px 9px;background:var(--ann-card);color:var(--ann-muted);border:1px solid var(--ann-border);font:600 12px system-ui;cursor:pointer}
+:is(#announcementPopup,#messageModal) .ann-vote[aria-pressed=true]{border-color:var(--ann-accent);background:var(--ann-button);color:var(--ann-button-text)}
+.ann-pop{animation:ann-vote-pop .32s ease-out}
+.ann-pop::after{content:'✦';position:absolute;right:2px;top:0;font-size:16px;color:var(--ann-accent);pointer-events:none;animation:ann-spark .3s ease-out forwards}
+@keyframes ann-spark{to{opacity:0;transform:translate(4px,-12px)}}
+@keyframes ann-vote-pop{50%{transform:scale(1.1)}}
+@keyframes ann-beat{to{transform:scale(1.17);opacity:.6}}
+@media(prefers-reduced-motion:reduce){.ann-pop,.ann-ring.ready::before{animation:none}.ann-pop::after{display:none}}
+@media(max-height:480px){#announcementPopup{max-height:calc(100dvh - 26px);gap:5px}#announcementPopup>.ann-popup-message{max-height:30dvh}#messageModal .ann-detail-body{max-height:none}}
+
 #appDownloadModal.dm-busy :is(.dm-x,.dm-foot), #nftScanModal:not(.dm-result):not([data-scan-error="true"]) > .dm-x, #nftScanModal:not(.dm-result) > .dm-foot { display: none !important; }
 #cinemaOverlay .cinema-card-container { transform: none; }
 #cinemaOverlay .cinema-details { opacity: 1; }
@@ -7352,9 +7378,14 @@ window.DashboardMotion = (() => {
         <div id="ariaGuide">
             <div class="aria-wrap">
                 <div id="ariaLanguages" role="group" aria-label="Language"></div>
+                <div class="aria-tabs" role="group" aria-label="Help options">
+                    <button type="button" id="ariaTopicsTab" class="aria-lang" aria-pressed="true" data-word="back">All topics</button>
+                    <button type="button" id="ariaGuideTab" class="aria-lang" aria-pressed="false" data-word="userGuide">User Guide</button>
+                </div>
                 <div id="ariaBanner" role="status" hidden></div>
                 <div class="aria-layout">
                     <div class="aria-main">
+                        <section id="ariaManual" hidden></section>
                         <section id="ariaHome">
                             <h3 data-word="title">How can I help?</h3>
                             <div id="ariaTopics"></div>
@@ -7370,7 +7401,12 @@ window.DashboardMotion = (() => {
                             <label for="ariaReference" data-word="status">Transaction status</label>
                             <input id="ariaReference" type="text" maxlength="160" autocapitalize="off" spellcheck="false" required dir="ltr">
                             <button id="ariaCheckButton" class="aria-primary" type="submit" data-word="check">Check Status</button>
-                            <p id="supportAccountLookup" role="status" aria-live="polite" hidden></p>
+                            <div id="ariaQuick">
+                                <button type="button" data-quick="deposit" data-word="lastDeposit">My Last Deposit</button>
+                                <button type="button" data-quick="withdrawal" data-word="lastWithdrawal">My Last Withdrawal</button>
+                                <button type="button" data-quick="salary" data-word="mySalary">My Salary Status</button>
+                            </div>
+                            <div id="supportAccountLookup" role="status" aria-live="polite" hidden></div>
                         </form>
                         <div class="aria-card aria-assist">
                             <button type="button" id="ariaContact" data-word="contact">Contact Live Admin</button>
@@ -9150,6 +9186,7 @@ const referralStakingTracker = (() => {
             row.state === 'MATURED' && row.activeSeconds === term && row.proofDays === 3;
         line('strong', names[row.type] + ' · ' + (held ? 'Under review' : (Object.hasOwn(states, row.state) ? states[row.state] : 'Verifying')));
         line('small', date(row.createdAt) + (row.type === 'LEADER_REFERRAL' ? ' · Downline ' + row.downlineUid : ''));
+        if (row.displayOrderId) line('small', 'Order ID · ' + row.displayOrderId);
         line('span', 'Principal ' + money(BigInt(row.principalMicro)) + ' · Cycle yield ' + money(BigInt(row.yieldMicro)));
         const hours = Math.floor(row.activeSeconds / 3600), minutes = Math.floor(row.activeSeconds / 60) % 60;
         line('span', hours + 'h ' + minutes + 'm / ' + (term / 3600) + 'h active · ' + Math.min(3, row.proofDays) + '/3 IST sale days')
@@ -19368,6 +19405,7 @@ window.TCMSupportPending = function(validate) {
                 link.hidden = true;
                 link.removeAttribute('href');
             }
+            globalThis.TCMAnnouncements?.releaseChanged();
             status.textContent = manual ? 'Checking for updates…' : '';
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), 10000);
@@ -19404,6 +19442,7 @@ window.TCMSupportPending = function(validate) {
             } finally {
                 clearTimeout(timer);
                 button.disabled = false;
+                globalThis.TCMAnnouncements?.releaseChanged();
             }
         }
         button.addEventListener('click', () => check(true));
@@ -22626,22 +22665,157 @@ window.TCMSupportPending = function(validate) {
  let inboxTotal=null;
  let unreadCurrent=0,readRevision=0,contentGeneration=0,knownRevision=0,handledHintRevision=0,syncFlight=null;const locallyRead=new Set();
  const notice=node('p',{class:'ann-notice',role:'status'}),rows=node('div',{class:'ann-list'}),more=button('Load older announcements',()=>loadInbox(true));body.replaceChildren(notice,rows,more);more.hidden=true;
- const popup=node('section',{id:'announcementPopup',class:'ann-popup',role:'status','aria-live':'polite',hidden:''}),popupHead=node('div',{class:'ann-popup-head'}),popupTitle=node('strong'),popupBody=node('p',{class:'ann-popup-message',tabindex:'0',role:'region','aria-label':'Announcement message'}),popupOpen=button('Read full message',()=>readPopup()),popupClose=button('×',()=>dismissPopup(true),'ann-popup-close');popupClose.setAttribute('aria-label','Dismiss announcement popup');popupHead.append(node('span',{},'TCM ANNOUNCEMENT'),popupClose);popup.append(popupHead,popupTitle,popupBody,popupOpen);document.body.append(popup);
+ const popup=node('section',{id:'announcementPopup',class:'ann-popup',role:'status','aria-live':'polite',hidden:''});
+ const popupHead=node('div',{class:'ann-popup-head'}),popupTitle=button('',readPopup,'ann-heading');
+ const popupBody=node('div',{class:'ann-popup-message',tabindex:'0',role:'region','aria-label':'Announcement message'});
+ const popupClose=button('×',()=>dismissPopup(true),'ann-popup-close');
+ const popupDone=button('Got It',()=>{if(active)updateOrClose(active,()=>{const id=active.id;dismissPopup(true);void markRead([id]).catch(()=>{});});});
+ const popupFoot=node('div',{class:'ann-actions'});
+ popupClose.setAttribute('aria-label','Dismiss announcement popup');
+ popup.append(popupHead,popupTitle,popupBody,popupFoot);document.body.append(popup);
  DashboardMotion.prepare(popup);
- DashboardMotion.controls(popup,()=>dismissPopup(true),popupClose);
+ DashboardMotion.controls(popup,()=>dismissPopup(true),popupClose,popupDone);
+ popupDone.dataset.annAction='';popupDone.className='ann-button';popupDone.textContent='Got It';
 
+ function posted(ms){
+  if(!Number.isFinite(ms))return 'Posted recently';
+  const mins=Math.floor(Math.max(0,Date.now()-ms)/60000);
+  if(mins===0)return 'Posted just now';
+  const [n,unit]=mins>=1440?[Math.floor(mins/1440),'day']:mins>=60?[Math.floor(mins/60),'hour']:[mins,'minute'];
+  return 'Posted '+n+' '+unit+(n===1?'':'s')+' ago';
+ }
+ // Only the existing signed-APK check can enable a download. A post can never supply a URL.
+ function releaseState(r){
+  if(!r)return ['Announcement','general'];
+  if(r.status==='Upcoming')return ['Upcoming','soon'];
+  const app=location.protocol==='file:'&&/\bTCMNFT\/(\d+\.\d+(?:\.\d+)?) \(versionCode=[1-9]\d*\)/.exec(navigator.userAgent);
+  if(app){
+   const installed=app[1].split('.').map(Number),target=r.version.split('.').map(Number);
+   const diff=target.map((n,i)=>n-(installed[i]||0)).find(n=>n!==0);
+   if(!diff||diff<0)return ['Updated','done'];
+   const link=$('.app-release [data-app-update]');
+   if(link&&!link.hidden&&link.href==='https://tcm-bakend.onrender.com/downloads/tcm_nft_app.apk'&&
+      $('#appNextVersion')?.textContent==='· v'+r.version)return ['Update Available','ready',link];
+  }
+  return ['Live Now','general'];
+ }
+ function releaseChanged(){
+  for(const slot of document.querySelectorAll('[data-ann-release]')){
+   const [label,state,link]=releaseState(slot.release);
+   slot.className='ann-ring '+state;slot.textContent=label;
+   const action=slot.closest('.ann-card,.ann-popup')?.querySelector('[data-ann-action]');
+   if(action)action.textContent=link?'Update Now':'Got It';
+  }
+ }
+ function heading(item){
+  const line=node('div',{class:'ann-stamp'}),[label,state]=releaseState(item.release);
+  const badge=node('span',{class:'ann-ring '+state},label);
+  if(item.release){badge.dataset.annRelease='';badge.release=item.release;}
+  line.append(node('i',{class:'fas '+(item.release?'fa-mobile-screen':'fa-bullhorn'),'aria-hidden':'true'}),badge,
+     node('time',{title:time(item.createdAt)},posted(item.createdAt)+(item.edited?' · Edited':'')));
+  return line;
+ }
+ function updateOrClose(item,close){
+  const link=releaseState(item.release)[2];
+  if(link)link.click();
+  close();
+ }
+ function messageBody(el,item){
+  el.replaceChildren();
+  if(item.release)el.append(node('strong',{},time(item.release.releaseAt)));
+  for(const line of String(item.message||'').replace(/\r\n?/g,'\n').split('\n')){
+   if(/^[-•*] /.test(line)){
+    if(el.lastElementChild?.tagName!=='UL')el.append(node('ul'));
+    el.lastElementChild.append(node('li',{},line.slice(2)));
+   }else el.append(node(line.startsWith('## ')?'strong':'div',{},line.replace(/^## /,'')||' '));
+  }
+ }
+ const votes=new Set();
+ function refreshVotes(data){
+  if(!live()||!data?.id)return;
+  for(const item of [inboxRows.get(data.id),active]){
+   if(item?.id!==data.id)continue;
+   if(data.reactionVersion>=(item.reactionVersion||0)){
+    for(const k of ['likesCount','dislikesCount','reactionVersion'])item[k]=data[k];
+   }
+   if(Object.hasOwn(data,'reaction'))item.reaction=data.reaction;
+  }
+  for(const group of document.querySelectorAll('.ann-votes')){
+   if(group.dataset.id!==data.id)continue;
+   const item=group.closest('.ann-popup')?active:inboxRows.get(data.id);
+   if(item?.id===data.id)paintVotes(group,item);
+  }
+ }
+ function paintVotes(group,item){
+  for(const b of group.children){
+   const kind=b.dataset.vote;
+   b.disabled=votes.has(item.id);
+   b.setAttribute('aria-pressed',String(item.reaction===kind));
+   b.lastChild.textContent=String(item[kind+'sCount']??0);
+  }
+ }
+ function reactions(item){
+  const group=node('div',{class:'ann-votes','data-id':item.id});
+  for(const kind of ['like','dislike']){
+   const b=button('',async()=>{
+    if(votes.has(item.id)||!live())return;
+    const epoch=version;
+    votes.add(item.id);refreshVotes({id:item.id});
+    try{
+     const reaction=item.reaction===kind?null:kind;
+     const result=await request('/reaction','POST',{id:item.id,reaction});
+     if(epoch!==version)return;
+     refreshVotes(result);
+     if(reaction)b.classList.add('ann-pop');
+    }catch(e){if(epoch===version&&live())window.showToast?.('Could not save your vote. Try again.',true);}
+    finally{if(epoch===version){votes.delete(item.id);refreshVotes({id:item.id});}}
+   },'ann-vote');
+   const label=kind==='like'?'Like':'Dislike';
+   b.title=label;b.setAttribute('aria-label',label);b.dataset.vote=kind;
+   b.append(node('span',{},label),node('span',{},'0'));
+   b.addEventListener('animationend',()=>b.classList.remove('ann-pop'));
+   group.append(b);
+  }
+  paintVotes(group,item);return group;
+ }
+ // This private alert is separate from the public announcement sequence.
+ let reply=null,acknowledging=null,replyGeneration=0;
+ const replyCard=node('div',{class:'ann-card ann-unread',hidden:''});
+ const replyButton=button('You have a new support reply.',()=>{
+  if(!reply||!live())return;
+  closeInbox();window.openSupportChat({replyTicket:reply.ticketId});
+ },'ann-title');
+ replyCard.append(replyButton);
+ body.insertBefore(replyCard,rows);
+ function setReply(value){
+  reply=value||null;replyCard.hidden=!reply;badge(unreadCurrent);
+ }
+ async function seenSupport(ticketId,messages){
+  if(!live()||!reply||ticketId!==reply.ticketId||!messages.has(reply.id)||acknowledging===reply.id)return;
+  const id=acknowledging=reply.id,epoch=version;
+  try{await rawRequest('/support-read','POST',{id});if(version===epoch&&reply?.id===id){++replyGeneration;setReply(null);}}
+  catch{ /* Retain the unread bell until the ticket opens again. */ }
+  finally{if(acknowledging===id)acknowledging=null;}
+ }
  // Popup body only: full safe text, stable edit position and contained gestures.
  let popupRecordId=null,popupTouchY=null,popupReading=false;
- function renderPopup(item){const sameRecord=popupRecordId===item.id,top=sameRecord?popupBody.scrollTop:0;popupRecordId=item.id;popupTitle.textContent=item.title+(item.edited?' · Edited':'');popupBody.textContent=String(item.message??'');popupBody.scrollTop=top||0;}
+ function renderPopup(item){
+  const top=popupRecordId===item.id?popupBody.scrollTop:0;popupRecordId=item.id;
+  popupHead.replaceChildren(heading(item),popupClose);
+  popupTitle.textContent=item.title;popupTitle.title='Read full message';
+  messageBody(popupBody,item);popupBody.scrollTop=top;
+  popupDone.textContent=releaseState(item.release)[2]?'Update Now':'Got It';
+  popupFoot.replaceChildren(reactions(item),popupDone);
+ }
  function pausePopupReading(){popupReading=true;clearTimeout(timer);timer=null;}
- function resumePopupReading(){popupReading=false;if(active&&!popup.hidden&&!popup.classList.contains('closing')){clearTimeout(timer);timer=setTimeout(()=>dismissPopup(true),3000);}}
- popupBody.addEventListener('pointerenter',pausePopupReading);
- popupBody.addEventListener('pointerleave',resumePopupReading);
- popupBody.addEventListener('focus',pausePopupReading);
- popupBody.addEventListener('blur',resumePopupReading);
- popup.addEventListener('wheel',e=>{if(e.ctrlKey)return;const inside=e.target===popupBody,down=e.deltaY>0,up=e.deltaY<0;if(!inside&&popup.scrollHeight>popup.clientHeight)return;const edge=!inside||popupBody.scrollHeight<=popupBody.clientHeight||(down&&popupBody.scrollTop+popupBody.clientHeight>=popupBody.scrollHeight-1)||(up&&popupBody.scrollTop<=0);if(edge)e.preventDefault();if(inside){pausePopupReading();popupBody.focus({preventScroll:true});}},{passive:false});
- popup.addEventListener('touchstart',e=>{popupTouchY=e.touches?.[0]?.clientY??null;if(e.target===popupBody)pausePopupReading();},{passive:true});
- popup.addEventListener('touchmove',e=>{if(e.touches?.length!==1)return;const y=e.touches[0].clientY,dy=popupTouchY===null?0:y-popupTouchY;popupTouchY=y;const inside=e.target===popupBody;if(!inside&&popup.scrollHeight>popup.clientHeight)return;if(!inside||popupBody.scrollHeight<=popupBody.clientHeight||(dy>0&&popupBody.scrollTop<=0)||(dy<0&&popupBody.scrollTop+popupBody.clientHeight>=popupBody.scrollHeight-1))e.preventDefault();},{passive:false});
+ function resumePopupReading(){popupReading=false;if(active&&!popup.hidden&&!popup.classList.contains('closing')){clearTimeout(timer);timer=setTimeout(()=>dismissPopup(true),9000);}}
+ popup.addEventListener('pointerenter',pausePopupReading);
+ popup.addEventListener('pointerleave',resumePopupReading);
+ popup.addEventListener('focusin',pausePopupReading);
+ popup.addEventListener('focusout',e=>{if(!popup.contains(e.relatedTarget))resumePopupReading();});
+ popup.addEventListener('wheel',e=>{if(e.ctrlKey)return;const inside=popupBody.contains(e.target),down=e.deltaY>0,up=e.deltaY<0;if(!inside&&popup.scrollHeight>popup.clientHeight)return;const edge=!inside||popupBody.scrollHeight<=popupBody.clientHeight||(down&&popupBody.scrollTop+popupBody.clientHeight>=popupBody.scrollHeight-1)||(up&&popupBody.scrollTop<=0);if(edge)e.preventDefault();if(inside){pausePopupReading();popupBody.focus({preventScroll:true});}},{passive:false});
+ popup.addEventListener('touchstart',e=>{popupTouchY=e.touches?.[0]?.clientY??null;if(popupBody.contains(e.target))pausePopupReading();},{passive:true});
+ popup.addEventListener('touchmove',e=>{if(e.touches?.length!==1)return;const y=e.touches[0].clientY,dy=popupTouchY===null?0:y-popupTouchY;popupTouchY=y;const inside=popupBody.contains(e.target);if(!inside&&popup.scrollHeight>popup.clientHeight)return;if(!inside||popupBody.scrollHeight<=popupBody.clientHeight||(dy>0&&popupBody.scrollTop<=0)||(dy<0&&popupBody.scrollTop+popupBody.clientHeight>=popupBody.scrollHeight-1))e.preventDefault();},{passive:false});
  popup.addEventListener('touchend',()=>{popupTouchY=null;if(popupReading)popupBody.focus({preventScroll:true});},{passive:true});
  const identityNow=()=>{const uid=localStorage.getItem('uid'),token=localStorage.getItem('token'),s=window.dashboardSession;return uid&&token&&s&&!s.closed&&!s.blocked&&s.verified?{uid,token,epoch:s.epoch}:null;};
  const same=(a,b)=>!!a&&!!b&&a.uid===b.uid&&a.token===b.token&&a.epoch===b.epoch;
@@ -22664,7 +22838,7 @@ window.TCMSupportPending = function(validate) {
   const task=(async()=>{showSync();for(let page=0;page<20;page++){const r=await rawRequest('/sync');if(epoch!==version||!live())return;removeItems(r.removedIds||[]);if(r.complete){knownRevision=Math.max(knownRevision,r.revision);badge(r.unread);return;} }throw new Error('More announcement updates remain. Use Continue sync.');})();
   syncFlight=task;try{return await task;}finally{if(syncFlight===task)syncFlight=null;}
  }
- function showSync(){const el=$('#announcementUnread');if(el){el.hidden=false;el.textContent='â€¦';}notice.textContent='Syncing announcement updatesâ€¦';}
+ function showSync(){const el=$('#announcementUnread');if(el){el.hidden=false;el.textContent='…';}notice.textContent='Updating announcements…';}
  function removeItems(ids){const removed=new Set(ids);queue=queue.filter(x=>!removed.has(x.id));for(const id of removed){inboxRows.delete(id);locallyRead.delete(id);}if(active&&removed.has(active.id))dismissPopup(true);}
  async function lifecycle(data){
   if(!live())return;if(Number.isSafeInteger(data?.revision)&&data.revision<=handledHintRevision)return;if(Number.isSafeInteger(data?.revision))handledHintRevision=data.revision;
@@ -22675,12 +22849,12 @@ window.TCMSupportPending = function(validate) {
   inboxRows.clear();rows.replaceChildren();inboxCursor=null;inboxTotal=null;
   if(document.hidden)return; // visibilitychange catches up before displaying stale messages.
   try{await catchUp();if(epoch!==version||generation!==contentGeneration||!live())return;
-   if(activeId){const r=await request('/resolve','POST',{ids:[activeId]});if(generation!==contentGeneration)return;if(r.items.length){active=r.items[0];renderPopup(active);popup.hidden=false;DashboardMotion.enter(popup);timer=setTimeout(()=>dismissPopup(true),3000);}}
+   if(activeId){const r=await request('/resolve','POST',{ids:[activeId]});if(generation!==contentGeneration)return;if(r.items.length){active=r.items[0];renderPopup(active);popup.hidden=false;DashboardMotion.enter(popup);timer=setTimeout(()=>dismissPopup(true),9000);}}
    if(!modal.classList.contains('closing')&&(modal.style.display==='flex'||modal.classList.contains('show')))void loadInbox();start(true);
   }catch(e){if(epoch===version&&e.name!=='AbortError')notice.textContent=e.message;}
  }
  const syncButton=button('Continue sync',()=>lifecycle());body.append(syncButton);
- function badge(count){unreadCurrent=count;const el=$('#announcementUnread');if(!el)return;el.textContent=count>99?'99+':String(count);el.hidden=count===0;$('#announcementButton')?.setAttribute('aria-label','Announcements, '+count+' unread');}
+ function badge(count){unreadCurrent=count;if(reply)count++;const el=$('#announcementUnread');if(!el)return;el.textContent=count>99?'99+':String(count);el.hidden=count===0;$('#announcementButton')?.setAttribute('aria-label','Announcements, '+count+' unread');}
  function showInboxCount(){
   if(inboxTotal===null)return;
   notice.textContent=unreadCurrent>0
@@ -22693,13 +22867,13 @@ window.TCMSupportPending = function(validate) {
   if(next)DashboardMotion.exit(popup,finish);
   else{DashboardMotion.reset(popup);finish();} // Invalidation and sign-out must clear immediately.
  }
- function dispose(){++version;++inboxVersion;++contentGeneration;knownRevision=0;handledHintRevision=0;syncFlight=null;stopped=true;fetching=false;pumping=false;readRevision=0;locallyRead.clear();popupController?.abort();inboxController?.abort();queue=[];dirty=false;morePending=false;dismissPopup();identity=null;inboxRows.clear();inboxCursor=null;inboxTotal=null;badge(0);rows.replaceChildren();notice.textContent='Sign in to view announcements.';if(modal.style.display==='flex'||modal.classList.contains('show'))window.closeModal?.('messageModal');}
+ function dispose(){++version;++inboxVersion;++contentGeneration;knownRevision=0;handledHintRevision=0;syncFlight=null;stopped=true;fetching=false;pumping=false;readRevision=0;locallyRead.clear();votes.clear();++replyGeneration;acknowledging=null;reply=null;replyCard.hidden=true;popupController?.abort();inboxController?.abort();queue=[];dirty=false;morePending=false;dismissPopup();identity=null;inboxRows.clear();inboxCursor=null;inboxTotal=null;badge(0);rows.replaceChildren();notice.textContent='Sign in to view announcements.';if(modal.style.display==='flex'||modal.classList.contains('show'))window.closeModal?.('messageModal');}
  function start(force=false){const next=identityNow();if(!next){if(identity)dispose();return;}if(!same(identity,next)){dispose();stopped=false;identity=next;}if(!force&&fetching)return;dirty=true;if(queue.length&&!active)void pump();else void pending();}
- async function pending(){if(!live()||document.hidden)return;if(fetching){dirty=true;return;}if(queue.length||active){dirty=true;return;}fetching=true;dirty=false;const epoch=version,revision=readRevision,generation=contentGeneration;popupController=new AbortController();try{const r=await request('/pending','GET',null,popupController.signal);if(epoch!==version||generation!==contentGeneration||!live())return;if(revision===readRevision)badge(r.unread);queue=r.items;morePending=r.hasMore;}
+ async function pending(){if(!live()||document.hidden)return;if(fetching){dirty=true;return;}if(queue.length||active){dirty=true;return;}fetching=true;dirty=false;const epoch=version,revision=readRevision,generation=contentGeneration;const marker=replyGeneration;popupController=new AbortController();try{const r=await request('/pending','GET',null,popupController.signal);if(epoch!==version||generation!==contentGeneration||!live())return;if(revision===readRevision)badge(r.unread);if(marker===replyGeneration)setReply(r.supportReply);queue=r.items;morePending=r.hasMore;}
   catch(e){if(e.name!=='AbortError'&&live())notice.textContent='Announcements will sync when the connection is available.';}
   finally{if(epoch===version){fetching=false;if(live())void pump();}}
  }
- async function pump(){if(pumping||active||!live()||document.hidden)return;pumping=true;const epoch=version,generation=contentGeneration;try{while(queue.length&&live()&&!document.hidden){const candidate=queue.shift();const result=await request('/claim','POST',{id:candidate.id});if(epoch!==version||generation!==contentGeneration||!live())return;if(!result.claimed)continue;active=result.item||candidate;renderPopup(active);popup.hidden=false;DashboardMotion.enter(popup);if(!popupReading)timer=setTimeout(()=>dismissPopup(true),3000);return;}}
+ async function pump(){if(pumping||active||!live()||document.hidden)return;pumping=true;const epoch=version,generation=contentGeneration;try{while(queue.length&&live()&&!document.hidden){const candidate=queue.shift();const result=await request('/claim','POST',{id:candidate.id});if(epoch!==version||generation!==contentGeneration||!live())return;if(!result.claimed)continue;active=result.item||candidate;renderPopup(active);popup.hidden=false;DashboardMotion.enter(popup);if(!popupReading)timer=setTimeout(()=>dismissPopup(true),9000);return;}}
   catch(e){if(epoch===version&&generation===contentGeneration&&live()){queue=[];morePending=false;dirty=false;notice.textContent='Popup sync paused. Your messages remain in the inbox.';}}
   finally{if(epoch===version){pumping=false;if(!active&&!queue.length&&live()&&!document.hidden&&(morePending||dirty)){morePending=false;queueMicrotask(()=>pending());}}}
  }
@@ -22711,10 +22885,27 @@ window.TCMSupportPending = function(validate) {
  modal.addEventListener('touchstart',e=>{detailsTouchY=e.touches?.[0]?.clientY??null;},{passive:true});
  modal.addEventListener('touchmove',e=>{if(e.touches?.length!==1)return;const y=e.touches[0].clientY,dy=detailsTouchY===null?0:y-detailsTouchY;detailsTouchY=y;const el=detailsScroller(e.target);if(!el||el.scrollHeight<=el.clientHeight||(dy>0&&el.scrollTop<=0)||(dy<0&&el.scrollTop+el.clientHeight>=el.scrollHeight-1))e.preventDefault();},{passive:false});
  modal.addEventListener('touchend',()=>{detailsTouchY=null;},{passive:true});
- function renderInbox(){rows.classList.remove('ann-detail-open');rows.replaceChildren();for(const item of inboxRows.values()){const card=node('article',{class:'ann-card'+(item.read?'':' ann-unread'),'data-announcement-id':item.id}),head=button(item.title,()=>expand(item,card),'ann-title');card.append(node('small',{},time(item.createdAt)+(item.read?'':' · Unread')),head,node('p',{class:'ann-excerpt'},item.message.length>150?item.message.slice(0,150)+'…':item.message),button('Read full message',()=>expand(item,card)));rows.append(card);}if(!inboxRows.size)rows.append(node('p',{class:'ann-empty'},'No announcements yet.'));more.hidden=!inboxCursor;}
+ function renderInbox(){
+  rows.classList.remove('ann-detail-open');rows.replaceChildren();
+  for(const item of inboxRows.values()){
+   const card=node('article',{class:'ann-card'+(item.read?'':' ann-unread'),'data-announcement-id':item.id});
+   const title=button(item.title,()=>expand(item,card),'ann-title');
+   const actions=node('div',{class:'ann-actions'});
+   actions.append(reactions(item),button('Read more',()=>expand(item,card)));
+   card.append(heading(item),title,node('p',{class:'ann-excerpt'},item.message.length>150?item.message.slice(0,150)+'…':item.message),actions);
+   rows.append(card);
+  }
+  if(!inboxRows.size)rows.append(node('p',{class:'ann-empty'},'No announcements yet.'));
+  more.hidden=!inboxCursor;
+ }
  async function markRead(ids){const result=await request('/read','POST',{ids});readRevision++;removeItems(result.removedIds||[]);if(result.removedIds?.length)renderInbox();for(const key of result.readIds){locallyRead.add(key);const item=inboxRows.get(key);if(item)item.read=true;}badge(result.unread);if(modal.style.display==='flex')showInboxCount();return result;}
- async function expand(item,card){const epoch=version,view=inboxVersion,generation=contentGeneration;card.replaceChildren(node('p',{},'Checking current announcementâ€¦'));try{const r=await request('/resolve','POST',{ids:[item.id]});if(epoch!==version||view!==inboxVersion||generation!==contentGeneration)return;removeItems(r.removedIds||[]);badge(r.unread);const current=r.items[0];if(!current){renderInbox();notice.textContent='This announcement was withdrawn.';return;}inboxRows.set(current.id,current);const head=node('div',{class:'ann-detail-header'}),message=node('div',{class:'ann-full ann-detail-body',tabindex:'0',role:'region','aria-label':'Full announcement message'},current.message),footer=node('div',{class:'ann-detail-footer'});head.append(node('small',{},time(current.createdAt)+(current.edited?' · Edited':'')),node('h3',{},current.title));footer.append(button('Back to announcements',()=>renderInbox()));card.classList.add('ann-detail');card.replaceChildren(head,message,footer);rows.classList.add('ann-detail-open');rows.replaceChildren(card);more.hidden=true;message.scrollTop=0;if(!current.read)await markRead([current.id]);if(epoch===version&&view===inboxVersion)card.classList.remove('ann-unread');}catch(e){if(epoch===version&&view===inboxVersion&&e.name!=='AbortError')notice.textContent=e.message;}}
- async function loadInbox(append=false){if(!live())start();if(!live())return;if(append&&!inboxCursor)return;inboxController?.abort();inboxController=new AbortController();const view=++inboxVersion,epoch=version,revision=readRevision,generation=contentGeneration;if(!append){inboxRows.clear();inboxCursor=null;inboxTotal=null;rows.replaceChildren();}notice.textContent='Loading announcements…';more.disabled=true;try{const r=await request('/inbox'+(append?'?before='+encodeURIComponent(inboxCursor):''),'GET',null,inboxController.signal);if(view!==inboxVersion||epoch!==version||generation!==contentGeneration)return;for(const item of r.items)inboxRows.set(item.id,{...item,read:item.read||locallyRead.has(item.id)});inboxCursor=r.nextCursor;inboxTotal=r.total;if(revision===readRevision)badge(r.unread);renderInbox();showInboxCount();}catch(e){if(e.name!=='AbortError'&&view===inboxVersion)notice.textContent=e.message;}finally{more.disabled=false;}}
+ async function expand(item,card){const epoch=version,view=inboxVersion,generation=contentGeneration;card.replaceChildren(node('p',{},'Opening…'));try{const r=await request('/resolve','POST',{ids:[item.id]});if(epoch!==version||view!==inboxVersion||generation!==contentGeneration)return;removeItems(r.removedIds||[]);badge(r.unread);const current=r.items[0];if(!current){renderInbox();notice.textContent='This announcement was withdrawn.';return;}inboxRows.set(current.id,current);const head=node('div',{class:'ann-detail-header'}),message=node('div',{class:'ann-full ann-detail-body',tabindex:'0',role:'region','aria-label':'Full announcement message'},current.message),footer=node('div',{class:'ann-detail-footer'});head.append(heading(current),node('h3',{},current.title));
+  messageBody(message,current);
+  footer.classList.add('ann-actions');
+  const done=button(releaseState(current.release)[2]?'Update Now':'Got It',()=>updateOrClose(current,renderInbox));
+  done.dataset.annAction='';footer.append(reactions(current),done);
+  card.classList.add('ann-detail');card.replaceChildren(head,message,footer);rows.classList.add('ann-detail-open');rows.replaceChildren(card);more.hidden=true;message.scrollTop=0;if(!current.read)await markRead([current.id]);if(epoch===version&&view===inboxVersion)card.classList.remove('ann-unread');}catch(e){if(epoch===version&&view===inboxVersion&&e.name!=='AbortError')notice.textContent=e.message;}}
+ async function loadInbox(append=false){if(!live())start();if(!live())return;if(append&&!inboxCursor)return;inboxController?.abort();inboxController=new AbortController();const view=++inboxVersion,epoch=version,revision=readRevision,generation=contentGeneration,marker=replyGeneration;if(!append){inboxRows.clear();inboxCursor=null;inboxTotal=null;rows.replaceChildren();}notice.textContent='Loading announcements…';more.disabled=true;try{const r=await request('/inbox'+(append?'?before='+encodeURIComponent(inboxCursor):''),'GET',null,inboxController.signal);if(view!==inboxVersion||epoch!==version||generation!==contentGeneration)return;for(const item of r.items)inboxRows.set(item.id,{...item,read:item.read||locallyRead.has(item.id)});inboxCursor=r.nextCursor;inboxTotal=r.total;if(marker===replyGeneration)setReply(r.supportReply);if(revision===readRevision)badge(r.unread);renderInbox();showInboxCount();}catch(e){if(e.name!=='AbortError'&&view===inboxVersion)notice.textContent=e.message;}finally{more.disabled=false;}}
  function closeInbox(){++inboxVersion;inboxController?.abort();window.closeModal?.('messageModal');}
  window.openMessageModal=()=>{if(!live())start();window.openModal?.('messageModal');void loadInbox();};
  window.closeMessageModal=closeInbox;
@@ -22722,7 +22913,16 @@ window.TCMSupportPending = function(validate) {
  function readPopup(){if(!active)return;const item=active;dismissPopup(true);window.openModal?.('messageModal');inboxController?.abort();++inboxVersion;inboxRows.clear();inboxCursor=null;inboxTotal=null;inboxRows.set(item.id,{...item,read:false});rows.replaceChildren();const card=node('article',{class:'ann-card ann-unread','data-announcement-id':item.id});rows.append(card);notice.textContent='Full announcement';more.hidden=true;expand(inboxRows.get(item.id),card);}
  // The existing modal manager also handles outside-click and Escape closure.
  const originalClose=window.closeModal;window.closeModal=function(id,...args){if(id==='messageModal'){++inboxVersion;inboxController?.abort();}return originalClose?.call(this,id,...args);};
- window.TCMAnnouncements={start,dispose};
+ window.TCMAnnouncements={start,dispose,releaseChanged,seenSupport};
+ if(window.socket){
+  window.socket.on('system_announcement_reactions',refreshVotes);
+  window.socket.on('support_reply',data=>{
+   if(!live()||!data?.id||reply&&data.revision<=reply.revision)return;
+   ++replyGeneration;setReply(data);
+   if(!document.hidden)window.showToast?.('You have a new support reply.');
+  });
+  window.socket.on('support_read',data=>{if(live()&&reply&&reply.id===data?.id){++replyGeneration;setReply(null);}});
+ }
  window.addEventListener('tcm:dashboard-ready',()=>{if(!same(identity,identityNow()))start();});
  window.addEventListener('storage',e=>{if(e.key===null||['uid','token'].includes(e.key)){dispose();if(identityNow())start();}});
  window.addEventListener('pagehide',dispose);window.addEventListener('pageshow',e=>{if(e.persisted){start(true);void lifecycle();}});
