@@ -5553,13 +5553,13 @@ window.DashboardMotion = (() => {
     <link rel="stylesheet" href="../g2-core/responsive.css">
 <style id="earn-vault-style">
 /* NFT Earn · all layout and palette overrides are scoped to this view or its dialog. */
-:is(#ev,#earnVaultModal,.ev-wallet,.ev-help) {
+:is(#ev,#earnVaultModal,.ev-help) {
     --ev-accent:#007267; --ev-tint:#e2f7f1; --ev-muted:#56677b; --ev-surface:#fff;
     --ev-canvas:#f2f6f9; --ev-edge:#e0e8ef; --ev-ink:#12283b; --ev-warm:#955012; --ev-sand:#fff2da;
     --ev-button:#007d71; --ev-on:#fff;
     text-align:left; color:var(--ev-ink); line-height:1.4; font-size:14px; font-variant-numeric:tabular-nums;
 }
-[data-theme="dark"] :is(#ev,#earnVaultModal,.ev-wallet,.ev-help) {
+[data-theme="dark"] :is(#ev,#earnVaultModal,.ev-help) {
     --ev-accent:#5af4d3; --ev-tint:#103733; --ev-muted:#aabbcf; --ev-surface:#141b2c;
     --ev-canvas:#1f2a3e; --ev-edge:#2b384e; --ev-ink:#f2f8ff; --ev-warm:#ffcb88; --ev-sand:#3e3026;
     --ev-button:#50e5c5; --ev-on:#082c30;
@@ -5720,7 +5720,6 @@ window.DashboardMotion = (() => {
 .ev-lifetime-grid .ev-value {display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .ev-lifetime-grid .ev-value strong {text-align:right;font-size:13px}
 .ev-lifetime p {font-size:12px;color:var(--ev-muted);line-height:1.45}
-.ev-wallet {text-align:left;margin:0 4px}
 .ev-search,.ev-pages,.ev-record-actions {display:flex;align-items:center;gap:8px}
 .ev-records {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start;gap:14px}
 .ev-record {min-width:0;background:var(--ev-surface);border:1px solid var(--ev-edge);border-radius:18px;padding:16px;color:var(--ev-ink);font-size:13px;display:grid;gap:10px;overflow-wrap:anywhere}
@@ -5793,10 +5792,6 @@ window.DashboardMotion = (() => {
 [data-theme="light"] #view-my :is(.capsule-bolt-circle i,.capsule-pts-text) {color:var(--success)}
 [data-theme="light"] #view-my #liveFeedContainer {--text-sub:#ffe4e6}
 #view-my .wallet-card .t-header {color:#f1f5f9}
-#view-my .wallet-card .ev-wallet {
-    --ev-accent:#6ef8df; --ev-muted:#dfe8f5; --ev-ink:var(--wallet-text);
-    color:var(--ev-ink);
-}
 :is(#view-stake,#view-assets) .portfolio-hero {
     --text-sub:#d2dfec; --success:#5cf4be; --error:#ff9aae;
 }
@@ -7258,11 +7253,6 @@ window.DashboardMotion = (() => {
                         <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Staking</span> <span class="v-daily" id="dStaking">—</span> <span class="v-total" id="tStaking">—</span></div>
                         <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Airdrop</span> <span class="v-daily" id="dAir">—</span> <span class="v-total" id="tAir">—</span></div>
                     </div>
-            <details class="ev-lifetime ev-wallet">
-                <summary>NFT Earn breakdown</summary>
-                <div id="wallet-earn-values" class="ev-lifetime-grid"></div>
-                <p>Only settled net profit counts as Earning. Returned principal is included in total returned.</p>
-            </details>
                 </div>
 
                 <!-- MEMO: TCM-DASH-LEDGER-R1 | 2026-10-10 | Asia/Kolkata -->
@@ -25531,12 +25521,10 @@ window.TCMSupportPending = function(validate) {
             ['Net profit earned',w?.NFT_Earn_Net_micro],
             ['Total returned',w?.NFT_Earn_Returned_micro]
         ];
-        for (const id of ['ev-lifetime','wallet-earn-values']) {
-            const grid=document.getElementById(id);
-            if(!grid)continue;
-            grid.replaceChildren(...rows.map(([label,raw])=>value(label,
-                !w||!/^\d+$/.test(raw??'0')?'—':window.balFormatIndex===3?'****':money(raw??'0')+' USDT')));
-        }
+        const grid=document.getElementById('ev-lifetime');
+        if(!grid)return;
+        grid.replaceChildren(...rows.map(([label,raw])=>value(label,
+            !w||!/^\d+$/.test(raw??'0')?'—':window.balFormatIndex===3?'****':money(raw??'0')+' USDT')));
     }
 
     function render() {
