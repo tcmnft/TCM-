@@ -1,0 +1,165 @@
+// Member maintenance and reviews share the existing policy snapshot.
+(() => {
+    'use strict';
+    const $=id=>document.getElementById(id);
+    const signal=$('statusDot'), popover=$('servicePopover'), dialog=$('platformPause');
+    if(!signal || !dialog)return;
+    const video=$('pauseVideo'),sound=$('pauseSound'),note=$('pauseReview');
+    let state=null,quota=null,mediaId=null,objectUrl=null,generation=0,slowTimer;
+    function clearVideo(){
+        generation++;
+        clearTimeout(slowTimer);
+        video.pause();video.muted=true;
+        video.removeAttribute('src');video.load();
+        if(objectUrl)URL.revokeObjectURL(objectUrl);
+        objectUrl=mediaId=null;
+        dialog.classList.remove('has-video');sound.hidden=true;
+    }
+    function showSound(){
+        if(!state?.sound)video.muted=true;
+        sound.hidden=!state?.sound || !dialog.classList.contains('has-video');
+        sound.textContent=video.muted?'🔇':'🔊';
+        sound.setAttribute('aria-label',video.muted?'Turn sound on':'Mute sound');
+    }
+    async function play(id){
+        if(id && id===mediaId)return showSound();
+        clearVideo();
+        if(!id || !/^[a-f0-9]{40}$/.test(id))return;
+        mediaId=id;
+        const current=generation;
+        slowTimer=setTimeout(()=>{if(current===generation)clearVideo();},8000);
+        try{
+            const blob=await window.TCMedia.blob('/api/media/maintenance/'+id);
+            if(generation!==current || !dialog.open)return;
+            objectUrl=URL.createObjectURL(blob);
+            video.src=objectUrl;
+            video.muted=true;
+            await video.play();
+            if(generation!==current)return;
+            clearTimeout(slowTimer);
+            dialog.classList.add('has-video');showSound();
+        }catch{if(generation===current)clearVideo();}
+    }
+    sound.onclick=()=>{video.muted=!video.muted;showSound();};
+    video.onerror=()=>{if(video.getAttribute('src'))clearVideo();};
+    const full=()=>!quota||quota.used>=quota.quota;
+    function updateQuota(next){
+        if(!next || quota && (next.version<quota.version || next.seq<quota.seq))return;
+        quota=next;
+        document.querySelectorAll('.platform-review').forEach(box=>{box.hidden=full()&&!box.dataset.sent;});
+    }
+    function review(container,source,reference){
+        if(!container||!reference)return;
+        const form=document.createElement('form'),comment=source==='ANNOUNCEMENT_BOX';
+        form.className='platform-review';
+        form.hidden=full();
+        const action=document.createElement('button'),area=document.createElement('textarea');
+        const row=document.createElement('div'),send=document.createElement('button'),notice=document.createElement('small');
+        action.type='button';action.textContent=comment?'Add Note / Comment':'Share Your Feedback / Review';
+        action.setAttribute('aria-expanded','false');
+        area.placeholder='Write a short note…';area.setAttribute('aria-label','Your feedback');area.rows=2;
+        area.maxLength=200;area.required=true;
+        send.type='submit';send.textContent='Send';
+        notice.setAttribute('role','status');
+        row.hidden=true;row.append(area,send);form.append(action,row,notice);
+        action.onclick=()=>{row.hidden=!row.hidden;action.setAttribute('aria-expanded',String(!row.hidden));if(!row.hidden)area.focus();};
+        form.onsubmit=async e=>{
+            e.preventDefault();
+            if(send.disabled||!area.value.trim()||full())return;
+            send.disabled=true;notice.textContent='Sending…';
+            try{
+                const r=await window.dashboardRequest('/platform-feedback','POST',{source,reference,message:area.value.trim()});
+                if(!r.success){
+                    notice.textContent=r.message||'Please try again.';
+                    if(r.status===409)void refresh();
+                    return;
+                }
+                form.dataset.sent='true';action.hidden=row.hidden=true;
+                notice.textContent='Thank you for your note.';
+                form.hidden=false;updateQuota(r.quota);
+            }catch{notice.textContent='Please try again.';}
+            finally{send.disabled=false;}
+        };
+        container.append(form);
+    }
+    function paintSignal(){
+        const level=state.full?'maintenance':!state.deposits||!state.withdrawals?'paused':'online';
+        const label=state.full?'Maintenance':!state.deposits&&!state.withdrawals?'Deposits and withdrawals paused':
+            !state.deposits?'Deposits paused':!state.withdrawals?'Withdrawals paused':
+            state.chatPaused||state.salaryPaused||!state.p2p||!state.nft?'Some services are paused':'All services available';
+        signal.dataset.level=level;
+        signal.setAttribute('aria-label',label);
+        popover.textContent=label+(state.note&&state.note!=='We’ll be back soon.'?' · '+state.note:'');
+    }
+    function apply(next) {
+        if(!next || state&&(next.version<state.version || next.economyVersion<state.economyVersion))return;
+        const previous=state;
+        state=next;
+        paintSignal();updateQuota(next);
+        if(next.full){
+            $('pauseTitle').textContent=next.title;
+            $('pauseNote').textContent=next.note;
+            $('pauseReturn').textContent=next.returnAt?'Expected back '+new Date(next.returnAt).toLocaleString('en-IN',{
+                day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST':'';
+            if(previous?.reference!==next.reference){
+                note.replaceChildren();review(note,'MAINTENANCE_MODAL',next.reference);
+                $('pauseNotice').textContent='';
+            }
+            if(!dialog.open){
+                if(dialog.showModal)dialog.showModal();
+                else dialog.setAttribute('open','');
+                document.documentElement.classList.add('platform-locked');
+            }
+            if(!document.hidden)void play(next.videoId);
+        }else if(dialog.open){
+            clearVideo();note.replaceChildren();
+            if(dialog.close)dialog.close();else dialog.removeAttribute('open');
+            document.documentElement.classList.remove('platform-locked');
+            $('pauseNotice').textContent='';
+        }
+        if(!previous||previous.version!==next.version||previous.economyVersion!==next.economyVersion)
+            window.dispatchEvent(new CustomEvent('tcm-maintenance',{detail:next}));
+    }
+    async function refresh(){
+        if(!window.dashboardSession?.verified || window.dashboardSession.closed || document.hidden)return;
+        const retry=$('pauseCheck');
+        if(retry.disabled)return;
+        retry.disabled=true;
+        try{
+            window.economyDisplay.expire();
+            const p=await window.economyDisplay.refresh();
+            if(state?.full)$('pauseNotice').textContent=p?'We’re still working on it.':'Check your connection and try again.';
+        }finally{retry.disabled=false;}
+    }
+    dialog.addEventListener('cancel',event=>event.preventDefault());
+    dialog.addEventListener('keydown',event=>{if(event.key==='Escape')event.preventDefault();event.stopPropagation();});
+    $('pauseCheck').onclick=refresh;
+    signal.onclick=e=>{
+        e.stopPropagation();
+        popover.hidden=!popover.hidden;signal.setAttribute('aria-expanded',String(!popover.hidden));
+        if(!popover.hidden){
+            const box=signal.getBoundingClientRect();
+            popover.style.left=Math.max(8,Math.min(window.innerWidth-popover.offsetWidth-8,box.left-6))+'px';
+            popover.style.top=Math.max(8,Math.min(window.innerHeight-popover.offsetHeight-8,box.bottom+9))+'px';
+        }
+    };
+    const hide=()=>{popover.hidden=true;signal.setAttribute('aria-expanded','false');};
+    document.addEventListener('click',hide);
+    document.addEventListener('scroll',hide,true);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+    window.addEventListener('pagehide',clearVideo);
+    document.addEventListener('visibilitychange',()=>{
+        if(document.hidden){if(state?.full)clearVideo();return;}
+        if(state?.full)void refresh();
+        else if(window.dashboardSession?.verified)void window.economyDisplay?.refresh();
+    });
+    window.TCMMaintenance={apply,review,chatPaused:()=>!!state?.chatPaused,salaryPaused:()=>!!state?.salaryPaused};
+    window.socket?.on('platform_maintenance',m=>{
+        window.economyDisplay?.expire();
+        apply(m);
+        if(!m.full&&!document.hidden)void window.economyDisplay?.refresh();
+    });
+    window.socket?.on('feedback_quota',updateQuota);
+    window.socket?.on('connect',()=>{if(state)void refresh();});
+    apply(window.economyDisplay?.maintenance?.());
+})();

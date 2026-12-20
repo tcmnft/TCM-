@@ -4958,6 +4958,26 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 .o-btn.o-primary:hover:enabled,.o-btn[aria-pressed=true]:hover,#nftResetPanel button[data-refresh]:hover:enabled{background:#075985;color:white}
 .o-btn.o-danger:hover:enabled{background:#fff1f2;color:#9f1239}
 .o-form{display:grid;gap:16px}
+#oMaintenance [hidden]{display:none!important}
+#oMaintenance :is(.mtn-settings,.mtn-reviews,.mtn-clips){display:grid;gap:14px}
+#oMaintenance :is(.mtn-grid,.mtn-upload){display:grid;align-items:end;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+#oMaintenance .mtn-settings>.o-btn{justify-self:start}
+#oMaintenance .mtn-choice{display:flex;align-items:center;gap:9px;border:1px solid #dee7ee;border-radius:12px;padding:12px;cursor:pointer}
+#oMaintenance .mtn-choice b{margin-left:auto;font-size:11px}
+#oMaintenance .mtn-choice input{accent-color:#04886d;width:18px;height:18px}
+#oMaintenance .mtn-lock{background:#b91c40;border-color:#b91c40;color:white}
+#oMaintenance .mtn-open{background:#067659;border-color:#067659;color:white}
+#oMaintenance .mtn-open:hover,#oMaintenance .mtn-lock:hover{filter:brightness(.92)}
+#oMaintenance .mtn-red{color:#b91c40}
+#oMaintenance .mtn-green{color:#047057}
+#oMaintenance .mtn-clips>div,#oMaintenance article{border-radius:12px;padding:15px;border:1px solid #dbe6ef;overflow-wrap:anywhere}
+#oMaintenance :is(progress,video,select){max-width:100%;accent-color:#0284c7}
+#oMaintenance video{max-height:270px;display:block;border-radius:16px;margin:14px auto;background:#071426}
+#oMaintenance article p{margin:12px 0}
+#oMaintenance article small{color:#53687d}
+#oMaintenance .mtn-source{color:#075985;background:#e0f2fe;padding:4px 10px;font-size:12px;border-radius:15px}
+#oMaintenance .mtn-upload input[type=file]{width:100%;min-width:0}
+#oMaintenance .mtn-upload,#oMaintenance .mtn-reviews{margin-top:10px}
 #oStaff[hidden],#section-account:not(.staff-owner) .o-staff-only{display:none!important}
 #oStaff{flex-wrap:wrap}
 #oStaff h4{width:100%;font-size:14px;margin-top:10px}
@@ -5286,6 +5306,16 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
     <link rel="stylesheet" href="g2-core/admin-security.css">
 <link rel="stylesheet" href="g2-core/tcm-brand.css">
 <link rel="icon" type="image/svg+xml" href="g2-core/tcm-cube.svg">
+<style>
+#oMediaLibrary .media-line{border-bottom:1px solid #e2e8f0;padding:.7rem 0;overflow-wrap:anywhere}
+#oMediaLibrary small{display:block;color:#526783}
+#oMediaLibrary [hidden]{display:none!important}
+#oMediaLibrary [aria-pressed=true]{background:#0369a1;color:white}
+#oMediaLibrary .o-danger{color:#b42318}
+.tcm-media-dialog{max-width:min(92vw,760px);border:0;border-radius:18px;overflow-wrap:anywhere}
+.tcm-media-dialog::backdrop{background:#0b203680}
+.tcm-media-dialog :is(img,video,audio){display:block;max-width:100%;max-height:66vh;margin:1rem auto}
+</style>
 </head>
 
 <body class="flex h-screen w-full relative">
@@ -5329,6 +5359,9 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
             </div>
             <a href="#account" data-console-route="account" class="nav-item o-direct-route" onclick="event.preventDefault();switchTab('account',this)">
                 <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 20v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 11l2 2 4-5"/></svg><span>Access Control &amp; Staff</span>
+            </a>
+            <a href="#maintenance" data-console-route="maintenance" class="nav-item o-direct-route" onclick="event.preventDefault();switchTab('maintenance',this)">
+                <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5a6 6 0 0 1-7.4 7.4L6 20a2 2 0 1 1-3-3l7.6-7.6A6 6 0 0 1 18 2l-3.5 3.5 3 3Z"/></svg><span>Maintenance</span>
             </a>
             <a href="#kyc" data-console-route="kyc" class="nav-item o-direct-route" onclick="event.preventDefault();switchTab('kyc',this)">
                 <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5z"/><path d="m8.5 11.7 2.3 2.3 4.7-5"/></svg><span>Privacy &amp; System Controls</span>
@@ -5702,6 +5735,10 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
         <!-- USER MANAGEMENT & VAULT -->
 
+        <div id="section-maintenance" class="admin-section hidden fade-in">
+            <p class="o-note">Owner controls for service availability, the maintenance screen and member reviews.</p>
+            <div id="oMaintenance"></div>
+        </div>
         <div id="section-salary" class="admin-section hidden fade-in">
             <div id="oSalary"></div>
         </div>
@@ -6493,6 +6530,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 <div id="section-kyc" class="admin-section hidden fade-in">
     <div id="oLiveFeed" class="o-card o-work" data-as-owner-policy></div>
     <section id="oMemberControls" class="o-work" data-as-owner-policy aria-label="Chat and member exceptions"></section>
+    <section id="oMediaLibrary" class="o-card o-work" data-as-owner-policy aria-label="Media Management"></section>
     <section id="oTicker" class="o-card o-work" data-as-owner-policy aria-label="Dashboard Header Ticker &amp; Promo Bar"></section>
     <section id="oWalletVerification" class="o-card o-work" data-as-owner-policy aria-label="Wallet Verification Policy"></section>
     <div id="oKyc" class="o-card o-work"></div>
@@ -7135,7 +7173,9 @@ async function _nativeFetch(input, options = {}) {
     if (!valid()) throw adminAuthError('Administrator session changed.');
     confirmingAdminAction = true;
     try {
-        const payload = JSON.parse(options.body ?? (request ? await input.clone().text() : '{}'));
+        const payload = /^\/admin\/media\/(?:promos|maintenance)$/.test(target) && options.body instanceof File
+            ? {name:decodeURIComponent(headers.get('X-File-Name')),mime:headers.get('Content-Type').split(';')[0].trim().toLowerCase(),size:options.body.size}
+            : JSON.parse(options.body ?? (request ? await input.clone().text() : '{}'));
         const factors = await askForAdminFactors(target,payload,signal);
         if (!valid()) throw adminAuthError('Administrator session changed.');
         const response = await _rawAdminFetch(BACKEND_URL+'/api/admin/reauth',{
@@ -7630,6 +7670,31 @@ async function adminApiFetch
 
 
 
+
+window.uploadAdminMedia = async (kind,file,name) => {
+    if(!['promos','maintenance','support'].includes(kind)||!(file instanceof File) ||
+       file.size>(kind==='maintenance'?15:3)*1024*1024)throw Error('Choose a smaller file.');
+    const target=kind==='support'?'support/media':'media/'+kind;
+    const response=await adminApiFetch('/api/admin/'+target,{method:'POST',body:file,
+        headers:{'X-File-Name':encodeURIComponent(name),'Content-Type':file.type.split(';')[0]}});
+    const data=await response.json();
+    if(!response.ok||data?.success!==true||!data.media)throw Error(data?.message||'Upload unavailable.');
+    return data.media;
+};
+window.adminMediaBlob = async (kind,id,ticket=false) => {
+    requireAdminSession();
+    if(!['chat','support','promos','maintenance'].includes(kind)||!/^[a-f0-9]{40}$/.test(id))throw Error('File unavailable.');
+    const {token,generation}=adminAuthState;
+    const path=ticket?'support/media?id='+id:'media/preview?kind='+kind+'&id='+id;
+    const response=await _rawAdminFetch(BACKEND_URL+'/api/admin/'+path,{cache:'no-store',redirect:'error',
+        headers:{Authorization:'Bearer '+token}});
+    if(!response.ok)throw Error('File unavailable.');
+    const blob=await response.blob();
+    if(!adminAuthState.ready||generation!==adminAuthState.generation||token!==adminAuthState.token)
+        throw Error('Please sign in again.');
+    return blob;
+};
+
 let adminRecoveryPending = false;
 
 window.triggerAdminRecovery = async function () {
@@ -7976,7 +8041,7 @@ window.triggerAdminRecovery = async function () {
 
         // 🧭 UI TAB ROUTING
 
-        const consolePages = {"dashboard":["Overview","Overview & Treasury"],"tracking":["Track an Order","Deposits & Withdrawals"],"deposits":["Deposits","Deposits & Withdrawals"],"withdrawals":["Withdrawals","Deposits & Withdrawals"],"p2p":["P2P Transfers","Deposits & Withdrawals"],"rejected":["Rejected & locked","Deposits & Withdrawals"],"mainnet":["Gallery & price reset","NFT Marketplace"],"import":["Import & Publish","NFT Marketplace"],"reservations":["Reservations","NFT Marketplace"],"settlements":["Settlement History","NFT Marketplace"],"salary":["Salary","Users & Ranks"],"members":["Users & partner tiers","Users & Ranks"],"vault":["Wallet & Vault","Users & Ranks"],"lifecycle":["Account Lifecycle","Users & Ranks"],"account":["Access Control & Staff","Administration"],"kyc":["Privacy & System Controls","Global Live Feed & KYC"],"treasury":["Treasury & transfers","Overview & Treasury"],"referrals":["Referral management","Referral & Bonuses"],"fees":["Fees & Tax Control","Deposits & Withdrawals"],"dividends":["Dividend distribution","Overview & Treasury"],"reconciliation":["Balance Reconciliation","Overview & Treasury"],"airdrop":["Airdrop Engine","Referral & Bonuses"],"broadcast":["Send Announcement","Support & Announcements"],"announcements":["Announcement History","Support & Announcements"],"support":["Support Inbox","Support & Announcements"],"email":["Email Delivery","Support & Announcements"],"recovery":["Settlement Recovery","Cron & Pipelines"],"jobs":["Pipeline health","Cron & Pipelines"],"audit":["Admin Audit Logs","Cron & Pipelines"],"testnet":["Testnet Preview","NFT Marketplace"]};
+        const consolePages = {"maintenance":["Maintenance","Privacy & System Controls"],"dashboard":["Overview","Overview & Treasury"],"tracking":["Track an Order","Deposits & Withdrawals"],"deposits":["Deposits","Deposits & Withdrawals"],"withdrawals":["Withdrawals","Deposits & Withdrawals"],"p2p":["P2P Transfers","Deposits & Withdrawals"],"rejected":["Rejected & locked","Deposits & Withdrawals"],"mainnet":["Gallery & price reset","NFT Marketplace"],"import":["Import & Publish","NFT Marketplace"],"reservations":["Reservations","NFT Marketplace"],"settlements":["Settlement History","NFT Marketplace"],"salary":["Salary","Users & Ranks"],"members":["Users & partner tiers","Users & Ranks"],"vault":["Wallet & Vault","Users & Ranks"],"lifecycle":["Account Lifecycle","Users & Ranks"],"account":["Access Control & Staff","Administration"],"kyc":["Privacy & System Controls","Global Live Feed & KYC"],"treasury":["Treasury & transfers","Overview & Treasury"],"referrals":["Referral management","Referral & Bonuses"],"fees":["Fees & Tax Control","Deposits & Withdrawals"],"dividends":["Dividend distribution","Overview & Treasury"],"reconciliation":["Balance Reconciliation","Overview & Treasury"],"airdrop":["Airdrop Engine","Referral & Bonuses"],"broadcast":["Send Announcement","Support & Announcements"],"announcements":["Announcement History","Support & Announcements"],"support":["Support Inbox","Support & Announcements"],"email":["Email Delivery","Support & Announcements"],"recovery":["Settlement Recovery","Cron & Pipelines"],"jobs":["Pipeline health","Cron & Pipelines"],"audit":["Admin Audit Logs","Cron & Pipelines"],"testnet":["Testnet Preview","NFT Marketplace"]};
 
         let consoleCurrentPage = 'dashboard';
 
@@ -8187,7 +8252,7 @@ window.triggerAdminRecovery = async function () {
                 function portrait(box) {
                     box.textContent=initials;
                     if (typeof avatar==='string' && avatar.length<=300000 &&
-                        /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar)) {
+                        (/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar) || /^https:\/\/tcm-bakend\.onrender\.com\/api\/media\/avatar\/[a-f0-9]{40}$/.test(avatar))) {
                         const img=el('img');
                         img.alt='';img.loading='lazy';img.decoding='async';
                         img.onerror=()=>{box.textContent=initials;};
@@ -9284,6 +9349,79 @@ window.triggerAdminRecovery = async function () {
                 return sync();
             }
 
+
+            function mediaLibrary(){
+                const root=byId('oMediaLibrary'),current=page('kyc',root);
+                if(!adminAuthState.isOwner||!current())return;
+                const tabs=el('div','o-links'),content=el('div'),note=status(),tools=el('div','o-links');
+                let seq=0,kind='',busy=false;
+                const file=el('input','tx-filter-input');
+                file.type='file';file.accept='image/jpeg,image/png,image/webp';file.setAttribute('aria-label','Promo image');
+                const upload=button('Upload banner',async()=>{
+                    if(!file.files[0]||busy)return;
+                    busy=true;upload.disabled=true;
+                    const selected=file.files[0];
+                    try{
+                        await uploadAdminMedia('promos',selected,selected.name);
+                        if(!current())return;
+                        file.value='';await load('promos');
+                    }catch(e){if(current())message(note,e.message||'Please retry.',true);}
+                    finally{busy=false;upload.disabled=false;}
+                },'o-btn o-primary');
+                tools.append(file,upload);tools.hidden=true;
+                for(const [key,title] of [['chat','Chat media'],['support','Support screenshots'],['promos','Promo banners']]){
+                    const tab=button(title,()=>load(key));tab.dataset.kind=key;tabs.append(tab);
+                }
+                root.replaceChildren(heading('Media Management'),tabs,tools,note,content);
+                message(note,'Choose a library to browse. Chat files expire after 90 days once lifecycle is enabled.');
+                async function preview(row,section){
+                    const epoch=seq;
+                    try{
+                        const data=await adminMediaBlob(section,row.id);
+                        if(!current()||epoch!==seq)return;
+                        const src=URL.createObjectURL(data);
+                        if(row.kind==='docs'){
+                            const a=el('a');a.href=src;a.download=row.name;a.click();
+                            setTimeout(()=>URL.revokeObjectURL(src),30000);return;
+                        }
+                        const d=el('dialog','tcm-media-dialog'),close=button('Close',()=>d.close()),
+                            item=el(row.kind==='videos'?'video':row.kind==='audio'?'audio':'img');
+                        d.addEventListener('close',()=>{URL.revokeObjectURL(src);d.remove();},{once:true});
+                        item.src=src;item.controls=true;item.alt='Uploaded image';item.playsInline=true;
+                        d.append(heading(row.name,close),item);root.append(d);d.showModal();
+                    }catch{if(current())message(note,'File unavailable. Refresh the list.',true);}
+                }
+                async function erase(row,section){
+                    if(busy||!current()||section!==kind||!confirm('Permanently delete '+row.name+'? The file will no longer open.'))return;
+                    busy=true;
+                    try{
+                        await api('media/delete',{id:row.id,kind:section});
+                        if(current()&&section===kind)await load(section);
+                    }catch(e){if(current())message(note,e.publicText||'Could not confirm deletion. Refresh and retry.',true);}
+                    finally{busy=false;}
+                }
+                async function load(section,after=''){
+                    if(!current())return;
+                    const epoch=++seq;kind=section;
+                    for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.kind===kind));
+                    tools.hidden=kind!=='promos';content.replaceChildren();message(note,'Loading…');
+                    try{
+                        const data=await api('media?kind='+kind+(after?'&after='+encodeURIComponent(after):''));
+                        if(!current()||seq!==epoch)return;
+                        message(note,data.items.length?'Showing '+data.items.length+' files.':'No files here yet.');
+                        for(const row of data.items){
+                            const line=el('div','o-between media-line'),summary=el('div'),actions=el('div','o-links');
+                            summary.append(el('b','',row.name),el('small','',row.owner+' · '+Math.ceil(row.size/1024)+' KB · '+new Date(row.createdAt).toLocaleDateString()));
+                            if(!row.deleting)actions.append(button(row.kind==='docs'?'Download':'Preview',()=>preview(row,section)));
+                            actions.append(button(row.deleting?'Finish deletion':'Delete',()=>erase(row,section),'o-btn o-danger'));
+                            line.append(summary,actions);content.append(line);
+                        }
+                        if(after)content.append(button('First page',()=>load(section)));
+                        if(data.nextCursor)content.append(button('Next page',()=>load(section,data.nextCursor)));
+                    }catch(e){if(current()&&seq===epoch)message(note,e.publicText||'Could not load this library.',true);}
+                }
+            }
+
             function memberControls() {
                 const root=byId('oMemberControls'), active=page('kyc',root);
                 const current=()=>active() && adminAuthState.isOwner===true;
@@ -10122,7 +10260,186 @@ window.triggerAdminRecovery = async function () {
                 };
             }
 
-            return {overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,dashboardTicker,airdropRepair,walletVerification,fees,economy,readEconomy};
+            async function maintenance(){
+                const root=byId('oMaintenance');
+                if(!adminAuthState.isOwner||consoleCurrentPage!=='maintenance')return;
+                const active=page('maintenance',root),board=el('div','salary-board'),info=status();
+                const live=()=>active()&&board.isConnected;
+                const stateCard=el('section','o-card o-work'),library=el('section','o-card o-work'),
+                      reviews=el('section','o-card o-work');
+                const meter=el('b','mc-meter'),used=el('progress');
+                let current,quota,blocked,work=false,previewUrl,previewId,videoSeq=0,reviewSeq=0;
+                const controls=el('div','mtn-settings'),clips=el('div','mtn-clips'),list=el('div','mtn-reviews');
+                const brief=el('p','o-note'),notice=status(),videoNote=status(),reviewNote=status(),player=el('video');
+                const track=next=>{
+                    if(!live()||!next||quota&&(next.version<quota.version||next.seq<quota.seq))return;
+                    quota=next;meter.textContent=next.used+' / '+next.quota+' Used';
+                    used.max=next.quota;used.value=next.used;
+                };
+                const changed=e=>track(e.detail);
+                function stop(){
+                    player.pause();player.removeAttribute('src');player.load();player.hidden=true;
+                    if(previewUrl)URL.revokeObjectURL(previewUrl);
+                    previewUrl=previewId=null;
+                }
+                root.replaceChildren(board);
+                board.append(stateCard);
+                stateCard.append(heading('Maintenance switchboard',button('Refresh',()=>{if(!work)void reload();},'o-btn secondary')),info,controls);
+                document.addEventListener('tcm:feedback-quota',changed);
+                document.addEventListener('tcm:admin-page-leave',()=>{
+                    document.removeEventListener('tcm:feedback-quota',changed);stop();root.replaceChildren();
+                },{once:true});
+                async function reload(){
+                    if(work||!live())return;
+                    work=true;message(info,'Checking availability…');
+                    try{
+                        const r=await api('maintenance');
+                        if(!live())return;
+                        current=r.state;blocked=r.economyLocked;
+                        draw();board.append(library,reviews);track(current);
+                        message(info,'');void videos();void comments();
+                    }catch(e){if(live())message(info,e.publicText||'Unable to refresh. Please try again.',true);}
+                    finally{work=false;}
+                }
+                async function save(action,params={}){
+                    if(!current||work||!live())return;
+                    work=true;message(info,'Waiting for confirmation…');
+                    try{
+                        const r=await api('maintenance',{action,expectedVersion:current.version,...params});
+                        if(!live())return;
+                        current=r.state;track(current);draw();
+                        if(action==='video')void videos();
+                        message(info,'Saved. '+(current.full||blocked?'Full maintenance is on.':'Full maintenance is off.'));
+                    }catch(e){if(live())message(info,e.publicText||'Could not confirm the change. Refresh before retrying.',true);}
+                    finally{work=false;}
+                }
+                function draw(){
+                    const state=current, row=el('div','o-links'),fields=el('div','mtn-grid'),services=el('div','mtn-grid');
+                    const lock=button('Lock All (Full Maintenance)',()=>save('lock'),'o-btn mtn-lock');
+                    const open=button('Unlock All (Go Live)',()=>save('unlock'),'o-btn mtn-open');
+                    lock.disabled=state.full;row.append(lock,open);
+                    brief.textContent=blocked?'Economy maintenance is also active. Turn it off under Treasury before going live.':
+                        'Unlock All lifts these pauses only. Existing safety and access rules still apply.';
+                    const badge=el('b',state.full||blocked?'mtn-red':'mtn-green',state.full||blocked?'Full maintenance':'Normal access');
+                    const title=field(fields,'Title',state.title),note=field(fields,'What’s Updating',state.note);
+                    title.maxLength=90;note.maxLength=240;
+                    const eta=field(fields,'Estimated Return Time · IST',state.returnAt?
+                        new Date(state.returnAt+19800000).toISOString().slice(0,16):'','datetime-local');
+                    const limit=field(fields,'Review limit',state.quota,'number');
+                    limit.min='1';limit.max='100000';limit.step='1';
+                    const options={};
+                    for(const [k,label] of Object.entries({deposits:'Deposits',withdrawals:'Withdrawals',p2p:'P2P Transfer',
+                        chat:'Member Chat',nft:'NFT Reservations',salary:'Salary Claims',sound:'Allow Sound Toggle'})){
+                        const holder=el('label','mtn-choice'),c=el('input'),flag=el('b');
+                        c.type='checkbox';c.checked=state[k];options[k]=c;
+                        const show=()=>{flag.className=c.checked?'mtn-green':'mtn-red';flag.textContent=c.checked?'ON':'OFF';};
+                        c.onchange=show;show();holder.append(c,el('span','',label),flag);services.append(holder);
+                    }
+                    const submit=button('Save Settings',()=>{
+                        const updates={title:title.value.trim(),note:note.value.trim(),quota:Number(limit.value),
+                            returnAt:eta.value?Date.parse(eta.value+':00+05:30'):null};
+                        if(!updates.title||!updates.note||!limit.value||!limit.reportValidity()||
+                            eta.value&&!Number.isFinite(updates.returnAt))return message(info,'Check the title, note, time and review limit.',true);
+                        for(const [k,c] of Object.entries(options))updates[k]=c.checked;
+                        return save('save',updates);
+                    });
+                    controls.replaceChildren(badge,row,brief,fields,el('h4','','Availability after full maintenance'),services,
+                        el('p','o-note','Save changes before starting maintenance or selecting a video.'),submit);
+                }
+                const upload=el('div','mtn-upload'),file=el('input'),clipName=field(upload,'Name this loop','');
+                file.type='file';file.accept='video/mp4,video/webm';file.setAttribute('aria-label','Choose a maintenance video');clipName.maxLength=70;
+                const uploadButton=button('Upload Video',async()=>{
+                    const selected=file.files?.[0],name=clipName.value.trim();
+                    if(work||!live())return;
+                    if(!name||!selected||!['video/mp4','video/webm'].includes(selected.type)||!selected.size||selected.size>15*1024*1024)
+                        return message(videoNote,'Enter a name and choose an MP4 or WebM up to 15 MB.',true);
+                    work=true;uploadButton.disabled=true;message(videoNote,'Uploading…');
+                    try{
+                        await window.uploadAdminMedia('maintenance',selected,name+(selected.type==='video/mp4'?'.mp4':'.webm'));
+                        if(!live())return;
+                        file.value='';clipName.value='';message(videoNote,'Saved. Select a video to activate it.');void videos();
+                    }catch(e){if(live())message(videoNote,e.publicText||'Upload failed. Check the format and duration.',true);}
+                    finally{uploadButton.disabled=false;work=false;}
+                });
+                upload.append(file,uploadButton);
+                const nextVideo=button('More videos',()=>videos(nextVideo.dataset.next),'o-btn secondary');
+                async function preview(item){
+                    stop();previewId=item.id;
+                    try{
+                        const blob=await window.adminMediaBlob('maintenance',item.id);
+                        if(!live()||previewId!==item.id)return;
+                        previewUrl=URL.createObjectURL(blob);
+                        player.src=previewUrl;player.hidden=false;player.controls=true;player.loop=true;player.muted=true;player.playsInline=true;
+                        await player.play();
+                    }catch{if(live()&&previewId===item.id)message(videoNote,'Preview unavailable.',true);}
+                }
+                async function remove(item){
+                    if(work||current.videoId===item.id||!live()||!confirm('Permanently delete '+item.name+' from the library?'))return;
+                    work=true;message(videoNote,'Deleting…');
+                    try{
+                        await api('media/delete',{kind:'maintenance',id:item.id});
+                        if(live()){message(videoNote,'Video deleted.');void videos();}
+                    }catch(e){if(live())message(videoNote,e.publicText||'Could not confirm deletion. Refresh the library.',true);}
+                    finally{work=false;}
+                }
+                async function videos(after=''){
+                    const seq=++videoSeq;
+                    if(!after){stop();clips.replaceChildren();}
+                    nextVideo.hidden=true;
+                    try{
+                        const r=await api('media?kind=maintenance'+(after?'&after='+encodeURIComponent(after):''));
+                        if(!live()||seq!==videoSeq)return;
+                        for(const item of r.items){
+                            const selected=current.videoId===item.id;
+                            const line=el('div','o-between'),actions=el('div','o-links');
+                            const activate=button(selected?'Deselect':'Select & Activate',()=>save('video',{videoId:selected?null:item.id}));
+                            const erase=button('Delete',()=>remove(item),'o-btn o-danger');
+                            erase.disabled=selected;
+                            if(selected)erase.title='Deselect this video first.';
+                            actions.append(button('Preview',()=>preview(item),'o-btn secondary'),activate,erase);
+                            line.append(el('strong',selected?'mtn-green':'',(selected?'Active · ':'')+item.name),actions);
+                            clips.append(line);
+                        }
+                        if(!clips.childElementCount)clips.append(el('p','o-note','No saved videos yet. The 3D animation is ready.'));
+                        nextVideo.hidden=!r.nextCursor;nextVideo.dataset.next=r.nextCursor||'';
+                    }catch{if(live()&&seq===videoSeq)message(videoNote,'Library unavailable. Refresh to try again.',true);}
+                }
+                player.hidden=true;
+                library.append(heading('Saved Video Library',button('Refresh',()=>videos(),'o-btn secondary')),
+                    el('p','o-note','MP4 or WebM · 5–8 seconds · up to 15 MB. Vertical, wide and square videos fill the screen.'),
+                    upload,videoNote,player,clips,nextVideo);
+                const filter=el('select'),counter=el('div','o-links');
+                filter.setAttribute('aria-label','Filter reviews');
+                for(const [k,name] of [['ALL','All'],['MAINTENANCE_MODAL','Maintenance'],['ANNOUNCEMENT_BOX','Announcement']]){
+                    const option=el('option','',name);option.value=k;filter.append(option);
+                }
+                filter.onchange=()=>comments();
+                counter.append(meter,used,button('Reset Quota',()=>save('reset'),'o-btn secondary'));
+                const older=button('Next 20',()=>comments(older.dataset.next),'o-btn secondary');
+                const first=button('Newest',()=>comments(),'o-btn secondary');
+                async function comments(after=''){
+                    const seq=++reviewSeq;older.hidden=true;first.hidden=!after;message(reviewNote,'Loading reviews…');
+                    try{
+                        const r=await api('maintenance/reviews?source='+filter.value+(after?'&after='+after:''));
+                        if(!live()||seq!==reviewSeq)return;
+                        track(r.quota);list.replaceChildren();
+                        for(const item of r.items){
+                            const card=el('article'),line=el('div','o-between');
+                            line.append(adminMemberCard(item.uid,item.name,item.avatar),el('b','mtn-source',item.source==='ANNOUNCEMENT_BOX'?'Announcement':'Maintenance'));
+                            card.append(line,el('p','',item.message),
+                                el('small','',new Date(item.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST · '+item.reference));
+                            list.append(card);
+                        }
+                        message(reviewNote,r.items.length?'':'No reviews here yet.');
+                        older.hidden=!r.nextCursor;older.dataset.next=r.nextCursor||'';
+                    }catch{if(live()&&seq===reviewSeq)message(reviewNote,'Unable to load reviews.',true);}
+                }
+                reviews.append(heading('User Reviews',filter,button('Refresh',()=>comments(),'o-btn secondary')),
+                    counter,el('p','o-note','Reset starts a new allowance. Reviews stay in history. Each member can leave one note per update.'),
+                    reviewNote,list,first,older);
+                await reload();
+            }
+            return {mediaLibrary,maintenance,overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,dashboardTicker,airdropRepair,walletVerification,fees,economy,readEconomy};
         })();
 
         /* NFT base price reset — every confirmation is bound to one server preview. */
@@ -10285,9 +10602,11 @@ window.triggerAdminRecovery = async function () {
             if (page === 'kyc' && adminAuthState.isOwner === true) {
                 void oceanAdmin.liveFeed();
                 void oceanAdmin.memberControls();
+                oceanAdmin.mediaLibrary();
                 void oceanAdmin.dashboardTicker();
                 void oceanAdmin.walletVerification();
             }
+            if (page === 'maintenance' && adminAuthState.isOwner === true) return oceanAdmin.maintenance();
             if (page === 'fees') return oceanAdmin.fees();
             if (page === 'treasury') void oceanAdmin.economy();
             if (page === 'salary') return oceanAdmin.salaries();
@@ -12129,6 +12448,10 @@ window.triggerAdminRecovery = async function () {
 
                         if (event.kind === 'unavailable') throw new Error(event.message);
 
+                        if (event.kind === 'feedback-quota') {
+                            document.dispatchEvent(new CustomEvent('tcm:feedback-quota', {detail:event}));
+                            continue;
+                        }
                         if (event.kind === 'announcement-reactions') {
                             document.dispatchEvent(new CustomEvent('tcm:announcement-reactions', { detail:event }));
                             continue;
@@ -16640,9 +16963,29 @@ window.TCMSupportKit=(()=>{
 
  const safeImage=s=>typeof s==='string'&&s.length<=245800&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(s)?s:'';
 
- const file=async f=>{if(!f)return '';if(f.size>184320||!['image/png','image/jpeg','image/webp'].includes(f.type))throw new Error('Choose a PNG, JPEG or WebP image up to 180 KB.');return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Image could not be read.'));r.readAsDataURL(f)});};
+ const file=async f=>{
+    if(!f)return '';
+    if(f.size>3*1024*1024||!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error('Choose a PNG, JPEG or WebP up to 3 MB.');
+    return (await window.uploadAdminMedia('support',f,f.name)).url;
+ };
 
- const bubble=(r,adminSide=false)=>{const own=r.sender===(adminSide?'admin':'user'),n=node('article',{class:'s5-bubble '+(own?'s5-own':'s5-other'),'data-message-id':r.id});n.append(node('small',{},(r.sender==='ai'?'AI Assistant':r.sender==='admin'?'Support Admin':'User')+' · '+time(r.timestamp)));if(r.message)n.append(node('p',{},r.message));if(safeImage(r.image)){const img=node('img',{src:r.image,alt:'Support attachment',loading:'lazy',class:'s5-image'}),link=node('button',{type:'button',class:'s5-image-open','aria-label':'View support image'});link.append(img);link.addEventListener('click',()=>{const d=node('dialog',{class:'s5-image-dialog'}),close=button('Close',()=>d.close()),full=node('img',{src:r.image,alt:'Support attachment'});d.append(close,full);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();});n.append(link);}if(r.orderId)n.append(node('small',{},'Order reference: '+r.orderId));if(adminSide&&r.sender==='ai'&&Array.isArray(r.quickActions)&&r.quickActions.length){const group=node('div',{class:'s42-quick-actions','aria-label':'Options offered to user'});for(const action of r.quickActions){const chip=node('button',{type:'button',class:'s42-quick-chip',disabled:'disabled'},action.label);group.append(chip);}n.append(group);}
+ const bubble=(r,adminSide=false)=>{const own=r.sender===(adminSide?'admin':'user'),n=node('article',{class:'s5-bubble '+(own?'s5-own':'s5-other'),'data-message-id':r.id});n.append(node('small',{},(r.sender==='ai'?'AI Assistant':r.sender==='admin'?'Support Admin':'User')+' · '+time(r.timestamp)));if(r.message)n.append(node('p',{},r.message));if(typeof r.image==='string'&&/^\/api\/media\/support\/[a-f0-9]{40}$/.test(r.image)){
+    const link=button('View screenshot',async()=>{
+        if(link.disabled)return;
+        link.disabled=true;link.textContent='Opening…';
+        try{
+            const image=await window.adminMediaBlob('support',r.image.split('/').pop(),true);
+            if(!link.isConnected)return;
+            const src=URL.createObjectURL(image),d=node('dialog',{class:'s5-image-dialog'});
+            const close=button('Close',()=>d.close()),full=node('img',{src,alt:'Support screenshot'});
+            d.addEventListener('close',()=>{URL.revokeObjectURL(src);d.remove();},{once:true});
+            d.append(close,full);document.body.append(d);d.showModal();
+            link.textContent='View screenshot';
+        }catch{link.textContent='Screenshot unavailable';}
+        finally{link.disabled=false;}
+    });
+    n.append(link);
+ }else if(safeImage(r.image)){const img=node('img',{src:r.image,alt:'Support attachment',loading:'lazy',class:'s5-image'}),link=node('button',{type:'button',class:'s5-image-open','aria-label':'View support image'});link.append(img);link.addEventListener('click',()=>{const d=node('dialog',{class:'s5-image-dialog'}),close=button('Close',()=>d.close()),full=node('img',{src:r.image,alt:'Support attachment'});d.append(close,full);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();});n.append(link);}if(r.orderId)n.append(node('small',{},'Order reference: '+r.orderId));if(adminSide&&r.sender==='ai'&&Array.isArray(r.quickActions)&&r.quickActions.length){const group=node('div',{class:'s42-quick-actions','aria-label':'Options offered to user'});for(const action of r.quickActions){const chip=node('button',{type:'button',class:'s42-quick-chip',disabled:'disabled'},action.label);group.append(chip);}n.append(group);}
   const summaries=Array.isArray(r.orderSummaries)?r.orderSummaries:[],summarized=new Set(summaries.map(x=>x.orderId));
   const bn=/[\u0980-\u09ff]/.test(r.message||'');
   for(const row of summaries){
@@ -17240,13 +17583,23 @@ window.TCMSupportPending = function(validate) {
 
  async function startAction(path,payload){if(!selected||busy||!visible())return;if(pending.read(storageKey()).blocked||saved()){updatePending();return;}const c=selectedConversation(),activeConv=conversations.get(selected);if(!c||isClosed(c)||viewingTicket&&activeConv?.ticketId&&viewingTicket!==activeConv.ticketId)return;const op={path,payload:{...payload,uid:selected,ticketId:c.ticketId||'legacy',requestId:crypto.randomUUID()}};const durable=pending.persist(storageKey(),op);if(!durable.ok){updatePending();notice.textContent=durable.problem;return;}await mutate(op);}
 
- window.sendSupportReply=async()=>{if(!input.value.trim()&&!image)return;await startAction('reply',{message:input.value.trim(),image,orderId:order.value.trim(),...(aiDraftRevision!==null?{expectedRevision:aiDraftRevision}:{})});};
+ window.sendSupportReply=async()=>{if(attaching===chosenFile){notice.textContent='Your photo is still uploading.';return;}if(!input.value.trim()&&!image)return;await startAction('reply',{message:input.value.trim(),image,orderId:order.value.trim(),...(aiDraftRevision!==null?{expectedRevision:aiDraftRevision}:{})});};
 
  async function changeStatus(){const c=selectedConversation();if(c)await startAction('status',{status:state.value,revision:c.revision});}
 
  async function retrySaved(){const op=saved();if(op)await mutate(op);}
 
- attach.addEventListener('change',async()=>{const gen=version,v=++chosenFile;image='';try{const pic=await file(attach.files[0]);if(gen===version&&v===chosenFile){image=pic;clearImage.hidden=!pic;attachment.textContent=pic?'Image attached · up to 180 KB':'';}}catch(e){if(gen===version&&v===chosenFile){attach.value='';clearImage.hidden=true;notice.textContent=e.message;}}});
+ let attaching=false;
+ attach.addEventListener('change',async()=>{
+    const gen=version,v=++chosenFile;
+    image='';clearImage.hidden=true;attaching=v;attachment.textContent='Uploading…';
+    try{
+        const upload=await file(attach.files[0]);
+        if(gen===version&&v===chosenFile){image=upload;clearImage.hidden=!upload;attachment.textContent=upload?'Screenshot attached':'';}
+    }catch(e){
+        if(gen===version&&v===chosenFile){attach.value='';attachment.textContent='';notice.textContent=e.message||'Please try again.';}
+    }finally{if(v===chosenFile)attaching=false;}
+ });
 
  search.addEventListener('input',renderList);filter.addEventListener('change',renderList);
 

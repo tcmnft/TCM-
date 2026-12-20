@@ -366,6 +366,7 @@
     </script>
 <link rel="stylesheet" href="../g2-core/tcm-brand.css">
 <link rel="icon" type="image/svg+xml" href="../g2-core/tcm-cube.svg">
+<script defer src="../g2-core/media.js"></script>
 <script defer src="../g2-core/market-ticker.js"></script>
     <style id="signup-picker-style">
         /* Existing fields retain their grid tracks, inset surface and tab order. */
@@ -843,7 +844,7 @@ document.getElementById('apkDownload').addEventListener('click', () => window.cl
 // ==============================================================
 // State Variables & DOM Elements
 // ==============================================================
-let compressedAvatarBase64 = "";
+let selectedAvatar = null, previewUrl = '';
 let avatarPending = false, avatarSelection = 0;
 
 const regBtn = document.getElementById('regBtn');
@@ -1121,7 +1122,9 @@ if (avatarUpload) {
     avatarUpload.addEventListener('change', async () => {
         const selection = ++avatarSelection;
         const file = avatarUpload.files[0];
-        compressedAvatarBase64 = '';
+        selectedAvatar = null;
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = '';
         avatarPending = !!file;
         if (mainAvatar) {
             mainAvatar.src = initialAvatar;
@@ -1129,23 +1132,13 @@ if (avatarUpload) {
         }
         validateForm();
         if (!file) return;
-        let url;
         try {
-            url = URL.createObjectURL(file);
-            const image = new Image();
-            image.src = url;
-            await image.decode();
+            const photo = await TCMedia.compressAvatar(file);
             if (selection !== avatarSelection) return;
-            const scale = Math.min(1, 300 / Math.max(image.naturalWidth, image.naturalHeight));
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-            canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-            const encoded = canvas.toDataURL('image/jpeg', 0.8);
-            if (!encoded.startsWith('data:image/jpeg;base64,') || encoded.length > 300000) throw Error();
-            compressedAvatarBase64 = encoded;
+            selectedAvatar = photo;
             if (mainAvatar) {
-                mainAvatar.src = encoded;
+                previewUrl = URL.createObjectURL(photo);
+                mainAvatar.src = previewUrl;
                 mainAvatar.classList.add('uploaded');
             }
         } catch (_) {
@@ -1154,7 +1147,6 @@ if (avatarUpload) {
                 signupMessage('Could not use that picture. Pick another or continue without it.');
             }
         } finally {
-            if (url) URL.revokeObjectURL(url);
             if (selection === avatarSelection) {
                 avatarPending = false;
                 validateForm();
@@ -1191,7 +1183,7 @@ regBtn.addEventListener('click', async (event) => {
         country: regCountry.value,
         religion: regReligion.value,
         sponsor: regSponsor.value.trim().toUpperCase(),
-        avatar: compressedAvatarBase64,
+        avatar: '',
         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
     });
     submitting = true;
@@ -1229,8 +1221,16 @@ regBtn.addEventListener('click', async (event) => {
         signupMessage('Account created. Your UID is ' + result.uid + '. Enable browser storage and log in with your email.');
         return;
     }
-    if (payload.avatar) {
-        try { localStorage.setItem('tcm_user_dp', payload.avatar); } catch (_) { /* Optional cache. */ }
+    if (!payload.resumePending && selectedAvatar) {
+        // The account is complete. A photo failure must never repeat signup.
+        signupMessage('Saving your photo…');
+        try {
+            const photo = await TCMedia.setAvatar(selectedAvatar);
+            try { localStorage.setItem('tcm_user_dp', photo); } catch (_) {}
+            signupMessage('');
+        } catch (_) {
+            signupMessage('Account created. You can add your photo from your profile.');
+        }
     }
     if (newUID) newUID.innerText = result.uid;
     if (uidPortal) {

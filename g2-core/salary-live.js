@@ -164,7 +164,8 @@
         // Team display samples can expire before a member enters their authenticator code.
         // Server-side settlement independently rechecks the funded entitlement on every claim.
         const previewLive = !!record && elapsed(record) < CLAIM_PREVIEW_MS;
-        const ready = previewLive && !task?.restart &&
+        const paused = !!window.TCMMaintenance?.salaryPaused?.();
+        const ready = previewLive && !paused && !task?.restart && committedPeriod !== data.period &&
             settlement?.enabled === true && settlement.windowOpen === true &&
             settlement.period === data.period && settlement.canClaim === true;
         const escrows = byId('salaryEscrows');
@@ -175,7 +176,7 @@
                     const btn = node('button',offer.period+' · '+offer.grossUSDT+' USDT · '+
                         (offer.canClaim === true ? 'Move held salary to Main Balance' : 'Held until you level up'),'salary-link');
                     btn.type='button';
-                    btn.disabled=busy || offer.canClaim!==true;
+                    btn.disabled=busy || paused || offer.canClaim!==true;
                     btn.onclick=async()=>{
                         if (busy || btn.disabled || data!==record?.data || elapsed(record)>=CLAIM_PREVIEW_MS || !same(owner,context()) ||
                             !visible() || !confirm('Move your '+monthName(offer.period)+' salary to Main Balance after paying any debt?')) return;
@@ -193,15 +194,22 @@
                 }
             }
         }
-        const button = byId('salaryClaimButton');
-        if (button) {
-            button.disabled = !ready || busy;
-            button.onclick = ready ? () => window.openSalaryClaimDialog(data) : null;
+        const card=byId('salaryReadyCard');
+        if (card) {
+            card.hidden=!ready;
+            text('salaryReadyPeriod',ready ? monthName(data.period) : '');
+            text('salaryReadyAmount',ready ? [settlement.level,settlement.grossUSDT+' USDT'].join(' · ') : '');
+        }
+        for (const [key,choice] of [['salaryClaimButton','DIRECT'],['salaryWalletButton','MAIN']]) {
+            const button=byId(key);
+            if (!button) continue;
+            button.disabled=!ready || busy;
+            button.onclick=ready ? ()=>window.openSalaryClaimDialog(data,choice) : null;
         }
         if (previewLive && settlement && settlement.period === data.period) {
             text('userSalaryLevel',[settlement.level, settlement.capUSDT != null && 'Limit '+settlement.capUSDT+' USDT'].filter(Boolean).join(' · ') || 'No level');
             text('userSalaryAmount',settlement.grossUSDT == null ? '—' : settlement.grossUSDT + ' USDT');
-            text('salaryStatusBadge', ready ? 'Ready to claim' : !settlement.enabled ? 'Paused' :
+            text('salaryStatusBadge', ready ? 'Ready to claim' : paused || !settlement.enabled ? 'Paused' :
                 human(settlement.status) || names[kind]);
             reason.textContent = [monthName(data.period), detail,
                 settlement.volumeUSDT != null && 'Team activity '+settlement.volumeUSDT+' USDT',
@@ -419,6 +427,7 @@
             revision = -1;
             resetClaims();
         }
+        if (teamVisible && !teamLoaded && !teamBusy) void teamPage('eligible',[null]);
         task = {
             context: owner,
             generation,
@@ -457,7 +466,9 @@
     }
     // Each period is a single entitlement. Neither a local clock nor a profile role can grant one.
     let busy = false, selection = null, historyId = 0, history = [], historyLoaded = false;
-    let historyCursor = null;
+    let historyCursor = null, committedPeriod = null;
+    let teamBatch='eligible', teamPages=[null], teamNext=null, teamSeq=0;
+    let teamLoaded=false, teamBusy=false, teamVisible=false;
     const monthName = period => /^\d{4}-(0[1-9]|1[0-2])$/.test(period)
         ? new Date(period+'-01T00:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'Asia/Kolkata'})
         : 'this month';
@@ -475,6 +486,15 @@
     const bound = network => window.RAM_STATE?.user?.['Wallet_'+network] || '';
     const selected = () => document.querySelector('input[name="salaryChainSelect"]:checked')?.value;
     function resetClaims() {
+        committedPeriod=null;
+        ++teamSeq;
+        teamBatch='eligible'; teamPages=[null]; teamNext=null;
+        teamLoaded=teamBusy=false;
+        byId('teamSalaryList')?.replaceChildren();
+        text('teamEligible','Eligible (–)');
+        text('teamPast','Past (–)');
+        text('teamSalaryNotice','Open Salary to see your team.');
+        teamControls();
         ++historyId;
         history = [];
         historyCursor = null;
@@ -498,7 +518,7 @@
             'Allow 24 hours for processing. Confirmation times vary by network.' : 'Add your withdrawal address in Security first.') :
             'Your salary goes to Main Balance after any debt is paid.');
     }
-    window.openSalaryClaimDialog = data => {
+    window.openSalaryClaimDialog = (data, choice = "MAIN") => {
         if (busy || !visible() || !same(owner,context()) || data !== record?.data || !record || elapsed(record)>=CLAIM_PREVIEW_MS ||
             byId('salaryClaimButton')?.disabled || !data?.settlement?.canClaim) return;
         selection = {data,session:context(),BEP20:bound('BEP20'),TRC20:bound('TRC20')};
@@ -506,12 +526,18 @@
         text('salaryBoundTrc20',selection.TRC20 || 'Add a wallet address first');
         text('salaryClaimSummary',monthName(data.period)+' · '+data.settlement.grossUSDT+
             ' USDT before deductions. We pay off salary debt first, then any other debt.');
-        byId('salaryMain').checked = true;
+        const direct = choice==='DIRECT';
+        byId('salaryMain').checked = !direct;
+        if (direct) byId(!selection.BEP20 && selection.TRC20 ? 'salaryTrc' : 'salaryBep').checked = true;
         choose();
         window.openModal('salaryClaimNetworkModal');
     };
     window.submitFinalSalaryClaim = async () => {
         if (busy) return;
+        if (window.TCMMaintenance?.salaryPaused?.()) {
+            text('salaryActionNote','Salary claims are paused. Please check again later.');
+            return;
+        }
         const order = selection, chain = selected(), code=byId('salary2FA');
         if (!order || !same(order.session,context()) || !visible() || order.data!==record?.data ||
             elapsed(record)>=CLAIM_PREVIEW_MS || byId('salaryClaimButton').disabled ||
@@ -539,10 +565,12 @@
                     'Check Salary History before trying again.');
                 return;
             }
+            committedPeriod=order.data.period;
+            record=null;
+            draw();
             window.closeModal('salaryClaimNetworkModal');
             selection = null;
             window.showToast?.(res.alreadyClaimed || res.replayed ? 'Claim already recorded.' : 'Claim recorded. Check Salary History for payment status.');
-            record = null;
             // History is indexed by earning period. Keep this receipt visible after a claim.
             window.scrollToSalaryHistory(order.data.period);
 
@@ -576,6 +604,91 @@
         item.textContent = label;
         item.className = cls;
         return item;
+    }
+    function teamControls() {
+        for (const [id,batch] of [['teamEligible','eligible'],['teamPast','past']]) {
+            const btn=byId(id);
+            if (!btn) continue;
+            btn.setAttribute('aria-pressed',String(teamBatch===batch));
+            btn.disabled=teamBusy;
+        }
+        for (const [id,hide] of [['teamSalaryPrevious',teamPages.length<2],['teamSalaryNext',!teamNext],['teamSalaryRefresh',false]]) {
+            const btn=byId(id);
+            if (!btn) continue;
+            btn.hidden=hide;
+            btn.disabled=teamBusy;
+        }
+    }
+    function teamEntry(row,session) {
+        const li=node('li','','Withdrawn'===row.status?'rx-withdrawn':'');
+        const name=row.member?.name||row.uid, avatar=row.member?.avatar;
+        const face=node('span',name.slice(0,1).toUpperCase(),'rx-face');
+        if (avatar && /^(?:data:image\/(?:jpeg|png|webp);base64,[a-zA-Z0-9+/]+=*|https:\/\/tcm-bakend\.onrender\.com\/api\/media\/avatar\/[a-f0-9]{40})$/.test(avatar)) {
+            const image=node('img','','rx-face');
+            image.loading='lazy'; image.alt='';
+            image.onerror=()=>face.replaceChildren(name.slice(0,1).toUpperCase());
+            image.src=avatar;
+            face.replaceChildren(image);
+        }
+        const info=node('div','');
+        info.append(node('strong',name),node('small',row.uid+' · '+row.level+' · '+monthName(row.period)),
+            node('b',row.grossUSDT+' USDT'),node('small',row.status));
+        const ask=node('button','Ask','rx-referral-button');
+        ask.type='button';
+        ask.setAttribute('aria-label','Ask '+name);
+        ask.onclick=async()=>{
+            if (ask.disabled || !same(session,context()) || !visible()) return;
+            if (window.TCMMaintenance?.chatPaused?.() || !window.askTeamMember) {
+                window.showToast?.('Chat is unavailable right now.'); return;
+            }
+            ask.disabled=true;
+            try { await window.askTeamMember({uid:row.uid,name,avatar}); }
+            catch { window.showToast?.('Please try chat again later.'); }
+            finally { ask.disabled=false; }
+        };
+        li.append(face,info,ask);
+        return li;
+    }
+    async function teamPage(batch,pages) {
+        const session=context(), list=byId('teamSalaryList');
+        if (teamBusy || !list || !same(owner,session) || !visible()) return;
+        const seq=++teamSeq, cursor=pages.at(-1);
+        teamBusy=true;
+        teamControls();
+        text('teamSalaryNotice','Checking team salaries…');
+        try {
+            const reply=await window.dashboardRequest('/phase3/salary/team?batch='+batch+
+                (cursor?'&cursor='+encodeURIComponent(cursor):''),'GET');
+            if (teamSeq!==seq || !same(session,context())) return;
+            if (!reply?.success || reply.uid!==session.uid || reply.batch!==batch || !Array.isArray(reply.items) ||
+                ![reply.eligible,reply.past].every(n=>Number.isSafeInteger(n)&&n>=0)) throw Error();
+            const rows=reply.items.map(r=>teamEntry(r,session));
+            teamLoaded=true; teamBatch=batch; teamPages=pages;
+            teamNext=typeof reply.nextCursor==='string'&&!pages.includes(reply.nextCursor)?reply.nextCursor:null;
+            text('teamEligible','Eligible ('+reply.eligible+')');
+            text('teamPast','Past ('+reply.past+')');
+            text('teamSalaryNotice',(batch==='past'?'Before ':'')+monthName(reply.period)+
+                (rows.length?' · Before deductions':' · No salaries to show.'));
+            list.replaceChildren(...rows);
+        } catch {
+            if (teamSeq===seq && same(session,context())) text('teamSalaryNotice','Could not refresh. Please try again.');
+        } finally {
+            if (teamSeq===seq) { teamBusy=false; teamControls(); }
+        }
+    }
+    function installTeam() {
+        const panel=byId('teamSalaryPanel');
+        if (!panel) return;
+        byId('teamEligible').onclick=()=>teamPage('eligible',[null]);
+        byId('teamPast').onclick=()=>teamPage('past',[null]);
+        byId('teamSalaryRefresh').onclick=()=>teamPage(teamBatch,[null]);
+        byId('teamSalaryPrevious').onclick=()=>teamPages.length>1&&teamPage(teamBatch,teamPages.slice(0,-1));
+        byId('teamSalaryNext').onclick=()=>teamNext&&teamPage(teamBatch,[...teamPages,teamNext]);
+        if (!window.IntersectionObserver) { teamVisible=true; return; }
+        new IntersectionObserver(([entry])=>{
+            teamVisible=entry.isIntersecting;
+            if (teamVisible && !teamLoaded) void teamPage('eligible',[null]);
+        }).observe(panel);
     }
     window.applySalaryHistoryFilter = () => {
         const box=byId('salaryHistoryBox');
@@ -697,6 +810,8 @@
         if (month && !month.value) month.value = istMonth();
         for (const radio of document.querySelectorAll('input[name="salaryChainSelect"]')) radio.onchange=choose;
         clear();
+        installTeam();
+        window.addEventListener('tcm-maintenance',draw);
         installHighlights();
         const snapshot = window.applyDashboardSnapshot;
         if (typeof snapshot === 'function') {

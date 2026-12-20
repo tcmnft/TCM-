@@ -544,8 +544,18 @@
    if(valid()){pendingUI();render();resumeSaved();}
   }
  }
- window.sendUserSupportMessage=async()=>{if(!valid()||busy||!ready||!newDraft&&(!viewConversation||isClosed(viewConversation)||selectedTicket!==activeTicket))return;if(pendingState().blocked||saved()){pendingUI();return;}const message=input.value.trim();if(!message&&!picture)return;const op={uid:ctx.uid,directAdmin:true,message,image:picture,orderId:order.value.trim(),requestId:crypto.randomUUID(),...(newDraft?{newTicket:true,previousTicketId:activeTicket}:{ticketId:selectedTicket})};const durable=pending.persist(key(ctx),op);if(!durable.ok){pendingUI();notice.textContent=durable.problem;return;}await sendSaved();};
- attach.addEventListener('change',async()=>{const gen=version,v=++fileVersion;picture='';try{const p=await file(attach.files[0]);if(gen===version&&v===fileVersion){picture=p;remove.hidden=!p;attachment.textContent=p?'Image attached · up to 180 KB':'';}}catch(e){if(gen===version&&v===fileVersion){attach.value='';notice.textContent=e.message;}}});
+ window.sendUserSupportMessage=async()=>{if(attaching===fileVersion){notice.textContent='Your photo is still uploading.';return;}if(!valid()||busy||!ready||!newDraft&&(!viewConversation||isClosed(viewConversation)||selectedTicket!==activeTicket))return;if(pendingState().blocked||saved()){pendingUI();return;}const message=input.value.trim();if(!message&&!picture)return;const op={uid:ctx.uid,directAdmin:true,message,image:picture,orderId:order.value.trim(),requestId:crypto.randomUUID(),...(newDraft?{newTicket:true,previousTicketId:activeTicket}:{ticketId:selectedTicket})};const durable=pending.persist(key(ctx),op);if(!durable.ok){pendingUI();notice.textContent=durable.problem;return;}await sendSaved();};
+ let attaching=false;
+ attach.addEventListener('change',async()=>{
+    const gen=version,v=++fileVersion;
+    picture='';remove.hidden=true;attaching=v;attachment.textContent='Uploading…';
+    try{
+        const upload=await file(attach.files[0]);
+        if(gen===version&&v===fileVersion){picture=upload;remove.hidden=!upload;attachment.textContent=upload?'Screenshot attached':'';}
+    }catch(e){
+        if(gen===version&&v===fileVersion){attach.value='';attachment.textContent='';notice.textContent=e.message||'Please try again.';}
+    }finally{if(v===fileVersion)attaching=false;}
+ });
 
  document.addEventListener('visibilitychange',()=>{
     if(document.hidden){

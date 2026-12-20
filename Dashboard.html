@@ -4041,6 +4041,35 @@ html[data-chat-locked] :is(#chat-head-badge,#unreadMessagesBanner,#dashboardPrev
 #dashboardPreviewMenuRemove{width:100%;display:block;margin:14px 0 0;padding:9px 12px;border-radius:11px;border:1px solid rgba(239,68,68,.22);background:rgba(239,68,68,.09);color:#ef4444;text-align:left;font:700 .77rem/1.4 sans-serif;cursor:pointer}
 #dashboardPreviewSheet button[data-preview-close]{margin-top:8px;padding:8px;font-size:.76rem}
 /* Shrink the input before compressing attachment/send hit areas. */
+/* Module 15 media and voice notes */
+#chat-window{--voice-ink:#006b67;--voice-tint:rgba(0,139,126,.10);--voice-track:rgba(15,107,103,.22)}
+[data-theme="dark"] #chat-window{--voice-ink:#5cefff;--voice-tint:rgba(0,226,255,.11);--voice-track:rgba(124,231,248,.28)}
+#chat-composer #chat-record{flex:none;color:var(--voice-ink);min-width:32px;min-height:38px}
+#chat-attach-options{position:absolute;left:10px;bottom:calc(100% + 6px);padding:6px;width:min(284px,calc(100% - 20px));box-sizing:border-box;border:1px solid var(--border);border-radius:18px;background:var(--bg-card);box-shadow:0 10px 32px rgba(17,39,58,.16)}
+#chat-attach-options button{display:flex;align-items:center;width:100%;gap:12px;padding:12px;border:0;background:none;color:var(--text-main);text-align:left;font:inherit;font-size:.88rem;border-radius:12px;cursor:pointer}
+#chat-attach-options button:focus-visible,#chat-attach-options button:hover{background:var(--voice-tint)}
+#chat-attach-options i{color:var(--voice-ink);width:20px;text-align:center}
+#chat-attach-options small{margin-left:auto;color:var(--text-sub)}
+#chat-composer.is-recording>:not(#chat-studio){display:none!important}
+#chat-studio{width:100%;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#chat-studio[hidden],#chat-attach-options[hidden]{display:none}
+#chat-studio canvas{flex:1 1 50px;min-width:0;width:0;height:36px}
+#chat-studio button,.m15-voice-note button{border:0;padding:7px 9px;background:var(--voice-tint);border-radius:18px;color:var(--voice-ink);font:inherit;line-height:1.1;font-size:.8rem;font-weight:700;min-height:34px;cursor:pointer}
+#chat-studio button:disabled,.m15-voice-note button:disabled{opacity:.55;cursor:wait}
+#chat-studio .voice-send{background:var(--voice-ink);color:var(--bg-card);padding:8px 18px}
+#chat-window .m15-voice-note{display:grid;width:min(210px,48vw);max-width:100%;grid-template-columns:36px minmax(48px,1fr) 42px;align-items:center;gap:2px 4px;color:var(--voice-ink);font-size:.74rem;line-height:1.2}
+#chat-window #chat-studio .m15-voice-note{width:100%}
+#chat-window .m15-voice-note audio{display:none}
+#chat-window .m15-voice-note button{padding:4px;margin:0}
+#chat-window .m15-voice-time{font-size:.72rem;font-variant-numeric:tabular-nums;white-space:nowrap;grid-column:2/-1;color:var(--text-main)}
+.m15-voice-track{position:relative;display:flex;align-items:center;height:36px;border-bottom:2px solid var(--voice-track)}
+.m15-voice-track canvas{display:block;width:100%;height:30px}
+.m15-voice-track::after{content:"";position:absolute;bottom:-2px;left:0;width:var(--progress,0%);height:2px;background:currentColor}
+.m15-voice-track input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;touch-action:pan-y}
+.m15-voice-track:focus-within{outline:2px solid var(--voice-ink);border-radius:4px}
+#chat-window .m15-file-open:has(audio),#chat-window .m15-file-open:has(video){padding:6px}
+#chat-window .m15-file-open video{width:100%;max-width:240px;max-height:35vh;display:block;object-fit:contain;border-radius:10px}
+@media(max-width:360px){#chat-window #chat-composer{gap:4px!important;padding-inline:7px!important}#chat-window #chat-input{padding-inline:8px!important}#chat-studio{gap:4px}#chat-studio button{padding-inline:7px}}
 #chat-composer{box-sizing:border-box;align-items:center;gap:8px!important;padding:10px 12px!important;min-width:0;width:100%}
 #chat-composer #chat-input{flex:1 1 0%!important;width:0;min-width:0;box-sizing:border-box;max-width:100%;padding:10px 12px!important}
 #chat-composer #chat-file-upload-btn{flex:0 0 28px;width:28px;padding:4px;box-sizing:border-box}
@@ -4427,30 +4456,30 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.main-container::-webkit-scrollb
     #salaryEligibilityInfo thead th { color: var(--text-main); line-height: 1.25; }
     #salaryEligibilityInfo :is(th, td):first-child { text-align: left; }
     #salaryEligibilityInfo .rx-info-footnote { margin: .85rem 0 0; color: var(--text-sub); font-size: .78rem; line-height: 1.45; }
-    #view-rewards .rx-referral-contracts { list-style: none; padding: 0; margin: .65rem 0; }
-    #view-rewards .rx-referral-contracts li { display: grid; gap: .35rem; margin-bottom: .5rem; padding: .75rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--bg-card); overflow-wrap: anywhere; font-size: .78rem; }
-    #view-rewards .rx-referral-clock { font-variant-numeric: tabular-nums; font-weight: 700; }
-    #view-rewards .rx-referral-state small { display: block; margin-top: .35rem; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-contracts { list-style: none; padding: 0; margin: .65rem 0; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-contracts li { display: grid; gap: .35rem; margin-bottom: .5rem; padding: .75rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--bg-card); overflow-wrap: anywhere; font-size: .78rem; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-clock { font-variant-numeric: tabular-nums; font-weight: 700; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-state small { display: block; margin-top: .35rem; }
 
-    #view-rewards .rx-referral-controls { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
-    #view-rewards .rx-referral-button {
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-controls { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-button {
         min-height: 40px; padding: .5rem .8rem; border-radius: .7rem; border: 1px solid var(--border);
         font: inherit; font-size: .78rem; font-weight: 700; background: var(--bg-main); color: var(--text-main); cursor: pointer;
     }
-    #view-rewards .rx-referral-button.rx-claim { background: #0369a1; color: white; border-color: #0369a1; }
-    #view-rewards .rx-referral-button:disabled { opacity: .6; cursor: wait; }
-    #view-rewards .rx-referral-button[hidden], #view-rewards .rx-referral-state[hidden] { display: none; }
-    #view-rewards .rx-referral-contracts small { color: var(--text-sub); font-size: .72rem; }
-    #view-rewards .rx-referral-contracts progress { width: 100%; height: .55rem; accent-color: #0891b2; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-button.rx-claim { background: #0369a1; color: white; border-color: #0369a1; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-button:disabled { opacity: .6; cursor: wait; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-button[hidden], :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-state[hidden] { display: none; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-contracts small { color: var(--text-sub); font-size: .72rem; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-contracts progress { width: 100%; height: .55rem; accent-color: #0891b2; }
 
-    #view-rewards .rx-referral-metrics {
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-metrics {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         align-items: stretch;
         gap: .4rem;
         margin: .8rem 0;
     }
-    #view-rewards .rx-referral-metrics > div {
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-metrics > div {
         box-sizing: border-box;
         display: flex !important;
         flex-direction: column !important;
@@ -4463,12 +4492,49 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.main-container::-webkit-scrollb
         border-radius: .75rem;
         background: var(--bg-main);
     }
-    #view-rewards .rx-referral-metrics dt { color: var(--text-sub); font-size: .68rem; line-height: 1.25; }
-    #view-rewards .rx-referral-metrics dd { margin: .35rem 0 0; font-size: clamp(.67rem, 2.65vw, .85rem); font-weight: 700; overflow-wrap: anywhere; }
-    #view-rewards .rx-referral-state { padding: .7rem; border: 1px dashed var(--border); border-radius: .75rem; color: var(--text-sub); text-align: center; font-size: .78rem; }
-    #view-rewards .rx-referral-rules { margin-top: .8rem; border-top: 1px solid var(--border); padding-top: .6rem; }
-    #view-rewards .rx-referral-rules summary { cursor: pointer; font-size: .8rem; font-weight: 700; }
-    #view-rewards .rx-referral-rules ul { margin: .65rem 0 0; padding-inline-start: 1.25rem; color: var(--text-sub); font-size: .76rem; line-height: 1.55; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-metrics dt { color: var(--text-sub); font-size: .68rem; line-height: 1.25; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-metrics dd { margin: .35rem 0 0; font-size: clamp(.67rem, 2.65vw, .85rem); font-weight: 700; overflow-wrap: anywhere; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-state { padding: .7rem; border: 1px dashed var(--border); border-radius: .75rem; color: var(--text-sub); text-align: center; font-size: .78rem; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-rules { margin-top: .8rem; border-top: 1px solid var(--border); padding-top: .6rem; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-rules summary { cursor: pointer; font-size: .8rem; font-weight: 700; }
+    :is(#referralModal,#referralProfitModal,#teamSalaryPanel) .rx-referral-rules ul { margin: .65rem 0 0; padding-inline-start: 1.25rem; color: var(--text-sub); font-size: .76rem; line-height: 1.55; }
+    #referralModal .modal-box { max-height: 90vh; max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
+    #referralModal [hidden], #teamSalaryPanel [hidden], #view-rewards #salaryReadyCard[hidden] { display:none !important }
+    #referralBonusPanel { text-align:left }
+    #referralBonusPanel .rx-booster-heading { display:flex; gap:.5rem; align-items:center; justify-content:space-between }
+    #referralModal .rx-reward-note, #profitNote, #profitMember { color:var(--text-sub); font-size:.8rem; line-height:1.5; margin:.7rem 0; overflow-wrap:anywhere }
+    #referralModal .rx-tabs, #teamSalaryPanel .rx-tabs, #salaryReadyCard .rx-dual { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem }
+    :is(#referralModal,#teamSalaryPanel) .rx-tabs { padding:.25rem; border:1px solid var(--border); border-radius:1rem; background:var(--bg-main); margin:.75rem 0 }
+    :is(#referralModal,#teamSalaryPanel) .rx-tabs button { min-height:40px; border:0; background:none; color:var(--text-sub); font:inherit; font-weight:700; font-size:.8rem; border-radius:.75rem; cursor:pointer }
+    :is(#referralModal,#teamSalaryPanel) .rx-tabs button[aria-pressed="true"] { background:#0369a1; color:#fff; box-shadow:0 3px 8px rgba(2,132,199,.19) }
+    #view-rewards #salaryReadyCard { margin-bottom:1rem; padding:1rem; background:linear-gradient(115deg,rgba(20,184,166,.14),rgba(14,165,233,.05)),var(--bg-card); border:1px solid rgba(13,148,136,.4); border-radius:1.3rem }
+    #salaryReadyPeriod {font-size:.75rem;color:var(--text-sub)}
+    #view-rewards #salaryReadyAmount { font-size:1.1rem; overflow-wrap:anywhere }
+    #view-rewards #salaryReadyCard .rx-dual button { min-width:0; padding:.65rem .35rem; white-space:normal; font-size:.82rem; line-height:1.35; border-radius:1rem; font-weight:700 }
+    #salaryWalletButton { border:1px solid rgba(13,148,136,.5); background:var(--bg-card); color:var(--text-main) }
+    #teamSalaryList { margin:0; padding:0; list-style:none }
+    #teamSalaryList li { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.6rem; margin-bottom:.6rem; padding:.7rem; border:1px solid var(--border); border-radius:1rem; font-size:.83rem; overflow-wrap:anywhere }
+    #teamSalaryList .rx-withdrawn, #referralStakingContracts .rx-welcome { background:rgba(20,184,166,.11); border-color:rgba(13,148,136,.38) }
+    #teamSalaryList small, .rx-member-card small { display:block; margin-top:.2rem; font-size:.74rem; color:var(--text-sub) }
+    #teamSalaryList .rx-face, #referralModal .rx-face { width:34px; height:34px; border-radius:50%; object-fit:cover; display:grid; place-items:center; font-size:.94rem; font-weight:800; background:rgba(14,165,233,.15); color:var(--text-main) }
+    #referralModal .rx-member-card { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:.55rem; align-items:center; width:100%; text-align:left; padding:0; font:inherit; color:var(--text-main); background:none; border:0; cursor:pointer; overflow-wrap:anywhere }
+    #referralModal .rx-member-card strong { display:block; font-size:.88rem }
+    #referralModal .rx-referral-clock { color:var(--text-sub); font-size:.72rem }
+    #referralProfitModal { padding:0; color:var(--text-main); margin:auto; max-width:calc(100vw - 1.4rem); width:25rem; background:transparent; border:0; border-radius:1.5rem }
+    #referralProfitModal::backdrop { background:rgba(15,23,42,.52) }
+    .rx-profit-panel { position:relative; overflow:auto; max-height:86vh; max-height:86dvh; padding:1.25rem 1rem; text-align:center; background:var(--bg-card); border:1px solid var(--border); border-radius:1.5rem }
+    #referralProfitTitle { margin:.4rem 1.75rem; font-size:.88rem; text-transform:uppercase; letter-spacing:.07em }
+    .rx-profit-digits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); color:#9ce6ef; gap:.4rem; font-size:.66rem; letter-spacing:.1em; border-radius:1rem; padding:1.1rem .25rem; background:linear-gradient(135deg,#10324e,#052b2b) }
+    .rx-profit-digits b { display:block; font:700 clamp(1.1rem,6vw,1.6rem) monospace; color:white; letter-spacing:0; margin-bottom:.2rem; overflow-wrap:anywhere }
+    #profitCents::before { content:'.' }
+    #profitMicro { color:#79f5d2 }
+    .rx-profit-time { margin:.7rem 0 .15rem; font:700 1.15rem monospace }
+    #profitDetails { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.6rem; font-size:.81rem; text-align:left; margin:1rem 0 }
+    #profitDetails dt { color:var(--text-sub) }
+    #profitDetails dd { text-align:right; margin:0; font-weight:700; overflow-wrap:anywhere }
+    #profitActions .rx-referral-controls { justify-content:center }
+    #profitActions .rx-claim { flex:1 }
+
 
     #view-rewards .rx-progress--direct i,
     #view-rewards #aHandCount {
@@ -4953,7 +5019,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.main-container::-webkit-scrollb
             transition: none !important;
         }
     }
-</style><script defer src="g2-core/claim.js"></script><script defer src="g2-core/core.js"></script><script defer src="g2-core/salary-live.js"></script><style id="deposit-receipt-style">#txModal #depositListenerNotice{margin:12px 0;padding:14px;border-radius:12px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);color:var(--text-main);text-align:left}#depositListenerNotice[hidden]{display:none}#depositListenerNotice strong,#depositListenerNotice span{display:block;margin-bottom:6px}#depositListenerNotice button{border:0;padding:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}[data-theme="light"] #txModal #depositListenerNotice{background:#ecfdf5;border-color:#a7d8c5;color:#134e4a}</style>
+</style><script defer src="g2-core/media.js"></script>
+<script defer src="g2-core/claim.js"></script><script defer src="g2-core/core.js"></script><script defer src="g2-core/salary-live.js"></script><style id="deposit-receipt-style">#txModal #depositListenerNotice{margin:12px 0;padding:14px;border-radius:12px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);color:var(--text-main);text-align:left}#depositListenerNotice[hidden]{display:none}#depositListenerNotice strong,#depositListenerNotice span{display:block;margin-bottom:6px}#depositListenerNotice button{border:0;padding:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}[data-theme="light"] #txModal #depositListenerNotice{background:#ecfdf5;border-color:#a7d8c5;color:#134e4a}</style>
 <style id="dashboard-modal-motion">
 /* Keep the backdrop flat. Floating cards (chat, menus, etc.) retain their own surfaces. */
 .dm-layer:not(.dm-self):not(dialog), dialog.dm-layer::backdrop {
@@ -5286,6 +5353,9 @@ window.DashboardMotion = (() => {
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.modal,.custom-modal-overlay').forEach(installModal);
         const salary = document.getElementById('salaryEligibilityInfo');
+        const profit = document.getElementById('referralProfitModal');
+        prepare(profit, profit.firstElementChild);
+        controls(profit.firstElementChild, () => closeDialog(profit));
         prepare(salary, salary.firstElementChild);
         salary.querySelector('form').addEventListener('submit', event => {
             event.preventDefault();
@@ -5318,6 +5388,7 @@ window.DashboardMotion = (() => {
 })();
 </script>
 <link rel="stylesheet" href="g2-core/supporting-box.css">
+<link rel="stylesheet" href="g2-core/maintenance.css">
 <script defer src="g2-core/supporting-box-i18n.js"></script>
 <script defer src="g2-core/supporting-box.js"></script>
 <link rel="stylesheet" href="g2-core/tcm-brand.css">
@@ -6142,7 +6213,12 @@ window.DashboardMotion = (() => {
             <h2 style="font-size:1.3rem; font-weight:700;"><i class="fas fa-share-nodes" style="color:var(--primary);"></i> Referral Hub</h2>
         </div>
 
-        <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 15px;">Share your QR code or link to build your team and earn rewards!</p>
+        <div class="rx-tabs" role="group" aria-label="Referral Hub">
+            <button type="button" id="salaryReferralInvite" aria-controls="referralInvitePanel" aria-pressed="true">Invite Friends</button>
+            <button type="button" id="referralBonusTab" aria-controls="referralBonusPanel" aria-pressed="false">Referral Bonus</button>
+        </div>
+        <div id="referralInvitePanel">
+        <p class="rx-reward-note">Share your link or QR code to invite friends.</p>
 
         <div id="g2-referral-banner"></div><div class="qr-container" style="background: white; padding: 15px; border-radius: 20px; display: inline-block; margin-bottom: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
             <img id="refQrImg" src="" style="width: 150px; height: 150px; display: block;">
@@ -6167,8 +6243,52 @@ window.DashboardMotion = (() => {
         <button class="act-btn btn-dep" style="width: 100%;" onclick="window.shareReferralLink()">
             <i class="fas fa-share-alt"></i> Share via Social Media
         </button>
+        </div>
+            <div id="referralBonusPanel" hidden>
+                <div class="rx-booster-heading">
+                    <strong>Referred members</strong>
+                    <button id="referralReload" type="button" class="rx-referral-button" disabled>Refresh</button>
+                </div>
+                <dl class="rx-referral-metrics" aria-label="Funded, unsettled contracts on this page">
+                    <div><dt>On this page</dt><dd id="referralStakedTotal">—</dd></div>
+                    <div><dt>Full cycle</dt><dd>8.4%</dd></div>
+                    <div><dt>Estimated earnings</dt><dd id="referralEstimatedYield">—</dd></div>
+                </dl>
+                <p class="rx-reward-note">After the full cycle, claim your eligible bonus plus 8.4% of its value, minus any debt.</p>
+                <p id="referralStakingState" class="rx-referral-state" role="status">Loading bonuses…</p>
+                <p id="referralClaimResult" class="rx-referral-state" role="status" hidden></p>
+                <ul id="referralStakingContracts" class="rx-referral-contracts" aria-label="Referral contracts and history" hidden></ul>
+                <div class="rx-referral-controls">
+                    <button type="button" id="referralNewer" class="rx-referral-button" hidden>Previous</button>
+                    <button type="button" id="referralOlder" class="rx-referral-button" hidden>Next</button>
+                </div>
+                <details class="rx-referral-rules">
+                    <summary>How bonuses work</summary>
+                    <ul>
+                        <li>Meet the current single-deposit and holding minimums. Smaller transfers cannot be combined.</li>
+                        <li><button type="button" class="rx-referral-button" onclick="window.closeModal('referralModal'); openSupportChat('referral')">View current referral rates</button> Existing contracts keep their original terms.</li>
+                        <li>Each reward shows its required active hours after funding. The new member needs completed NFT sales on three different days (IST). Reservations alone do not count.</li>
+                        <li>If the newcomer’s equity falls below 50 USDT, the clock pauses. Restore eligibility before 72 hours pass to keep the contract.</li>
+                        <li>A payout request within 72 hours of the deposit forfeits the linked leader reward, even if later cancelled. Debt-only repayments are excluded.</li>
+                    </ul>
+                </details>
+            </div>
     </div>
 </div>
+<dialog id="referralProfitModal" aria-labelledby="referralProfitTitle">
+    <div class="rx-profit-panel">
+        <h2 id="referralProfitTitle">Live Generated Profit</h2>
+        <p id="profitMember"></p>
+        <div class="rx-profit-digits" aria-label="Estimated earnings">
+            <span><b id="profitUsdt">0</b>USDT</span><span><b id="profitCents">00</b>CENTS</span><span><b id="profitMicro">0000</b>MICRO</span>
+        </div>
+        <p class="rx-profit-time" id="profitTime">00 : 00 : 00 : 00</p>
+        <small>Days · Hours · Minutes · Seconds</small>
+        <dl id="profitDetails"></dl>
+        <p id="profitNote" role="status"></p>
+        <div id="profitActions"></div>
+    </div>
+</dialog>
 
 <!-- HTML 10 | APP DOWNLOAD & REFERRAL | END
 
@@ -6583,7 +6703,7 @@ window.DashboardMotion = (() => {
                                 <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwZjVmZiIgb3BhY2l0eT0iMC40IiBkPSJNMTIgMkM5LjI0MyAyIDcgNC4yNDMgNyA3czIuMjQzIDUgNSA1IDUtMi4yNDMgNS01LTIuMjQzLTUtNS01eiIvPjxwYXRoIGZpbGw9IiMwMGY1ZmYiIGQ9Ik0xMiAxNGMtNC40MTggMC04IDMuMTM0LTggN3YxaDE2di0xYzAtMy44NjYtMy41ODItNy04LTd6Ii8+PC9zdmc+" id="uAvatar" alt="Profile">
                             </div>
                         </div>
-                        <div id="statusDot" class="status-dot online"></div>
+                        <button type="button" id="statusDot" class="status-dot online" aria-controls="servicePopover" aria-label="Service status" aria-expanded="false"></button>
                     </div>
 
                     <div class="u-data">
@@ -7036,8 +7156,17 @@ window.DashboardMotion = (() => {
         </div>
     </div>
 
-    <!-- 🟢 Rewards View (Luxury Halfway Salary & Referral Engine) -->
+    <!-- Monthly salary and team history -->
     <div id="view-rewards" class="app-view">
+        <section id="salaryReadyCard" class="rx-card" hidden>
+            <div class="rx-header"><strong>Salary ready</strong><span id="salaryReadyPeriod"></span></div>
+            <h2 id="salaryReadyAmount"></h2>
+            <p class="rx-reward-note">Before deductions. Direct withdrawal takes about 24 hours and does not reduce Health.</p>
+            <div class="rx-dual">
+                <button type="button" class="act-btn btn-dep" id="salaryClaimButton" disabled>Direct Withdraw</button>
+                <button type="button" class="act-btn" id="salaryWalletButton" disabled>Transfer to Main Wallet</button>
+            </div>
+        </section>
         <div class="portfolio-hero rx-card">
             <div class="rx-header">
                 <span class="ph-title rx-title">
@@ -7085,56 +7214,28 @@ window.DashboardMotion = (() => {
 
             <div id="salaryEscrows"></div>
             <div class="rx-actions">
-                <button type="button" class="act-btn btn-dep" id="salaryClaimButton" disabled>
-                    <i class="fas fa-money-bill-wave" aria-hidden="true"></i> Claim Salary
-                </button>
                 <button type="button" class="act-btn" id="salaryReceiptButton" disabled>
                     <i class="fas fa-receipt" aria-hidden="true"></i> View Salary History
                 </button>
             </div>
         </div>
 
-        <div class="grid-panel rx-card rx-booster">
+        <section class="grid-panel rx-card rx-booster" id="teamSalaryPanel" aria-labelledby="teamSalaryTitle">
             <div class="rx-header">
-                <span class="rx-title">
-                    <i class="fas fa-share-nodes" aria-hidden="true"></i>
-                    Referral Bonus Staking
-                </span>
+                <h2 class="rx-title" id="teamSalaryTitle"><i class="fas fa-users" aria-hidden="true"></i> Team Salary</h2>
+                <button type="button" id="teamSalaryRefresh" class="rx-referral-button">Refresh</button>
             </div>
-
-            <div class="rx-booster-body">
-                <div class="rx-booster-heading">
-                    <strong>Contracts &amp; history</strong>
-                    <button id="referralReload" type="button" class="rx-referral-button" disabled>Refresh</button>
-                </div>
-                <dl class="rx-referral-metrics" aria-label="Funded, unsettled contracts on this page">
-                    <div><dt>Staked on page</dt><dd id="referralStakedTotal">—</dd></div>
-                    <div><dt>Full cycle</dt><dd>8.4%</dd></div>
-                    <div><dt>Estimated earnings</dt><dd id="referralEstimatedYield">—</dd></div>
-                </dl>
-                <p class="rx-reward-note">After the full cycle, claim your eligible bonus plus 8.4% of its value, minus any debt.</p>
-                <p id="referralStakingState" class="rx-referral-state" role="status">Checking referral availability…</p>
-                <p id="referralClaimResult" class="rx-referral-state" role="status" hidden></p>
-                <ul id="referralStakingContracts" class="rx-referral-contracts" aria-label="Referral contracts and history" hidden></ul>
-                <div class="rx-referral-controls">
-                    <button type="button" id="referralNewer" class="rx-referral-button" hidden>Previous</button>
-                    <button type="button" id="referralOlder" class="rx-referral-button" hidden>Next</button>
-                </div>
-                <button id="salaryReferralInvite" type="button" class="act-btn btn-dep rx-invite" onclick="window.openReferralModal()">
-                    <i class="fas fa-qrcode" aria-hidden="true"></i> Invite &amp; View Referral
-                </button>
-                <details class="rx-referral-rules">
-                    <summary>How the referral booster works</summary>
-                    <ul>
-                        <li>Meet the current single-deposit and holding minimums. Smaller transfers cannot be combined.</li>
-                        <li><button type="button" class="rx-referral-button" onclick="openSupportChat('referral')">View current referral rates</button> Existing contracts keep their original terms.</li>
-                        <li>Each reward shows its required active hours after funding. The newcomer must settle NFT sales on three distinct IST days during the term. Reservations alone do not count.</li>
-                        <li>If the newcomer’s equity falls below 50 USDT, the clock pauses. Restore eligibility before 72 hours pass to keep the contract.</li>
-                        <li>A payout request within 72 hours of the deposit forfeits the linked leader reward, even if later cancelled. Debt-only repayments are excluded.</li>
-                    </ul>
-                </details>
+            <div class="rx-tabs" role="group" aria-label="Team salary period">
+                <button type="button" id="teamEligible" aria-pressed="true">Eligible (–)</button>
+                <button type="button" id="teamPast" aria-pressed="false">Past (–)</button>
             </div>
-        </div>
+            <p class="rx-reward-note" id="teamSalaryNotice" role="status">Open Salary to see your team.</p>
+            <ul id="teamSalaryList" aria-label="Team salary members"></ul>
+            <div class="rx-referral-controls">
+                <button type="button" class="rx-referral-button" id="teamSalaryPrevious" hidden>Previous</button>
+                <button type="button" class="rx-referral-button" id="teamSalaryNext" hidden>Next</button>
+            </div>
+        </section>
 
         <!-- 📜 Salary Payout Ledger History (Exact Recent History Style & Filter) -->
         <div class="history-panel" id="salaryHistoryPanel" style="margin-top: 18px;">
@@ -9086,7 +9187,11 @@ window.dashboardSync = {
 // Referral V1 | server-owned contracts, independent of the normal staking wallet.
 const referralStakingTracker = (() => {
     const byId = id => document.getElementById(id);
-    const panel = byId('view-rewards'), list = byId('referralStakingContracts');
+    const panel = byId('referralModal'), list = byId('referralStakingContracts');
+    const bonus = byId('referralBonusPanel'), invite = byId('referralInvitePanel');
+    const inviteTab = byId('salaryReferralInvite'), bonusTab = byId('referralBonusTab');
+    const profit = byId('referralProfitModal'), actions = byId('profitActions');
+    let tick, detail;
     const status = byId('referralStakingState'), receipt = byId('referralClaimResult');
     const staked = byId('referralStakedTotal'), yieldTotal = byId('referralEstimatedYield');
     const refresh = byId('referralReload'), older = byId('referralOlder'), newer = byId('referralNewer');
@@ -9106,7 +9211,7 @@ const referralStakingTracker = (() => {
     const date = t => new Date(t * 1000).toLocaleString('en-IN', {
         timeZone: 'Asia/Kolkata', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
     }) + ' IST';
-    const visible = () => !document.hidden && panel.classList.contains('active') && panel.style.display !== 'none';
+    const visible = () => !document.hidden && !bonus.hidden && panel.classList.contains('show') && panel.style.display !== 'none';
     let owner = null, seq = 0, next = null, pages = [null], busy = false, timer;
     function valid(s) {
         return !!s && owner === s && s.uid === localStorage.getItem('uid') && s.token === localStorage.getItem('token') &&
@@ -9119,6 +9224,9 @@ const referralStakingTracker = (() => {
     function clear() {
         clearTimeout(timer);
         ++seq;
+        clearTimeout(tick);
+        detail = null;
+        if (profit.open) profit.close();
         owner = next = null;
         pages = [null];
         list.replaceChildren();
@@ -9132,7 +9240,7 @@ const referralStakingTracker = (() => {
         receipt.textContent = message;
         receipt.hidden = !message;
     }
-    function claimControls(card, row, s, generation) {
+    function claimControls(card, row, s, generation, label = 'Claim reward') {
         const controls = document.createElement('div');
         controls.className = 'rx-referral-controls';
         const button = (label, fn, primary) => {
@@ -9148,7 +9256,9 @@ const referralStakingTracker = (() => {
             if (!ready()) return;
             lock(true);
             clearTimeout(timer);
+            controls.replaceChildren();
             report('Checking claim…');
+            if (profit.open) byId('profitNote').textContent = 'Checking your claim…';
             // Stable across tabs, reconnect and ambiguous responses for the same contract revision.
             const requestKey = 'ref_' + row.order + '_' + row.revision;
             let result;
@@ -9157,6 +9267,7 @@ const referralStakingTracker = (() => {
                     { order: row.order, expectedRevision: row.revision, requestKey });
             } catch { /* A missing reply never proves that the transaction failed. */ }
             if (!valid(s) || seq !== generation) return;
+            if (profit.open) DashboardMotion.closeDialog(profit);
             const confirmed = result?.success === true && result.order === row.order && micros(result.netMicro);
             report(confirmed ? 'Claim complete · Net credit ' + money(BigInt(result.netMicro)) +
                 (result.stateSyncPending ? ' · Wallet refresh pending' : '') :
@@ -9165,7 +9276,7 @@ const referralStakingTracker = (() => {
             if (visible()) void load(pages);
             else clear();
         };
-        const initial = button('Claim reward', () => {
+        const initial = button(label, () => {
             if (!ready()) return;
             controls.replaceChildren(button('Cancel', () => controls.replaceChildren(initial)),
                 button('Confirm claim', submit, true));
@@ -9173,6 +9284,71 @@ const referralStakingTracker = (() => {
         controls.append(initial);
         card.append(controls);
     }
+    // A local estimate from the funded contract snapshot. The server alone authorizes claims.
+    function profitEstimate(row, term, deltaMs) {
+        const duration = term * 1000;
+        const running = row.state === 'ACTIVE' && !row.reviewRequired;
+        const elapsed = Math.min(duration, row.activeSeconds * 1000 + (running ? Math.max(0, Math.floor(deltaMs)) : 0));
+        const micro = BigInt(row.yieldMicro) * BigInt(elapsed) / BigInt(duration);
+        const digits = micro.toString().padStart(7, '0');
+        const left = Math.ceil((duration - elapsed) / 1000);
+        return {
+            unit: digits.slice(0,-6), cents: digits.slice(-6,-4), micro: digits.slice(-4),
+            remaining: [Math.floor(left/86400), Math.floor(left/3600)%24, Math.floor(left/60)%60, left%60]
+                .map(v=>String(v).padStart(2,'0')).join(' : '),
+            running: running && left > 0
+        };
+    }
+    function animate() {
+        clearTimeout(tick);
+        if (!detail || !visible() || !profit.open || !valid(detail.s)) return;
+        const {row, term, at} = detail;
+        const v=profitEstimate(row,term,Date.now()-at);
+        for (const [field,value] of [['Usdt',v.unit],['Cents',v.cents],['Micro',v.micro],['Time',v.remaining]]) {
+            const el=byId('profit'+field);
+            if(el.textContent!==value) el.textContent=value;
+        }
+        if (v.running) tick=setTimeout(animate, window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 1000 : 120);
+    }
+    function showProfit(row, s, generation, term, at, ready, title, state) {
+        if (busy || !visible() || !valid(s) || seq !== generation || profit.open) return;
+        clearTimeout(timer);
+        detail = {row, term, at, s};
+        byId('profitMember').textContent = title+' · '+state;
+        const details = byId('profitDetails');
+        details.replaceChildren();
+        function line(label, value) {
+            const dt=document.createElement('dt'), dd=document.createElement('dd');
+            dt.textContent=label; dd.textContent=value; details.append(dt,dd);
+        }
+        line('Principal',money(BigInt(row.principalMicro)));
+        line('Earning rate','8.4% over '+term/3600+'h');
+        line('Estimated total',money(BigInt(row.principalMicro)+BigInt(row.yieldMicro)));
+        line('NFT sale days',row.proofDays+'/3');
+        if (row.deadline && row.state==='SUSPENDED_HOLDING') line('Restore by',date(row.deadline));
+        if (micros(row.netMicro)) line('Credited',money(BigInt(row.netMicro)));
+        if (row.displayOrderId) line('Order ID',row.displayOrderId);
+        const note = ready ? 'Ready to claim. Any debt is paid first.' :
+            row.state==='PAID' ? 'Your bonus has been paid.' :
+            row.state==='ACTIVE' && !row.reviewRequired ? 'Estimated earnings. The new member needs sales on three different days (IST).' :
+            'This bonus is not available to claim right now.';
+        byId('profitNote').textContent = note;
+        actions.replaceChildren();
+        if (ready) claimControls(actions,row,s,generation,'Claim Bonus');
+        else if (!['PAID','PURGED','CLAWED_BACK'].includes(row.state)) {
+            const check=document.createElement('button');
+            check.type='button'; check.className='rx-referral-button'; check.textContent='Check status';
+            check.onclick=()=>{ DashboardMotion.closeDialog(profit); void load(pages); };
+            actions.append(check);
+        }
+        DashboardMotion.openDialog(profit);
+        animate();
+    }
+    profit.addEventListener('close',()=>{
+        detail=null;
+        clearTimeout(tick);
+        actions.replaceChildren();
+    });
     function contract(row, data, s, generation, term) {
         const card = document.createElement('li');
         const line = (tag, text) => {
@@ -9184,10 +9360,36 @@ const referralStakingTracker = (() => {
         const held = row.reviewRequired === true || row.state === 'REVIEW_REQUIRED';
         const ready = data.mode === 'LIVE' && data.disabled === false && row.claimable === true && !held &&
             row.state === 'MATURED' && row.activeSeconds === term && row.proofDays === 3;
-        line('strong', names[row.type] + ' · ' + (held ? 'Under review' : (Object.hasOwn(states, row.state) ? states[row.state] : 'Verifying')));
-        line('small', date(row.createdAt) + (row.type === 'LEADER_REFERRAL' ? ' · Downline ' + row.downlineUid : ''));
-        if (row.displayOrderId) line('small', 'Order ID · ' + row.displayOrderId);
-        line('span', 'Principal ' + money(BigInt(row.principalMicro)) + ' · Cycle yield ' + money(BigInt(row.yieldMicro)));
+        const state=held ? 'Under review' : Object.hasOwn(states,row.state) ? states[row.state] : 'Checking';
+        const welcome=row.type==='WELCOME_BONUS', uid=row.downlineUid || s.uid;
+        const title=welcome?'My Welcome Bonus':row.member?.name || uid;
+        const at=Date.now();
+        if(welcome) card.className='rx-welcome';
+        const view=line('button','');
+        view.className='rx-member-card'; view.type='button';
+        const face=document.createElement('span'), info=document.createElement('span');
+        face.className='rx-face';
+        face.textContent=title.slice(0,1).toUpperCase();
+        const avatar=row.member?.avatar;
+        if (avatar && /^(?:data:image\/(?:jpeg|png|webp);base64,[a-zA-Z0-9+/]+=*|https:\/\/tcm-bakend\.onrender\.com\/api\/media\/avatar\/[a-f0-9]{40})$/.test(avatar)) {
+            const image=document.createElement('img');
+            image.alt=''; image.className='rx-face'; image.loading='lazy';
+            image.onerror=()=>face.replaceChildren(title.slice(0,1).toUpperCase());
+            image.src=avatar; face.replaceChildren(image);
+        }
+        function label(tag,value) {
+            const el=document.createElement(tag); el.textContent=value; info.append(el);
+        }
+        label('strong',title);
+        label('small',[uid,row.member?.level].filter(Boolean).join(' · '));
+        label('small',money(BigInt(row.principalMicro))+' · '+state);
+        label('small',row.startedAt ? 'Active from '+date(row.startedAt) : 'Created '+date(row.createdAt));
+        if(row.displayOrderId)label('small',row.displayOrderId);
+        view.append(face,info,'›');
+        view.setAttribute('aria-label','View '+title+' · '+state);
+        const open=()=>showProfit(row,s,generation,term,at,ready,title,state);
+        view.addEventListener('click',open);
+        card.addEventListener('click',e=>{ if(!e.target.closest('button'))open(); });
         const hours = Math.floor(row.activeSeconds / 3600), minutes = Math.floor(row.activeSeconds / 60) % 60;
         line('span', hours + 'h ' + minutes + 'm / ' + (term / 3600) + 'h active · ' + Math.min(3, row.proofDays) + '/3 IST sale days')
             .className = 'rx-referral-clock';
@@ -9201,7 +9403,6 @@ const referralStakingTracker = (() => {
             line('small', 'The active term ended with fewer than three eligible sale days. Review is required.');
         if (row.state === 'SUSPENDED_HOLDING' && row.deadline) line('span', 'Restore equity before ' + date(row.deadline));
         if (micros(row.netMicro) && (row.state === 'PAID' || row.state === 'CLAWED_BACK')) line('span', 'Net credited ' + money(BigInt(row.netMicro)));
-        line('small', 'Order ' + row.order);
         if (ready) claimControls(card, row, s, generation);
         return card;
     }
@@ -9219,7 +9420,7 @@ const referralStakingTracker = (() => {
                 !['LIVE', 'SHADOW', 'OFF'].includes(data.mode)) throw Error();
             const ids = new Set(), cards = [];
             let principal = 0n, interest = 0n;
-            for (const row of data.items) {
+            for (const row of [...data.items].sort((a,b)=>Number(b.type==='WELCOME_BONUS')-Number(a.type==='WELCOME_BONUS'))) {
                 const term = termSeconds(row);
                 if (row.beneficiaryUid !== s.uid || !Object.hasOwn(names, row.type) || !/^[a-f0-9]{64}$/.test(row.order) ||
                     ids.has(row.order) || !Number.isSafeInteger(row.revision) || row.revision < 0 ||
@@ -9242,9 +9443,9 @@ const referralStakingTracker = (() => {
             list.replaceChildren(...cards);
             list.hidden = !cards.length;
             status.textContent = (data.mode === 'LIVE' && data.disabled === false
-                ? 'Live · Only funded contracts count toward the totals.'
-                : 'Claims are paused · Existing rewards are view-only.') +
-                (cards.length ? '' : ' No referral contracts on this page.');
+                ? 'Tap a member to view bonus progress.'
+                : 'Claims are paused.') +
+                (cards.length ? '' : ' No bonuses yet.');
             // A historical page of final contracts needs no idle rereads. Explicit Refresh always works.
             const changing = data.items.some(row => !['PAID', 'PURGED', 'CLAWED_BACK'].includes(row.state));
             if (changing && visible()) timer = setTimeout(() => {
@@ -9261,8 +9462,18 @@ const referralStakingTracker = (() => {
             if (valid(s) && seq === generation) lock(false);
         }
     }
+    function tab(showBonus) {
+        bonus.hidden=!showBonus;
+        invite.hidden=showBonus;
+        bonusTab.setAttribute('aria-pressed', String(showBonus));
+        inviteTab.setAttribute('aria-pressed', String(!showBonus));
+        if (showBonus) wake();
+        else clear();
+    }
+    inviteTab.addEventListener('click',()=>tab(false));
+    bonusTab.addEventListener('click',()=>{ if (bonus.hidden) tab(true); });
     function wake() {
-        if (!visible()) { clearTimeout(timer); return; }
+        if (!visible()) { clearTimeout(timer); clearTimeout(tick); return; }
         if (!window.dashboardSession.verified || window.dashboardSession.closed || window.dashboardSession.blocked) return clear();
         if (!valid(owner)) {
             clear();
@@ -9271,12 +9482,15 @@ const referralStakingTracker = (() => {
             owner = { uid, token, session: window.dashboardSession, epoch: window.dashboardSession.epoch };
             lock(false);
         }
-        void load(pages);
+        if (profit.open) animate();
+        else void load(pages);
     }
     refresh.addEventListener('click', () => { report(''); void load([null]); });
     older.addEventListener('click', () => { if (next) void load([...pages, next]); });
     newer.addEventListener('click', () => { if (pages.length > 1) void load(pages.slice(0, -1)); });
-    new MutationObserver(wake).observe(panel, { attributes: true, attributeFilter: ['class', 'style'] });
+    new MutationObserver(()=>{
+        if (!panel.classList.contains('show') && !bonus.hidden) tab(false);
+    }).observe(panel, { attributes: true, attributeFilter: ['class'] });
     document.addEventListener('visibilitychange', wake);
     window.addEventListener('pagehide', clear);
     window.addEventListener('pageshow', wake);
@@ -9366,6 +9580,7 @@ window.dashboardRequest = async (endpoint, method = 'GET', body = null) => {
         if (method === 'GET' && endpoint.startsWith('/finance/') && readVersion !== window.dashboardSync.version) {
             return { success: false, status: 409, message: 'A newer financial state is available. Refresh this view.' };
         }
+        if (result?.maintenance) window.TCMMaintenance?.apply(result.maintenance);
         if (result?.chatLocked === true || result?.chatUnavailable === true) {
             window.memberChatAccess?.denied?.(chatGeneration, response.status !== 403);
         }
@@ -10320,7 +10535,8 @@ window.economyDisplay = (() => {
                     if(!res?.success || !Number.isSafeInteger(p?.version) || !p.maxWithdrawalByLevel ||
                        ![p.minWithdrawalUsdt,p.minDepositUsdt,p.minStakeUsdt,p.flatWithdrawalFeeUsdt].every(v=>micro(v)!==null)) throw Error();
                     if(snapshot && snapshot.policy.version!==p.version) window.invalidateHealthPreview?.();
-                    snapshot={key,policy:p,legacy:res.legacyWithdrawalRates,until:Date.now()+45000};
+                    snapshot={key,policy:p,legacy:res.legacyWithdrawalRates,maintenance:res.maintenance,until:Date.now()+45000};
+                    window.TCMMaintenance?.apply(res.maintenance);
                 }).catch(()=>{if(flight===next) snapshot=null;}).finally(()=>{if(flight===next) flight=null;});
             }
             await flight.promise;
@@ -10340,7 +10556,7 @@ window.economyDisplay = (() => {
         window.showToast(hold || 'Limits changed. Review the new terms and confirm again.',true);
         return false;
     }
-    return {current,refresh,reason,ready,paintTx,stakeError,clear,noteDeposit,expire(){if(snapshot) snapshot.until=0;}};
+    return {current,refresh,reason,ready,paintTx,stakeError,clear,noteDeposit,maintenance:()=>current()&&snapshot.maintenance,expire(){if(snapshot) snapshot.until=0;}};
 })();
 window.partnerDisplay = (() => {
     const tiers = {EMERALD_L3:'Emerald · L3', SAPPHIRE_L4:'Sapphire · L4', CRIMSON_L5:'Crimson · L5', APEX_L6:'Apex · L6'};
@@ -17330,7 +17546,7 @@ window.withdrawalLimits = createWithdrawalLimits();
         setTimeout(() => { event.target.value = ''; }, 100);
 
         if (!file.type.match('image.*')) return window.showToast("Only image files are allowed!", true);
-        if (file.size > 5 * 1024 * 1024) return window.showToast("File is too large! Maximum 5MB.", true);
+        if (file.size > 8 * 1024 * 1024) return window.showToast("Choose a photo up to 8 MB.", true);
 
         const loader = document.getElementById('loader');
         if (loader) {
@@ -17340,20 +17556,14 @@ window.withdrawalLimits = createWithdrawalLimits();
         }
 
         try {
-            const base64Avatar = await compressImage(file, 250, 250, 0.85);
-            const uid = localStorage.getItem('uid');
-
-            const result = await window.fetchAPI('/user/upload-avatar', 'POST', { uid, avatar: base64Avatar });
-
-            if (result.success) {
-                localStorage.setItem('tcm_user_dp', base64Avatar);
-                document.getElementById('uAvatar').src = base64Avatar;
-                const sbAvatar = document.getElementById('sbAvatar');
-                if (sbAvatar) sbAvatar.src = base64Avatar;
-                window.showToast("Profile Picture Updated Successfully!");
-            } else {
-                throw new Error(result.message);
+            const image = await TCMedia.compressAvatar(file);
+            const avatar = await TCMedia.setAvatar(image);
+            localStorage.setItem('tcm_user_dp',avatar);
+            for(const id of ['uAvatar','sbAvatar']) {
+                const img=document.getElementById(id);
+                if(img)img.src=avatar;
             }
+            window.showToast("Profile photo updated.");
         } catch (e) {
             console.error("Avatar Upload Error: ", e);
             window.showToast("Failed to upload avatar!", true);
@@ -17395,32 +17605,6 @@ window.withdrawalLimits = createWithdrawalLimits();
             window.closeModal('dpActionModal'); // ফলব্যাক
         }
     };
-
-    function compressImage(file, maxWidth, maxHeight, quality) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = event => {
-                const img = new Image();
-                img.src = event.target.result;
-                img.onload = () => {
-                    let width = img.width, height = img.height;
-                    if (width > height) {
-                        if (width > maxWidth) { height = Math.round((height * maxWidth) / width); width = maxWidth; }
-                    } else {
-                        if (height > maxHeight) { width = Math.round((width * maxHeight) / height); height = maxHeight; }
-                    }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = width; canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-                    resolve(canvas.toDataURL('image/jpeg', quality));
-                };
-                img.onerror = error => reject(error);
-            };
-            reader.onerror = error => reject(error);
-        });
-    }
 
     /* JS 20 | SMART AVATAR UPLOAD & COMPRESSION | END */
 /* JS 21 | GLOBAL LIVE TRANSACTION FEED | START */
@@ -17498,7 +17682,7 @@ window.withdrawalLimits = createWithdrawalLimits();
             const uid = /^[\w-]{3}\*{3}[\w-]{3}$/.test(row.uid) ? row.uid :
                 /^[\w-]{7,80}$/.test(row.uid) ? row.uid.slice(0,3)+'***'+row.uid.slice(-3) : '****';
             const avatar = typeof row.avatar === 'string' && row.avatar.length <= 300000 &&
-                /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(row.avatar) ? row.avatar : fallback;
+                (/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(row.avatar) || /^https:\/\/tcm-bakend\.onrender\.com\/api\/media\/avatar\/[a-f0-9]{40}$/.test(row.avatar)) ? row.avatar : fallback;
             const detail = {uid,amount:row.amount,avatar,time:stamp(row)};
             if (row.type === 'Deposit' || row.type === 'Withdraw') {
                 const hash = row.txId, bsc = row.network === 'BEP20';
@@ -18404,7 +18588,7 @@ window.withdrawalLimits = createWithdrawalLimits();
 
         if (mode === 'private') {
             statusBox.style.display = 'flex';
-            document.getElementById('h-status-text').innerHTML = `<span style="color: var(--success); font-family: 'Caveat', cursive; font-size: 14px; letter-spacing: 1px;">Online</span>`;
+            document.getElementById('h-status-text').textContent = '';
             avatarEl.src = avatar;
             craterEl.style.display = 'flex';
             unfriendBtn.style.display = 'block';
@@ -18926,10 +19110,17 @@ window.withdrawalLimits = createWithdrawalLimits();
     let busy=false,menuId='',longPress=null,typingTimer=null,presence={online:false,lastActive:0},typing=false,roomVersion=0;
     let fileEpoch=0,imageObserver=null,imageBusy=0;const imageQueue=[];
     const urls=new Map(),fileFlights=new Map(),deleted=new Set();
-    function releaseFiles(){messageDOM=null;fileEpoch++;imageObserver?.disconnect();imageQueue.length=0;for(const url of urls.keys())URL.revokeObjectURL(url);urls.clear();fileFlights.clear();}
+    function releaseFiles(){
+        messageDOM=null;fileEpoch++;imageObserver?.disconnect();imageQueue.length=0;
+        for(const [url,entry] of urls){entry.player?.pause();URL.revokeObjectURL(url);}
+        urls.clear();fileFlights.clear();
+        // Opening the same conversation must never reuse a revoked blob URL.
+        const box=$('chat-content');
+        if(box){delete box.dataset.renderedChat;box.replaceChildren();}
+    }
     function drainImages(){while(imageBusy<2&&imageQueue.length){const item=imageQueue.shift();if(item.epoch!==fileEpoch)continue;imageBusy++;openFile(item.id,item.el).finally(()=>{imageBusy--;drainImages();});}}
     function clearMenus(){for(const id of ['tcm-chat-context-menu','tcm-bulk-del-popup'])DashboardMotion.hideLayer($(id),'active');}
-    function stopLive(){window.socket?.emit('chat_v15_unwatch');clearTimeout(typingTimer);typing=false;window.cancelLongPress();clearMenus();}
+    function stopLive(){hideChoices();picking=null;cancelVoice();for(const entry of urls.values())entry.player?.pause();window.socket?.emit('chat_v15_unwatch');clearTimeout(typingTimer);typing=false;window.cancelLongPress();clearMenus();}
     const header=document.querySelector('#active-chat-view > div:first-child');
     if(header){
         header.classList.add('chat-header-glass');
@@ -18943,11 +19134,193 @@ window.withdrawalLimits = createWithdrawalLimits();
     document.querySelector('#chat-list-view > div:first-child')?.classList.add('chat-header-glass');
     $('typing-indicator')?.style.setProperty('color','#ffffff','important');
     const crater=$('header-avatar-crater');if(crater){crater.style.width='44px';crater.style.height='44px';crater.style.padding='3px';crater.querySelector('.chat-dp').style.cssText='width:100%;height:100%;';}
+    // Voice notes are recorded locally. Nothing is sent before Preview → Send.
+    const composer=$('chat-composer');
+    const picks={
+        images:['Images','fa-image',3,'image/png,image/jpeg,image/webp'],
+        audio:['Voice Message','fa-microphone',5,'audio/webm,audio/ogg,audio/mp4,audio/mpeg'],
+        videos:['Short Video','fa-video',15,'video/webm,video/mp4'],
+        docs:['Documents','fa-file-alt',5,'.pdf,.txt,.doc,.docx']
+    };
+    const chatAvailable=()=>!window.memberChatAccess?.locked()&&!window.TCMMaintenance?.chatPaused?.();
+    const usable=s=>same(s)&&chatAvailable()&&DashboardMotion.chatOpen()&&['global','private'].includes(s.mode);
+    const clock=n=>{const t=Number.isFinite(n)?Math.max(0,Math.floor(n)):0;return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
+    function makeButton(label,icon){
+        const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.title=label;
+        if(icon){const i=document.createElement('i');i.className='fas '+icon;i.setAttribute('aria-hidden','true');b.append(i);}
+        else b.textContent=label;
+        return b;
+    }
+    const palette=canvas=>getComputedStyle(canvas).getPropertyValue('--voice-ink').trim();
+    function bars(canvas,bins,ratio){
+        const paint=canvas.getContext('2d');
+        if(!paint)return;
+        const w=canvas.width,h=canvas.height,count=bins.length;
+        paint.clearRect(0,0,w,h);
+        paint.fillStyle=palette(canvas);
+        for(let i=0;i<count;i++){
+            paint.globalAlpha=i/count<ratio?1:.32;
+            const height=5+(h-6)*bins[i]/255;
+            paint.fillRect(i*w/count,(h-height)/2,w/count*.56,height);
+        }
+        paint.globalAlpha=1;
+    }
+    function voicePlayer(url){
+        const track=document.createElement('div'),root=document.createElement('div'),audio=document.createElement('audio');
+        const seek=document.createElement('input'),time=document.createElement('span'),canvas=document.createElement('canvas');
+        const play=makeButton('Play voice message','fa-play'),speed=makeButton('1x'),levels=new Uint8Array(28);
+        root.className='m15-voice-note';time.className='m15-voice-time';track.className='m15-voice-track';
+        canvas.width=224;canvas.height=60;canvas.setAttribute('aria-hidden','true');
+        seek.type='range';seek.min=0;seek.max=1000;seek.value=0;seek.disabled=true;seek.setAttribute('aria-label','Seek voice message');
+        speed.setAttribute('aria-label','Playback speed');track.append(canvas,seek);root.append(play,track,speed,time,audio);
+        audio.preload='metadata';audio.src=url;
+        let probing=false;
+        function paint(){
+            const full=audio.duration,t=probing?0:audio.currentTime;
+            const ready=Number.isFinite(full)&&full>0,pct=ready?Math.min(1,t/full):0;
+            seek.disabled=!ready;seek.value=Math.round(pct*1000);
+            time.textContent=clock(t)+' / '+(ready?clock(full):'—');
+            seek.setAttribute('aria-valuetext',time.textContent);
+            track.style.setProperty('--progress',pct*100+'%');
+            const phase=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:t*8;
+            for(let i=0;i<levels.length;i++)levels[i]=55+170*Math.abs(Math.cos(i*.37)*Math.sin(i*.71+phase));
+            bars(canvas,levels,pct);
+        }
+        function sync(){
+            const label=audio.paused?'Play voice message':'Pause voice message';
+            play.title=label;play.setAttribute('aria-label',label);
+            play.firstChild.className='fas '+(audio.paused?'fa-play':'fa-pause');paint();
+        }
+        play.onclick=()=>{
+            if(!audio.paused)return audio.pause();
+            if(audio.ended)audio.currentTime=0;
+            void audio.play().catch(()=>{if(root.isConnected)window.showToast('Tap play to try again.');});
+        };
+        speed.onclick=()=>{audio.playbackRate=audio.playbackRate===1?1.5:audio.playbackRate===1.5?2:1;speed.textContent=audio.playbackRate+'x';};
+        seek.oninput=()=>{if(!seek.disabled){audio.currentTime=audio.duration*Number(seek.value)/1000;paint();}};
+        // Chrome's streaming WebM blobs may not expose duration until first seek.
+        audio.onloadedmetadata=()=>{
+            if(audio.duration===Infinity&&audio.paused){probing=true;play.disabled=true;audio.currentTime=1e7;}
+            else paint();
+        };
+        audio.onseeked=()=>{
+            if(probing){probing=false;play.disabled=false;audio.currentTime=0;}
+            paint();
+        };
+        audio.onplay=audio.onpause=audio.onended=sync;
+        audio.ontimeupdate=audio.ondurationchange=paint;
+        audio.onerror=()=>{play.disabled=true;time.textContent='Audio unavailable';};
+        time.textContent='0:00 / —';requestAnimationFrame(paint);
+        return root;
+    }
+    let studio=null,outgoing=null,picking=null;
+    function hideChoices(){
+        if($('chat-attach-options'))$('chat-attach-options').hidden=true;
+        $('chat-file-upload-btn')?.setAttribute('aria-expanded','false');
+    }
+    function endMic(task){
+        cancelAnimationFrame(task.frame);
+        if(task.recorder?.state==='recording')task.recorder.stop();
+        task.stream?.getTracks().forEach(track=>track.stop());
+        if(task.ctx?.state!=='closed')void task.ctx?.close().catch(()=>{});
+    }
+    function cancelVoice(){
+        const task=studio;if(!task)return;studio=null;
+        endMic(task);
+        if(task.url){$('chat-studio').querySelector('audio')?.pause();URL.revokeObjectURL(task.url);}
+        $('chat-studio').replaceChildren();$('chat-studio').hidden=true;composer.classList.remove('is-recording');
+    }
+    async function recordVoice(){
+        const s=current();if(!usable(s)||studio||outgoing)return;
+        hideChoices();
+        if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
+            window.showToast('Voice recording is unavailable here. Choose a recording instead.');
+            chooseFile('audio');return;
+        }
+        const area=$('chat-studio'),task=studio={s},cancel=makeButton('Cancel'),preview=makeButton('Preview');
+        const time=document.createElement('span'),canvas=document.createElement('canvas');
+        canvas.width=240;canvas.height=64;canvas.setAttribute('aria-hidden','true');
+        time.className='m15-voice-time';time.textContent='0:00';cancel.onclick=cancelVoice;preview.disabled=true;
+        composer.classList.add('is-recording');area.replaceChildren(cancel,canvas,time,preview);area.hidden=false;
+        const abort=msg=>{if(studio===task){cancelVoice();window.showToast(msg,true);}};
+        try{
+            const types={'audio/webm':'webm','audio/mp4':'m4a','audio/ogg':'ogg'};
+            const mime=Object.keys(types).find(t=>MediaRecorder.isTypeSupported(t));
+            if(!mime)return abort('Please choose a voice recording on this device.');
+            const Context=window.AudioContext||window.webkitAudioContext;
+            if(Context){task.ctx=new Context();void task.ctx.resume().catch(()=>{});}
+            task.stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:true,echoCancellation:true,autoGainControl:true},video:false});
+            if(task!==studio||!usable(s)||document.hidden){endMic(task);if(task===studio)cancelVoice();return;}
+            const rec=task.recorder=new MediaRecorder(task.stream,{mimeType:mime,audioBitsPerSecond:64000});
+            const analyser=task.ctx?.createAnalyser();
+            if(analyser){analyser.fftSize=128;task.ctx.createMediaStreamSource(task.stream).connect(analyser);}
+            const bins=new Uint8Array(32),chunks=[],limit=5*1024*1024;
+            let bytes=0,last=-100;
+            rec.onerror=()=>abort('Recording stopped. Please try again.');
+            rec.ondataavailable=e=>{
+                if(studio!==task||!e.data.size)return;
+                bytes+=e.data.size;
+                if(bytes>limit)return abort('This recording is too long. Try a shorter one.');
+                chunks.push(e.data);
+                if(bytes>limit-65536&&rec.state==='recording')endMic(task);
+            };
+            rec.onstop=()=>{
+                if(task!==studio)return;
+                endMic(task);
+                if(!bytes||!usable(s))return abort('No recording saved. Please try again.');
+                const recording=new File(chunks,['voice.',types[mime]].join(''),{type:mime});
+                task.url=URL.createObjectURL(recording);
+                const player=voicePlayer(task.url),send=makeButton('Send');
+                send.className='voice-send';
+                area.replaceChildren(player,cancel,send);
+                send.onclick=async()=>{
+                    send.disabled=true;cancel.disabled=true;
+                    player.querySelector('audio').pause();
+                    const ok=await sendMedia(s,'audio',recording,task);
+                    if(studio!==task)return;
+                    if(ok)cancelVoice();else send.disabled=cancel.disabled=false;
+                };
+            };
+            preview.onclick=()=>{preview.disabled=true;endMic(task);};
+            rec.start(500);preview.disabled=false;
+            const started=performance.now();
+            function draw(t){
+                if(studio!==task||rec.state!=='recording')return;
+                if(!usable(s)||document.hidden){cancelVoice();return;}
+                if(t-last>50){
+                    time.textContent=clock((t-started)/1000);
+                    analyser?.getByteFrequencyData(bins);bars(canvas,bins,1);last=t;
+                }
+                task.frame=requestAnimationFrame(draw);
+            }
+            task.frame=requestAnimationFrame(draw);
+        }catch(_){abort('Allow microphone access to record a message.');}
+    }
+    function chooseFile(kind){
+        const input=$('chat-file-input');picking={kind,s:current(),epoch:fileEpoch};
+        input.accept=picks[kind][3];input.click();
+    }
     const input=$('chat-input');
     if(input&&!$('chat-file-input')){
-        const file=document.createElement('input');file.type='file';file.id='chat-file-input';file.hidden=true;file.accept='image/png,image/jpeg,image/gif,image/webp,application/pdf,.doc,.docx,.txt';
-        const button=document.createElement('button');button.id='chat-file-upload-btn';button.type='button';button.className='m15-icon';button.title='Attach file (maximum 512 KB)';button.innerHTML='<i class="fas fa-plus-circle"></i>';
-        button.onclick=()=>file.click();file.onchange=e=>window.handleFileUpload(e);input.parentElement.insertBefore(button,input);input.parentElement.appendChild(file);
+        const file=document.createElement('input');file.type='file';file.id='chat-file-input';file.hidden=true;
+        const button=makeButton('Attach a file','fa-plus-circle'),mic=makeButton('Record voice message','fa-microphone');
+        button.className=mic.className='m15-icon';button.id='chat-file-upload-btn';mic.id='chat-record';
+        const options=document.createElement('div'),area=document.createElement('div');
+        options.id='chat-attach-options';area.id='chat-studio';
+        options.hidden=area.hidden=true;
+        button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',options.id);
+        for(const [kind,[label,icon,size]] of Object.entries(picks)){
+            const choice=makeButton(label,icon),sizeHint=document.createElement('small');
+            sizeHint.textContent=size+' MB';choice.append(document.createTextNode(label),sizeHint);
+            choice.onclick=()=>{hideChoices();if(kind==='audio')void recordVoice();else chooseFile(kind);};
+            options.append(choice);
+        }
+        button.onclick=()=>{options.hidden=!options.hidden;button.setAttribute('aria-expanded',String(!options.hidden));};
+        mic.onclick=recordVoice;file.onchange=e=>window.handleFileUpload(e);
+        composer.insertBefore(button,input);composer.insertBefore(mic,$('chat-send-button'));composer.append(file,options,area);
+        document.addEventListener('click',e=>{if(!options.hidden&&!composer.contains(e.target))hideChoices();});
+        document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!options.hidden){hideChoices();button.focus();}});
+        window.addEventListener('tcm-maintenance',e=>{if(e.detail?.chatPaused){stopLive();releaseFiles();window.showChatList?.();}});
         let typingSentAt=0;
         input.addEventListener('input',()=>{if(window.currentChatMode==='private'&&Date.now()-typingSentAt>=900){typingSentAt=Date.now();window.socket?.emit('chat_v15_typing',{target:window.activePrivateUid,typing:input.value.trim().length>0});}});
         input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!e.repeat){e.preventDefault();window.handleSendMessageAction();}});
@@ -19043,7 +19416,7 @@ window.withdrawalLimits = createWithdrawalLimits();
                 if (node) {
                     // A receipt/status update need not reload an already decoded attachment.
                     for (const button of [...node.querySelectorAll('[data-file-id]')]) {
-                        if (!button.querySelector('.m15-file-preview img')) continue;
+                        if (!button.querySelector('.m15-file-preview img,audio,video')) continue;
                         const replacement = [...fresh.querySelectorAll('[data-file-id]')].find(el =>
                             el.dataset.fileId === button.dataset.fileId && el.className === button.className);
                         if (replacement) {
@@ -19071,7 +19444,7 @@ window.withdrawalLimits = createWithdrawalLimits();
             const own=m.senderUid===s.uid,pending=/^temp-/.test(m.id),id=esc(m.id),ms=time(m.timestamp||m.Date),date=window.formatChatDividerDate(ms||Date.now());
             if(date!==day){const markup='<div class="m15-date"><span>'+esc(date)+'</span></div>';html+=markup;fragments.push({key:'day:'+date,markup});day=date;}
             const text=esc(m.message||'').replace(/\n/g,'<br>'),isImage=valid(m.fileId)&&String(m.fileType).startsWith('image/');let content=text?'<div class="m15-message-text">'+text+'</div>':'';
-            if(valid(m.fileId))content='<button type="button" class="m15-file-open'+(isImage?' m15-image-open':'')+'" data-file-id="'+esc(m.fileId)+'" aria-label="'+esc(m.fileName||'Attachment')+'" title="'+esc(m.fileName||'Attachment')+'">'+(isImage?'':'<i class="fas fa-file"></i> '+esc(m.fileName||'Attachment'))+'<span class="m15-file-preview"></span></button>'+(isImage&&text?'<div class="m15-image-caption">'+content+'</div>':content);
+            if(valid(m.fileId))content='<button type="button" class="m15-file-open'+(isImage?' m15-image-open':'')+'" data-file-id="'+esc(m.fileId)+'" aria-label="'+esc(m.fileName||'Attachment')+'" title="'+esc(m.fileName||'Attachment')+'">'+(isImage?'':m.mediaKind==='audio'?'<i class="fas fa-play"></i> Voice message':m.mediaKind==='videos'?'<i class="fas fa-video"></i> Short video':'<i class="fas fa-file"></i> '+esc(m.fileName||'Attachment'))+'<span class="m15-file-preview"></span></button>'+(isImage&&text?'<div class="m15-image-caption">'+content+'</div>':content);
             const ticks=own&&s.mode==='private'&&!pending?window.renderChatReceipt(m.status):'';
             const circle='<div class="select-circle'+(window.selectedMessages.has(m.id)?' selected':'')+'" id="circle-'+id+'" data-message-id="'+id+'"></div>';
             const metadata='<span class="time-tick-wrap" style="font-size:0.6rem;font-weight:600;opacity:0.8;display:flex;align-items:center;white-space:nowrap">'+esc(window.formatTimeShort(ms))+ticks+(pending?'<small class="chat-delivery-status">Sending...</small>':'')+'</span>';
@@ -19098,11 +19471,11 @@ window.withdrawalLimits = createWithdrawalLimits();
     };
     const box=$('chat-content');if(box){
         box.addEventListener('contextmenu',e=>{const row=e.target.closest('.chat-msg-row');if(row&&!row.dataset.pending)window.showContextMenu(e,row.dataset.messageId);});
-        box.addEventListener('touchstart',e=>{const row=e.target.closest('.chat-msg-row');if(row&&!row.dataset.pending&&!window.isSelectMode)window.startLongPress(e,row.dataset.messageId);},{passive:true});
+        box.addEventListener('touchstart',e=>{const row=e.target.closest('.chat-msg-row');if(row&&!row.dataset.pending&&!window.isSelectMode&&!e.target.closest('.m15-voice-note,video'))window.startLongPress(e,row.dataset.messageId);},{passive:true});
         for(const name of ['touchmove','touchend','touchcancel','scroll'])box.addEventListener(name,()=>window.cancelLongPress(),{passive:true});
-        box.addEventListener('click',e=>{const row=e.target.closest('.chat-msg-row');if(!row)return;const id=row.dataset.messageId;if(window.isSelectMode){window.toggleMessageSelection(id);return;}const file=e.target.closest('[data-file-id]');if(file){void openFile(file.dataset.fileId,file);return;}if(e.target.closest('[data-chat-peer]')){const m=rows(current()).find(m=>m.id===id);if(m)window.openChatRoom('private',m.senderName||'TCM Member',m.avatar,m.senderUid);}});
+        box.addEventListener('click',e=>{const row=e.target.closest('.chat-msg-row');if(!row)return;const id=row.dataset.messageId;if(window.isSelectMode){window.toggleMessageSelection(id);return;}const file=e.target.closest('[data-file-id]');if(file){if(!file.querySelector('audio,video'))void openFile(file.dataset.fileId,file);return;}if(e.target.closest('[data-chat-peer]')){const m=rows(current()).find(m=>m.id===id);if(m)window.openChatRoom('private',m.senderName||'TCM Member',m.avatar,m.senderUid);}});
     }
-    window.releaseChatMedia=(id,owner)=>{for(const [url,entry]of urls)if(entry.fileId===id&&(!owner||entry.img?.closest('.m15-file-open')===owner||entry.owner===owner)){URL.revokeObjectURL(url);urls.delete(url);}};
+    window.releaseChatMedia=(id,owner)=>{for(const [url,entry]of urls)if(entry.fileId===id&&(!owner||entry.img?.closest('.m15-file-open')===owner||entry.owner===owner)){entry.player?.pause();URL.revokeObjectURL(url);urls.delete(url);}};
     function imageFailure(el){const ctx=current();if(el?.dataset.fileId)void window.ChatDiskCache?.drop('media',ctx.mode+':'+ctx.target+':'+el.dataset.fileId);const preview=el?.querySelector('.m15-file-preview');if(!preview||!el.isConnected)return;preview.replaceChildren();const label=document.createElement('span');label.className='m15-image-retry';label.textContent='Image unavailable · Retry';preview.appendChild(label);el.setAttribute('aria-label','Retry image');}
     function showFile(el,url,type){
         const preview=el.querySelector('.m15-file-preview');if(!preview||!String(type).startsWith('image/')||preview.querySelector('img')){URL.revokeObjectURL(url);return;}
@@ -19112,32 +19485,129 @@ window.withdrawalLimits = createWithdrawalLimits();
         img.onerror=()=>{release();if(img.isConnected){const current=img.closest('.m15-file-open');img.remove();imageFailure(current);}};
         img.alt='Shared image';img.className='m15-shared-image';img.src=url;preview.appendChild(img);
     }
+    async function readAttachment(id,storage,s){
+        if(storage){
+            const blob=await window.TCMedia.blob('/api/chat/media/'+encodeURIComponent(id));
+            if(!blob?.size||blob.size>15*1024*1024)throw Error('File unavailable.');
+            return blob;
+        }
+        // Older chat history is fetched with current room permission, never from
+        // an unverified disk cache. Only these small historical files use base64.
+        const result=await window.fetchAPI('/chat/v15/file?id='+encodeURIComponent(id));
+        const d=result?.data;
+        if(!same(s)||!result?.success||typeof d?.base64!=='string'||d.base64.length>700000)throw Error('File unavailable.');
+        if(!/^(image\/(png|jpeg|gif|webp)|application\/(pdf|msword|vnd.openxmlformats-officedocument.wordprocessingml.document)|text\/plain)$/.test(d.type))throw Error('Unsupported file.');
+        const bytes=Uint8Array.from(atob(d.base64),c=>c.charCodeAt(0));
+        return new Blob([bytes],{type:d.type});
+    }
     async function openFile(id,el){
-        const s=current(),version=fileEpoch,messageId=el?.closest('.chat-msg-row')?.dataset.messageId;if(!valid(id)||!live(s)||!el)return;
-        if(el.querySelector('.m15-file-preview img'))return;
+        const s=current(),version=fileEpoch,messageId=el?.closest('.chat-msg-row')?.dataset.messageId;
+        if(!valid(id)||!usable(s)||!el||el.disabled||el.querySelector('img,audio,video'))return;
+        const message=rows(s).find(m=>m.id===messageId&&m.fileId===id);
+        if(!message)return;
         const photo=el.classList.contains('m15-image-open'),preview=el.querySelector('.m15-file-preview');
         if(photo&&preview){preview.replaceChildren();const loading=document.createElement('span');loading.className='m15-image-loading';loading.textContent='Loading image…';preview.appendChild(loading);}
         let flight=fileFlights.get(id);
-        if(!flight){flight=(async()=>{let d=await window.ChatDiskCache?.get('media',s.mode+':'+s.target+':'+id);if(!same(s)||version!==fileEpoch)throw Error('Conversation changed.');if(!d){const result=await window.fetchAPI('/chat/v15/file?id='+encodeURIComponent(id));if(!result.success)throw Error(result.message||'Attachment unavailable.');d=result.data;}if(typeof d?.base64!=='string'||d.base64.length>700000)throw Error('Invalid attachment response.');if(!/^(image\/(png|jpeg|gif|webp)|application\/(pdf|msword|vnd.openxmlformats-officedocument.wordprocessingml.document)|text\/plain)$/.test(d.type))throw Error('Unsupported attachment.');if(same(s)&&version===fileEpoch)void window.ChatDiskCache?.put('media',s.mode+':'+s.target+':'+id,d);return d;})();fileFlights.set(id,flight);}
+        if(!flight){flight=readAttachment(id,!!message.mediaKind,s);fileFlights.set(id,flight);}
+        el.disabled=true;
+        const findTarget=()=>el.isConnected?el:$('msg-'+messageId)?.querySelector('[data-file-id="'+id+'"]');
         try{
-            const d=await flight;if(!same(s)||version!==fileEpoch)return;
-            const target=el.isConnected?el:(messageId?document.getElementById('msg-'+messageId)?.querySelector('[data-file-id="'+id+'"]'):null);if(!target?.isConnected||!$('chat-content')?.contains(target)||target.querySelector('.m15-file-preview img'))return;
-            if(photo&&!d.type.startsWith('image/'))throw Error('Image type mismatch.');
-            const bytes=Uint8Array.from(atob(d.base64),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:d.type}));
-            if(d.type.startsWith('image/'))showFile(target,url,d.type);else{urls.set(url,{fileId:id,owner:target});const a=document.createElement('a');a.href=url;a.download=d.name||'attachment';a.click();setTimeout(()=>{URL.revokeObjectURL(url);urls.delete(url);},1000);}
-        }catch(error){if(same(s)&&version===fileEpoch){const target=el.isConnected?el:(messageId?document.getElementById('msg-'+messageId)?.querySelector('[data-file-id="'+id+'"]'):null);if(photo){void window.ChatDiskCache?.drop('media',s.mode+':'+s.target+':'+id);imageFailure(target);}else window.showToast(error.message,true);}}
-        finally{if(fileFlights.get(id)===flight)fileFlights.delete(id);}
+            const blob=await flight;if(!usable(s)||version!==fileEpoch)return;
+            const target=findTarget();
+            if(!target?.isConnected||!$('chat-content')?.contains(target)||target.querySelector('img,audio,video'))return;
+            const mime=blob.type.split(';')[0].trim().toLowerCase();
+            if(mime!==message.fileType)throw Error('File unavailable.');
+            const url=URL.createObjectURL(blob);
+            if(photo&&/^image\/(png|jpeg|gif|webp)$/.test(mime))showFile(target,url,mime);
+            else if((message.mediaKind==='audio'&&/^audio\/(mp4|webm|ogg|mpeg)$/.test(mime))||
+                    (message.mediaKind==='videos'&&/^video\/(mp4|webm)$/.test(mime))){
+                const holder=document.createElement('div');
+                holder.className=target.className;holder.dataset.fileId=id;
+                if(message.mediaKind==='audio')holder.append(voicePlayer(url));
+                else{
+                    const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=url;
+                    holder.append(video);
+                }
+                const player=holder.querySelector('audio,video');
+                urls.set(url,{fileId:id,owner:holder,player});
+                target.replaceWith(holder);
+                void player.play().catch(()=>{ /* The visible play control is always available. */ });
+            }else{
+                const suffix=({'application/pdf':'pdf','text/plain':'txt','application/msword':'doc',
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'docx'})[mime];
+                if(!suffix){URL.revokeObjectURL(url);throw Error('File unavailable.');}
+                const a=document.createElement('a');a.href=url;a.download='attachment.'+suffix;
+                urls.set(url,{fileId:id,owner:target});a.click();
+                setTimeout(()=>{URL.revokeObjectURL(url);urls.delete(url);},5000);
+            }
+        }catch(_){
+            if(same(s)&&version===fileEpoch){
+                const target=findTarget();
+                if(photo)imageFailure(target);else window.showToast('File unavailable. Please try again.',true);
+            }
+        }finally{el.disabled=false;if(fileFlights.get(id)===flight)fileFlights.delete(id);}
+    }
+    async function sendMedia(s,kind,file,draft={}){
+        if(!usable(s)||outgoing||!file||!picks[kind])return false;
+        const max=picks[kind][2];
+        if(!file.size||file.size>max*1024*1024){window.showToast('Choose a file up to '+max+' MB.',true);return false;}
+        const ext=file.name.split('.').pop().toLowerCase();
+        if(kind==='docs'&&(!file.name.includes('.')||!['pdf','txt','doc','docx'].includes(ext))){
+            window.showToast('Choose a PDF, TXT, DOC or DOCX file.',true);return false;
+        }
+        const uploadEpoch=fileEpoch;
+        outgoing=draft;
+        $('chat-file-upload-btn').disabled=$('chat-record').disabled=true;
+        window.showToast('Sending…');
+        try{
+            draft.media??=await window.TCMedia.upload('chat/'+kind,file);
+            if(uploadEpoch!==fileEpoch||!usable(s))return false;
+            if(!valid(draft.media?.id)||draft.media.kind!==kind)throw Error('Upload failed.');
+            const result=await window.fetchAPI('/chat/v15/send-file','POST',{mode:s.mode,target:s.target,mediaId:draft.media.id});
+            if(!live(s)||!chatAvailable())return false;
+            if(!result.success){
+                window.showToast(result.message||'Could not send. Please try again.',true);return false;
+            }
+            if(same(s))window.ChatHistory?.followSent();
+            mergeMessage(result.data,s);
+            if(same(s))window.ChatHistory?.afterSent();
+            void window.syncChatListRadar();
+            return true;
+        }catch(_){
+            if(live(s))window.showToast('Could not send. Check your file and try again.',true);
+            return false;
+        }finally{
+            if(outgoing===draft){outgoing=null;$('chat-file-upload-btn').disabled=$('chat-record').disabled=false;}
+        }
     }
     window.handleFileUpload=async e=>{
-        const file=e.target.files?.[0];e.target.value='';if(!file)return;const s=current();if(!['global','private'].includes(s.mode)||!live(s))return;
-        if(file.size>512*1024)return window.showToast('Maximum attachment size is 512 KB.',true);
-        const button=$('chat-file-upload-btn');if(button.disabled)return;button.disabled=true;
-        const id=crypto.randomUUID().replace(/-/g,'');window.showToast('Uploading attachment...');
-        try{const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
-            const types={txt:'text/plain',pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};const type=file.type||types[file.name.split('.').pop().toLowerCase()]||'';
-            if(!live(s))return;let result=await window.fetchAPI('/chat/v15/upload','POST',{mode:s.mode,target:s.target,fileId:id,name:file.name,type,base64:btoa(binary)});if(!live(s))return;if(!result.success)throw Error(result.message||'Upload failed.');
-            result=await window.fetchAPI('/chat/v15/send-file','POST',{mode:s.mode,target:s.target,fileId:id});if(!live(s))return;if(!result.success)throw Error(result.message||'Attachment send failed.');if(same(s))window.ChatHistory?.followSent();mergeMessage(result.data,s);if(same(s))window.ChatHistory?.afterSent();await window.syncChatListRadar();
-        }catch(error){if(live(s))window.showToast(error.message,true);}finally{button.disabled=false;}
+        const file=e.target.files?.[0],choice=picking;picking=null;e.target.value='';
+        if(choice?.epoch===fileEpoch&&file)await sendMedia(choice.s,choice.kind,file);
+    };
+    let asking=false;
+    window.askTeamMember=async({uid,name,avatar})=>{
+        const s=current();
+        if(asking||!valid(uid)||uid===s.uid||!live(s))return;
+        asking=true;
+        try{
+            if(window.memberChatAccess.locked())await window.memberChatAccess.refresh();
+            if(!live(s))return;
+            if(!chatAvailable())return window.showToast('Chat is paused right now.');
+            const result=await window.fetchAPI('/chat/v15/relationship?target='+encodeURIComponent(uid));
+            if(!live(s))return;
+            if(!chatAvailable())return window.showToast('Chat is paused right now.');
+            if(!result.success||typeof result.friend!=='boolean')return window.showToast('This chat is unavailable.');
+            if(result.friend){
+                if(!DashboardMotion.chatOpen()){
+                    window.toggleChatWindow();
+                    await window.memberChatAccess.refresh();
+                }
+                if(live(s)&&chatAvailable()&&DashboardMotion.chatOpen())await window.openChatRoom('private',name||'Member',avatar||'',uid);
+            }else{
+                const confirmed=await window.luxuryConfirm({title:name||'Member',avatar,text:'Connect with '+uid+' to send a message.',label:'Send Friend Request'});
+                if(confirmed&&live(s)&&chatAvailable())await window.sendFriendRequest(uid,name);
+            }
+        }finally{asking=false;}
     };
     function mergeMessage(m,s){if(!live(s)||!m||!valid(m.id))return;const map=new Map(rows(s).map(row=>[row.id,row]));const old=map.get(m.id);if(old&&['sent','delivered','read'].indexOf(old.status)>['sent','delivered','read'].indexOf(m.status))m={...m,status:old.status};map.set(m.id,m);setRows(s,[...map.values()]);if(same(s))window.renderChatMessages(rows(s));}
     function unreadMessage(m,target){
@@ -19176,7 +19646,7 @@ window.withdrawalLimits = createWithdrawalLimits();
         window.socket.on('chat_v15_read',notice=>{const s=current();if(!live(s)||!valid(notice?.uid)||!Array.isArray(notice.ids))return;const scope={...s,mode:'private',target:notice.uid};setRows(scope,rows(scope).map(m=>notice.ids.includes(m.id)?{...m,status:'read'}:m));if(same(scope))window.renderChatMessages(rows(scope));});
         window.socket.on('chat_v15_private_sent',()=>window.friendScheduleRefresh());
         window.socket.on('connect',()=>{watch();});
-        window.socket.on('disconnect',()=>{stopLive();presence.online=false;statusWord='';renderPresence();});
+        window.socket.on('disconnect',()=>{stopLive();presence.online=false;renderPresence();});
         window.socket.on('session_error',()=>{roomVersion++;stopLive();releaseFiles();window.exitSelectMode();window.localChatCache={global:[],private:{}};if($('chat-content'))$('chat-content').replaceChildren();});
     }
     document.addEventListener('visibilitychange',()=>{if(document.hidden){roomVersion++;stopLive();}else watch();});
@@ -19193,8 +19663,28 @@ window.TCMSupportKit=(()=>{
  const button=(label,fn,cls='s5-button')=>{const n=node('button',{type:'button',class:cls},label);n.addEventListener('click',fn);return n;};
  const time=t=>window.formatDisplayDate(t,{timeZone:'Asia/Kolkata',seconds:true,suffix:' IST'});
  const safeImage=s=>typeof s==='string'&&s.length<=245800&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(s)?s:'';
- const file=async f=>{if(!f)return '';if(f.size>184320||!['image/png','image/jpeg','image/webp'].includes(f.type))throw new Error('Choose a PNG, JPEG or WebP image up to 180 KB.');return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Image could not be read.'));r.readAsDataURL(f)});};
- const bubble=(r,adminSide=false)=>{const own=r.sender===(adminSide?'admin':'user'),n=node('article',{class:'s5-bubble '+(own?'s5-own':'s5-other'),'data-message-id':r.id});n.append(node('small',{},(r.sender==='ai'?'AI Assistant':r.sender==='admin'?'Support Admin':'User')+' · '+time(r.timestamp)));if(r.message)n.append(node('p',{},r.message));if(safeImage(r.image)){const img=node('img',{src:r.image,alt:'Support attachment',loading:'lazy',class:'s5-image'}),link=node('button',{type:'button',class:'s5-image-open','aria-label':'View support image'});link.append(img);link.addEventListener('click',()=>{const d=node('dialog',{class:'s5-image-dialog'}),close=button('✕',()=>DashboardMotion.closeDialog(d)),full=node('img',{src:r.image,alt:'Support attachment'});d.append(close,full);d.addEventListener('close',()=>d.remove());document.body.append(d);
+ const file=async f=>{
+    if(!f)return '';
+    if(f.size>3*1024*1024||!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error('Choose a PNG, JPEG or WebP up to 3 MB.');
+    return (await window.TCMedia.upload('support',f)).url;
+ };
+ const bubble=(r,adminSide=false)=>{const own=r.sender===(adminSide?'admin':'user'),n=node('article',{class:'s5-bubble '+(own?'s5-own':'s5-other'),'data-message-id':r.id});n.append(node('small',{},(r.sender==='ai'?'AI Assistant':r.sender==='admin'?'Support Admin':'User')+' · '+time(r.timestamp)));if(r.message)n.append(node('p',{},r.message));if(typeof r.image==='string'&&/^\/api\/media\/support\/[a-f0-9]{40}$/.test(r.image)){
+    const link=button('View screenshot',async()=>{
+        if(link.disabled)return;
+        link.disabled=true;link.textContent='Opening…';
+        try{
+            const image=await window.TCMedia.blob(r.image);
+            if(!link.isConnected)return;
+            const src=URL.createObjectURL(image),d=node('dialog',{class:'s5-image-dialog'});
+            const close=button('Close',()=>d.close()),full=node('img',{src,alt:'Support screenshot'});
+            d.addEventListener('close',()=>{URL.revokeObjectURL(src);d.remove();},{once:true});
+            d.append(close,full);document.body.append(d);d.showModal();
+            link.textContent='View screenshot';
+        }catch{link.textContent='Screenshot unavailable';}
+        finally{link.disabled=false;}
+    });
+    n.append(link);
+ }else if(safeImage(r.image)){const img=node('img',{src:r.image,alt:'Support attachment',loading:'lazy',class:'s5-image'}),link=node('button',{type:'button',class:'s5-image-open','aria-label':'View support image'});link.append(img);link.addEventListener('click',()=>{const d=node('dialog',{class:'s5-image-dialog'}),close=button('✕',()=>DashboardMotion.closeDialog(d)),full=node('img',{src:r.image,alt:'Support attachment'});d.append(close,full);d.addEventListener('close',()=>d.remove());document.body.append(d);
     DashboardMotion.prepare(d);
     close.classList.add('dm-corner');
     DashboardMotion.controls(d,()=>DashboardMotion.closeDialog(d),close);
@@ -21774,6 +22264,8 @@ window.TCMSupportPending = function(validate) {
         const previousRestore=window.chatRestoreMessageNodes;
         window.chatRestoreMessageNodes=()=>{
             for(const [id,signature]of next){const old=nodes.get(id),fresh=$('msg-'+id);if(!old||!fresh||fresh===old)continue;
+                // Module 15 already moved the live player into the new receipt row.
+                if(fresh.querySelector('audio,video,.m15-file-preview img'))continue;
                 if(signature===signatures.get(id)){
                     const stamp=old.querySelector('.time-tick-wrap'),updated=fresh.querySelector('.time-tick-wrap');if(stamp&&updated&&stamp.outerHTML!==updated.outerHTML)stamp.replaceWith(updated);
                     fresh.replaceWith(old);
@@ -22901,6 +23393,7 @@ window.TCMSupportPending = function(validate) {
  async function markRead(ids){const result=await request('/read','POST',{ids});readRevision++;removeItems(result.removedIds||[]);if(result.removedIds?.length)renderInbox();for(const key of result.readIds){locallyRead.add(key);const item=inboxRows.get(key);if(item)item.read=true;}badge(result.unread);if(modal.style.display==='flex')showInboxCount();return result;}
  async function expand(item,card){const epoch=version,view=inboxVersion,generation=contentGeneration;card.replaceChildren(node('p',{},'Opening…'));try{const r=await request('/resolve','POST',{ids:[item.id]});if(epoch!==version||view!==inboxVersion||generation!==contentGeneration)return;removeItems(r.removedIds||[]);badge(r.unread);const current=r.items[0];if(!current){renderInbox();notice.textContent='This announcement was withdrawn.';return;}inboxRows.set(current.id,current);const head=node('div',{class:'ann-detail-header'}),message=node('div',{class:'ann-full ann-detail-body',tabindex:'0',role:'region','aria-label':'Full announcement message'},current.message),footer=node('div',{class:'ann-detail-footer'});head.append(heading(current),node('h3',{},current.title));
   messageBody(message,current);
+  window.TCMMaintenance?.review(message,'ANNOUNCEMENT_BOX',current.id);
   footer.classList.add('ann-actions');
   const done=button(releaseState(current.release)[2]?'Update Now':'Got It',()=>updateOrClose(current,renderInbox));
   done.dataset.annAction='';footer.append(reactions(current),done);
@@ -22972,11 +23465,11 @@ window.TCMSupportPending = function(validate) {
             <span><strong>Main Balance</strong><small>Add to your in-app wallet</small></span>
         </label>
         <label class="salary-lane">
-            <input type="radio" name="salaryChainSelect" value="BEP20">
+            <input type="radio" name="salaryChainSelect" id="salaryBep" value="BEP20">
             <span><strong>Direct withdrawal · BEP20</strong><small id="salaryBoundBep20"></small></span>
         </label>
         <label class="salary-lane">
-            <input type="radio" name="salaryChainSelect" value="TRC20">
+            <input type="radio" name="salaryChainSelect" id="salaryTrc" value="TRC20">
             <span><strong>Direct withdrawal · TRC20</strong><small id="salaryBoundTrc20"></small></span>
         </label>
         <label id="salarySecurity" hidden>Authenticator code
@@ -22989,6 +23482,22 @@ window.TCMSupportPending = function(validate) {
         </div>
     </div>
 </div>
+<div id="servicePopover" role="status" hidden>Checking services…</div>
+<dialog id="platformPause" aria-labelledby="pauseTitle" aria-describedby="pauseNote" closedby="none">
+    <video id="pauseVideo" autoplay muted loop playsinline preload="none" aria-hidden="true"></video>
+    <button id="pauseSound" type="button" hidden aria-label="Turn sound on">🔇</button>
+    <section class="pause-panel">
+        <div class="pause-gem" aria-hidden="true"><i style="--face:0"></i><i style="--face:1"></i><i style="--face:2"></i><i style="--face:3"></i><i></i><i></i></div>
+        <h2 id="pauseTitle">A short break for updates</h2>
+        <p id="pauseNote"></p>
+        <p id="pauseReturn"></p>
+        <p class="pause-safety">Your balance is safe.</p>
+        <button type="button" id="pauseCheck" autofocus>Check Again</button>
+        <small id="pauseNotice" role="status"></small>
+        <div id="pauseReview"></div>
+    </section>
+</dialog>
+<script defer src="g2-core/maintenance.js"></script>
 </body>
 </html>
 
