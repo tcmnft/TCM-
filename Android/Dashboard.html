@@ -2106,7 +2106,7 @@
         #accountDeleteModal[data-confirmed="true"] #btnGetDeleteOTP:not(:disabled) {
             box-shadow: 0 0 12px rgba(52, 211, 153, 0.25);
         }
-        #adminDeletionRequest:not([hidden]) {
+        #memberClosure:not([hidden]), #adminDeletionRequest:not([hidden]) {
             display: grid;
             gap: 10px;
             padding-top: 14px;
@@ -2115,7 +2115,10 @@
             font-size: .78rem;
             line-height: 1.45;
         }
-        #adminDeletionRequest p { margin: 0; }
+        #memberClosure p, #adminDeletionRequest p { margin: 0; }
+        #memberClosure #closureWithdraw { width: 100%; min-height: 44px; font: inherit; font-weight: 700; }
+        #memberClosure .admin-delete-consent { padding: 10px; border-radius: 10px; background: #f59e0b1a; }
+        #surrenderAmount { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
         #adminDeletionReason {
             box-sizing: border-box;
             width: 100%;
@@ -2128,13 +2131,13 @@
             font: inherit;
             resize: vertical;
         }
-        #adminDeletionRequest .admin-delete-consent {
+        #memberClosure .admin-delete-consent, #adminDeletionRequest .admin-delete-consent {
             display: flex;
             align-items: flex-start;
             gap: 10px;
             cursor: pointer;
         }
-        #adminDeletionConsent { flex: 0 0 20px; width: 20px; height: 20px; margin: 0; accent-color: #0369a1; }
+        #surrenderBalance, #adminDeletionConsent { flex: 0 0 20px; width: 20px; height: 20px; margin: 0; accent-color: #0369a1; }
         #btnRequestAdminDeletion {
             padding: 11px;
             min-height: 44px;
@@ -5597,6 +5600,17 @@ window.DashboardMotion = (() => {
             </details>
             <small id="deleteClearanceTime"></small>
             <button type="button" id="btnRefreshDeleteClearance" onclick="window.loadDeletionClearance()">Check again</button>
+            <section id="memberClosure" hidden aria-labelledby="memberClosureTitle">
+                <strong id="memberClosureTitle">Close with a remaining balance</strong>
+                <p id="memberClosureNotice"></p>
+                <button type="button" class="act-btn btn-dep" id="closureWithdraw" hidden
+                        onclick="window.closeModal('accountDeleteModal');window.openTx('Withdraw')">Withdraw First</button>
+                <p>You can cancel for 24 hours. After that, any amount you give up is permanently transferred to account settlement. This cannot be undone.</p>
+                <label class="admin-delete-consent">
+                    <input id="surrenderBalance" type="checkbox" autocomplete="off">
+                    <span>I understand that I will give up <strong id="surrenderAmount"></strong> USDT</span>
+                </label>
+            </section>
             <section id="adminDeletionRequest" hidden aria-labelledby="adminDeletionTitle">
                 <strong id="adminDeletionTitle">Need help closing your account?</strong>
                 <p>A request starts an admin review. Your account stays open until approval. Resolve locked balances, debts and open activity first. Financial records are retained.</p>
@@ -5639,7 +5653,7 @@ window.DashboardMotion = (() => {
         <p id="deleteVerificationHelp" role="status" aria-live="polite"></p>
         <div id="deleteTurnstileContainer"
              hidden
-             style="margin:10px auto 0;width:150px;min-height:140px;"></div>
+             style="margin:10px auto 0;width:100%;min-height:154px;"></div>
 
         <label for="deleteEmailOTP"
                style="display:block;font-size:.75rem;color:var(--text-sub);margin-top:12px;">
@@ -5682,7 +5696,7 @@ window.DashboardMotion = (() => {
                 style="width:100%;padding:11px;"
                 id="btnConfirmDelete"
                 onclick="window.submitDeleteAccount()">
-            Initiate Deletion
+            Close Account
         </button>
 
         <button data-dm-foot type="button"
@@ -9043,7 +9057,7 @@ const referralStakingTracker = (() => {
     const names = { LEADER_REFERRAL: 'Leader referral', WELCOME_BONUS: 'Welcome bonus' };
     const states = {
         ACTIVE: 'Active', MATURED: 'Matured', PAID: 'Paid', SUSPENDED_HOLDING: 'Paused',
-        PENDING_TREASURY_FUNDING: 'Awaiting funding', PURGED: 'Purged', CLAWED_BACK: 'Clawed back',
+        PENDING_SPONSOR_ACTIVATION: 'Waiting for activation', PENDING_TREASURY_FUNDING: 'Awaiting funding', PURGED: 'Purged', CLAWED_BACK: 'Clawed back',
         REVIEW_REQUIRED: 'Under review'
     };
     // Existing contracts retain the term at capture. Pre-policy records have no maturityHours.
@@ -10831,7 +10845,9 @@ window.syncDashboardState = (followUp = false) => {
         }
         const version = state.version;
         const freshVersion = state.freshVersion || 0;
-        const fresh = !state.wallet || freshVersion !== (state.appliedFreshVersion || 0);
+        const priorClosure = window.accountDeleteTime || window.RAM_STATE?.user?.Delete_At;
+        const fresh = !state.wallet || freshVersion !== (state.appliedFreshVersion || 0) ||
+            (Number(priorClosure) > 0 && Number(priorClosure) <= Date.now());
         const invalidationVersion = state.invalidationVersion || 0;
         state.dirty = false;
         const epoch = window.dashboardSession.epoch;
@@ -10850,6 +10866,7 @@ window.syncDashboardState = (followUp = false) => {
         }
         if (result.success) {
             window.applyDashboardSnapshot(result.data);
+            if (fresh) window.reconcileClosureBanner?.(result.data.user, priorClosure);
             void window.refreshWithdrawalPayoutStatus();
             state.appliedFreshVersion = freshVersion;
             state.retryAt = 0;
@@ -20899,6 +20916,18 @@ window.TCMSupportPending = function(validate) {
    window.accountDeleteTime = null;
     window.accDeleteInterval = null;
 
+    window.reconcileClosureBanner = (user, prior) => {
+        if (user?.Status !== 'Active' || user.Delete_At != null ||
+            (window.accountDeleteTime && prior !== window.accountDeleteTime) ||
+            !(prior || window.accDeleteInterval)) return;
+        window.accountDeleteTime = null;
+        if (window.accDeleteInterval) window.MasterClockDispatcher.unregister(window.accDeleteInterval);
+        window.accDeleteInterval = null;
+        const banner = document.getElementById('globalQuarantineBanner');
+        if (banner) banner.style.display = 'none';
+        window.loadBackProfileData();
+    };
+
     window.openAccountSettingsModal = () => {
         window.openModal('accountSettingsModal');
         window.loadAccountSettingsData();
@@ -21108,6 +21137,8 @@ window.TCMSupportPending = function(validate) {
         state.pending = null;
         state.report = null;
         showAdminDeletionRequest(null);
+        document.getElementById('memberClosure').hidden = true;
+        document.getElementById('surrenderBalance').checked = false;
         document.getElementById('deleteClearanceSummary').textContent = 'Settlement has not been checked.';
         document.getElementById('deleteClearanceRows').replaceChildren();
         document.getElementById('deleteClearanceAccount').replaceChildren();
@@ -21127,9 +21158,12 @@ window.TCMSupportPending = function(validate) {
         const required = ['Main_Balance', 'Locked_Balance', 'Admin_Locked_Balance', 'Debt', 'Locked_Withdrawals',
             'staking', 'nfts', 'transactions', 'durable_bonuses', 'bonuses'];
         const validRows = Array.isArray(report?.rows) && report.rows.length <= 30 &&
-            report.rows.every(row => row && typeof row.key === 'string' && ['clear','dust','blocked','unknown'].includes(row.status)) &&
+            report.rows.every(row => row && typeof row.key === 'string' && ['clear','dust','blocked','unknown','choice'].includes(row.status)) &&
             new Set(report.rows.map(row => row.key)).size === report.rows.length &&
             required.every(key => report.rows.some(row => row.key === key));
+        const closurePanel = document.getElementById('memberClosure');
+        closurePanel.hidden = true;
+        document.getElementById('surrenderBalance').checked = false;
         const ownAccount = !report?.account || report.account.uid === localStorage.getItem('uid');
         if (!report || report.version !== 1 || !validRows || !ownAccount) {
             window.deletionClearance.report = null;
@@ -21140,6 +21174,18 @@ window.TCMSupportPending = function(validate) {
         }
         window.deletionClearance.report = report;
         showAdminDeletionRequest(report);
+        const quote = report.closure;
+        if (report.canDelete && quote && quote.amountMicro !== '0') {
+            const recommended = quote.tier === 'WITHDRAW_FIRST';
+            closurePanel.hidden = false;
+            document.getElementById('surrenderAmount').textContent = quote.amount;
+            const withdraw = document.getElementById('closureWithdraw');
+            withdraw.hidden = !recommended;
+            withdraw.style.display = recommended ? '' : 'none';
+            document.getElementById('memberClosureNotice').textContent = recommended
+                ? 'We recommend withdrawing your ' + quote.amount + ' USDT first. Normal withdrawal checks apply.'
+                : 'Your ' + quote.amount + ' USDT is below the withdrawal minimum of ' + quote.minimum + ' USDT.';
+        }
         const balances = [['Main_Balance', 'Available'], ['Locked_Balance', 'Locked'], ['Admin_Locked_Balance', 'Admin locked'], ['Debt', 'Debt']];
         for (const [key, label] of balances) {
             const row = report.rows.find(item => item.key === key), item = document.createElement('div'), heading = document.createElement('strong');
@@ -21152,7 +21198,7 @@ window.TCMSupportPending = function(validate) {
             : report.verified === true
                 ? 'Settle the items below before closing your account.'
                 : 'Some items could not be verified. Please check again later.';
-        const labels = { clear: 'Clear', dust: 'Clear · small residual',
+        const labels = { clear: 'Clear', dust: 'Clear · small residual', choice: 'Review',
             blocked: 'Needs settlement', unknown: 'Could not verify' };
         for (const row of report.rows) {
             const status = Object.hasOwn(labels, row.status) ? row.status : 'unknown';
@@ -21190,6 +21236,8 @@ window.TCMSupportPending = function(validate) {
         if (!modal || modal.style.display === 'none' ||
             window.dashboardSession.closed || window.dashboardSession.blocked) return;
         if (state.pending) return state.pending;
+        if (window.deletionVerification.issueBusy || window.deletionVerification.submitBusy) return;
+        if (state.report) window.resetDeletionVerification();
         const version = state.version;
         const verificationVersion = window.deletionVerification.version;
         const epoch = window.dashboardSession.epoch;
@@ -21227,7 +21275,7 @@ window.TCMSupportPending = function(validate) {
 
     window.deletionVerification = {
         version: 0, verified: false, busy: false, issueBusy: false, submitBusy: false,
-        widgetId: null, token: '', nonce: '', otpRequestId: ''
+        stopFrame: null, token: '', nonce: '', otpRequestId: ''
     };
     window.deletionCancelOTP = null;
 
@@ -21235,10 +21283,8 @@ window.TCMSupportPending = function(validate) {
         window.resetDeletionClearance();
         const state = window.deletionVerification;
         state.version++;
-        if (state.widgetId !== null && window.turnstile) {
-            try { window.turnstile.remove(state.widgetId); } catch (error) {}
-        }
-        state.widgetId = null;
+        state.stopFrame?.();
+        document.getElementById('delete2FACode').value = '';
         state.verified = false;
         state.busy = false;
         state.issueBusy = false;
@@ -21262,133 +21308,118 @@ window.TCMSupportPending = function(validate) {
         document.getElementById('deleteEmailOTP').disabled = true;
         document.getElementById('deleteEmailOTP').value = '';
         document.getElementById('btnConfirmDelete').disabled = false;
-        document.getElementById('btnConfirmDelete').textContent = 'Initiate Deletion';
+        document.getElementById('btnConfirmDelete').textContent = 'Close Account';
     };
 
-    window.loadDeletionTurnstile = () => {
-        if (window.turnstile) return Promise.resolve(window.turnstile);
-        if (window.deletionTurnstileLoader) return window.deletionTurnstileLoader;
-        const loading = new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            let finished = false;
-            const finish = error => {
-                if (finished) return;
-                finished = true;
-                clearTimeout(timer);
-                if (error) { script.remove(); reject(error); }
-                else resolve(window.turnstile);
-            };
-            const timer = setTimeout(() => finish(new Error('Bot verification loading timed out.')), 12000);
-            script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-            script.async = true;
-            script.onload = () => {
-                if (!window.turnstile ||
-                    typeof window.turnstile.render !== 'function') {
-                    return finish(new Error('Bot verification could not load.'));
-                }
+    function deletionChoice() {
+        const { report, pending } = window.deletionClearance;
+        const quote = report?.closure;
+        if (pending || !report?.canDelete || !quote || Date.now() >= quote.expiresAt ||
+            (report.account && report.account.uid !== localStorage.getItem('uid'))) {
+            window.showToast('Review settlement and use Check again before continuing.', true);
+            return null;
+        }
+        const checkbox = document.getElementById('surrenderBalance');
+        if (quote.amountMicro !== '0' && !checkbox.checked) {
+            window.showToast('Confirm the exact amount you will give up first.', true);
+            checkbox.focus();
+            return null;
+        }
+        return { ...quote, accepted: checkbox.checked };
+    }
 
-                finish();
-            };
-            script.onerror = () => finish(new Error('Bot verification could not load. Check your connection.'));
-            document.head.appendChild(script);
-        });
-        window.deletionTurnstileLoader = loading.catch(error => {
-            window.deletionTurnstileLoader = null;
-            throw error;
-        });
-        return window.deletionTurnstileLoader;
-    };
-
-    window.deletionVerificationReason = code => {
-        const clean = /^\d{3,8}$/.test(String(code)) ? String(code) : '';
-        let message = 'Verification could not complete. Check your connection or browser blocking, then retry.';
-        if (clean === '110200') message = 'Verification is not enabled for this website address. Contact support.';
-        else if (['110100','110110','400020','400021','400070'].includes(clean)) message = 'Verification configuration needs review. Contact support.';
-        else if (clean === '200500') message = 'Could not connect to the verification service. Check your connection or browser blocking.';
-        else if (['110600','110620'].includes(clean)) message = 'Verification timed out. Check your device time and try again.';
-        else if (clean === '200100') message = 'Check your device date/time, refresh this page and retry verification.';
-        return message + (clean ? ' Code: ' + clean + '.' : '');
-    };
     window.verifyDeletionConfirmation = async () => {
         const state = window.deletionVerification;
         if (state.busy || state.issueBusy || state.submitBusy || state.verified ||
-            window.dashboardSession.closed || window.dashboardSession.blocked) return;
-        const version = state.version;
+            window.dashboardSession.closed || window.dashboardSession.blocked || !deletionChoice()) return;
+        const version = ++state.version;
         const epoch = window.dashboardSession.epoch;
         const token = localStorage.getItem('token');
         const current = () => state.version === version && epoch === window.dashboardSession.epoch &&
             token === localStorage.getItem('token') && !window.dashboardSession.closed &&
             !window.dashboardSession.blocked && document.getElementById('accountDeleteModal').style.display !== 'none';
         const widget = document.getElementById('deleteConfirmationWidget');
-        const help = document.getElementById('deleteVerificationHelp');help.textContent = '';
-        let stage = 'configuration';
-        state.busy = true;
-        widget.disabled = true;
-        document.getElementById('deleteConfirmationIcon').innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-        document.getElementById('deleteConfirmationText').textContent = 'Loading verification...';
+        const container = document.getElementById('deleteTurnstileContainer');
+        const help = document.getElementById('deleteVerificationHelp');
+        const icon = document.getElementById('deleteConfirmationIcon');
+        const caption = document.getElementById('deleteConfirmationText');
+        const retry = message => {
+            if (!current()) return;
+            state.stopFrame?.();
+            state.busy = state.verified = widget.disabled = false;
+            document.getElementById('accountDeleteModal').dataset.confirmed = 'false';
+            state.token = state.nonce = '';
+            widget.setAttribute('aria-checked', 'false');
+            icon.textContent = '□';
+            caption.textContent = 'Retry verification';
+            document.getElementById('btnGetDeleteOTP').disabled = true;
+            help.textContent = message;
+        };
+        help.textContent = '';
+        state.busy = widget.disabled = true;
+        icon.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        caption.textContent = 'Loading verification…';
         try {
             const config = await window.fetchAPI('/user/deletion-config', 'GET');
             if (!current()) return;
-            if (!config.success || !config.siteKey || !/^[a-f0-9]{48}$/.test(config.verificationNonce || '')) {
-                throw new Error(config.message || 'Deletion verification is unavailable.');
+            const nonce = config.verificationNonce;
+            if (!config.success || config.verificationPage !== 'https://tcmnft.in/account-verify.html' ||
+                !config.siteKey || !/^[a-f0-9]{48}$/.test(nonce || '')) {
+                return retry(config.message || 'Verification is unavailable. Please check again later.');
             }
-            stage = 'connection';
-            const turnstile = await window.loadDeletionTurnstile();
-            if (!current()) return;
-            if (state.widgetId !== null) turnstile.remove(state.widgetId);
-            state.nonce = config.verificationNonce;
-            state.token = '';
-            const container = document.getElementById('deleteTurnstileContainer');
-            container.replaceChildren();
-            container.hidden = false;
-            const invalidate = message => {
-                if (!current()) return;
-                state.busy = false;
-                state.verified = false;
-                state.token = '';
-                widget.disabled = false;
-                widget.setAttribute('aria-checked', 'false');
-                document.getElementById('deleteConfirmationIcon').textContent = '□';
-                document.getElementById('deleteConfirmationText').textContent = message;
-                document.getElementById('btnGetDeleteOTP').disabled = true;
+            // Keep Cloudflare inside the HTTPS frame, including in the file:// Android app.
+            // Only public challenge data crosses the frame boundary.
+            const frame = document.createElement('iframe');
+            frame.title = 'TCM Shield verification';
+            frame.referrerPolicy = 'no-referrer';
+            frame.style.cssText = 'width:100%;height:154px;border:0;display:block';
+            const channel = new MessageChannel();
+            const timeout = () => retry('Verification expired. Please try again.');
+            const startup = setTimeout(timeout, 20000);
+            const expiry = setTimeout(timeout, 295000);
+            state.stopFrame = () => {
+                clearTimeout(startup);
+                clearTimeout(expiry);
+                channel.port1.close();
+                frame.remove();
+                container.hidden = true;
+                state.stopFrame = null;
             };
-            state.widgetId = turnstile.render(container, {
-                sitekey: config.siteKey, action: 'account_delete', cData: state.nonce,
-                theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
-                size: 'compact', 'response-field': false,
-                callback: responseToken => {
-                    if (!current()) return;
-                    state.busy = false;
-                    state.verified = true;
-                    state.token = responseToken;
-                    widget.disabled = true;
-                    widget.setAttribute('aria-checked', 'true');
-                    document.getElementById('deleteConfirmationIcon').textContent = '✓';
-                    document.getElementById('deleteConfirmationIcon').style.color = '#34d399';
-                    help.textContent = '';
-                    document.getElementById('deleteConfirmationText').textContent = 'Verification ready';
-                    document.getElementById('deleteEmailOTP').disabled = false;
-                    document.getElementById('btnGetDeleteOTP').disabled = state.issueBusy;
-                },
-                'expired-callback': () => { if (!current()) return;invalidate('Verification expired. Retry');help.textContent = 'Complete a fresh verification before requesting an OTP.'; },
-                'timeout-callback': () => { if (!current()) return;invalidate('Verification timed out. Retry');help.textContent = window.deletionVerificationReason('110620'); },
-                'error-callback': code => { if (!current()) return true;invalidate('Verification unavailable. Retry');help.textContent = window.deletionVerificationReason(code);console.warn('[Deletion verification]', { code: /^\d{3,8}$/.test(String(code)) ? String(code) : 'unknown', hostname: location.hostname });return true; }
-            });
-            document.getElementById('deleteConfirmationText').textContent = 'Complete verification below';
-        } catch (error) {
-            if (!current()) return;
-            state.busy = false;
-            state.verified = false;
-            state.token = '';
-            widget.disabled = false;
-            document.getElementById('deleteConfirmationIcon').textContent = '□';
-            document.getElementById('deleteConfirmationText').textContent = 'Click to retry verification';
-            help.textContent = stage === 'configuration' ? String(error.message || 'Verification configuration is unavailable.').slice(0, 240) : 'Could not load the verification service. Check your connection or browser blocking, then retry.';
-            console.warn('[Deletion verification]', { stage, hostname: location.hostname });
+            frame.addEventListener('load', () => {
+                if (current() && frame.isConnected) frame.contentWindow.postMessage({
+                    kind: 'tcm-delete-check', siteKey: config.siteKey, nonce,
+                    theme: document.documentElement.dataset.theme
+                }, 'https://tcmnft.in', [channel.port2]);
+            }, { once: true });
+            channel.port1.onmessage = ({ data }) => {
+                if (!current() || !frame.isConnected || data?.nonce !== nonce) return;
+                clearTimeout(startup);
+                if (data.state === 'loaded') return;
+                if (data.state !== 'ready' || typeof data.token !== 'string' || !data.token || data.token.length > 2048) {
+                    return retry('Verification could not finish. Please try again.');
+                }
+                state.busy = false;
+                state.verified = true;
+                state.nonce = nonce;
+                state.token = data.token;
+                document.getElementById('accountDeleteModal').dataset.confirmed = 'true';
+                widget.setAttribute('aria-checked', 'true');
+                icon.textContent = '✓';
+                caption.textContent = 'Verification ready';
+                document.getElementById('btnGetDeleteOTP').disabled = false;
+            };
+            frame.src = config.verificationPage;
+            container.hidden = false;
+            container.replaceChildren(frame);
+            caption.textContent = 'Complete verification below';
+        } catch {
+            retry('Verification could not load. Check your connection and retry.');
         }
     };
 
     window.requestDeletionOTP = async () => {
+        const closure = deletionChoice();
+        if (!closure) return;
         const state = window.deletionVerification;
         if (state.issueBusy || state.submitBusy) return;
         if (!state.verified || !state.token || !state.nonce) {
@@ -21401,18 +21432,21 @@ window.TCMSupportPending = function(validate) {
         btn.disabled = true;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
         document.getElementById('deleteEmailOTP').value = '';
-        const result = await window.fetchAPI('/user/deletion-otp', 'POST', {
-            uid: localStorage.getItem('uid'), turnstileToken: state.token, verificationNonce: state.nonce
-        });
+        let result;
+        try {
+            result = await window.fetchAPI('/user/deletion-otp', 'POST', {
+                uid: localStorage.getItem('uid'), closure, turnstileToken: state.token, verificationNonce: state.nonce
+            });
+        } catch {
+            result = { success: false, message: 'Could not confirm OTP delivery. Please check again.' };
+        }
         if (state.version !== version) return;
         state.issueBusy = false;
         state.verified = false;
         state.token = '';
         state.nonce = '';
-        if (state.widgetId !== null && window.turnstile) {
-            try { window.turnstile.remove(state.widgetId); } catch (error) {}
-        }
-        state.widgetId = null;
+        state.stopFrame?.();
+        document.getElementById('accountDeleteModal').dataset.confirmed = 'false';
         document.getElementById('deleteTurnstileContainer').replaceChildren();
         document.getElementById('deleteTurnstileContainer').hidden = true;
         document.getElementById('deleteConfirmationWidget').disabled = false;
@@ -21433,6 +21467,8 @@ window.TCMSupportPending = function(validate) {
     };
 
     window.submitDeleteAccount = async () => {
+        const closure = deletionChoice();
+        if (!closure) return;
         const state = window.deletionVerification;
         if (state.submitBusy || state.issueBusy) return;
         if (!state.otpRequestId) {
@@ -21449,7 +21485,7 @@ window.TCMSupportPending = function(validate) {
         btn.disabled = true;
         try {
             const result = await window.fetchAPI('/user/request-delete', 'POST', {
-                uid: localStorage.getItem('uid'), otp, code2FA, otpRequestId: state.otpRequestId
+                uid: localStorage.getItem('uid'), closure, otp, code2FA, otpRequestId: state.otpRequestId
             });
             if (state.version !== version) return;
             if (result.success && Number.isFinite(result.deleteTime)) {
@@ -21477,7 +21513,7 @@ window.TCMSupportPending = function(validate) {
         } finally {
             if (state.version === version) {
                 state.submitBusy = false;
-                btn.textContent = 'Initiate Deletion';
+                btn.textContent = 'Close Account';
                 btn.disabled = false;
             }
         }

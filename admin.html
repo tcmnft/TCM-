@@ -5291,7 +5291,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                     <a href="#salary" data-console-route="salary" class="nav-item" onclick="event.preventDefault();switchTab('salary',this)"><span>Salary</span></a>
                     <a href="#members" data-console-route="members" class="nav-item" onclick="event.preventDefault();switchTab('members',this)"><span>Users &amp; partner tiers</span></a>
                     <a href="#vault" data-console-route="vault" class="nav-item" onclick="event.preventDefault();switchTab('vault',this)"><span>Wallet &amp; Vault</span></a>
-                    <a href="#lifecycle" data-console-route="lifecycle" class="nav-item" onclick="event.preventDefault();switchTab('lifecycle',this)"><span>Account Lifecycle</span></a>
+                    <a href="#lifecycle" data-console-route="lifecycle" class="nav-item" onclick="event.preventDefault();switchTab('lifecycle',this)"><span>Account Lifecycle &amp; Deleted Accounts</span></a>
                 </div>
             </div>
             <a href="#account" data-console-route="account" class="nav-item o-direct-route" onclick="event.preventDefault();switchTab('account',this)">
@@ -5688,7 +5688,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
 
-                        <i class="fa-solid fa-users text-sky-400"></i> Registered User Directory
+                        <i class="fa-solid fa-users text-sky-400"></i> Active Members
 
                     </h3>
 
@@ -5749,11 +5749,17 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
 
         <div id="section-lifecycle" class="admin-section hidden fade-in">
+            <div class="flex flex-wrap gap-3 mb-4" role="group" aria-label="Account lifecycle views">
+                <button type="button" class="cyber-btn px-3 py-2 rounded" data-lifecycle="pending" onclick="l4View('pending')">Pending deletion</button>
+                <button type="button" class="cyber-btn px-3 py-2 rounded" data-lifecycle="closed" onclick="l4View('closed')">Deleted Accounts</button>
+                <button type="button" class="cyber-btn px-3 py-2 rounded" data-lifecycle="all" onclick="l4View('all')">All profile records</button>
+            </div>
             <div id="oDeletionQueue" class="o-card o-work"></div>
 
             <div class="glass-card p-5 mb-6">
 
-                <h3 class="text-base font-bold text-white mb-4">Account Lifecycle</h3>
+                <h3 id="l4-heading" class="text-base font-bold text-white mb-4">Account Lifecycle</h3>
+                <p id="l4-closed-note" class="text-xs mb-4" hidden>Read-only closure records include accounts awaiting sign-in cleanup. Counts below cover all profiles.</p>
 
                 <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-4">
 
@@ -5761,7 +5767,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
                     <div>Pending Deletion <strong id="l4-count-pending">—</strong></div>
 
-                    <div>Profiles Erased <strong id="l4-count-erased">—</strong></div>
+                    <div>Closed profiles <strong id="l4-count-erased">—</strong></div>
 
                     <div>Auth Cleanup Pending <strong id="l4-count-authPending">—</strong></div>
 
@@ -5773,11 +5779,12 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
                     <input id="l4-uid" type="text" maxlength="128" placeholder="Exact UID" class="text-xs" onkeydown="if(event.key === 'Enter') l4Load(false, true)">
 
-                    <select id="l4-state" onchange="l4Load(false, false)" class="bg-slate-900 text-white border border-white/20 rounded p-2 text-xs">
+                    <select id="l4-state" aria-label="Lifecycle status" onchange="l4View(this.value, true)" class="bg-slate-900 text-white border border-white/20 rounded p-2 text-xs">
 
                         <option value="all">All statuses</option><option value="active">Active</option>
 
-                        <option value="banned">Banned</option><option value="pending">Pending Deletion</option>
+                        <option value="banned">Banned</option><option value="pending" selected>Pending Deletion</option>
+                        <option value="closed">Deleted Accounts (all closed)</option>
 
                         <option value="cleanup-due">Cleanup Due</option><option value="cleanup-blocked">Cleanup Blocked</option>
 
@@ -5969,7 +5976,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                 <div class="as-row">
                     <div>
                         <div class="as-kicker">Owner only</div>
-                        <h3 id="as-staff-title">Staff &amp; Permissions</h3>
+                        <h3 id="as-staff-title">Admin &amp; Staff Accounts</h3>
                     </div>
                     <div class="as-row">
                         <button type="button" id="as-refresh">Refresh staff</button>
@@ -6056,7 +6063,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                     </div>
 
                     <div class="flex gap-3" id="oStaff" hidden>
-                        <h4>Consumer accounts cannot be promoted. Use Staff &amp; Permissions for terminal access.</h4>
+                        <h4>Consumer accounts cannot be promoted. Use Admin &amp; Staff Accounts for terminal access.</h4>
                         <fieldset disabled hidden aria-hidden="true">
                         <button disabled onclick="toggleUserRole(document.getElementById('accessUidInput').value, 'Admin')" class="cyber-btn flex-1 bg-amber-500/20 text-amber-400 py-3 rounded-lg">
 
@@ -10156,7 +10163,7 @@ window.triggerAdminRecovery = async function () {
 
             document.getElementById('section-subtitle').textContent = ({
                 dashboard:'Account activity and pending requests', mainnet:'Verified listings and price controls',
-                members:'Member directory and rank review', jobs:'Background tasks and execution receipts',
+                members:'Active members and rank review', jobs:'Background tasks and execution receipts',
                 referrals:'Reward rates, funding and contracts'
             })[sectionId] || '';
 
@@ -12318,9 +12325,9 @@ window.triggerAdminRecovery = async function () {
 
                         <td class="p-4">
 
-                            <div class="text-xs font-bold text-slate-200">Main: ${mainBal.toFixed(2)} ₮</div>
+                            <div class="text-xs font-bold text-slate-200">Main: ${u.walletMissing ? 'Unavailable' : mainBal.toFixed(2)} ₮</div>
 
-                            <div class="text-[11px] text-sky-400">Vault: ${lockedBal.toFixed(2)} ₮</div>
+                            <div class="text-[11px] text-sky-400">Vault: ${u.walletMissing ? 'Unavailable' : lockedBal.toFixed(2)} ₮</div>
 
                             ${debtHtml}
 
@@ -12328,9 +12335,9 @@ window.triggerAdminRecovery = async function () {
 
                         <td class="p-4 text-xs">
 
-                            <span class="text-emerald-400 font-semibold font-mono"><i class="fa-solid fa-arrow-down text-[9px]"></i> ${totDep.toFixed(2)}</span>
+                            <span class="text-emerald-400 font-semibold font-mono"><i class="fa-solid fa-arrow-down text-[9px]"></i> ${u.walletMissing ? 'Unavailable' : totDep.toFixed(2)}</span>
 
-                            <span class="text-rose-400 font-semibold font-mono ml-2"><i class="fa-solid fa-arrow-up text-[9px]"></i> ${totWd.toFixed(2)}</span>
+                            <span class="text-rose-400 font-semibold font-mono ml-2"><i class="fa-solid fa-arrow-up text-[9px]"></i> ${u.walletMissing ? 'Unavailable' : totWd.toFixed(2)}</span>
 
                         </td>
 
@@ -12388,10 +12395,28 @@ window.triggerAdminRecovery = async function () {
 
         const l4Ui = { cursor: null, busy: false, sequence: 0, reload: false, key: '', generation: null };
 
+        function l4View(state, keepUid = false) {
+            if (!keepUid) document.getElementById('l4-uid').value = '';
+            document.getElementById('l4-state').value = state;
+            document.getElementById('l4-body').replaceChildren();
+            l4Ui.cursor = null;
+            l4Load(false, true);
+        }
+
         async function l4Load(append = false, force = false) {
 
             if (!adminAuthState.ready || consoleCurrentPage !== 'lifecycle') return;
 
+            const selectedState = document.getElementById('l4-state').value;
+            const closed = ['closed', 'deleted', 'auth-pending'].includes(selectedState);
+            document.getElementById('oDeletionQueue').hidden = closed;
+            document.getElementById('l4-closed-note').hidden = !closed;
+            document.getElementById('l4-heading').textContent = closed ? 'Deleted Accounts' : 'Account Lifecycle';
+            for (const b of document.querySelectorAll('[data-lifecycle]')) {
+                const selected = b.dataset.lifecycle === (closed ? 'closed' : selectedState);
+                b.setAttribute('aria-pressed', String(selected));
+                b.classList.toggle('bg-sky-500/20', selected);
+            }
             if (l4Ui.busy) {
 
                 if (!append) { l4Ui.sequence++; l4Ui.reload = true; }
@@ -12402,7 +12427,7 @@ window.triggerAdminRecovery = async function () {
 
             const uid = document.getElementById('l4-uid').value.trim().toUpperCase();
 
-            const state = document.getElementById('l4-state').value;
+            const state = selectedState;
 
             const key = uid + '|' + state;
 
@@ -13182,7 +13207,7 @@ window.triggerAdminRecovery = async function () {
 
             if (!uid || role !== 'User' || !adminAuthState.isOwner) {
 
-                consoleToastFor(consoleView, 'Only the Owner can clear legacy roles. Manage staff in Staff & Permissions.', true);
+                consoleToastFor(consoleView, 'Only the Owner can clear legacy roles. Manage staff in Admin & Staff Accounts.', true);
 
                 return;
 

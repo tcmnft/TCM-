@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-COwXPV+JFj0nU5AMkYvFXCbBUd5ZNfKn/lpqt3XoRIE=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://challenges.cloudflare.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>TCM NFT · Account verification</title>
+<style>body{margin:0;display:grid;place-items:center;background:transparent;font:14px system-ui;color:#64748b}</style>
+</head>
+<body>
+<div id="check"></div>
+<script>
+(() => {
+    'use strict';
+    if (location.origin !== 'https://tcmnft.in' || location.pathname !== '/account-verify.html' ||
+        window.parent === window) return;
+    // Android file:// parents have opaque origins. The frame has no app credentials.
+    // Reply only over the transferred port, never broadcast to an opaque origin.
+    const parents = new Set(['https://tcmnft.in','https://www.tcmnft.in','null','file://']);
+    function begin(event) {
+        const {kind, siteKey, nonce, theme} = event.data || {};
+        if (event.source !== parent || !parents.has(event.origin) ||
+            kind !== 'tcm-delete-check' || event.ports.length !== 1 ||
+            typeof nonce !== 'string' || !/^[a-f0-9]{48}$/.test(nonce) ||
+            typeof siteKey !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(siteKey)) return;
+        removeEventListener('message', begin);
+        const port = event.ports[0];
+        const send = (state, token) => port.postMessage({nonce, state, token});
+        const failed = () => { send('retry'); return true; };
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.onerror = failed;
+        script.onload = () => {
+            try {
+                window.turnstile.render('#check', {
+                    sitekey:siteKey, action:'account_delete', cData:nonce, size:'compact',
+                    theme:theme === 'dark' ? 'dark' : 'light', 'response-field':false,
+                    callback:token => send('ready', token),
+                    'expired-callback':failed, 'error-callback':failed, 'timeout-callback':failed
+                });
+                send('loaded');
+            } catch { failed(); }
+        };
+        document.head.appendChild(script);
+    }
+    addEventListener('message', begin);
+})();
+</script>
+</body>
+</html>
