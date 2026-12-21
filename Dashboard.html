@@ -2079,37 +2079,28 @@
             max-height: calc(100dvh - 32px);
             overflow-y: auto;
         }
-        .deletion-confirm-widget {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            width: 100%;
-            padding: 14px;
-            box-sizing: border-box;
-            border: 1px solid rgba(103, 232, 249, 0.25);
-            border-radius: 14px;
-            background: linear-gradient(135deg, #0f172a, #102129);
-            color: #f8fafc;
-            text-align: left;
-            cursor: pointer;
+        #btnSetupDeleteAuthenticator[hidden], #deleteVerificationPanel[hidden], #deleteClearanceDetails[hidden] {
+            display: none !important;
         }
-
-        .deletion-confirm-widget:focus-visible {
+        #btnSetupDeleteAuthenticator {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: .8rem;
+        }
+        #btnSetupDeleteAuthenticator:focus-visible {
             outline: 2px solid var(--primary);
             outline-offset: 3px;
         }
-
-        .deletion-confirm-widget[aria-checked="true"] {
-            border-color: #34d399;
-        }
-
+        #btnConfirmDelete:disabled,
         #btnGetDeleteOTP:disabled,
         #deleteEmailOTP:disabled {
             opacity: 0.5;
             pointer-events: none;
         }
 
-        #accountDeleteModal[data-confirmed="true"] #btnGetDeleteOTP:not(:disabled) {
+        #accountDeleteModal #btnGetDeleteOTP:not(:disabled) {
             box-shadow: 0 0 12px rgba(52, 211, 153, 0.25);
         }
         #memberClosure:not([hidden]), #adminDeletionRequest:not([hidden]) {
@@ -2122,6 +2113,9 @@
             line-height: 1.45;
         }
         #memberClosure p, #adminDeletionRequest p { margin: 0; }
+        #adminDeletionRequest summary { cursor: pointer; font-weight: 700; }
+        #adminDeletionRequest .assisted-fields { display: grid; gap: 10px; margin-top: 10px; min-width: 0; }
+        #adminDeletionRequest .admin-delete-consent { padding: 10px; border-radius: 10px; background: #f59e0b1a; }
         #memberClosure #closureWithdraw { width: 100%; min-height: 44px; font: inherit; font-weight: 700; }
         #memberClosure .admin-delete-consent { padding: 10px; border-radius: 10px; background: #f59e0b1a; }
         #surrenderAmount { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -4204,7 +4198,7 @@ dialog.m15-screen .m15-slide .m15-clip-tools{inset:auto auto calc(18px + env(saf
 </style>
 <style id="deletion-dialog-r2-style">
 /* R2: bounded account deletion dialog; only its own content can grow/scroll. */
-#accountDeleteModal{top:var(--del-visible-top,0px)!important;bottom:auto!important;height:var(--del-visible-height,100dvh)!important;box-sizing:border-box;padding:12px!important;overflow:hidden;align-items:center!important;justify-content:center!important}#accountDeleteModal>.modal-box{position:relative;animation:none!important;width:100%!important;max-width:360px!important;height:min(560px,calc(var(--del-visible-height,100dvh) - 24px));max-height:calc(var(--del-visible-height,100dvh) - 24px)!important;min-height:0;box-sizing:border-box;overflow-x:hidden;overflow-y:auto!important;overscroll-behavior:contain;padding:16px!important;text-align:left;scroll-padding:14px}#accountDeleteModal>.modal-box>h2{font-size:16px!important;padding-right:26px}#deleteModalClose{position:sticky;top:0;float:right;margin:0 0 -32px 0;z-index:2;min-width:32px;min-height:32px;border:0;border-radius:8px;color:var(--text-main,#e2e8f0);background:var(--bg-main,#152235);cursor:pointer;font-size:21px;line-height:1}#accountDeleteModal .deletion-clearance{padding:10px;margin-bottom:10px}#accountDeleteModal .deletion-clearance>strong{font-size:12px}#accountDeleteModal #deleteClearanceSummary{font-size:11px;line-height:1.5;margin:6px 0}#accountDeleteModal #deleteClearanceAccount{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;margin:7px 0}#accountDeleteModal #deleteClearanceAccount>div{border:1px solid #64748b33;border-radius:8px;padding:6px;min-width:0;overflow-wrap:anywhere;font-size:11px}#accountDeleteModal #deleteClearanceAccount strong{display:block;font-size:10px;font-weight:500;color:inherit;opacity:.8}#accountDeleteModal #deleteClearanceRows{max-height:160px;overflow:auto;margin:6px 0}#accountDeleteModal #deleteClearanceRows li{padding:7px 0}#accountDeleteModal .deletion-clearance-heading{gap:4px;font-size:11px}#accountDeleteModal #deleteClearanceRows p{font-size:10px;line-height:1.5}#accountDeleteModal #deleteClearanceTime{font-size:9px;margin:6px 0}#accountDeleteModal #btnRefreshDeleteClearance{margin-top:3px;padding:5px 9px;font-size:10px}#accountDeleteModal #deleteConfirmationWidget{margin-top:0;min-height:52px;padding:10px!important}#accountDeleteModal #deleteVerificationHelp{font-size:11px;line-height:1.5;color:var(--text-sub,#a2b3c8);margin:7px 0;max-height:66px;overflow:auto;overflow-wrap:anywhere}#accountDeleteModal #deleteVerificationHelp:empty{display:none}#accountDeleteModal #deleteEmailOTP,#accountDeleteModal #delete2FACode{font-size:16px!important;min-height:42px;scroll-margin:14px}#accountDeleteModal #btnGetDeleteOTP{min-height:42px}#accountDeleteModal #btnConfirmDelete{font-size:12px}#accountDeleteModal details>summary{font-size:11px}#accountDeleteModal .deletion-clearance-badge{font-size:10px}#accountDeleteModal #deleteTurnstileContainer{max-width:100%;overflow:hidden}@media(max-height:430px){#accountDeleteModal{padding:6px!important}#accountDeleteModal>.modal-box{height:calc(var(--del-visible-height,100dvh) - 12px);max-height:calc(var(--del-visible-height,100dvh) - 12px)!important;padding:12px!important}#accountDeleteModal #deleteClearanceRows{max-height:115px}}
+#accountDeleteModal{top:var(--del-visible-top,0px)!important;bottom:auto!important;height:var(--del-visible-height,100dvh)!important;box-sizing:border-box;padding:12px!important;overflow:hidden;align-items:center!important;justify-content:center!important}#accountDeleteModal>.modal-box{position:relative;animation:none!important;width:100%!important;max-width:360px!important;height:auto;max-height:min(560px,calc(var(--del-visible-height,100dvh) - 24px))!important;min-height:0;box-sizing:border-box;overflow-x:hidden;overflow-y:auto!important;overscroll-behavior:contain;padding:16px!important;text-align:left;scroll-padding:14px}#accountDeleteModal>.modal-box>h2{font-size:16px!important;padding-right:26px}#deleteModalClose{position:sticky;top:0;float:right;margin:0 0 -32px 0;z-index:2;min-width:32px;min-height:32px;border:0;border-radius:8px;color:var(--text-main,#e2e8f0);background:var(--bg-main,#152235);cursor:pointer;font-size:21px;line-height:1}#accountDeleteModal .deletion-clearance{padding:10px;margin-bottom:10px}#accountDeleteModal .deletion-clearance>strong{font-size:12px}#accountDeleteModal #deleteClearanceSummary{font-size:11px;line-height:1.5;margin:6px 0}#accountDeleteModal #deleteClearanceAccount{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;margin:7px 0}#accountDeleteModal #deleteClearanceAccount>div{border:1px solid #64748b33;border-radius:8px;padding:6px;min-width:0;overflow-wrap:anywhere;font-size:11px}#accountDeleteModal #deleteClearanceAccount strong{display:block;font-size:10px;font-weight:500;color:inherit;opacity:.8}#accountDeleteModal #deleteClearanceRows{max-height:160px;overflow:auto;margin:6px 0}#accountDeleteModal #deleteClearanceRows li{padding:7px 0}#accountDeleteModal .deletion-clearance-heading{gap:4px;font-size:11px}#accountDeleteModal #deleteClearanceRows p{font-size:10px;line-height:1.5}#accountDeleteModal #deleteClearanceTime{font-size:9px;margin:6px 0}#accountDeleteModal #btnRefreshDeleteClearance{margin-top:3px;padding:5px 9px;font-size:10px}#accountDeleteModal #deleteEmailOTP,#accountDeleteModal #delete2FACode{font-size:16px!important;min-height:42px;scroll-margin:14px}#accountDeleteModal #btnGetDeleteOTP{min-height:42px}#accountDeleteModal #btnConfirmDelete{font-size:12px}#accountDeleteModal details>summary{font-size:11px}#accountDeleteModal .deletion-clearance-badge{font-size:10px}@media(max-height:430px){#accountDeleteModal{padding:6px!important}#accountDeleteModal>.modal-box{max-height:calc(var(--del-visible-height,100dvh) - 12px)!important;padding:12px!important}#accountDeleteModal #deleteClearanceRows{max-height:115px}}
 
 </style>
 <style id="announcement-visibility-r41">
@@ -5112,6 +5106,17 @@ dialog.m15-screen .m15-slide .m15-clip-tools{inset:auto auto calc(18px + env(saf
     transform: none !important;
     will-change: auto !important;
 }
+body.dm-scroll-lock { overflow: hidden !important; overscroll-behavior: none; }
+.dm-layer { --dm-transition: 130ms cubic-bezier(0.2, 0, 0, 1); }
+.dm-layer.dm-smooth {
+    --dm-transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    --dm-enter: translate3d(0, 10px, 0) scale(.985);
+    --dm-exit: translate3d(0, 6px, 0) scale(.99);
+}
+#sidebar.dm-smooth {
+    --dm-enter: translate3d(16px, 0, 0);
+    --dm-exit: translate3d(12px, 0, 0);
+}
 .dm-layer, dialog.dm-layer::backdrop { opacity: 0 !important; }
 .dm-layer.dm-visible, dialog.dm-visible::backdrop { opacity: 1 !important; }
 
@@ -5123,17 +5128,17 @@ dialog.m15-screen .m15-slide .m15-clip-tools{inset:auto auto calc(18px + env(saf
     .dm-layer:is(.is-opening,.closing) .act-btn::after { animation-play-state: paused; }
     .dm-layer:is(.is-opening,.closing), dialog.dm-layer:is(.is-opening,.closing)::backdrop {
         will-change: opacity !important;
-        transition: opacity 130ms cubic-bezier(0.2, 0, 0, 1) !important;
+        transition: opacity var(--dm-transition, 130ms cubic-bezier(0.2, 0, 0, 1)) !important;
     }
     .dm-layer:is(.is-opening,.closing) > .dm-panel, .dm-layer.dm-self:is(.is-opening,.closing) {
         will-change: transform, opacity !important;
-        transition: transform 130ms cubic-bezier(0.2, 0, 0, 1), opacity 130ms cubic-bezier(0.2, 0, 0, 1) !important;
+        transition: transform var(--dm-transition), opacity var(--dm-transition) !important;
     }
     .dm-layer.is-opening:not(.dm-visible) > .dm-panel, .dm-layer.dm-self.is-opening:not(.dm-visible) {
-        transform: translateY(5px) scale(.987) !important;
+        transform: var(--dm-enter, translateY(5px) scale(.987)) !important;
     }
     .dm-layer.closing > .dm-panel, .dm-layer.dm-self.closing {
-        transform: translateY(3px) scale(.99) !important;
+        transform: var(--dm-exit, translateY(3px) scale(.99)) !important;
     }
 }
 .dm-layer.closing, .dm-layer.closing * { pointer-events: none !important; }
@@ -5280,6 +5285,10 @@ button.ann-vote[data-vote=dislike] svg{transform:rotate(180deg)}
 #cinemaOverlay, #nftScanModal, #successOverlay { justify-content: safe center; }
 #sidebar.dm-layer { right: 0; overflow-y: auto; transform-origin: top right; }
 #sidebar.dm-layer > * { flex-shrink: 0; }
+#sidebar.dm-layer, #mainLedgerModal .t8-scroll, #teamBonusHistoryBox {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
 #chat-window.dm-layer { background-color: var(--bg-card, #0f172a) !important; transform-origin: bottom right; }
 #normal-chat-header { min-width: 0; }
 #chat-window .chat-header-glass > .dm-x { margin-left: 4px; }
@@ -5338,6 +5347,8 @@ window.DashboardMotion = (() => {
     }
     function prepare(root, panel = root) {
         root.classList.add('dm-layer');
+        if (['mainLedgerModal', 'referralModal', 'securityModal', 'teamModal',
+             'userSupportModal', 'sidebar', 'overlay'].includes(root.id)) root.classList.add('dm-smooth');
         if (root === panel) root.classList.add('dm-self');
         else if (panel) panel.classList.add('dm-panel');
         if (root.tagName === 'DIALOG') {
@@ -5354,8 +5365,9 @@ window.DashboardMotion = (() => {
         root.classList.remove('is-opening', 'closing', 'dm-visible');
         root.querySelectorAll('.dm-tap').forEach(x => x.classList.remove('dm-tap'));
     }
-    const fallbackMs = 160;
     function transition(root, opening, finish, reverse = false) {
+        // Allow the 220ms transition to finish even on slower WebView frames.
+        const fallbackMs = root.classList.contains('dm-smooth') ? 300 : 160;
         const phase = opening ? 'is-opening' : 'closing';
         let frame, timer, started = false;
         const state = { cancel, complete };
@@ -5707,6 +5719,88 @@ window.DashboardMotion = (() => {
     #ev .ev-ticker button {display:none}
 }
 
+/* Vault colors are scoped to a card or its quote, never to the wallet. */
+#ev .ev-painted .ev-flag.ev-vault,
+#ev .ev-painted .ev-flag.ev-free {background:var(--ev-button);color:var(--ev-on);box-shadow:0 1px 5px #06152625}
+:is(#ev,#earnVaultModal) .ev-painted {
+    --ev-button:var(--ev-hue);--ev-on:var(--ev-contrast);--ev-accent:var(--ev-light-ink);
+    --ev-tint:color-mix(in srgb,var(--ev-button) 9%,var(--ev-surface));
+}
+[data-theme="dark"] :is(#ev,#earnVaultModal) .ev-painted {--ev-accent:var(--ev-dark-ink)}
+#ev .ev-painted.ev-card {border-color:color-mix(in srgb,var(--ev-button) 24%,var(--ev-edge))}
+#ev .ev-card.ev-premium-card {
+    border-color:var(--ev-button);
+    box-shadow:0 0 0 1px var(--ev-button),0 5px 18px color-mix(in srgb,var(--ev-button) 21%,transparent);
+}
+#earnVaultModal .ev-painted .ev-plans button[aria-pressed="true"] {
+    background:var(--ev-button);color:var(--ev-on);border-color:var(--ev-accent);
+}
+:is(#ev,#earnVaultModal) .ev-painted button.ev-primary:enabled {
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ev-ink) 20%,transparent);
+    filter:none;
+}
+:is(#ev,#earnVaultModal) .ev-painted button.ev-primary:enabled:hover {box-shadow:inset 0 0 0 2px var(--ev-accent)}
+#ev .ev-painted .ev-stock b::before {background:var(--ev-accent)}
+#ev .ev-painted .ev-stock.ev-zero b::before {background:var(--ev-muted)}
+/* One top-left slot. The one-shot delay advances only while the card is visible. */
+#ev .ev-unit .ev-flag {
+    max-width:calc(100% - 14px);border-radius:999px;white-space:nowrap;gap:4px;
+    padding:5px 8px;min-height:24px;font-weight:800;line-height:1.2;
+}
+:is(#ev,#earnVaultModal) .ev-badge-text {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+:is(#ev,#earnVaultModal) .ev-premium {
+    display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;gap:5px;
+    max-width:100%;font-size:10px;font-weight:800;letter-spacing:.04em;line-height:1.3;padding:4px 8px;border-radius:999px;
+    --ev-gleam:#fffD;color:#182b40;border:1px solid #f7fcff;
+    background:linear-gradient(113deg,#b9c9db 0%,#fafdff 26%,#d3dfec 48%,#f0f6fb 72%,#b5c6d9 100%);
+    box-shadow:inset 0 1px 0 #fff,0 1px 4px #142b4b38,0 0 8px #dbeaff70;
+}
+:is(#ev,#earnVaultModal) .ev-diamond {
+    font-size:1.25em;line-height:1;flex:none;color:#355574;text-shadow:0 0 3px #fff,0 0 5px #a3d4ff;
+}
+[data-theme="dark"] :is(#ev,#earnVaultModal) .ev-premium {
+    --ev-gleam:#dbeeffaa;color:#f6fbff;border-color:#b9cada;
+    background:linear-gradient(113deg,#192834,#415369 30%,#26394c 55%,#4b5d71 77%,#182736);
+    box-shadow:inset 0 1px 0 #ffffff42,0 1px 4px #06132566,0 0 8px #cce4ff57;
+}
+[data-theme="dark"] :is(#ev,#earnVaultModal) .ev-diamond {color:#effaff;text-shadow:0 0 4px #d4f4ff,0 0 7px #a5d4ff}
+#ev .ev-flag.ev-pending {animation:ev-available-out 150ms ease-in var(--ev-delay) both paused}
+#ev .ev-flag.ev-arriving {animation:ev-premium-in 220ms ease-out both paused}
+#ev:not(.ev-away) .ev-premium-card.ev-in-view .ev-flag {animation-play-state:running}
+body:has(#earnVaultModal.show) #ev .ev-premium-card.ev-in-view .ev-flag {animation-play-state:paused}
+@keyframes ev-available-out {from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-6px)}}
+@keyframes ev-premium-in {from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce) {
+    #ev .ev-flag.ev-pending,#ev .ev-flag.ev-arriving {animation-duration:0s;opacity:1!important;transform:none!important}
+}
+/* Start any finite highlight repeats on the silver label, never on the waiting label. */
+#ev .ev-flag.ev-pending[data-ev-effect]::after {content:none}
+#ev .ev-unit .ev-rate {font-size:11px;font-weight:600;color:var(--ev-muted)}
+/* Move only the highlight layer. Keep the button, its label and its tap target still. */
+#ev [data-ev-effect] {isolation:isolate;overflow:hidden}
+#ev :is(button,.ev-pill)[data-ev-effect] {position:relative}
+#ev [data-ev-effect]::after {
+    content:"";pointer-events:none;position:absolute;inset:0;z-index:-1;border-radius:inherit;
+    mask-image:linear-gradient(transparent 0%,#000 7%,transparent 28% 72%,#000 93%,transparent);
+    animation:var(--ev-motion) var(--ev-duration) ease-in-out var(--ev-repeat) both paused;
+}
+#ev [data-ev-effect="shimmer"]::after {
+    --ev-motion:ev-shimmer;
+    background:linear-gradient(112deg,transparent 27%,var(--ev-gleam,#fff4) 49%,transparent 67%);
+}
+#ev [data-ev-effect="glow"]::after {--ev-motion:ev-glow;box-shadow:inset 0 0 10px 2px var(--ev-gleam,#fff6)}
+#ev [data-ev-effect="slide"]::after {
+    --ev-motion:ev-slide;
+    background:linear-gradient(90deg,transparent,var(--ev-gleam,#fff3));
+    border-right:2px solid var(--ev-gleam,#fff8);
+}
+@keyframes ev-shimmer {0%,12% {transform:translateX(-100%)} 70%,100% {transform:translateX(100%)}}
+@keyframes ev-glow {0%,100% {opacity:0} 45% {opacity:1}}
+@keyframes ev-slide {0%,100% {transform:translateX(-101%)} 48%,58% {transform:translateX(-3%)}}
+#ev:not(.ev-away,.ev-paused) [data-ev-effect].ev-in-view::after {animation-play-state:running}
+body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation-play-state:paused}
+@media(prefers-reduced-motion:reduce) {#ev [data-ev-effect]::after {content:none;animation:none}}
+
 /* NFT Earn records, account breakdown and accessible local header artwork */
 .header-top #announcementButton {display:grid;place-items:center;padding:0}
 .header-top .header-actions svg,.header-top #announcementButton svg {display:block;flex:none;color:var(--text-main)}
@@ -5829,19 +5923,112 @@ window.DashboardMotion = (() => {
 #txModal #subBtn:disabled {opacity:1;background:var(--bg-main);color:var(--text-sub);border:1px solid var(--border);box-shadow:none;text-shadow:none}
 #txModal #subBtn.emergency-wait {color:var(--warning)}
 </style>
+<style id="deletion-alert-style">
+/* Keep the pending notice in the layout, below the header and behind dialogs. */
+#globalQuarantineBanner {
+    --alert-ink:#8f2442; --alert-time:#50172c; --alert-line:#efbfc9; --alert-bg:#fff1f3;
+    --alert-icon:#ffdde4; --alert-action:#982847; --alert-on:#fff;
+    position:sticky; top:calc(80px + env(safe-area-inset-top)); z-index:calc(var(--z-overlay) - 1);
+    margin:-24px 0 16px;
+}
+[data-theme="dark"] #globalQuarantineBanner {
+    --alert-ink:#ffc0ce; --alert-time:#fff2f5; --alert-line:#694050; --alert-bg:#2b1e2c;
+    --alert-icon:#492538; --alert-action:#ffb9c9; --alert-on:#431329;
+}
+#globalQuarantineBanner .deletion-alert {
+    display:flex; align-items:center; gap:12px; padding:13px 16px; color:var(--alert-ink);
+    background:var(--alert-bg); border:1px solid var(--alert-line); border-radius:17px;
+    box-shadow:0 4px 14px rgb(68 20 39 / 6%);
+}
+.deletion-alert svg, #restoreTitle svg {
+    flex:none; width:40px; height:40px; padding:9px; border-radius:13px; background:var(--alert-icon);
+}
+.deletion-alert strong {display:block; font-size:13px; line-height:1.35; font-weight:650}
+#globalQuarantineTimer {
+    display:block; margin-top:2px; color:var(--alert-time); font-weight:750; font-size:20px;
+    letter-spacing:.035em; line-height:1.15; font-variant-numeric:tabular-nums;
+}
+.deletion-alert button, #cancelDeleteModal button:not(.dm-x) {
+    font-family:inherit; cursor:pointer; touch-action:manipulation; border-radius:12px;
+    font-size:14px; font-weight:650; line-height:1.3; min-height:44px;
+}
+.deletion-alert button {
+    flex:none; margin-left:auto; border:0; background:var(--alert-action); color:var(--alert-on); padding:10px 17px;
+}
+#cancelDeleteModal {
+    --restore-card:#fff; --restore-ink:#13283c; --restore-sub:#52657a; --restore-line:#d9e2ea;
+    --restore-field:#f6f9fc; --restore-placeholder:#607287; --restore-accent:#00665e;
+    --restore-tint:#e5f6f3; --restore-solid:#006d62; --restore-on:#fff;
+    --restore-shade:rgb(15 30 48 / 46%); --restore-ring:#008277;
+    padding:16px;
+}
+[data-theme="dark"] #cancelDeleteModal {
+    --restore-card:#131f30; --restore-ink:#f2f7fc; --restore-sub:#b6c6d8; --restore-line:#314359;
+    --restore-field:#0c1625; --restore-placeholder:#97abc2; --restore-accent:#8aebd9;
+    --restore-tint:#153b40; --restore-solid:#66e0c9; --restore-on:#082d2c;
+    --restore-shade:rgb(2 8 18 / 68%); --restore-ring:#66e0c9;
+}
+#cancelDeleteModal.dm-layer {
+    background:var(--restore-shade) !important;
+    -webkit-backdrop-filter:blur(5px) !important; backdrop-filter:blur(5px) !important;
+}
+#cancelDeleteModal .modal-box {
+    width:100%; max-width:410px; padding:clamp(18px,5vw,26px); text-align:left;
+    border:1px solid var(--restore-line); background:var(--restore-card); color:var(--restore-ink);
+    border-radius:24px; box-shadow:0 22px 60px rgb(6 18 36 / 20%),0 3px 12px rgb(6 18 36 / 8%);
+}
+#restoreTitle {
+    display:flex; gap:11px; align-items:center; margin:0; padding-right:38px;
+    font-size:clamp(18px,5vw,22px); line-height:1.25; letter-spacing:-.025em;
+}
+#restoreTitle svg {color:var(--restore-accent); background:var(--restore-tint)}
+#restoreHint {font-size:14px; color:var(--restore-sub); line-height:1.5; margin:12px 0 21px}
+#cancelDeleteModal label {display:block; margin-bottom:7px; font-size:14px; line-height:1.4; font-weight:650}
+#cancelDeleteModal .restore-otp {display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px; margin-bottom:17px}
+#cancelDeleteModal input {
+    min-width:0; width:100%; height:48px; padding:0 13px; font:inherit; font-variant-numeric:tabular-nums;
+    color:var(--restore-ink); background:var(--restore-field); border:1px solid var(--restore-line);
+    border-radius:12px; appearance:textfield;
+}
+#cancelDeleteModal input::-webkit-inner-spin-button {appearance:none}
+#cancelDeleteModal input::placeholder {color:var(--restore-placeholder); opacity:1; font-size:14px}
+#btnGetCancelDelOTP {min-width:96px; padding:0 12px; background:var(--restore-tint); color:var(--restore-accent); border:1px solid var(--restore-line)}
+#btnConfirmCancelDelete {
+    display:block; width:100%; margin-top:23px; background:var(--restore-solid); color:var(--restore-on);
+    border:0; padding:14px;
+}
+#cancelDeleteModal #btnConfirmCancelDelete {font-size:16px}
+#cancelDeleteModal .dm-foot {margin:8px auto -5px; color:var(--restore-sub); background:transparent; border:0}
+#cancelDeleteModal button:disabled {cursor:default; color:var(--restore-sub) !important; background:var(--restore-field) !important}
+#cancelDeleteModal :is(input,button):focus-visible, .deletion-alert button:focus-visible {
+    outline:2px solid var(--restore-ring,var(--alert-ink)) !important; outline-offset:2px;
+}
+@media(hover:hover) {
+    #cancelDeleteModal .dm-foot:hover {background:var(--restore-field)}
+    .deletion-alert button:hover, #cancelDeleteModal :is(#btnGetCancelDelOTP,#btnConfirmCancelDelete):enabled:hover {filter:brightness(.94)}
+}
+@media(max-width:480px) {
+    #globalQuarantineBanner .deletion-alert {gap:9px; padding:11px}
+    .deletion-alert button {padding:9px 11px; font-size:13px}
+    .deletion-alert strong {font-size:12px}
+}
+@media(max-width:399px) {
+    .deletion-alert svg {display:none}
+    #btnGetCancelDelOTP {min-width:86px; padding-inline:9px}
+    #cancelDeleteModal input {padding-inline:10px}
+}
+@media(max-height:510px) {
+    #globalQuarantineBanner {position:static}
+    #cancelDeleteModal .modal-box {padding-block:15px}
+    #restoreHint {margin:7px 0 12px}
+    #cancelDeleteModal .restore-otp {margin-bottom:11px}
+    #btnConfirmCancelDelete {margin-top:15px}
+}
+</style>
 </head>
 <body class="tcm-dashboard" data-wallet-view="loading">
 <!-- HTML 01 | GLOBAL OVERLAYS & TOASTS | START -->
 <div id="toast"><i class="fas fa-check-circle"></i> Action Successful!</div>
-
-<!-- Global Quarantine Banner -->
-<div id="globalQuarantineBanner" style="display:none; position: fixed; top: 0; left: 0; width: 100%; background: rgba(239, 68, 68, 0.95); backdrop-filter: blur(10px); z-index: calc(var(--z-max) + 100); text-align: center; padding: 12px; border-bottom: 2px solid #7f1d1d; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
-    <div style="max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 5px;">
-        <span style="color: #fff; font-weight: 800; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;"><i class="fas fa-exclamation-triangle"></i> Account Deletion Pending</span>
-        <span id="globalQuarantineTimer" style="color: #fef08a; font-family: 'Space Grotesk', monospace; font-size: 1.4rem; font-weight: 900; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">00:00:00</span>
-        <button onclick="window.openCancelDeleteModal()" style="background: #10b981; color: #fff; border: none; padding: 6px 16px; border-radius: 8px; font-weight: 700; font-size: 0.75rem; margin-top: 5px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">Abort Deletion Protocol</button>
-    </div>
-</div>
 
 <div id="loader" data-starting>
     <div class="spinner"></div>
@@ -6110,7 +6297,7 @@ window.DashboardMotion = (() => {
     </div>
 </div>
 
-<div id="accountDeleteModal" class="modal" data-confirmed="false">
+<div id="accountDeleteModal" class="modal">
     <div class="modal-box" style="box-sizing:border-box;width:calc(100% - 24px);max-width:340px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:20px;text-align:left;border-color:var(--error);">
         <button data-dm-x type="button" id="deleteModalClose" aria-label="Close account deletion" onclick="window.closeModal('accountDeleteModal')">×</button>
         <h2 style="font-size:1.1rem;margin:0 0 8px;font-weight:700;">
@@ -6119,19 +6306,38 @@ window.DashboardMotion = (() => {
         </h2>
 
         <p style="font-size:.75rem;color:var(--error);margin:0 0 12px;">
-            Personal profile removal is scheduled after 24 hours. Financial records are retained.
+            You have 24 hours to cancel a scheduled deletion. Financial records are retained.
         </p>
 
         <section class="deletion-clearance" aria-labelledby="deleteClearanceTitle">
             <strong id="deleteClearanceTitle">Account settlement</strong>
             <p id="deleteClearanceSummary" role="status" aria-live="polite">Settlement has not been checked.</p>
+            <button type="button" id="btnSetupDeleteAuthenticator" class="act-btn btn-dep" hidden
+                    onclick="window.setupDeletionAuthenticator()">Set Up Authenticator</button>
             <div id="deleteClearanceAccount" style="font-size:.75rem;line-height:1.7;overflow-wrap:anywhere;"></div>
-            <details>
+            <details id="deleteClearanceDetails" hidden>
                 <summary>Settlement details</summary>
                 <ul id="deleteClearanceRows"></ul>
             </details>
             <small id="deleteClearanceTime"></small>
             <button type="button" id="btnRefreshDeleteClearance" onclick="window.loadDeletionClearance()">Check again</button>
+            <details id="closureSend" class="closure-controls" hidden>
+                <summary>Transfer your balance to a team member</summary>
+                <div class="closure-body">
+                    <p>Transfer your full cleared balance of <strong class="ct-amount" id="closureSendAmount"></strong> once to an upline or downline member within three generations.</p>
+                    <p>They can accept or forward within your original team, up to three forwards. Unaccepted funds return to you after 24 hours. Accepted funds are restricted under P2P rules.</p>
+                    <p>Level 1 or above required. Acceptance uses one withdrawal and one P2P slot from your limits. Return here to request deletion separately.</p>
+                    <label>Recipient UID<input id="closureTarget" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Enter team member UID"></label>
+                    <label class="ct-consent"><input id="closureConsent" type="checkbox" autocomplete="off"><span>I approve holding this amount for transfer. Once accepted, the transfer is final.</span></label>
+                    <button type="button" id="closureIssue">Send email code</button>
+                    <div id="closureProof" class="closure-body" hidden>
+                        <label>Email code<input id="closureEmail" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="6 digits"></label>
+                        <label>Google Authenticator<input id="closureTotp" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="6 digits"></label>
+                        <button type="button" id="closureConfirm" class="ct-primary">Hold for transfer</button>
+                    </div>
+                    <p id="closureFeedback" role="status" aria-live="polite"></p>
+                </div>
+            </details>
             <section id="memberClosure" hidden aria-labelledby="memberClosureTitle">
                 <strong id="memberClosureTitle">Close with a remaining balance</strong>
                 <p id="memberClosureNotice"></p>
@@ -6144,92 +6350,68 @@ window.DashboardMotion = (() => {
                 </label>
             </section>
             <section id="adminDeletionRequest" hidden aria-labelledby="adminDeletionTitle">
-                <strong id="adminDeletionTitle">Need help closing your account?</strong>
-                <p>A request starts an admin review. Your account stays open until approval. Resolve locked balances, debts and open activity first. Financial records are retained.</p>
-                <label for="adminDeletionReason">Reason (optional, up to 500 characters)</label>
-                <textarea id="adminDeletionReason" rows="2" maxlength="500" placeholder="What is preventing you from closing your account?"></textarea>
-                <label class="admin-delete-consent">
-                    <input id="adminDeletionConsent" type="checkbox" autocomplete="off">
-                    <span>I agree to permanent account closure and transfer of my remaining main balance (<strong id="adminDeletionAmount"></strong>) to a separate treasury settlement if approved. Only balances below 10 USDT qualify.</span>
-                </label>
-                <button type="button" id="btnRequestAdminDeletion" onclick="window.requestAdminDeletion()">Request Admin Account Reset &amp; Deletion</button>
-                <p id="adminDeletionStatus" role="status" aria-live="polite"></p>
+                <details id="adminDeletionOptions">
+                    <summary id="adminDeletionTitle">Need help closing your account?</summary>
+                    <div class="assisted-fields">
+                        <p>Only the Owner can approve your request. Clear any debts, locks and open activity first. If your balance or the withdrawal minimum changes, check again and submit a fresh request.</p>
+                        <label for="adminDeletionReason">Reason (optional, up to 500 characters)</label>
+                        <textarea id="adminDeletionReason" rows="2" maxlength="500" placeholder="What is preventing you from closing your account?"></textarea>
+                        <label class="admin-delete-consent">
+                            <input id="adminDeletionConsent" type="checkbox" autocomplete="off">
+                            <span>I authorize permanent account closure and agree to give up <strong id="adminDeletionAmount"></strong>, below the <strong id="adminDeletionMinimum"></strong> withdrawal minimum. I can cancel for 24 hours after Owner approval. Only then can this amount move to a separate settlement account where it cannot be spent. I will receive no payout.</span>
+                        </label>
+                        <button type="button" id="btnRequestAdminDeletion" onclick="window.requestAdminDeletion()">Request Owner review</button>
+                        <p id="adminDeletionStatus" role="status" aria-live="polite"></p>
+                    </div>
+                </details>
             </section>
         </section>
 
-        <button type="button"
-                id="deleteConfirmationWidget"
-                class="deletion-confirm-widget"
-                role="checkbox"
-                aria-checked="false"
-                onclick="window.verifyDeletionConfirmation()">
-            <span id="deleteConfirmationIcon"
-                  style="width:22px;flex-shrink:0;font-size:1.1rem;text-align:center;"
-                  aria-hidden="true">□</span>
+        <section id="deleteVerificationPanel" aria-label="Verify your identity" hidden>
+            <label for="deleteEmailOTP"
+                   style="display:block;font-size:.75rem;color:var(--text-sub);margin-top:12px;">
+                Email OTP Verification
+            </label>
 
-            <span style="min-width:0;flex:1;">
-                <strong id="deleteConfirmationText"
-                        style="display:block;font-size:.8rem;">
-                    Verify to continue
-                </strong>
-                <span style="display:block;font-size:.6rem;color:#94a3b8;margin-top:4px;">
-                    TCM Shield · Bot verification
-                </span>
-            </span>
+            <div style="display:flex;gap:8px;margin:5px 0 12px;">
+                <input type="text"
+                       inputmode="numeric"
+                       maxlength="6"
+                       id="deleteEmailOTP"
+                       disabled
+                       placeholder="6-Digit OTP"
+                       style="min-width:0;flex:1;padding:11px;background:var(--bg-main);border:1px solid var(--border);border-radius:10px;color:var(--text-main);">
 
-            <i class="fas fa-shield-alt"
-               style="color:#67e8f9;"
-               aria-hidden="true"></i>
-        </button>
+                <button type="button"
+                        id="btnGetDeleteOTP"
+                        disabled
+                        class="act-btn btn-dep"
+                        style="padding:0 12px;border-radius:10px;font-size:.75rem;white-space:nowrap;"
+                        onclick="window.requestSystemOTP('btnGetDeleteOTP')">
+                    Get OTP
+                </button>
+            </div>
 
-        <p id="deleteVerificationHelp" role="status" aria-live="polite"></p>
-        <div id="deleteTurnstileContainer"
-             hidden
-             style="margin:10px auto 0;width:100%;min-height:154px;"></div>
+            <label for="delete2FACode"
+                   style="font-size:.75rem;color:var(--text-sub);">
+                Google Authenticator
+            </label>
 
-        <label for="deleteEmailOTP"
-               style="display:block;font-size:.75rem;color:var(--text-sub);margin-top:12px;">
-            Email OTP Verification
-        </label>
-
-        <div style="display:flex;gap:8px;margin:5px 0 12px;">
             <input type="text"
                    inputmode="numeric"
                    maxlength="6"
-                   id="deleteEmailOTP"
-                   disabled
-                   placeholder="6-Digit OTP"
-                   style="min-width:0;flex:1;padding:11px;background:var(--bg-main);border:1px solid var(--border);border-radius:10px;color:var(--text-main);">
+                   id="delete2FACode"
+                   placeholder="Enter 2FA Code"
+                   style="box-sizing:border-box;width:100%;padding:11px;background:var(--bg-main);border:1px solid var(--border);border-radius:10px;margin:5px 0 12px;color:var(--text-main);font-family:monospace;letter-spacing:2px;">
 
             <button type="button"
-                    id="btnGetDeleteOTP"
-                    disabled
-                    class="act-btn btn-dep"
-                    style="padding:0 12px;border-radius:10px;font-size:.75rem;white-space:nowrap;"
-                    onclick="window.requestSystemOTP('btnGetDeleteOTP')">
-                Get OTP
+                    class="act-btn btn-wd"
+                    style="width:100%;padding:11px;"
+                    id="btnConfirmDelete" disabled
+                    onclick="window.submitDeleteAccount()">
+                Close Account
             </button>
-        </div>
-
-        <label for="delete2FACode"
-               style="font-size:.75rem;color:var(--text-sub);">
-            Google Authenticator
-        </label>
-
-        <input type="text"
-               inputmode="numeric"
-               maxlength="6"
-               id="delete2FACode"
-               placeholder="Enter 2FA Code"
-               style="box-sizing:border-box;width:100%;padding:11px;background:var(--bg-main);border:1px solid var(--border);border-radius:10px;margin:5px 0 12px;color:var(--text-main);font-family:monospace;letter-spacing:2px;">
-
-        <button type="button"
-                class="act-btn btn-wd"
-                style="width:100%;padding:11px;"
-                id="btnConfirmDelete"
-                onclick="window.submitDeleteAccount()">
-            Close Account
-        </button>
+        </section>
 
         <button data-dm-foot type="button"
                 onclick="window.closeModal('accountDeleteModal')"
@@ -6239,21 +6421,23 @@ window.DashboardMotion = (() => {
     </div>
 </div>
 
-<div id="cancelDeleteModal" class="modal">
-    <div class="modal-box" style="text-align: left; border-color: var(--success);">
-        <h2 style="font-size:1.3rem; margin-bottom:10px; font-weight:700;"><i class="fas fa-shield-alt" style="color:var(--success);"></i> Abort Deletion</h2>
-        <p style="font-size:0.8rem; color:var(--text-sub); margin-bottom:15px;">Verify your identity to cancel the deletion request.</p>
-
-        <label style="font-size: 0.75rem; color: var(--text-sub); font-weight: 600;">Email OTP Verification</label>
-        <div style="display:flex; gap:10px; margin-top: 5px; margin-bottom: 12px;">
-            <input type="number" id="cancelDelEmailOTP" placeholder="6-Digit OTP" style="width: 100%; padding: 12px; background: var(--bg-main); border: 1px solid var(--border); border-radius: 12px; color: var(--text-main); outline: none;">
-            <button id="btnGetCancelDelOTP" class="act-btn btn-dep" style="padding:0 15px; border-radius:12px; font-size:0.8rem; white-space:nowrap;" onclick="window.requestSystemOTP('btnGetCancelDelOTP')">Get OTP</button>
+<div id="cancelDeleteModal" class="modal dm-smooth" role="dialog" aria-modal="true" aria-labelledby="restoreTitle" aria-describedby="restoreHint">
+    <div class="modal-box">
+        <h2 id="restoreTitle">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2 4 5v6c0 5 3.5 8.7 8 11 4.5-2.3 8-6 8-11V5Z"/><path d="m8.5 11.5 2.5 2.6 4.7-5"/>
+            </svg>
+            Abort Deletion
+        </h2>
+        <p id="restoreHint">Verify your identity to cancel the deletion request.</p>
+        <label for="cancelDelEmailOTP">Email OTP</label>
+        <div class="restore-otp">
+            <input type="number" id="cancelDelEmailOTP" inputmode="numeric" placeholder="6-digit OTP">
+            <button type="button" id="btnGetCancelDelOTP" onclick="window.requestSystemOTP('btnGetCancelDelOTP')">Get OTP</button>
         </div>
-
-        <label style="font-size: 0.75rem; color: var(--text-sub); font-weight: 600;">Google Authenticator</label>
-        <input type="number" id="cancelDel2FACode" placeholder="Enter 2FA Code" style="width: 100%; padding: 12px; background: var(--bg-main); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 15px; color: var(--text-main); outline: none; margin-top: 5px; font-family: monospace; font-weight: 700; letter-spacing: 2px;">
-
-        <button class="act-btn btn-dep" style="width:100%; padding: 12px;" id="btnConfirmCancelDelete" onclick="window.submitCancelDelete()">Restore Account</button>
+        <label for="cancelDel2FACode">Google Authenticator</label>
+        <input type="number" id="cancelDel2FACode" inputmode="numeric" placeholder="Enter 2FA code">
+        <button type="button" id="btnConfirmCancelDelete" onclick="window.submitCancelDelete()">Restore Account</button>
         <button type="button" data-dm-foot onclick="closeModal('cancelDeleteModal')">Close Window</button>
     </div>
 </div>
@@ -6295,6 +6479,7 @@ window.DashboardMotion = (() => {
                 <span style="color:var(--text-sub); font-size:0.85rem; font-weight:600;"><i class="fas fa-globe" style="margin-right:6px; opacity:0.7;"></i> Country</span>
                 <span id="bCountry" style="color:var(--text-main); font-size:0.85rem; font-weight:800;">Loading...</span>
             </div>
+            <section id="teamAccount" class="team-switch" aria-label="ID transfer requests and departed members"></section>
             <button style="width: 100%; margin-top: 15px; padding: 14px; font-size: 0.95rem; font-weight:800; letter-spacing:0.5px; background:linear-gradient(135deg, #ef4444, #b91c1c); color:#ffffff; border:1px solid #f87171; border-radius:12px; cursor:pointer; box-shadow:0 8px 25px rgba(239,68,68,0.4); transition:transform 0.2s;" onclick="window.openDeleteModal()">
                 <i class="fas fa-trash-alt" style="margin-right:8px;"></i> Delete Account
             </button>
@@ -6419,6 +6604,21 @@ window.DashboardMotion = (() => {
     #mainLedgerModal .t8-filter { background:var(--bg-card); border:1px solid var(--border); color:var(--text-main); border-radius:22px; cursor:pointer; min-height:40px; font:inherit; font-size:13px; font-weight:700; padding:8px 11px; }
     #mainLedgerModal .t8-filter[aria-pressed="true"] { color:var(--success); background:var(--ledger-tint); border-color:currentColor; }
     #mainLedgerModal .t8-filter[aria-pressed="true"]::before { content:"✓ "; }
+    :is(#mainLedgerModal,#userSupportModal) button.tcm-copy-id {
+        display:inline-flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:3px 8px;
+        background:transparent;color:var(--ar-ink,var(--success));border:0;border-radius:7px;
+        padding:5px 6px;min-width:0;max-width:100%;min-height:34px;text-align:left;cursor:copy;
+        transition:background-color .15s;
+    }
+    :is(#mainLedgerModal,#userSupportModal) button.tcm-copy-id span {
+        font:600 12px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;white-space:normal;
+        direction:ltr;unicode-bidi:isolate;color:inherit;min-width:0;-webkit-user-select:all!important;user-select:all!important;
+    }
+    :is(#mainLedgerModal,#userSupportModal) .tcm-copy-id small {color:inherit;font:600 12px/1.4 system-ui;}
+    :is(#mainLedgerModal,#userSupportModal) .tcm-copy-id small:empty {display:none}
+    :is(#mainLedgerModal,#userSupportModal) button.tcm-copy-id:is(:hover,:focus-visible,.copy-highlight) {
+        background:var(--ar-soft,var(--ledger-tint));outline:1px solid currentColor;
+    }
     #mainLedgerModal .t8-more:disabled { opacity:1; color:var(--text-sub); cursor:default; }
     #mainLedgerModal .t8-balances { font-variant-numeric:tabular-nums; color:var(--text-main); }
     #mainLedgerModal .t8-balances small { font-size:.72rem; }
@@ -6436,6 +6636,43 @@ window.DashboardMotion = (() => {
         #mainLedgerModal #t8Count { flex-basis:100%; text-align:left; }
         #mainLedgerModal .t8-scroll { max-height:min(52vh,calc(100dvh - 335px)); }
     }
+    /* Keep the ledger's own scroll boundary for touch/wheel pagination. */
+    @media(max-height:540px) {
+        #mainLedgerModal .t8-scroll { min-height:32dvh; max-height:42dvh; }
+    }
+/* Closure transfers | shared compact controls */
+.closure-strip[hidden], #closureSend[hidden], .closure-controls [hidden] {display:none!important}
+.closure-strip, #closureSend {
+    --ct-accent:#00675d; --ct-tint:#e7f7f3;
+    text-align:left; color:var(--text-main); font-size:12px; line-height:1.5; min-width:0;
+    background:var(--ct-tint); border:1px solid var(--border); border-radius:14px;
+    padding:10px 12px; margin:0 0 12px; overflow-wrap:anywhere;
+}
+[data-theme="dark"] :is(.closure-strip,#closureSend) {--ct-accent:#7decd8;--ct-tint:#10313a}
+#closureSend {margin:10px 0 0}
+#accountDeleteModal #closureSend > summary {font-size:12px; font-weight:700; color:var(--ct-accent); cursor:pointer}
+.closure-head, .closure-pair {display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between}
+.closure-head strong {font-size:13px; color:var(--ct-accent)}
+.closure-controls, .closure-body {display:grid; gap:8px; grid-template-columns:minmax(0,1fr)}
+.closure-controls p, .closure-body p {margin:0}
+.closure-controls [role="status"]:empty {display:none}
+.closure-controls button, .closure-controls input:not([type="checkbox"]) {
+    min-width:0; padding:9px 10px; min-height:40px; box-sizing:border-box; color:var(--text-main); background:var(--bg-main);
+    font:inherit; font-weight:600; border:1px solid var(--border); border-radius:10px;
+}
+.closure-controls button {cursor:pointer}
+.closure-controls input:not([type="checkbox"]) {width:100%; font-size:16px!important; font-weight:400; margin-top:3px}
+.closure-controls button.ct-primary {background:#00675d; color:#fff; border-color:transparent}
+[data-theme="dark"] .closure-controls button.ct-primary {background:#7decd8; color:#10252e}
+.closure-controls button:disabled {opacity:.72; cursor:default}
+.closure-controls .ct-refresh {color:var(--ct-accent); padding:3px 6px; min-height:32px; background:transparent; border-color:transparent}
+.closure-pair > * {flex:1 1 auto}
+.closure-controls article, #closureSend .closure-body {border-top:1px solid var(--border); padding-top:8px}
+#closureSend .closure-body {margin-top:8px}
+.closure-controls .ct-amount {color:var(--ct-accent); font-size:14px; font-variant-numeric:tabular-nums}
+.closure-controls .ct-meta {font-size:11px; color:var(--text-main)}
+.closure-controls .ct-consent {display:flex; align-items:flex-start; gap:8px; cursor:pointer}
+.closure-controls .ct-consent input {flex:none; margin-top:2px; width:16px; height:16px; accent-color:var(--ct-accent)}
 /* CSS 16 | TRANSACTIONS MODAL | END */
 </style>
 <div id="mainLedgerModal" class="modal">
@@ -6448,12 +6685,12 @@ window.DashboardMotion = (() => {
                 <option value="balance" selected>Main Balance Ledger</option>
                 <option value="transactions">Transaction Records</option>
                 <option value="reservations">Reservation Records</option>
+                <option value="earn">NFT Earn Ledger</option>
             </select>
-            <button id="t8Earn" class="t8-filter" type="button" aria-pressed="false" aria-controls="t8Rows">NFT Earn</button>
             <span id="t8Count" style="font-size:.7rem; color:var(--text-sub);"></span>
         </div>
         <p id="t8Status" role="status" style="font-size:.72rem; color:var(--text-sub); margin-bottom:10px; text-align:left;"></p>
-        <div id="t8Scroll" class="t8-scroll" tabindex="0" aria-label="Scrollable transaction history"><div id="t8Rows" class="loading-list"></div></div>
+        <div id="t8Scroll" class="t8-scroll" tabindex="0" aria-label="Scrollable transaction history"><section id="closureRecords" class="closure-strip closure-controls" aria-label="Pending Transfers" hidden></section><div id="t8Rows" class="loading-list"></div></div>
         <button id="t8More" class="t8-more" onclick="window.t8LoadMore()">Load next 20 records</button>
         <button type="button" data-dm-foot onclick="window.closeModal('mainLedgerModal')">Close Window</button>
     </div>
@@ -6702,7 +6939,7 @@ window.DashboardMotion = (() => {
         </div>
 
         <div style="text-align: left; margin-bottom: 20px;">
-            <label style="font-size: 0.75rem; color: var(--text-sub); font-weight: 600; margin-left: 5px;">Your Sponsor UID</label>
+            <label style="font-size: 0.75rem; color: var(--text-sub); font-weight: 600; margin-left: 5px;">Your Referral UID</label>
             <div class="address-copy-box" style="margin-top: 5px; background: rgba(0,0,0,0.2); border: 1px dashed var(--border);">
                 <span class="addr-text" id="refUidText" style="color:var(--text-main); font-weight:700; font-family: monospace;">Loading...</span>
                 <i class="far fa-copy copy-trigger" onclick="window.copyToClipboardVisual(document.getElementById('refUidText').innerText, this)"></i>
@@ -7149,6 +7386,18 @@ window.DashboardMotion = (() => {
 
      HTML 16 | MAIN DASHBOARD VIEWS | START -->
 <div class="main-container">
+    <section id="globalQuarantineBanner" style="display:none" aria-labelledby="deletionAlertTitle">
+        <div class="deletion-alert">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>
+            </svg>
+            <div>
+                <strong id="deletionAlertTitle">Account deletion pending</strong>
+                <span id="globalQuarantineTimer" role="timer" aria-label="Time remaining">00:00:00</span>
+            </div>
+            <button type="button" onclick="window.openCancelDeleteModal()">Cancel Deletion</button>
+        </div>
+    </section>
     <aside id="appUpdateBanner" class="app-update" aria-label="App update" hidden>
         <strong><span id="appOfferTitle">Update Available</span> <span id="appNextVersion"></span></strong>
         <a data-app-update referrerpolicy="no-referrer">Update Now</a>
@@ -7282,7 +7531,7 @@ window.DashboardMotion = (() => {
                 <div class="grid-panel">
                     <p class="sec-title">Core Functions</p>
                     <div class="grid-box">
-                        <div class="f-item"><div class="f-icon"><i class="fas fa-robot"></i></div><span>AI Trade</span></div>
+                        <div class="f-item" role="button" tabindex="0" onclick="openSupportChat()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"><div class="f-icon"><i class="fas fa-headset" aria-hidden="true"></i></div><span>Help Center</span></div>
                         <div class="f-item" role="button" tabindex="0" onclick="switchPageView('rewards')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchPageView('rewards');}"><div class="f-icon" style="color:#facc15;"><i class="fas fa-gift"></i></div><span>Salary</span></div>
                         <div class="f-item" onclick="openTeamModal()"><div class="f-icon"><i class="fas fa-users"></i></div><span>Team</span></div>
 
@@ -7297,6 +7546,7 @@ window.DashboardMotion = (() => {
                     </div>
                 </div>
 
+                <section id="closureRecent" class="closure-strip closure-controls" aria-label="Pending Transfers" hidden></section>
                 <div class="history-panel">
                     <div class="sec-title history-month-heading">
                         <span><i class="fas fa-history" style="color:var(--primary); margin-right:5px;"></i> Recent History</span>
@@ -7953,6 +8203,7 @@ window.DashboardMotion = (() => {
     <div class="aria-frame">
         <header class="aria-head">
             <div class="aria-top">
+                <button type="button" id="ariaBack" class="aria-link" disabled><span aria-hidden="true">←</span> <span data-word="back">Back</span></button>
                 <div class="aria-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="36" height="36" fill="currentColor"><path d="M18 3Q19 20 35 21Q19 22 18 38Q17 22 1 21Q17 20 18 3Z"/><path d="M31 1Q32 9 39 10Q32 11 31 18Q30 11 23 10Q30 9 31 1Z"/></svg></div>
                 <div class="aria-identity"><h4>TCM Aria</h4><span class="aria-online" data-word="online">Online</span></div>
                 <h2 id="ariaPageTitle">Supporting Box</h2>
@@ -7963,7 +8214,7 @@ window.DashboardMotion = (() => {
             <div class="aria-wrap">
                 <div id="ariaLanguages" role="group" aria-label="Language"></div>
                 <div class="aria-tabs" role="group" aria-label="Help options">
-                    <button type="button" id="ariaTopicsTab" class="aria-lang" aria-pressed="true" data-word="back">All topics</button>
+                    <button type="button" id="ariaTopicsTab" class="aria-lang" aria-pressed="true" data-word="allTopics">All topics</button>
                     <button type="button" id="ariaGuideTab" class="aria-lang" aria-pressed="false" data-word="userGuide">User Guide</button>
                 </div>
                 <div id="ariaBanner" role="status" hidden></div>
@@ -7976,7 +8227,6 @@ window.DashboardMotion = (() => {
                             <button type="button" id="ariaMore" aria-controls="ariaTopics" aria-expanded="false"></button>
                         </section>
                         <section id="ariaDetail" hidden>
-                            <button type="button" id="ariaBack" class="aria-link" data-word="back">All topics</button>
                             <article id="ariaArticle"></article>
                         </section>
                     </div>
@@ -8002,11 +8252,11 @@ window.DashboardMotion = (() => {
             </div>
         </div>
         <section class="aria-chat" id="ariaChat" hidden>
-            <div class="aria-chat-head"><button type="button" id="ariaHomeButton" class="aria-link" data-word="back">All topics</button><div id="ariaChatState"></div></div>
+            <div class="aria-chat-head"><div id="ariaChatState"></div></div>
             <div id="userSupportMessages"></div>
             <div id="ariaCompose"><input type="text" id="userSupportInput" maxlength="4000" autocomplete="off"></div>
         </section>
-        <button data-dm-foot type="button" class="aria-footer" onclick="closeSupportChat()">Close Window</button>
+        <button data-dm-foot type="button" class="aria-footer" data-word="closeWindow" onclick="closeSupportChat()">Close Window</button>
     </div>
 </div>
 <!-- HTML 18 | CHAT & SUPPORT ENGINE | END --><script>
@@ -8045,6 +8295,11 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
     window.dashboardLedgerTypes = Object.freeze({
         'Deposit': { category: '', icon: 'arrow-down', color: 'var(--success)', background: 'dep', sign: '+' },
         'Withdraw': { category: '', icon: 'arrow-up', color: 'var(--error)', background: 'wd', sign: '-' },
+        'Team Switch Fast-Track Unlock': { category: 'Fee', icon: 'unlock', color: 'var(--error)', background: 'wd', sign: '-' },
+        'Closure transfer held': { category: '', icon: 'hourglass-half', color: 'var(--error)', background: 'wd', sign: '-' },
+        'Closure transfer accepted': { category: '', icon: 'arrow-down', color: 'var(--success)', background: 'dep', sign: '+' },
+        'Closure transfer refund': { category: '', icon: 'rotate-left', color: 'var(--success)', background: 'dep', sign: '+' },
+        'Closure transfer': { category: '', icon: 'right-left', color: 'var(--text-main)', background: 'air', sign: '' },
         'P2P Sent': { category: '', icon: 'arrow-up', color: 'var(--error)', background: 'wd', sign: '-' },
         'P2P Received': { category: '', icon: 'arrow-down', color: 'var(--success)', background: 'dep', sign: '+' },
         'Airdrop': { category: '', icon: 'gift', color: '#facc15', background: 'air', sign: '+' },
@@ -8530,6 +8785,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
             const scrollbar = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
             const padding = scrollbar ? parseFloat(getComputedStyle(body).paddingRight) || 0 : 0;
             window.modalScrollSnapshot = { styles, x: window.scrollX, y: window.scrollY };
+            body.classList.add('dm-scroll-lock');
             body.style.overflow = 'hidden';
             body.style.position = 'fixed';
             body.style.top = -window.modalScrollSnapshot.y + 'px';
@@ -8547,6 +8803,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
         if (window.modalScrollOwners.size || !window.modalScrollSnapshot) return;
         const saved = window.modalScrollSnapshot;
         window.modalScrollSnapshot = null;
+        document.body.classList.remove('dm-scroll-lock');
         Object.assign(document.body.style, saved.styles);
         const root = document.documentElement;
         const behavior = root.style.scrollBehavior;
@@ -8586,7 +8843,9 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
             document.getElementById('staffAuthenticator').value = '';
         }
         if (id === 'addFriendModal' && window.abortFriendDirectory) window.abortFriendDirectory();
-        if (id === 'userSupportModal' && window.leaveSupportChat) window.leaveSupportChat();
+        // Stop incoming updates immediately, retain the article until the fade ends.
+        if (id === 'userSupportModal') window.supportChatOpen = false;
+        if (id === 'accountSettingsModal') window.teamAccount?.close();
         if (id === 'sendMoneyModal' && window.cancelP2PScanHandshake) {
             window.cancelP2PScanHandshake();
         }
@@ -8604,16 +8863,19 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
             if (window.modalCloseVersions.get(modal) !== version) return;
             modal.classList.remove('show');
             modal.style.display = 'none';
+            if (id === 'userSupportModal') window.leaveSupportChat?.();
             if (id === 'txModal' || id === 'sendMoneyModal') modal.querySelector('.quota-meter').hidden = true;
             window.releaseModalScroll('modal:' + id);
         });
     };
     // E4: Immediate cleanup for navigation and access errors; preserve static modal elements.
     window.dismissDashboardOverlays = (animate = false) => {
+        window.teamAccount?.close();
         window.quotaView?.close('txModal');
         window.quotaView?.close('sendMoneyModal');
         if (window.abortFriendDirectory) window.abortFriendDirectory();
-        if (window.leaveSupportChat) window.leaveSupportChat();
+        if (animate) window.supportChatOpen = false;
+        else window.leaveSupportChat?.();
         if (window.cancelP2PScanHandshake) window.cancelP2PScanHandshake();
         if (window.resetDeletionVerification) window.resetDeletionVerification();
         window.p2pHistoryLoadVersion = (window.p2pHistoryLoadVersion || 0) + 1;
@@ -8627,6 +8889,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
             const hide = () => {
                 modal.classList.remove('show', 'active');
                 modal.style.display = 'none';
+                if (animate && modal.id === 'userSupportModal') window.leaveSupportChat?.();
                 if (modal.id === 'cinemaOverlay') modal.remove();
                 window.releaseModalScroll('modal:' + modal.id);
             };
@@ -8648,7 +8911,8 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
     }, true);
 
     window.closeAllModals = () => {
-        if (window.leaveSupportChat) window.leaveSupportChat();
+        window.teamAccount?.close();
+        window.supportChatOpen = false;
         document.querySelectorAll('.modal, .modal-overlay, .custom-modal-overlay').forEach(modal => {
             if (modal.classList.contains('closing')) return;
             window.modalCloseVersions.set(modal, (window.modalCloseVersions.get(modal) || 0) + 1);
@@ -8656,6 +8920,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
             DashboardMotion.exit(modal, () => {
                 modal.style.display = 'none';
                 modal.classList.remove('show');
+                if (modal.id === 'userSupportModal') window.leaveSupportChat?.();
                 window.releaseModalScroll('modal:' + modal.id);
             });
         });
@@ -8790,6 +9055,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
         if(!s || !o) return;
         const open = typeof force === 'boolean' ? force : !s.classList.contains('active') || s.classList.contains('closing');
         if (open) {
+            window.acquireModalScroll('sidebar');
             DashboardMotion.enter(s, null, 'active');
             DashboardMotion.enter(o, 'block', 'active');
         } else {
@@ -8797,6 +9063,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
             DashboardMotion.exit(o, () => {
                 o.classList.remove('active');
                 o.style.display = 'none';
+                window.releaseModalScroll('sidebar');
             });
         }
     };
@@ -9233,6 +9500,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
             let isP2PRecv = tType === 'P2P Received';
             let isP2P = isP2PSent || isP2PRecv;
 
+            const transfer = tType.startsWith('Closure transfer');
             const isReversedAirdrop = isAir && tx.Status === 'Reversed';
 
             const ledgerStyle = window.isDashboardLedgerType(tType) ? window.dashboardLedgerTypes[tType] : null;
@@ -9252,7 +9520,14 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
             let displayDate = window.formatTxDate ? window.formatTxDate(tx.Date || tx.timestamp) : (tx.Date || "N/A");
             let orderIdText = tx.Order_ID || tx.TXID || 'N/A';
 
+            if (transfer) stClr = 'var(--text-main)';
+            const crossedOut = isReversedAirdrop || (!transfer && tx.Status === 'Refunded') || tx.Status === 'Cancelled';
             let extraRemarks = '';
+            if (transfer && tx.Source_UID) {
+                extraRemarks = '<span class="ct-meta" style="overflow-wrap:anywhere;font-size:11px;">From ' +
+                    window.escapeDashboardLedgerText(tx.Source_UID) + '</span>';
+            }
+            if (tType === 'Closure transfer') extraRemarks += '<span style="font-size:11px;">No balance change</span>';
             let extractedName = '';
             let extractedUid = '';
 
@@ -9406,7 +9681,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
                             ${mintURL ? `<a class="tx-mint-reference" href="${mintURL}" target="_blank" rel="noopener noreferrer" aria-label="View this NFT's mint transaction on BscScan" title="NFT creation record; not the profit payment" onclick="event.stopPropagation()" style="font-size:0.65rem; font-weight:500; color:var(--text-sub); text-decoration:none; white-space:nowrap; padding:3px 0;">Mint Transaction ↗</a>` : ''}
                             ${displayTypeRight ? `<span style="font-size:${hand || tType === 'Staking Reward' ? '0.65rem' : '0.8rem'}; font-weight:${hand || tType === 'Staking Reward' ? '500' : '700'}; color:var(--text-sub);">${escapeText(displayTypeRight)}</span>` : ''}
                             ${payoutURL ? `<a class="tx-payout-reference" href="${payoutURL}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="display:inline-block; font-size:0.65rem; font-weight:500; line-height:1.3; color:var(--text-sub); text-decoration:none; border:0; box-shadow:none; background:transparent; padding:0; margin:0; white-space:nowrap;">${window.withdrawalDeliveryVerified(tx) ? 'Payout Transaction ↗' : 'Track Payout ↗'}</a>` : ''}
-                            <div class="${(isReversedAirdrop || tx.Status === 'Refunded' || tx.Status === 'Cancelled') ? 'tx-amt-cancelled' : ''}" style="color:${(isReversedAirdrop || tx.Status === 'Refunded' || tx.Status === 'Cancelled') ? 'rgba(244, 63, 94, 0.65)' : clr}; font-size:1rem; font-weight:700; margin-bottom:2px;">
+                            <div class="${crossedOut ? 'tx-amt-cancelled' : ''}" style="color:${crossedOut ? 'rgba(244, 63, 94, 0.65)' : clr}; font-size:1rem; font-weight:700; margin-bottom:2px;">
                                 ${displayMicro === null ? '' : amountSign}${displayAmount} ₮
                             </div>
                             ${interactiveBadgeHtml}
@@ -9996,6 +10271,7 @@ window.clearDashboardSession = () => {
     referralStakingTracker.draw(null);
     window.clearGeneralOTP?.();
     window.clearTwoFASetup?.();
+    window.closureTransfers?.clear();
     window.TCMAnnouncements?.dispose();
     window.resetTxIconState();
     window.historyPageVersion = (window.historyPageVersion || 0) + 1;
@@ -10022,6 +10298,7 @@ window.handleDashboardAccess = (status, message, code) => {
         const accountBlocked = code === 'ACCOUNT_BLOCKED' || message === 'Account access is blocked.';
         if (accountBlocked) {
             window.dashboardSession.blocked = true;
+            window.closureTransfers?.clear();
             window.clearLiveGlobalFeed?.();
             referralStakingTracker.draw(null);
             window.TCMAnnouncements?.dispose();
@@ -10630,8 +10907,331 @@ window.applyWithdrawalPayoutRecord = row => {
 // WITHDRAWAL PAYOUT UI END
 
 
+/* Closure transfers | start */
+window.closureTransfers = (() => {
+    const el = id => document.getElementById(id);
+    const recent = el('closureRecent'), ledger = el('closureRecords'), sender = el('closureSend');
+    const uid = () => localStorage.getItem('uid');
+    const session = () => JSON.stringify([uid(),localStorage.getItem('token'),window.dashboardSession?.epoch]);
+    const deletionPending = () => window.RAM_STATE?.user?.Status === 'Pending_Deletion';
+    const active = key => !deletionPending() && key === session() && uid() && localStorage.getItem('token') &&
+        window.dashboardSession?.verified && !window.dashboardSession.closed && !window.dashboardSession.blocked;
+    const validId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(value);
+    const code = value => /^\d{6}$/.test(value);
+    const make = (tag,text,cls) => {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text) node.textContent = text;
+        return node;
+    };
+    const button = (label,fn,primary = false) => {
+        const node = make('button',label,primary ? 'ct-primary' : '');
+        node.type = 'button';
+        node.onclick = fn;
+        return node;
+    };
+    let key, count, reading, writing, items = [], error = '', expiresTimer;
+    const reset = () => {
+        key = count = reading = writing = null;
+        items = [];
+        error = '';
+        clearTimeout(expiresTimer);
+        for (const box of [recent,ledger]) {
+            box.hidden = true;
+            box.replaceChildren();
+        }
+    };
+    const valid = r => r && validId(r.id) && validId(r.sourceUid) && validId(r.recipientUid) &&
+        (uid() === r.sourceUid || uid() === r.recipientUid) && r.sourceUid !== r.recipientUid &&
+        typeof r.amount === 'string' && /^\d{1,16}(\.\d{1,6})?$/.test(r.amount) &&
+        Number.isSafeInteger(r.expiresAt) && Number.isSafeInteger(r.version) &&
+        Number.isInteger(r.forwards) && r.forwards >= 0 && r.forwards <= 3;
+    function card(row) {
+        const incoming = row.recipientUid === uid();
+        const article = make('article',null,'closure-body');
+        const line = make('div',null,'closure-pair');
+        line.append(make('strong',incoming ? 'From ' + row.sourceUid : 'To ' + row.recipientUid),
+            make('strong',row.amount + ' USDT','ct-amount'));
+        const time = window.formatDisplayDate(row.expiresAt,{timeZone:'Asia/Kolkata',suffix:' IST',seconds:true});
+        article.append(line,make('p','ID ' + row.id + ' · ' + row.forwards + '/3 forwards','ct-meta'),
+            make('p','Unaccepted funds return to the sender at ' + time + '.','ct-meta'));
+        if (Date.now() >= row.expiresAt) {
+            article.append(make('p','Expired. Checking for a refund.'));
+        } else if (incoming) {
+            const actions = make('div',null,'closure-pair'), panel = make('div',null,'closure-body');
+            const status = make('p');
+            status.setAttribute('role','status');
+            const validAction = () => article.isConnected && active(key) && items.includes(row) && !reading && !writing;
+            async function act(action,fields = {}) {
+                if (!validAction()) return;
+                if (Date.now() >= row.expiresAt) return refresh();
+                const owner = key;
+                writing = row;
+                status.textContent = 'Confirming…';
+                article.querySelectorAll('button').forEach(b => b.disabled = true);
+                try {
+                    const result = await window.fetchAPI('/user/closure-transfer-action','POST',
+                        {id:row.id,version:row.version,action,...fields});
+                    if (!active(owner)) return;
+                    const message = result.transferStatus === 'REFUNDED' ? 'Expired. The sender was refunded.'
+                        : action === 'accept' ? 'Accepted into restricted Main Balance.' : 'Transfer forwarded.';
+                    window.showToast(result.success ? message : result.message || 'Refresh to check the transfer.', !result.success);
+                } finally {
+                    if (writing === row) {
+                        writing = null;
+                        if (active(owner)) void refresh();
+                    }
+                }
+            }
+            actions.append(button('Accept',() => {
+                if (!validAction()) return;
+                status.textContent = '';
+                panel.replaceChildren(make('p','Accept ' + row.amount + ' USDT as restricted P2P funds in Main Balance? This is not an on-chain deposit and cannot be withdrawn directly.'),
+                    button('Confirm acceptance',() => act('accept'),true));
+            },true));
+            if (row.forwards < 3) actions.append(button('Transfer to Other',() => {
+                if (!validAction()) return;
+                status.textContent = '';
+                const target = make('input'), otp = make('input');
+                target.placeholder = 'Team member UID';
+                target.maxLength = 80;
+                otp.placeholder = 'Google Authenticator code';
+                otp.inputMode = 'numeric';
+                otp.maxLength = 6;
+                for (const input of [target,otp]) {
+                    input.autocomplete = 'off';
+                    input.setAttribute('aria-label',input.placeholder);
+                }
+                panel.replaceChildren(make('p','Choose a different UID within three generations of the original sender. Forwarding does not extend the deadline.'),
+                    target,otp,button('Confirm forward',() => {
+                        const targetUid = target.value.trim(), code2FA = otp.value.trim();
+                        if (!validId(targetUid) || [uid(),row.sourceUid].includes(targetUid) || !code(code2FA)) {
+                            status.textContent = 'Enter another team UID and your six-digit Authenticator code.';
+                            return;
+                        }
+                        otp.value = '';
+                        return act('forward',{targetUid,code2FA});
+                    },true));
+                target.focus();
+            }));
+            article.append(actions,panel,status);
+        } else article.append(make('p','Waiting for the recipient. You can request deletion after settlement.'));
+        return article;
+    }
+    function paint(box) {
+        box.replaceChildren();
+        box.hidden = !active(key) || (!items.length && !error) ||
+            (box === ledger && el('t8Source').value !== 'transactions');
+        if (box.hidden) return;
+        const head = make('div',null,'closure-head');
+        const again = button('Refresh',() => refresh());
+        again.className = 'ct-refresh';
+        head.append(make('strong','Pending Transfers' + (items.length ? ' (' + items.length + ')' : '')),again);
+        box.append(head);
+        if (error) box.append(make('p',error));
+        for (const row of items) box.append(card(row));
+    }
+    async function refresh() {
+        if (!active(key) || writing || reading) return;
+        const owner = key, job = reading = {};
+        try {
+            const result = await window.fetchAPI('/user/closure-transfers');
+            if (!active(owner) || reading !== job) return;
+            if (!result.success || !Array.isArray(result.items) || !result.items.every(valid)) throw Error();
+            items = result.items;
+            error = '';
+        } catch {
+            if (reading !== job) return;
+            items = [];
+            error = 'Pending transfers unavailable. Please refresh.';
+        } finally {
+            if (reading === job) {
+                reading = null;
+                clearTimeout(expiresTimer);
+                paint(recent);
+                paint(ledger);
+                const delay = Math.min(...items.map(r => r.expiresAt - Date.now()).filter(n => n > 0));
+                if (Number.isFinite(delay)) expiresTimer = setTimeout(refresh,delay + 100);
+            }
+        }
+    }
+    function clear() { reset(); resetSender(); }
+    // One initial read, then only changed transaction counters, manual opens and actions.
+    function snapshot() {
+        if (deletionPending()) return clear();
+        if (key !== session()) { reset(); key = session(); }
+        if (!active(key)) return;
+        const next = window.RAM_STATE?.user?.counters?.txCount;
+        if (count === next) return;
+        count = next;
+        if (reading) reading = null;
+        void refresh();
+    }
+    function source(value) {
+        if (deletionPending()) return clear();
+        if (value !== 'transactions') {
+            ledger.hidden = true;
+            ledger.replaceChildren();
+        } else {
+            paint(ledger);
+            void refresh();
+        }
+    }
+
+    // The transfer has its own proof. It neither surrenders funds nor schedules deletion.
+    const target = el('closureTarget'), consent = el('closureConsent'), issue = el('closureIssue');
+    const feedback = el('closureFeedback'), proof = el('closureProof'), confirm = el('closureConfirm');
+    const email = el('closureEmail'), totp = el('closureTotp');
+    let offer, ticket, busy;
+    function discardProof() {
+        ticket = null;
+        email.value = totp.value = feedback.textContent = '';
+        proof.hidden = true;
+        issue.textContent = 'Send email code';
+    }
+    function resetSender(report) {
+        offer = ticket = busy = null;
+        sender.hidden = true;
+        sender.open = false;
+        target.value = '';
+        consent.checked = false;
+        issue.disabled = target.disabled = consent.disabled = confirm.disabled = false;
+        discardProof();
+        const quote = report?.closure;
+        if (!deletionPending() && report?.canDelete && quote?.tier === 'WITHDRAW_FIRST' && quote.amountMicro !== '0' &&
+            report.account?.uid === uid() && Number.isInteger(report.account.rank) &&
+            report.account.rank >= 1 && report.account.rank <= 6 && !report.closureTransferUsed) {
+            offer = {report,owner:session()};
+            el('closureSendAmount').textContent = quote.amount + ' USDT';
+            sender.hidden = false;
+        }
+    }
+    const senderOpen = () => !!offer && (sender.open || !!busy);
+    function exclusive() {
+        const d = window.deletionVerification, review = window.deletionClearance.adminReview;
+        return !d?.issueBusy && !d?.submitBusy && !d?.scheduling && !d?.otpRequestId && !review?.busy && !review?.sent;
+    }
+    sender.ontoggle = () => {
+        if (!offer) return;
+        if (sender.open && !exclusive()) {
+            sender.open = false;
+            window.showToast('Use Check again before switching to a team transfer.',true);
+            return;
+        }
+        if (!sender.open && busy) { sender.open = true; return; }
+        el('memberClosure').hidden = sender.open;
+        el('deleteVerificationPanel').hidden = sender.open;
+        el('surrenderBalance').checked = false;
+        if (!sender.open) {
+            discardProof();
+            consent.checked = false;
+        }
+    };
+    target.oninput = () => { discardProof(); consent.checked = false; };
+    consent.onchange = discardProof;
+    async function submit(create) {
+        const state = window.deletionClearance, draft = offer;
+        const current = () => draft && draft === offer && active(draft.owner) &&
+            draft.report === state.report && state.current?.() && sender.open;
+        if (!current() || busy || state.pending || !exclusive()) return;
+        const targetUid = target.value.trim(), quote = draft.report.closure;
+        if (Date.now() >= quote.expiresAt) {
+            feedback.textContent = 'Use Check again to review your current balance.';
+            return;
+        }
+        if (!validId(targetUid) || targetUid === uid() || !consent.checked) {
+            feedback.textContent = 'Enter a different team UID and confirm the transfer.';
+            return;
+        }
+        const payload = {targetUid,closure:{...quote,accepted:true}};
+        if (create) {
+            if (!ticket || ticket.targetUid !== targetUid || !code(email.value) || !code(totp.value)) {
+                feedback.textContent = 'Enter both six-digit codes for this recipient.';
+                return;
+            }
+            Object.assign(payload,{otpRequestId:ticket.id,otp:email.value,code2FA:totp.value});
+            totp.value = '';
+        } else discardProof();
+        const setBusy = value => {
+            busy = issue.disabled = confirm.disabled = target.disabled = consent.disabled =
+                el('btnRefreshDeleteClearance').disabled = value;
+        };
+        setBusy(true);
+        feedback.textContent = create ? 'Confirming the hold…' : 'Requesting your email code…';
+        try {
+            const result = await window.fetchAPI(create ? '/user/closure-transfer' : '/user/closure-transfer-otp','POST',payload);
+            if (!current()) return;
+            if (!result.success || (!create && !validId(result.otpRequestId))) {
+                feedback.textContent = result.message || 'Check your transfer status before trying again.';
+                if (create && result.outcomeUnknown) void refresh();
+                return;
+            }
+            if (!create) {
+                ticket = {id:result.otpRequestId,targetUid};
+                proof.hidden = false;
+                feedback.textContent = 'Email code sent. Confirm transfer to ' + targetUid + '.';
+                issue.textContent = 'Resend email code';
+                email.focus();
+                return;
+            }
+            window.resetDeletionVerification();
+            window.closeModal('accountDeleteModal');
+            window.showToast('Transfer submitted. Check Pending Transfers or Transaction Records.');
+            void refresh();
+        } finally {
+            if (draft === offer) setBusy(false);
+        }
+    }
+    issue.onclick = () => submit(false);
+    confirm.onclick = () => submit(true);
+    return {snapshot,source,resetSender,senderOpen,clear};
+})();
+/* Closure transfers | end */
+
 /* JS 12 | MAIN BALANCE TRANSACTION HISTORY | START */
 (() => {
+    // IDs have distinct meanings. A missing order must never fall back to a document ID.
+    window.TCMRecordIds = Object.freeze({
+        fields({orderId,transactionId,txHash,recordId},words={}) {
+            return [
+                [words.orderId || 'Order ID',orderId],
+                [words.txId || 'Transaction ID',transactionId],
+                [words.blockchainHash || 'Blockchain Hash',txHash],
+                [words.recordId || 'Record ID',recordId]
+            ].filter(([,id])=>typeof id==='string' && id.length>0 && id.length<=256 && !/[\s\x00-\x1f\x7f]/.test(id));
+        },
+        button(label,value,words={}) {
+            const control=document.createElement('button'), id=document.createElement('span'), hint=document.createElement('small');
+            control.type='button'; control.className='tcm-copy-id';
+            control.title=(words.copyValue||'Copy')+' '+label;
+            control.ariaLabel=control.title+' '+value;
+            id.textContent=value; hint.ariaLive='polite'; control.append(id,hint);
+            let timer,busy=false;
+            control.onclick=async()=>{
+                if(busy)return;
+                busy=true;
+                clearTimeout(timer);
+                control.classList.add('copy-highlight');
+                hint.textContent='';
+                try {
+                    try { await navigator.clipboard.writeText(value); }
+                    catch {
+                        // WebViews without clipboard access can copy just the selected ID.
+                        const selection=window.getSelection(), range=document.createRange();
+                        range.selectNodeContents(id);selection.removeAllRanges();selection.addRange(range);
+                        if(!document.execCommand('copy'))return;
+                        selection.removeAllRanges();
+                    }
+                    hint.textContent='✓ '+(words.copiedValue||'Copied');
+                } catch { /* Leave the ID selected for manual copying. */ }
+                finally {
+                    busy=false;
+                    timer=setTimeout(()=>{hint.textContent='';control.classList.remove('copy-highlight');},1600);
+                }
+            };
+            return control;
+        }
+    });
     let state = null, dbPromise = null, scrollAt = 0;
     const el = id => document.getElementById(id);
     const owner = () => localStorage.getItem('uid');
@@ -10761,8 +11361,8 @@ window.applyWithdrawalPayoutRecord = row => {
             cursor:source === 'balance' ? window.lastWalletData?.Main_Ledger_Head || null : null,
             head:window.lastWalletData?.Main_Ledger_Head || null,
             version:recordVersion(), rows:[], seen:new Set(), busy:false, ended:false, volatile:false };
-        el('t8Earn').setAttribute('aria-pressed', String(source === 'earn'));
-        el('t8Source').value = source === 'earn' ? 'balance' : source;
+        el('t8Source').value = source;
+        window.closureTransfers?.source(source);
         el('t8Count').textContent = '';
         el('t8Rows').replaceChildren(); el('t8Scroll').scrollTop = 0;
         return state;
@@ -10809,7 +11409,8 @@ window.applyWithdrawalPayoutRecord = row => {
         else node.append(time);
         node.append(grid);
         let note = '';
-        if (!hasSnapshot && row.Type === 'Debt Recovery') note = 'This amount settled debt; it is not a second Main Balance credit.';
+        if (row.Type === 'Closure transfer') note = 'No Main Balance movement for this event.';
+        else if (!hasSnapshot && row.Type === 'Debt Recovery') note = 'This amount settled debt; it is not a second Main Balance credit.';
         else if (!hasSnapshot) note = row.Balance_Source === 'Invalid_Snapshot'
             ? 'The saved balance snapshot could not be verified. The transaction amount is shown above.'
             : 'No confirmed Main Balance snapshot is available for this record.';
@@ -10819,25 +11420,31 @@ window.applyWithdrawalPayoutRecord = row => {
         if (note) { const caption = document.createElement('div'); caption.className = 't8-time'; caption.textContent = note; node.append(caption); }
         const details = document.createElement('details'), summary = document.createElement('summary'), text = document.createElement('div');
         summary.textContent = 'Details';
-        const detail = (label, value) => {
+        const detail = (label, value, copyable=false) => {
             if (value == null || value === '') return;
-            const line = document.createElement('div'), key = document.createElement('strong'), val = document.createElement('span');
+            const line = document.createElement('div'), key = document.createElement('strong');
+            const val = copyable ? window.TCMRecordIds.button(label,value) : document.createElement('span');
             line.className = 't8-detail';
             key.textContent = label;
-            val.textContent = String(value);
+            if (!copyable) val.textContent = String(value);
             line.append(key, val);
             text.append(line);
         };
-        detail('Order ID', earn ? row.Reference : row.Order_ID || row.orderId);
+        if (row.Type?.startsWith('Closure transfer')) detail('Source UID',row.Source_UID);
+        // Main ledger stores both typed order references and ordinary descriptions.
+        const typedOrder = /^(?:(?:DEP|WD|P2P|NFT|STK|AIR|VAULT|TX)-\d{6}-[A-Z0-9]+-[A-Z0-9]{4}|NFTE-[a-f0-9]{40}|CT-[a-f0-9-]{36}|(?:REF|SAL-WD|SAL-TR)-[\w-]+)$/i;
+        const orderId = row.orderId || row.Order_ID || (typedOrder.test(row.Reference) ? row.Reference : null);
+        for (const [label,id] of window.TCMRecordIds.fields({
+            orderId,transactionId:row.transactionId,txHash:row.txHash,recordId:row.recordId||row.id
+        })) detail(label,id,true);
         if (earn && row.NFT_Earn) {
             detail('Asset ID', row.NFT_Earn.assetId);
             detail('NFT level', 'Level ' + row.NFT_Earn.level);
             if (delta > 0n) detail('Total credit to Main Balance', exactMoney(delta));
         }
-        detail('Transaction ID', row.TXID || row.Tx_ID || row.transactionId);
-        detail('Transaction hash', row.Payout_TxHash || row.TxHash || row.txHash);
-        if (!earn) detail('Reference', row.Reference === depositTitle ? 'USDT Deposit' : row.Reference || 'Not recorded');
-        detail('Record ID', row.Main_Ledger_Entry_ID || row.id);
+        if (!earn && row.Reference && row.Reference !== orderId) detail('Reference', row.Reference === depositTitle ? 'USDT Deposit' : row.Reference);
+        if (row.Main_Ledger_Entry_ID && row.Main_Ledger_Entry_ID !== row.id)
+            detail('Main ledger entry ID',row.Main_Ledger_Entry_ID,true);
         if (row.Legacy && hasSnapshot) detail('Transaction amount', money(row.Amount));
         if (row.Audit_On_Request && !hasSnapshot) {
             const s = state, lookup = document.createElement('button');
@@ -10940,7 +11547,7 @@ window.applyWithdrawalPayoutRecord = row => {
                 add(s, result.data); s.cursor = next; s.ended = !next;
             } else {
                 const version = s.version;
-                const pageKey = key(s, JSON.stringify([s.cursor, count, version]));
+                const pageKey = key(s, JSON.stringify(['ids', s.cursor, count, version]));
                 let result = await cache(pageKey);
                 if (!current(s)) return;
                if (!result || result.uid !== s.uid || result.snapshotSchema !== 1 || Date.now() - result.savedAt > 60000) {
@@ -10978,15 +11585,11 @@ window.applyWithdrawalPayoutRecord = row => {
         el('t8CurrentBalance').textContent = money(window.lastWalletData?.Main_Balance);
         if (!state || !current(state) || (state.source === 'balance'
             ? state.head !== (window.lastWalletData?.Main_Ledger_Head || null)
-            : state.version !== recordVersion())) reset(state?.source === 'earn' && current(state) ? 'earn' : el('t8Source').value);
+            : state.version !== recordVersion())) reset(current(state) ? state.source : el('t8Source').value);
+        else window.closureTransfers?.source(state.source);
         if (!state.rows.length) void load(pageSize);
     };
-    el('t8Earn').onclick = () => {
-        if (!current(state)) return;
-        reset(state.source === 'earn' ? 'balance' : 'earn');
-        void load(pageSize);
-    };
-    window.t8ChangeSource = source => { if (['balance', 'transactions', 'reservations'].includes(source)) { reset(source); void load(pageSize); } };
+    window.t8ChangeSource = source => { if (['balance', 'transactions', 'reservations', 'earn'].includes(source)) { reset(source); void load(pageSize); } };
     window.t8LoadMore = () => { void load(pageSize); };
     window.t8LedgerSnapshot = wallet => {
         el('t8CurrentBalance').textContent = money(wallet.Main_Balance);
@@ -11677,6 +12280,7 @@ window.applyDashboardSnapshot = data => {
         window.hasMoreTxInDB = typeof data.historyHasMore === 'boolean' ? data.historyHasMore : (data.transactions || []).length >= 20;
     }
     window.dashboardSession.verified = true;
+    window.closureTransfers?.snapshot();
     void window.economyDisplay?.refresh();
     referralStakingTracker.draw(data);
     window.dispatchEvent(new Event('tcm:dashboard-ready'));
@@ -11916,6 +12520,7 @@ window.fetchAPI = async (endpoint, method = 'GET', body = null) => {
     const path = endpoint.split('?')[0];
     if (method === 'GET' && path === '/user/init-data') return window.syncDashboardState();
     const mutatesFinance = method !== 'GET' && (
+        path === '/user/closure-transfer' || path === '/user/closure-transfer-action' ||
         path.startsWith('/finance/') || path === '/p2p/transfer' ||
         path === '/phase3/salary/claim' || path === '/phase3/salary/cancel' ||
         path === '/nft/reserve' || path === '/nft/sell' || path === '/phase3/claim' ||
@@ -16654,6 +17259,7 @@ window.withdrawalLimits = createWithdrawalLimits();
                 window.observeTxIconRecords([tx], true);
             } else if (['DELETION_IN_PROGRESS', 'DEPOSIT_FROZEN_PENDING_DELETION'].includes(result.code)) {
                 if (window.RAM_STATE?.user) window.RAM_STATE.user.Status = 'Pending_Deletion';
+                window.closureTransfers?.clear();
                 window.showDepositDeletionWarning();
             } else if (result.code === 'DEPOSIT_ALREADY_CREDITED') {
                 window.showToast('This transaction was already processed. Check your history before contacting support.');
@@ -22680,7 +23286,8 @@ window.TCMSupportPending = function(validate) {
 
         const originalOpenModal = window.openModal;
         window.openModal = (id) => {
-            window.location.hash = 'modal-' + id;
+            // Supporting Box owns its per-view history and replaces the System Menu entry.
+            if (id !== 'userSupportModal') window.location.hash = 'modal-' + id;
             originalOpenModal(id);
         };
 
@@ -22791,6 +23398,15 @@ window.TCMSupportPending = function(validate) {
     });
 
     window.reconcileClosureBanner = (user, prior) => {
+        // Owner approval can arrive while this member is already signed in.
+        if (user?.Status === 'Pending_Deletion' && Number.isSafeInteger(user.Delete_At) && user.Delete_At > 0) {
+            if (window.accountDeleteTime && prior !== window.accountDeleteTime) return;
+            if (window.accountDeleteTime !== user.Delete_At || !window.accDeleteInterval) {
+                window.accountDeleteTime = user.Delete_At;
+                window.loadBackProfileData();
+            }
+            return;
+        }
         if (user?.Status !== 'Active' || user.Delete_At != null ||
             (window.accountDeleteTime && prior !== window.accountDeleteTime) ||
             !(prior || window.accDeleteInterval)) return;
@@ -22805,6 +23421,7 @@ window.TCMSupportPending = function(validate) {
     window.openAccountSettingsModal = () => {
         window.openModal('accountSettingsModal');
         window.loadAccountSettingsData();
+        window.teamAccount?.open();
     };
 
     window.loadAccountSettingsData = () => {
@@ -22841,10 +23458,8 @@ window.TCMSupportPending = function(validate) {
     window.openDeleteModal = () => {
         window.closeModal('accountSettingsModal');
         setTimeout(() => {
-            window.openModal('accountDeleteModal');
-            document.getElementById('deleteEmailOTP').value = '';
-            document.getElementById('delete2FACode').value = '';
             window.resetDeletionVerification();
+            window.openModal('accountDeleteModal');
         }, 150);
     };
 
@@ -22937,7 +23552,7 @@ window.TCMSupportPending = function(validate) {
         if (tick()) window.accDeleteInterval = window.MasterClockDispatcher.register('accDeleteInterval', tick, 1000);
     };
 
-    window.deletionClearance = { version: 0, pending: null, report: null };
+    window.deletionClearance = { version: 0, pending: null, report: null, current: null };
 
     // Keep administrative review distinct from the self-service verification flow.
     function showAdminDeletionRequest(report) {
@@ -22951,15 +23566,20 @@ window.TCMSupportPending = function(validate) {
         reason.value = '';
         consent.checked = false;
         reason.disabled = consent.disabled = document.getElementById('btnRequestAdminDeletion').disabled = false;
-        if (report?.canDelete !== false || report.walletState !== 'available') return;
+        const options = document.getElementById('adminDeletionOptions');
+        options.open = false;
+        if (report?.canRequestAssistance !== true || report.verified !== true ||
+            report.walletState !== 'available' || !Array.isArray(report.rows)) return;
+        const uid = localStorage.getItem('uid'), token = localStorage.getItem('token');
+        if (!uid || !token || report.account?.uid !== uid) return;
         const main = report.rows.find(row => row.key === 'Main_Balance');
-        if (typeof main?.amount !== 'string' || !/^\d+(?:\.\d{1,6})?$/.test(main.amount)) return;
+        const amountOK = value => typeof value === 'string' && /^\d{1,16}(?:\.\d{1,6})?$/.test(value);
+        if (!amountOK(main?.amount) || !amountOK(report.minimum)) return;
         document.getElementById('adminDeletionAmount').textContent = main.amount + ' USDT';
-        const unsettled = report.rows.some(row => row.key !== 'Main_Balance' && row.status === 'blocked');
-        if (!unsettled && !(Number(main?.amount) > 0 && Number(main.amount) < 10)) return;
-        const uid = localStorage.getItem('uid');
-        if (!uid || (report.account && report.account.uid !== uid)) return;
-        state.adminReview = { uid, epoch: window.dashboardSession.epoch, report, expectedMain: main.amount };
+        document.getElementById('adminDeletionMinimum').textContent = report.minimum + ' USDT';
+        state.adminReview = { uid, token, epoch: window.dashboardSession.epoch, report,
+            expectedMain: main.amount, expectedMinimum: report.minimum };
+        options.open = report.canDelete !== true;
         section.hidden = false;
     }
 
@@ -22968,15 +23588,20 @@ window.TCMSupportPending = function(validate) {
         const review = state.adminReview;
         const modal = document.getElementById('accountDeleteModal');
         const current = () => review && review === state.adminReview && review.report === state.report &&
-            review.uid === localStorage.getItem('uid') && review.epoch === window.dashboardSession.epoch &&
+            review.uid === localStorage.getItem('uid') && review.token === localStorage.getItem('token') &&
+            review.epoch === window.dashboardSession.epoch &&
             !window.dashboardSession.closed && !window.dashboardSession.blocked &&
             modal.style.display !== 'none' && !modal.classList.contains('closing');
-        if (!current() || review.busy || review.sent || state.pending) return;
+        if (!current() || review.busy || review.sent || state.pending || window.closureTransfers?.senderOpen()) return;
         const status = document.getElementById('adminDeletionStatus');
         const reason = document.getElementById('adminDeletionReason');
         const consent = document.getElementById('adminDeletionConsent');
         const submit = document.getElementById('btnRequestAdminDeletion');
         const refresh = document.getElementById('btnRefreshDeleteClearance');
+        if (window.deletionVerification?.issueBusy || window.deletionVerification?.scheduling || window.deletionVerification?.otpRequestId) {
+            status.textContent = 'Use Check again before switching from self-service to Owner review.';
+            return;
+        }
         if (!consent.checked) {
             status.textContent = 'Confirm the settlement and closure terms first.';
             consent.focus();
@@ -22990,7 +23615,10 @@ window.TCMSupportPending = function(validate) {
         review.busy = submit.disabled = reason.disabled = consent.disabled = refresh.disabled = true;
         status.textContent = 'Sending your request…';
         try {
-            const result = await window.fetchAPI('/account/request-admin-deletion', 'POST', { reason: reason.value.trim(), expectedMain: review.expectedMain });
+            const result = await window.fetchAPI('/account/request-admin-deletion', 'POST', {
+                reason: reason.value.trim(), expectedMain: review.expectedMain,
+                authorized: true, expectedMinimum: review.expectedMinimum
+            });
             if (!current()) return;
             if (!result?.success || !result.requestId) {
                 status.textContent = result?.message || 'Could not confirm the request. Check again.';
@@ -22998,7 +23626,7 @@ window.TCMSupportPending = function(validate) {
             }
             review.sent = true;
             status.textContent = (result.duplicate ? 'Existing request' : 'Request') + ' ' + result.requestId +
-                ' is pending admin review. Your account is still open.';
+                ' is pending Owner review. Your account remains open. You can cancel for 24 hours after approval.';
         } catch {
             if (current()) status.textContent = 'The request could not be confirmed. Check again.';
         } finally {
@@ -23010,10 +23638,15 @@ window.TCMSupportPending = function(validate) {
     };
 
     window.resetDeletionClearance = () => {
+        window.closureTransfers?.resetSender();
         const state = window.deletionClearance;
         state.version += 1;
         state.pending = null;
         state.report = null;
+        state.current = null;
+        document.getElementById('btnSetupDeleteAuthenticator').hidden = true;
+        document.getElementById('deleteClearanceDetails').hidden = true;
+        document.getElementById('deleteVerificationPanel').hidden = true;
         showAdminDeletionRequest(null);
         document.getElementById('memberClosure').hidden = true;
         document.getElementById('surrenderBalance').checked = false;
@@ -23023,6 +23656,14 @@ window.TCMSupportPending = function(validate) {
         document.getElementById('deleteClearanceTime').textContent = '';
         document.getElementById('btnRefreshDeleteClearance').disabled = false;
     };
+
+    function hasDeletionQuote(report) {
+        const quote = report?.closure;
+        return report?.verified === true && report.canDelete === true &&
+            report.account?.uid === localStorage.getItem('uid') &&
+            typeof quote?.signature === 'string' && quote.signature.length > 0 &&
+            Number.isSafeInteger(quote.expiresAt) && Date.now() < quote.expiresAt;
+    }
 
     window.renderDeletionClearance = report => {
         const list = document.getElementById('deleteClearanceRows');
@@ -23043,7 +23684,14 @@ window.TCMSupportPending = function(validate) {
         closurePanel.hidden = true;
         document.getElementById('surrenderBalance').checked = false;
         const ownAccount = !report?.account || report.account.uid === localStorage.getItem('uid');
-        if (!report || report.version !== 1 || !validRows || !ownAccount) {
+        const valid = report?.version === 1 && validRows && ownAccount &&
+            (!report.canDelete || hasDeletionQuote(report));
+        const ready = valid && report.canDelete === true;
+        window.closureTransfers?.resetSender(ready ? report : null);
+        document.getElementById('deleteClearanceDetails').hidden = !valid;
+        document.getElementById('deleteVerificationPanel').hidden = !ready;
+        document.getElementById('btnGetDeleteOTP').disabled = !ready;
+        if (!valid) {
             window.deletionClearance.report = null;
             showAdminDeletionRequest(null);
             summary.textContent = 'Settlement could not be verified. Use Check again.';
@@ -23115,7 +23763,7 @@ window.TCMSupportPending = function(validate) {
             window.dashboardSession.closed || window.dashboardSession.blocked) return;
         if (state.pending) return state.pending;
         if (window.deletionVerification.issueBusy || window.deletionVerification.submitBusy) return;
-        if (state.report) window.resetDeletionVerification();
+        if (state.current || state.report) window.resetDeletionVerification();
         const version = state.version;
         const verificationVersion = window.deletionVerification.version;
         const epoch = window.dashboardSession.epoch;
@@ -23125,14 +23773,17 @@ window.TCMSupportPending = function(validate) {
             window.deletionVerification.version === verificationVersion &&
             window.dashboardSession.epoch === epoch && !window.dashboardSession.closed &&
             !window.dashboardSession.blocked && uid === localStorage.getItem('uid') &&
-            token === localStorage.getItem('token') && modal.style.display !== 'none';
+            token === localStorage.getItem('token') && modal.style.display !== 'none' && !modal.classList.contains('closing');
+        if (!uid || !token) return window.renderDeletionClearance(null);
+        state.current = current;
         document.getElementById('btnRefreshDeleteClearance').disabled = true;
         showAdminDeletionRequest(null);
-        document.getElementById('deleteClearanceSummary').textContent = 'Checking settlement...';
+        document.getElementById('deleteClearanceSummary').textContent = 'Checking Google Authenticator and account settlement…';
         const pending = (async () => {
             try {
                 const result = await window.fetchAPI('/user/deletion-clearance', 'GET');
                 if (!current()) return;
+                if (result.code === 'TWO_FA_REQUIRED') return showDeletionAuthenticatorRequired();
                 window.renderDeletionClearance(result.success ? result.clearance : null);
                 if (!result.success) {
                     document.getElementById('deleteClearanceSummary').textContent =
@@ -23151,49 +23802,49 @@ window.TCMSupportPending = function(validate) {
         return pending;
     };
 
-    window.deletionVerification = {
-        version: 0, verified: false, busy: false, issueBusy: false, submitBusy: false,
-        stopFrame: null, token: '', nonce: '', otpRequestId: ''
-    };
+    window.deletionVerification = { version: 0, issueBusy: false, submitBusy: false, scheduling: false, otpRequestId: '' };
     window.deletionCancelOTP = null;
 
     window.resetDeletionVerification = () => {
         window.resetDeletionClearance();
         const state = window.deletionVerification;
         state.version++;
-        state.stopFrame?.();
-        document.getElementById('delete2FACode').value = '';
-        state.verified = false;
-        state.busy = false;
         state.issueBusy = false;
         state.submitBusy = false;
-        state.token = '';
-        state.nonce = '';
         state.otpRequestId = '';
-        document.getElementById('accountDeleteModal').dataset.confirmed = 'false';
-        const widget = document.getElementById('deleteConfirmationWidget');
-        widget.disabled = false;
-        widget.setAttribute('aria-checked', 'false');
-        document.getElementById('deleteConfirmationIcon').textContent = '□';
-        document.getElementById('deleteConfirmationIcon').style.color = '';
-        document.getElementById('deleteConfirmationText').textContent = 'Verify to continue';
-        const container = document.getElementById('deleteTurnstileContainer');
-        container.replaceChildren();
-        container.hidden = true;
-        document.getElementById('deleteVerificationHelp').textContent = '';
+        document.getElementById('delete2FACode').value = '';
         document.getElementById('btnGetDeleteOTP').disabled = true;
         document.getElementById('btnGetDeleteOTP').textContent = 'Get OTP';
         document.getElementById('deleteEmailOTP').disabled = true;
         document.getElementById('deleteEmailOTP').value = '';
-        document.getElementById('btnConfirmDelete').disabled = false;
+        document.getElementById('btnConfirmDelete').disabled = true;
         document.getElementById('btnConfirmDelete').textContent = 'Close Account';
     };
 
+    function showDeletionAuthenticatorRequired() {
+        window.renderDeletionClearance(null);
+        document.getElementById('deleteClearanceSummary').textContent =
+            'Please link Google Authenticator before deleting your account.';
+        document.getElementById('btnSetupDeleteAuthenticator').hidden = false;
+    }
+
+    window.setupDeletionAuthenticator = () => {
+        if (!window.deletionClearance.current?.() || document.getElementById('btnSetupDeleteAuthenticator').hidden) return;
+        // The authenticated server check takes precedence over a cached profile badge.
+        window.is2FABound = false;
+        window.closeModal('accountDeleteModal');
+        return window.open2FASetup();
+    };
+
     function deletionChoice() {
-        const { report, pending } = window.deletionClearance;
+        if (window.closureTransfers?.senderOpen()) return null;
+        const { report, pending, current, adminReview } = window.deletionClearance;
+        if (adminReview?.busy || adminReview?.sent) {
+            window.showToast('You have already requested Owner review. Check again to refresh the status.', true);
+            return null;
+        }
         const quote = report?.closure;
-        if (pending || !report?.canDelete || !quote || Date.now() >= quote.expiresAt ||
-            (report.account && report.account.uid !== localStorage.getItem('uid'))) {
+        if (pending || !current?.() || !hasDeletionQuote(report)) {
             window.showToast('Review settlement and use Check again before continuing.', true);
             return null;
         }
@@ -23206,141 +23857,41 @@ window.TCMSupportPending = function(validate) {
         return { ...quote, accepted: checkbox.checked };
     }
 
-    window.verifyDeletionConfirmation = async () => {
-        const state = window.deletionVerification;
-        if (state.busy || state.issueBusy || state.submitBusy || state.verified ||
-            window.dashboardSession.closed || window.dashboardSession.blocked || !deletionChoice()) return;
-        const version = ++state.version;
-        const epoch = window.dashboardSession.epoch;
-        const token = localStorage.getItem('token');
-        const current = () => state.version === version && epoch === window.dashboardSession.epoch &&
-            token === localStorage.getItem('token') && !window.dashboardSession.closed &&
-            !window.dashboardSession.blocked && document.getElementById('accountDeleteModal').style.display !== 'none';
-        const widget = document.getElementById('deleteConfirmationWidget');
-        const container = document.getElementById('deleteTurnstileContainer');
-        const help = document.getElementById('deleteVerificationHelp');
-        const icon = document.getElementById('deleteConfirmationIcon');
-        const caption = document.getElementById('deleteConfirmationText');
-        const retry = message => {
-            if (!current()) return;
-            state.stopFrame?.();
-            state.busy = state.verified = widget.disabled = false;
-            document.getElementById('accountDeleteModal').dataset.confirmed = 'false';
-            state.token = state.nonce = '';
-            widget.setAttribute('aria-checked', 'false');
-            icon.textContent = '□';
-            caption.textContent = 'Retry verification';
-            document.getElementById('btnGetDeleteOTP').disabled = true;
-            help.textContent = message;
-        };
-        help.textContent = '';
-        state.busy = widget.disabled = true;
-        icon.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-        caption.textContent = 'Loading verification…';
-        try {
-            const config = await window.fetchAPI('/user/deletion-config', 'GET');
-            if (!current()) return;
-            const nonce = config.verificationNonce;
-            if (!config.success || config.verificationPage !== 'https://tcmnft.in/account-verify.html' ||
-                !config.siteKey || !/^[a-f0-9]{48}$/.test(nonce || '')) {
-                return retry(config.message || 'Verification is unavailable. Please check again later.');
-            }
-            // Keep Cloudflare inside the HTTPS frame, including in the Android app.
-            // Only public challenge data crosses the frame boundary.
-            const frame = document.createElement('iframe');
-            frame.title = 'TCM Shield verification';
-            frame.referrerPolicy = 'no-referrer';
-            frame.style.cssText = 'width:100%;height:154px;border:0;display:block';
-            const channel = new MessageChannel();
-            const timeout = () => retry('Verification expired. Please try again.');
-            const startup = setTimeout(timeout, 20000);
-            const expiry = setTimeout(timeout, 295000);
-            state.stopFrame = () => {
-                clearTimeout(startup);
-                clearTimeout(expiry);
-                channel.port1.close();
-                frame.remove();
-                container.hidden = true;
-                state.stopFrame = null;
-            };
-            frame.addEventListener('load', () => {
-                if (current() && frame.isConnected) frame.contentWindow.postMessage({
-                    kind: 'tcm-delete-check', siteKey: config.siteKey, nonce,
-                    theme: document.documentElement.dataset.theme
-                }, 'https://tcmnft.in', [channel.port2]);
-            }, { once: true });
-            channel.port1.onmessage = ({ data }) => {
-                if (!current() || !frame.isConnected || data?.nonce !== nonce) return;
-                clearTimeout(startup);
-                if (data.state === 'loaded') return;
-                if (data.state !== 'ready' || typeof data.token !== 'string' || !data.token || data.token.length > 2048) {
-                    return retry('Verification could not finish. Please try again.');
-                }
-                state.busy = false;
-                state.verified = true;
-                state.nonce = nonce;
-                state.token = data.token;
-                document.getElementById('accountDeleteModal').dataset.confirmed = 'true';
-                widget.setAttribute('aria-checked', 'true');
-                icon.textContent = '✓';
-                caption.textContent = 'Verification ready';
-                document.getElementById('btnGetDeleteOTP').disabled = false;
-            };
-            frame.src = config.verificationPage;
-            container.hidden = false;
-            container.replaceChildren(frame);
-            caption.textContent = 'Complete verification below';
-        } catch {
-            retry('Verification could not load. Check your connection and retry.');
-        }
-    };
-
     window.requestDeletionOTP = async () => {
         const closure = deletionChoice();
         if (!closure) return;
         const state = window.deletionVerification;
-        if (state.issueBusy || state.submitBusy) return;
-        if (!state.verified || !state.token || !state.nonce) {
-            return window.showToast('Complete bot verification before requesting a deletion OTP.', true);
-        }
-        const version = state.version;
+        if (state.issueBusy || state.submitBusy || state.scheduling) return;
+        const current = window.deletionClearance.current;
         const btn = document.getElementById('btnGetDeleteOTP');
-        state.issueBusy = true;
+        const email = document.getElementById('deleteEmailOTP');
+        const submit = document.getElementById('btnConfirmDelete');
+        state.issueBusy = btn.disabled = email.disabled = submit.disabled = true;
         state.otpRequestId = '';
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-        document.getElementById('deleteEmailOTP').value = '';
-        let result;
+        btn.textContent = 'Sending…';
+        email.value = '';
+        document.getElementById('delete2FACode').value = '';
         try {
-            result = await window.fetchAPI('/user/deletion-otp', 'POST', {
-                uid: localStorage.getItem('uid'), closure, turnstileToken: state.token, verificationNonce: state.nonce
+            const result = await window.fetchAPI('/user/deletion-otp-v2', 'POST', {
+                uid: localStorage.getItem('uid'), closure
             });
+            if (!current()) return;
+            if (result.code === 'TWO_FA_REQUIRED') return showDeletionAuthenticatorRequired();
+            if (result.success && typeof result.otpRequestId === 'string' && result.otpRequestId) {
+                state.otpRequestId = result.otpRequestId;
+                email.disabled = submit.disabled = false;
+                window.showToast(result.message || 'Deletion OTP sent to your email.');
+            } else {
+                window.showToast(result.message || 'Deletion OTP request could not complete.', true);
+            }
         } catch {
-            result = { success: false, message: 'Could not confirm OTP delivery. Please check again.' };
-        }
-        if (state.version !== version) return;
-        state.issueBusy = false;
-        state.verified = false;
-        state.token = '';
-        state.nonce = '';
-        state.stopFrame?.();
-        document.getElementById('accountDeleteModal').dataset.confirmed = 'false';
-        document.getElementById('deleteTurnstileContainer').replaceChildren();
-        document.getElementById('deleteTurnstileContainer').hidden = true;
-        document.getElementById('deleteConfirmationWidget').disabled = false;
-        document.getElementById('deleteConfirmationWidget').setAttribute('aria-checked', 'false');
-        document.getElementById('deleteConfirmationIcon').textContent = '□';
-        document.getElementById('deleteConfirmationText').textContent = result.success
-            ? 'OTP sent. Verify again only to resend.' : 'Verify again to request a new code';
-        btn.textContent = 'Get OTP';
-        btn.disabled = true;
-        if (result.success && typeof result.otpRequestId === 'string') {
-            state.otpRequestId = result.otpRequestId;
-            document.getElementById('deleteEmailOTP').disabled = false;
-            window.showToast(result.message || 'Deletion OTP sent to your email.');
-        } else {
-            document.getElementById('deleteEmailOTP').disabled = true;
-            window.showToast(result.message || 'Deletion OTP request could not complete.', true);
+            if (current()) window.showToast('Could not confirm OTP delivery. Please check again.', true);
+        } finally {
+            if (current()) {
+                state.issueBusy = false;
+                btn.textContent = state.otpRequestId ? 'Resend OTP' : 'Get OTP';
+                btn.disabled = !window.deletionClearance.report?.canDelete;
+            }
         }
     };
 
@@ -23348,7 +23899,7 @@ window.TCMSupportPending = function(validate) {
         const closure = deletionChoice();
         if (!closure) return;
         const state = window.deletionVerification;
-        if (state.submitBusy || state.issueBusy) return;
+        if (state.submitBusy || state.issueBusy || state.scheduling) return;
         if (!state.otpRequestId) {
             return window.showToast('Verify and request a deletion OTP in this modal first.', true);
         }
@@ -23356,29 +23907,39 @@ window.TCMSupportPending = function(validate) {
         const code2FA = document.getElementById('delete2FACode').value.trim();
         if (!/^\d{6}$/.test(otp)) return window.showToast('Enter a 6-digit deletion OTP.', true);
         if (!/^\d{6}$/.test(code2FA)) return window.showToast('Enter a 6-digit 2FA code.', true);
-        const version = state.version;
+        const current = window.deletionClearance.current;
         const btn = document.getElementById('btnConfirmDelete');
-        state.submitBusy = true;
+        const uid = localStorage.getItem('uid'), token = localStorage.getItem('token');
+        const epoch = window.dashboardSession.epoch;
+        const sameSession = () => epoch === window.dashboardSession.epoch && !window.dashboardSession.closed &&
+            !window.dashboardSession.blocked && uid === localStorage.getItem('uid') && token === localStorage.getItem('token');
+        // Closing the dialog does not cancel an already admitted server transaction.
+        state.scheduling = state.submitBusy = true;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
         btn.disabled = true;
         try {
-            const result = await window.fetchAPI('/user/request-delete', 'POST', {
-                uid: localStorage.getItem('uid'), closure, otp, code2FA, otpRequestId: state.otpRequestId
+            let result = await window.fetchAPI('/user/request-delete', 'POST', {
+                uid, closure, otp, code2FA, otpRequestId: state.otpRequestId
             });
-            if (state.version !== version) return;
+            if (!sameSession()) return;
+            if (result.outcomeUnknown) {
+                const check = await window.fetchAPI('/user/deletion-clearance?windowOnly=1', 'GET');
+                if (!sameSession()) return;
+                if (check.success && Number.isFinite(check.deleteTime)) result = check;
+            }
             if (result.success && Number.isFinite(result.deleteTime)) {
                 window.accountDeleteTime = result.deleteTime;
                 if (window.RAM_STATE?.user) {
                     window.RAM_STATE.user.Delete_At = result.deleteTime;
                     window.RAM_STATE.user.Status = 'Pending_Deletion';
                 }
+                window.closureTransfers?.clear();
                 window.showToast('Deletion scheduled after 24 hours. Financial records are retained.');
-                window.closeModal('accountDeleteModal');
+                if (current()) window.closeModal('accountDeleteModal');
                 window.loadBackProfileData();
-            } else {
+            } else if (current()) {
                 if (result.clearance) {
-                    window.deletionClearance.version += 1;
-                    window.deletionClearance.pending = null;
+                    window.resetDeletionVerification();
                     window.renderDeletionClearance(result.clearance);
                 }
                 window.showToast(result.message || 'Deletion could not be scheduled.', true);
@@ -23387,9 +23948,11 @@ window.TCMSupportPending = function(validate) {
                 }
             }
         } catch (error) {
-            if (state.version === version) window.showToast('Check Account Info before retrying this request.', true);
+            if (current()) window.showToast('Check Account Info before retrying this request.', true);
         } finally {
-            if (state.version === version) {
+            state.scheduling = false;
+            if (sameSession()) window.TCMMaintenance?.closureChanged?.();
+            if (current()) {
                 state.submitBusy = false;
                 btn.textContent = 'Close Account';
                 btn.disabled = false;
@@ -23422,12 +23985,14 @@ window.TCMSupportPending = function(validate) {
                     delete window.RAM_STATE.user.Delete_At;
                     window.RAM_STATE.user.Status = 'Active';
                 }
+                window.closureTransfers?.snapshot();
                 window.showToast('Deletion cancelled. Account restored.');
                 window.closeModal('cancelDeleteModal');
                 if (window.accDeleteInterval) window.MasterClockDispatcher.unregister(window.accDeleteInterval);
                 const banner = document.getElementById('globalQuarantineBanner');
                 if (banner) banner.style.display = 'none';
                 window.loadBackProfileData();
+                window.TCMMaintenance?.closureChanged?.();
             } else {
                 window.showToast(result.message || 'Account restoration could not complete.', true);
             }
@@ -25144,6 +25709,7 @@ window.TCMSupportPending = function(validate) {
     const paths = {
         lock:'M6 10V7a6 6 0 0 1 12 0v3 M5 10h14v11H5z M12 14v3',
         vault:'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',
+        gem:'M2 9l5-5h10l5 5-10 12z M2 9h20 M8 9l4-5 4 5-4 12z',
         refresh:'M20 11a8 8 0 0 0-14-4L4 9m0-6v6h6M4 13a8 8 0 0 0 14 4l2-2m0 6v-6h-6',
         play:'M6 4l13 8-13 8z', pause:'M9 5v14M15 5v14', copy:'M9 9h11v12H9zM5 16H3V3h11v2',
         bnb:'M12 2l5 5-2 2-3-3-3 3-2-2zM5 9l3 3-3 3-3-3zM19 9l3 3-3 3-3-3zM12 9l3 3-3 3-3-3zM7 17l2-2 3 3 3-3 2 2-5 5z'
@@ -25352,16 +25918,103 @@ window.TCMSupportPending = function(validate) {
         if(retry) box.append(button('Try again',reload,'ev-link'));
         area.append(box);
     }
+    // Keep the exact chosen color on filled controls. For small text, darken or
+    // lighten it only as much as each theme needs against the recessed surface.
+    function paintVault(host,v) {
+        const hex=v.appearance?.color;
+        const valid=typeof hex==='string' && /^#[0-9a-f]{6}$/i.test(hex);
+        host.classList.toggle('ev-painted',valid);
+        if(!valid) return;
+        const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16));
+        const light=rgb=>rgb.reduce((sum,c,i)=>{
+            const s=c/255;
+            return sum+[.2126,.7152,.0722][i]*(s<=.04045?s/12.92:((s+.055)/1.055)**2.4);
+        },0);
+        const ink=dark=>{
+            let tone=rgb;
+            for(let i=1;i<=20 && (dark?light(tone)<.32:light(tone)>.14);i++)
+                tone=rgb.map(c=>Math.round(c+((dark?255:0)-c)*i/20));
+            return 'rgb('+tone.join(',')+')';
+        };
+        const black=light(rgb)>.179;
+        host.style.setProperty('--ev-hue',hex);
+        host.style.setProperty('--ev-contrast',black?'#000':'#fff');
+        host.style.setProperty('--ev-light-ink',ink(false));
+        host.style.setProperty('--ev-dark-ink',ink(true));
+    }
+    function badgeLabel(v,key,fallback) {
+        const label=v.appearance?.badge?.[key];
+        return typeof label==='string' && /[^\s\p{Cf}]/u.test(label) ? label.trim() : fallback;
+    }
+    function premiumBadge(v,badge=el('span','ev-premium')) {
+        const diamond=el('span','ev-diamond','\u25C6');
+        diamond.setAttribute('aria-hidden','true');
+        const label=badgeLabel(v,'premiumLabel','PREMIUM');
+        badge.title=label;
+        badge.replaceChildren(diamond,el('span','ev-badge-text',label));
+        return badge;
+    }
+    function revealPremium(card,badge,v) {
+        const settle=()=>{
+            badge.classList.toggle('ev-free',false);
+            badge.classList.toggle('ev-pending',false);
+            badge.classList.toggle('ev-premium',true);
+            premiumBadge(v,badge);
+        };
+        if (!motion) {settle();return;}
+        const ms=v.appearance?.badge?.delayMs;
+        badge.style.setProperty('--ev-delay',(Number.isInteger(ms) && ms>=500 && ms<=30000 ? ms : 2500)+'ms');
+        badge.classList.toggle('ev-pending',true);
+        // One shared observer drives the CSS clock. Scrolling out pauses it
+        // without starting another timer or spending badge highlight repeats.
+        badge.onanimationend=event=>{
+            if (event.target!==badge || event.pseudoElement) return;
+            if (event.animationName==='ev-available-out') {
+                settle();
+                badge.classList.toggle('ev-arriving',true);
+            } else if (event.animationName==='ev-premium-in') {
+                badge.classList.toggle('ev-arriving',false);
+                badge.onanimationend=null;
+                motion.unobserve(card);
+            }
+        };
+        motion.observe(card);
+    }
+    const motion=typeof IntersectionObserver==='function' ? new IntersectionObserver(entries=>{
+        for(const entry of entries)
+            entry.target.classList.toggle('ev-in-view',entry.isIntersecting);
+    }) : null;
+    function highlight(v,item,badge,action) {
+        const a=v.appearance?.animation;
+        if(!motion || !a?.enabled || item.animate!==true || action.disabled ||
+            !['shimmer','slide','glow'].includes(a.effect) ||
+            !Number.isInteger(a.repeat) || a.repeat<0 || a.repeat>100) return;
+        const duration=a.speed==='slow'?'5s':a.speed==='fast'?'1.8s':'3s';
+        for(const [name,control] of [['badge',badge],['button',action]]) {
+            if(a.target!=='both' && a.target!==name) continue;
+            control.dataset.evEffect=a.effect;
+            control.style.setProperty('--ev-duration',duration);
+            control.style.setProperty('--ev-repeat',a.repeat===0?'infinite':String(a.repeat));
+            motion.observe(control);
+        }
+    }
+    function clearCards() {
+        motion?.disconnect();
+        area.replaceChildren();
+    }
+    const plansFor=(v,item)=>item.plans ?? v.plans;
     function vaultCard(v) {
-        const card=el('article','ev-card'), art=artwork(v), badge=el('span','ev-flag','VAULT');
+        const card=el('article','ev-card'), art=artwork(v), badge=el('span','ev-flag ev-vault','VAULT');
+        paintVault(card,v);
         badge.prepend(icon('vault')); art.append(badge);
         const level=v.accessMode.slice(-1);
         const access=el('span','ev-pill'+(v.locked?' ev-dim':''),v.accessMode==='OPEN_NO_LEVEL'
             ?'OPEN TO ALL':v.locked?'Unlocks at Level '+level:'Level '+level+' Unlocked');
         if (v.locked) access.prepend(icon('lock'));
         const body=el('div','ev-copy'), fields=el('div','ev-metrics');
-        fields.append(value('Duration',range(v.plans.map(p=>p.days))+' Days'),
-            value('Fixed return',range(v.plans.map(p=>p.ratePercent))+'%'));
+        const plans=v.items?.length ? v.items.flatMap(n=>plansFor(v,n)) : v.plans;
+        fields.append(value('Duration',range(plans.map(p=>p.days))+' Days'),
+            value('Fixed return',range(plans.map(p=>p.ratePercent))+'%'));
         const stock=el('div','ev-stock'+(v.soldOut?' ev-zero':''));
         stock.append(el('b','',v.availableCount+' Available'),' · '+v.soldOutCount+' Sold Out / Locked');
         const feed=el('div','ev-strip'); feed.dataset.evFeed=v.id; feed.tabIndex=0;
@@ -25378,18 +26031,34 @@ window.TCMSupportPending = function(validate) {
     }
     function nftCard(v,item) {
         const card=el('article','ev-card ev-unit'), art=artwork(v,item);
+        paintVault(card,v);
         const free=item.status==='Available', staked=item.status==='EarnStaked';
-        art.append(el('span','ev-flag'+(staked?' ev-staked':free?' ev-free':''),free?'AVAILABLE':staked?'STAKED':'SOLD OUT'));
+        const state=free?'Available':staked?'Staked':item.status==='Reserved'?'Reserved':
+            item.status==='Cooldown'?'Cooldown':item.status==='Locked'?'Locked':'Unavailable';
+        const label=free?badgeLabel(v,'availableLabel','AVAILABLE'):state.toUpperCase();
+        const badge=el('span','ev-flag'+(staked?' ev-staked':free?' ev-free':''));
+        badge.title=label;
+        badge.append(el('span','ev-badge-text',label));
+        art.append(badge);
+        if (item.premium===true) {
+            card.classList.toggle('ev-premium-card',true);
+            if (free && v.canStake) revealPremium(card,badge,v);
+        }
         const body=el('div','ev-copy');
         body.append(el('h3','',item.name || item.assetId || 'Unavailable NFT'));
         if (item.priceMicro) body.append(el('strong','ev-gain',money(item.priceMicro)+' USDT'));
+        const plans=plansFor(v,item);
+        if(free && plans.length)
+            body.append(el('div','ev-rate',range(plans.map(p=>p.ratePercent))+'% per term'));
         if(item.holderUid) body.append(el('div','ev-caption','Holder · '+item.holderUid));
         if(staked && item.maturesAt) {
             const days=Math.max(0,Math.ceil((item.maturesAt-now())/day));
             body.append(el('div','ev-caption',(item.days?item.days+' Days Plan · ':'')+(days?days+'d left':'Awaiting claim')));
         }
-        const action=button(!free?(staked?'Staked':'Sold out'):v.canStake?'View & stake':'Unavailable',()=>detail(v,item));
-        action.disabled=!free || !v.canStake;
+        const ready=free && v.canStake && plans.length>0;
+        const action=button(!free?state:ready?'View & Stake':'Unavailable',()=>detail(v,item));
+        action.disabled=!ready;
+        highlight(v,item,badge,action);
         body.append(action); card.append(art,body);
         return card;
     }
@@ -25407,41 +26076,42 @@ window.TCMSupportPending = function(validate) {
         return card;
     }
     // Both the Help Center and History use the same authenticated, UID-scoped projection.
-    function recordCard(c,expanded,contact) {
+    function recordCard(c,expanded,contact,w=null) {
         const card=el('article','ev-record'), settled=c.status==='SETTLED', ready=c.status==='MATURED';
-        const status=settled?'Settled':ready?'Matured':'Active';
-        const access=c.accessMode==='OPEN_NO_LEVEL'?'Open':/^LEVEL_[1-6]$/.test(c.accessMode)?
-            'Level '+c.accessMode.slice(-1):'Access not recorded';
+        const status=w?(w['status_'+c.status]||w.status_UNKNOWN):settled?'Settled':ready?'Matured':'Active';
+        const access=c.accessMode==='OPEN_NO_LEVEL'?(w?.openAccess||'Open'):/^LEVEL_[1-6]$/.test(c.accessMode)?
+            (w?.level||'Level')+' '+c.accessMode.slice(-1):w?'—':'Access not recorded';
         const amount=micro=>micro==null?'—':money(micro)+' USDT';
         const heading=line(el('h3','',c.nftName||c.assetId),el('span','ev-pill'+(ready?' ev-due':''),status));
         const sub=el('div','ev-caption',c.assetId+' · '+c.folderName+' · '+access);
         const amounts=el('div','ev-metrics');
-        amounts.append(value('Staked principal',amount(c.principalMicro)),
-            value(settled?'Net profit earned':'Expected profit',amount(settled?c.netProfitMicro:c.profitMicro),'ev-gain'));
+        amounts.append(value(w?.principal||'Staked principal',amount(c.principalMicro)),
+            value(settled?(w?.netProfit||'Net profit earned'):(w?.expectedProfit||'Expected profit'),amount(settled?c.netProfitMicro:c.profitMicro),'ev-gain'));
         const info=el('details','ev-record-info'); info.open=expanded;
-        const terms=el('summary','',c.days+' days · '+Number(c.ratePercent)+'% fixed · Details');
+        const terms=el('summary','',w?c.days+' '+w.days+' · '+w.rate+' '+Number(c.ratePercent)+'% · '+w.details:c.days+' days · '+Number(c.ratePercent)+'% fixed · Details');
         const fields=el('div','ev-fields');
         function field(label,val,canCopy=false) {
             const row=el('div');
-            row.append(el('span','',label),el('strong','',val||'Not recorded'));
+            row.append(el('span','',label),el('strong','',val||(w?'—':'Not recorded')));
             if(canCopy && val) {
-                const b=button('Copy',()=>copy(String(val),row),'ev-chip');
-                b.setAttribute('aria-label','Copy '+label);row.append(b);
+                const b=button(w?.copyValue||'Copy',()=>copy(String(val),row,w),'ev-chip');
+                b.setAttribute('aria-label',(w?.copyValue||'Copy')+' '+label);row.append(b);
             }
             fields.append(row);
         }
-        field('NFT level','Level '+c.level);
-        field('Staked',date(c.startedAt));
-        field('Matures',date(c.maturesAt));
-        field('Settled',settled?date(c.settledAt):'Pending');
-        field(settled?'Generated ROI':'Expected ROI',amount(c.profitMicro));
-        field('Total returned',settled?amount(c.totalReturnedMicro):'Pending');
-        field('Order ID',c.orderId,true);
-        field('Asset ID',c.assetId,true);
-        field('Network','BNB Smart Chain');
-        field('Contract',c.contractAddress,true);
-        field('Token ID',c.tokenId,true);
-        field('Mint transaction',c.mintTxHash,true);
+        field(w?.level||'NFT level',w?'L'+c.level:'Level '+c.level);
+        field(w?.started||'Staked',date(c.startedAt));
+        field(w?.matures||'Matures',date(c.maturesAt));
+        field(w?.settled||'Settled',settled?date(c.settledAt):(w?.status_PENDING||'Pending'));
+        field(w?(settled?w.profit:w.expectedProfit):settled?'Generated ROI':'Expected ROI',amount(c.profitMicro));
+        if(w&&settled)field(w.debtPaid,amount(BigInt(c.profitMicro)-BigInt(c.netProfitMicro)));
+        field(w?.totalReturned||'Total returned',settled?amount(c.totalReturnedMicro):(w?.status_PENDING||'Pending'));
+        field(w?.orderId||'Order ID',c.orderId,true);
+        field(w?.assetId||'Asset ID',c.assetId,true);
+        field(w?.network||'Network','BNB Smart Chain');
+        field(w?.contract||'Contract',c.contractAddress,true);
+        field(w?.tokenId||'Token ID',c.tokenId,true);
+        field(w?.mintTx||'Mint transaction',c.mintTxHash,true);
         const actions=el('div','ev-record-actions');
         function explorer(label,path) {
             const link=el('a','ev-chip',label+' ↗');
@@ -25449,17 +26119,17 @@ window.TCMSupportPending = function(validate) {
             actions.append(link);
         }
         if (/^0x[0-9a-f]{40}$/i.test(c.contractAddress)&&/^[1-9]\d*$/.test(c.tokenId))
-            explorer('NFT on BscScan','nft/'+c.contractAddress+'/'+c.tokenId);
-        if (/^0x[0-9a-f]{64}$/i.test(c.mintTxHash)) explorer('Mint on BscScan','tx/'+c.mintTxHash);
-        if (contact) actions.append(button('Ask about this order',()=>contact(c.orderId),'ev-chip'));
+            explorer(w?.nftExplorer||'NFT on BscScan','nft/'+c.contractAddress+'/'+c.tokenId);
+        if (/^0x[0-9a-f]{64}$/i.test(c.mintTxHash)) explorer(w?.mintExplorer||'Mint on BscScan','tx/'+c.mintTxHash);
+        if (contact) actions.append(button(w?.askOrder||'Ask about this order',()=>contact(c.orderId),'ev-chip'));
         else actions.append(button('Get help',()=>window.openSupportChat({earnOrder:c.orderId}),'ev-chip'));
         info.append(terms,fields,el('div','ev-caption',
-            'Settlement is off-chain in your Main Wallet. BscScan verifies the NFT and its mint only.'),actions);
+            w?.custodyNote||'Settlement is off-chain in your Main Wallet. BscScan verifies the NFT and its mint only.'),actions);
         card.append(heading,sub,amounts,info);
-        if(ready) card.append(el('div','ev-caption','Ready to claim in My Active Stakes.'));
+        if(ready) card.append(el('div','ev-caption',w?.earnReady||'Ready to claim in My Active Stakes.'));
         return card;
     }
-    function records(host,{help=false,initial='',contact=null}={}) {
+    function records(host,{help=false,initial='',contact=null,labels=null}={}) {
         const form=el('form','ev-search'), field=el('input'), go=el('button','ev-chip',help?'Look up':'Search');
         const label=help?'Check your NFT Earn order':'Search your records';
         field.type='search';field.placeholder='Order ID or NFT ID';field.maxLength=100;
@@ -25468,14 +26138,25 @@ window.TCMSupportPending = function(validate) {
         note.setAttribute('role','status');go.type='submit';
         form.append(field,go);
         host.replaceChildren(form,note,output,pager);
-        let sequence=0, cursors=[null], query='', index=0;
+        let sequence=0, cursors=[null], query='', index=0, redraw=()=>{};
+        function translate(words){
+            labels=words;
+            go.textContent=labels.earnSearch;
+            field.placeholder=labels.orderHint;
+            field.setAttribute('aria-label',labels.earnSearch+' · '+labels.earnTitle);
+            redraw();
+        }
+        function hint(key,fallback){
+            redraw=()=>{note.textContent=labels?.[key]||fallback;};
+            redraw();
+        }
         function reset() {
-            ++sequence;go.disabled=false;pager.replaceChildren();output.replaceChildren();note.textContent='';
+            ++sequence;redraw=()=>{};go.disabled=false;pager.replaceChildren();output.replaceChildren();note.textContent='';
             index=0;cursors=[null];
         }
         async function show(n) {
             const generation=++sequence,session=window.dashboardSession;
-            go.disabled=true;note.textContent='Checking your records…';
+            go.disabled=true;hint('loading','Checking your records…');
             pager.replaceChildren();
             const params=new URLSearchParams();
             if(query)params.set('search',query);
@@ -25483,23 +26164,32 @@ window.TCMSupportPending = function(validate) {
             let result;
             try { result=await window.fetchAPI('/nft/earn/history'+(params.toString()?'?'+params:'')); }
             catch { result=null; }
-            if (sequence!==generation || !host.isConnected || session!==window.dashboardSession || session?.closed || session?.blocked) return;
+            if (sequence!==generation || (!help&&!host.isConnected) || session!==window.dashboardSession || session?.closed || session?.blocked) return;
             go.disabled=false;
             if(!result?.success || !Array.isArray(result.rows)){
-                note.textContent=result?.status===404?'Not found in your account.':onFailure(result);
-                pager.append(button('Try again',()=>show(n),'ev-chip'));return;
+                redraw=()=>{
+                    note.textContent=result?.status===404?(labels?.noMatch||'Not found in your account.'):(labels?.unavailable||onFailure(result));
+                    pager.replaceChildren(button(labels?.refresh||'Try again',()=>show(n),'ev-chip'));
+                };
+                redraw();return;
             }
             index=n;
             const rows=result.rows.slice(0,20);
-            output.replaceChildren(...rows.map(c=>recordCard(c,help||!!query,contact)));
-            note.textContent=!rows.length?(query?'Not found in your account.':'No NFT Earn records yet.'):
-                'Page '+(index+1)+' · '+rows.length+' record'+(rows.length===1?'':'s')+' · Times in IST';
-            if(index>0)pager.append(button('← Previous',()=>show(index-1),'ev-chip'));
-            if(result.nextCursor){
-                cursors[index+1]=result.nextCursor;
-                pager.append(button('Next →',()=>show(index+1),'ev-chip'));
-            }
-            if(n || field.dataset.paged)form.scrollIntoView({block:'center'});
+            redraw=()=>{
+                pager.replaceChildren();
+                output.replaceChildren(...rows.map(c=>recordCard(c,help||!!query,contact,labels)));
+                note.textContent=labels?
+                    (!rows.length?labels.noMatch:labels.page+' '+(index+1)+' · '+labels.matched+' '+rows.length+' · IST'):
+                    !rows.length?(query?'Not found in your account.':'No NFT Earn records yet.'):
+                    'Page '+(index+1)+' · '+rows.length+' record'+(rows.length===1?'':'s')+' · Times in IST';
+                if(index>0)pager.append(button('← '+(labels?.previous||'Previous'),()=>show(index-1),'ev-chip'));
+                if(result.nextCursor){
+                    cursors[index+1]=result.nextCursor;
+                    pager.append(button((labels?.next||'Next')+' →',()=>show(index+1),'ev-chip'));
+                }
+            };
+            redraw();
+            if(host.isConnected&&(n || field.dataset.paged))form.scrollIntoView({block:'center'});
             field.dataset.paged=n?'yes':'';
         }
         field.oninput=reset;
@@ -25507,13 +26197,16 @@ window.TCMSupportPending = function(validate) {
             event.preventDefault(); if(go.disabled)return;
             reset();query=field.value.trim();
             if ((help || query) && !/^(?:NFTE-[a-f0-9]{40}|TCM-[A-Z0-9-]{1,48}|BSC_56_[a-f0-9]{40}_[1-9]\d{0,3})$/i.test(query)){
-                note.textContent='Enter an NFT Earn order ID or an NFT ID such as TCM-001.';return;
+                hint('invalidEarn','Enter an NFT Earn order ID or an NFT ID such as TCM-001.');return;
             }
             void show(0);
         };
         if (!help) void show(0);
-        else note.textContent='Only your own NFT Earn records are available.';
-        return {field,submit:()=>form.requestSubmit()};
+        else {
+            hint('ownEarn','Only your own NFT Earn records are available.');
+            if(labels)translate(labels);
+        }
+        return {field,submit:()=>form.requestSubmit(),translate};
     }
     function updateIncome(w) {
         const rows=[
@@ -25532,7 +26225,7 @@ window.TCMSupportPending = function(validate) {
         $('all').setAttribute('aria-pressed',String(page==='all'));
         $('history').setAttribute('aria-pressed',String(page==='history'));
         $('mine').setAttribute('aria-pressed',String(mine));
-        summary(); area.replaceChildren();
+        summary(); clearCards();
         if (page==='history') {
             const panel=el('div','ev-history');
             area.append(panel);records(panel);activityBars();return;
@@ -25632,17 +26325,17 @@ window.TCMSupportPending = function(validate) {
         }
         finally { if (revision===stamp) { loading=false; $('refresh').disabled=false; refreshVaults(); } }
     }
-    async function copy(text,host=$('detail')) {
+    async function copy(text,host=$('detail'),labels=null) {
         try {
             await navigator.clipboard.writeText(text);
-            window.showToast('Copied');
+            window.showToast(labels?.copiedValue||'Copied');
         } catch {
             const field=el('textarea');
             field.value=text; field.readOnly=true; host.append(field); field.select();
             try {
-                if(document.execCommand('copy')) { field.remove(); window.showToast('Copied'); return; }
+                if(document.execCommand('copy')) { field.remove(); window.showToast(labels?.copiedValue||'Copied'); return; }
             } catch { /* The selected text remains available for a manual copy. */ }
-            window.showToast('Select the text to copy it.');
+            window.showToast(labels?.copyValue||'Select the text to copy it.');
         }
     }
     // Bind a retry to the same account, NFT and exact quoted terms. Keep its
@@ -25650,13 +26343,18 @@ window.TCMSupportPending = function(validate) {
     function request(v,item,days) {
         const account=localStorage.getItem('uid');
         if (!account) throw Error('Sign in again.');
-        const key=['tcm.earn',account,v.id,v.revision,item.id,item.priceMicro,days].join(':');
+        const quote=[account,v.id,v.revision,item.id,item.priceMicro,days];
+        const rate=item.plans?.find(plan=>plan.days===days)?.ratePercent;
+        if (rate!=null) quote.push(rate);
+        const key='tcm.earn:'+quote.join(':');
         let requestId=sessionStorage.getItem(key);
         if (!requestId) {
             requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
             sessionStorage.setItem(key,requestId);
         }
-        return { key, body:{folderId:v.id,folderRevision:v.revision,nftId:item.id,priceMicro:item.priceMicro,days,requestId} };
+        const body={folderId:v.id,folderRevision:v.revision,nftId:item.id,priceMicro:item.priceMicro,days,requestId};
+        if (rate!=null) body.ratePercent=rate;
+        return {key,body};
     }
     async function stake(ctx) {
         if (busy || editing!==ctx || !live()) return;
@@ -25676,6 +26374,12 @@ window.TCMSupportPending = function(validate) {
         }
         if (!open || window.dashboardSession?.closed) return;
         if (!result?.success) {
+            if (['NFT_EARN_REFRESH','NFT_EARN_PLAN','NFT_EARN_QUOTE','NFT_EARN_RATE'].includes(result?.code)) {
+                if (editing===ctx) { window.closeModal(modal.id); editing=null; }
+                await reload();
+                message('Vault terms changed. Review the latest price and rate before staking.');
+                return;
+            }
             if (!stakePage || !vaultPage) await reload();
             note.textContent=onFailure(result); note.hidden=false;
             if(editing!==ctx || !modal.classList.contains('show')) message(note.textContent);
@@ -25705,7 +26409,11 @@ window.TCMSupportPending = function(validate) {
     }
     function detail(v,item) {
         if (busy || !v.canStake || item.status!=='Available' || !live()) return;
+        const plans=plansFor(v,item);
+        if(!plans.length) return;
         const body=$('detail'), header=el('div','ev-detail-top'), name=el('div');
+        paintVault(body,v);
+        if(item.premium===true) name.append(premiumBadge(v));
         const title=el('h2','',item.name); title.id='ev-title';
         name.append(title,el('div','ev-caption',v.name+' · Level '+item.level),
             el('strong','ev-gain',money(item.priceMicro)+' USDT'),chain());
@@ -25735,11 +26443,11 @@ window.TCMSupportPending = function(validate) {
             action.textContent='Stake for '+plan.days+' days';
             note.hidden=true;
         }
-        for (const plan of v.plans) {
+        for (const plan of plans) {
             const b=button(plan.days+' Days',()=>select(plan,b),'ev-term');
             terms.append(b);
         }
-        editing=ctx; select(v.plans[0],terms.firstElementChild);
+        editing=ctx; select(plans[0],terms.firstElementChild);
         body.replaceChildren(header,links,label,terms,quote,notice,note,action);
         window.openModal(modal.id);
         modal.firstElementChild.scrollTop=0;
@@ -25753,7 +26461,7 @@ window.TCMSupportPending = function(validate) {
         if (!open) return;
         if (editing && modal.classList.contains('show')) window.closeModal(modal.id);
         editing=null;
-        if (page==='all') area.replaceChildren();
+        if (page==='all') clearCards();
         vaults=[];vaultPage=null;
         deferredVaultRefresh=true;
         clearTimeout(changeTimer);
@@ -25789,7 +26497,7 @@ window.TCMSupportPending = function(validate) {
         if(!open) {
             ++revision; clearTimeout(changeTimer); deferredVaultRefresh=false; loading=false; editing=null; $('refresh').disabled=false;
             vaults=[]; stakes=[]; stats=null; vaultPage=null; stakePage=null; inside=null;
-            area.replaceChildren(); $('detail').replaceChildren(); summary();
+            clearCards(); $('detail').replaceChildren(); summary();
         } else {
             page='all'; updateIncome(window.dashboardSync?.wallet||window.lastWalletData); expireActivity(); render(); void reload();
         }

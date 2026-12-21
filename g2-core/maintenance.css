@@ -28,6 +28,9 @@ html.platform-locked,html.platform-locked body{overflow:hidden!important;overscr
 #pauseReturn{color:#88edff;font-size:14px;font-weight:600}
 #platformPause .pause-safety{font-size:13px;color:#c0d8e8;margin:8px 0 18px}
 #platformPause button,.platform-review button{font-family:inherit;cursor:pointer;min-height:40px;padding:8px 12px;border:0;border-radius:14px;font-size:13px;font-weight:600}
+#pauseCancelDeletion{width:100%;margin-bottom:10px;background:#ecfdf5;color:#065f46}
+#platformPause #cancelDeleteModal{color:var(--text-main)}
+#platformPause #cancelDelEmailOTP{min-width:0}
 #pauseCheck{background:#6be9ef;color:#09263b;width:100%}
 #pauseSound{position:fixed;right:16px;top:max(10px,env(safe-area-inset-top));z-index:1;background:#08152ace;color:white}
 #pauseNotice,.platform-review small{display:block;margin-top:6px;font-size:12px}

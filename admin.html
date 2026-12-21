@@ -1930,6 +1930,11 @@ body{display:flex;height:100dvh;width:100%;overflow:hidden}
 
 #tcmMainnetGallery span.text-emerald-400,
 
+#tcmNFTImport [data-nft-import="status"].nft-duplicate,
+#tcmMainnetGallery [data-mainnet-gallery="status"].nft-duplicate{
+    padding:12px 14px;background:#fff6df;border:1px solid #eabc63;border-radius:10px;
+    color:#834308!important;font-weight:600;line-height:1.55
+}
 #tcmNFTImport span.text-emerald-400{
 
     padding:4px 10px;
@@ -3346,6 +3351,24 @@ dialog.bg-slate-900::backdrop,
     border-radius:10px;
 
 }
+
+.s5-bubble:has(.s6-receipt){width:min(100%,396px);min-width:0}
+#section-support .s6-receipt{
+    margin:8px 0;padding:12px;border:1px solid #cee1ef;border-radius:10px;background:#fff;
+    color:#132c46;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;
+}
+.s6-receipt-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px}
+.s6-receipt dl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px 12px;margin:10px 0}
+.s6-receipt dt{color:#4d6379}
+.s6-receipt dd{margin:0;text-align:right;font-weight:600}
+.s6-receipt details,.s6-original:not(:empty){padding-top:8px;border-top:1px solid #e1eaf2}
+.s6-receipt button,.s6-receipt summary{cursor:pointer;font-weight:600;color:#036497}
+.s6-receipt button{font-size:inherit;background:transparent;padding:2px 0;white-space:normal;overflow-wrap:anywhere;border:0}
+.s6-receipt .s6-copy-id{font:600 12px var(--font-mono,monospace);text-align:right;user-select:text}
+.s6-receipt .s6-copy-id:disabled{color:#066a55;background:#dcf8ed}
+.s6-receipt .s6-original-link{margin-top:6px}
+.s6-receipt button:hover{text-decoration:underline}
+.s6-original:not(:empty){margin-top:6px}
 
 .s5-bubble{
 
@@ -5166,6 +5189,15 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
     .o-tier{padding:10px}
 }
 @media(max-width:395px){.o-time{display:none} .o-shortcuts button{font-size:13px}}
+#consoleSidebar #oSwitchAlert{width:100%;padding:9px 12px;margin:4px 0;border-radius:8px;font-weight:650;color:#9a3412;background:#fff1db}
+#oIdSwitch{font-size:14px;line-height:1.5}
+#oIdSwitch summary{cursor:pointer;font-weight:650;color:var(--o-ocean)}
+#oIdSwitch details[open]>summary{margin-bottom:12px}
+#oIdSwitch .o-list p{margin-bottom:8px;white-space:pre-wrap;unicode-bidi:plaintext}
+#oIdSwitch .o-list label{margin:14px 0}
+#oIdSwitch label{display:flex;gap:8px;align-items:center}
+#oIdSwitch input[type=checkbox]{flex:none;width:18px;height:18px;accent-color:#0369a1}
+#oIdSwitch .o-flat{align-items:center}
 /* Lifecycle queue and irreversible settlement review */
 #oDeletionQueue{overflow-wrap:anywhere;font-size:14px;line-height:1.55}
 #oDeletionQueue [hidden]{display:none!important}
@@ -5464,6 +5496,64 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
             #consoleMain:has(#section-storage:not(.hidden)) > header.o-header{background:var(--cs-card);border-color:var(--o-line)}
         }
     </style>
+    <style id="nft-reset-style">
+        #nftResetLink[hidden],.nr [hidden]{display:none!important}
+        .nr{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;color:var(--o-ink);font-variant-numeric:tabular-nums}
+        .nr .o-card{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+        .nr .nr-line,.nr .nr-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+        .nr .nr-tabs{background:#edf4fa;padding:4px;border-radius:11px;gap:4px}
+        .nr .nr-tabs button{flex:1 1 auto;background:transparent;border:1px solid transparent;min-height:40px;font-weight:600;border-radius:8px;padding:7px 14px;color:#405873;font-size:13px}
+        .nr .nr-tabs button[aria-pressed=true]{background:white;border-color:#c9ddeb;color:#075985;box-shadow:0 2px 5px #1746710d}
+        .nr .nr-tabs b{display:inline-block;margin-left:5px;border-radius:6px;padding:0 6px;color:#075985;background:#e4f4ff}
+        .nr fieldset{margin:0;border:none;padding:0;min-width:0}
+        .nr .nr-filters{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+        .nr .nr-filters label{flex:1 1 130px}
+        .nr .nr-filters label:has(#nrState),.nr .nr-filters label:has(#nrVault){flex:2 1 195px}
+        .nr .o-notice{margin:0;white-space:pre-line}
+        .nr :is(input:not([type=checkbox]),select){width:100%;min-width:0;max-width:100%;border:1px solid #bed4e7;background:white;color:var(--o-ink);min-height:42px;padding:8px 10px;border-radius:9px}
+        .nr input[type=checkbox]{margin:0;padding:0;accent-color:#0369a1;width:18px;height:18px;min-height:0;cursor:pointer}
+        .nr #nrCount{width:76px}
+        .nr .nr-tools{background:#f6fafe;border:1px solid #deebf4;padding:12px;border-radius:12px}
+        .nr .nr-tools b{color:#075985}
+        .nr .nr-tools .o-btn{padding:8px 11px}
+        .nr .nr-list{display:grid;gap:0;min-width:0;border-block:1px solid var(--o-line)}
+        .nr .nr-row{display:grid;grid-template-columns:minmax(150px,1.4fr) minmax(130px,1fr) minmax(130px,1fr) minmax(180px,1.2fr);align-items:center;gap:10px;padding:12px 8px;font-size:14px;overflow-wrap:anywhere}
+        .nr .nr-row+.nr-row{border-top:1px solid var(--o-line)}
+        .nr .nr-row[data-selected=true]{background:#f0f9ff}
+        .nr .nr-row label{display:flex;gap:12px;align-items:center}
+        .nr .nr-row label>span{min-width:0}
+        .nr .nr-row :is(b,small){display:block}
+        .nr .nr-row .o-btn{padding:6px 10px;min-height:36px;margin-top:6px}
+        .nr .nr-row small{font-size:12px;color:#4b6379}
+        .nr .nr-tag{display:inline-flex;border-radius:7px;background:#e0f2fe;color:#075985;padding:3px 8px;font-weight:600;font-size:12px}
+        .nr [data-kind=BASE] .nr-tag{color:#166534;background:#dcfce7}
+        .nr [data-kind=ACTIVE] .nr-tag{color:#475569;background:#edf2f7}
+        .nr [data-kind=REVIEW] .nr-tag{color:#92400e;background:#fff0ce}
+        #nrDialog{margin:auto;width:min(650px,calc(100vw - 24px));max-height:90vh;overflow:auto;border:1px solid #bed4e7;background:white;color:var(--o-ink);border-radius:18px;box-shadow:0 22px 86px #05273c3d;padding:var(--o-space);overflow-wrap:anywhere}
+        #nrDialog::backdrop{background:#08233f75;backdrop-filter:blur(4px)}
+        #nrDialog>*+*{margin-top:12px}
+        #nrDialog h3{font-size:19px;font-weight:650}
+        #nrDialog .nr-list{display:block;max-height:35vh;overflow:auto}
+        #nrDialog .nr-list>div{padding:9px 2px;font-size:13px}
+        #nrDialog .nr-list>div+div{border-top:1px solid var(--o-line)}
+        #nrDialog small{display:block;color:#476077}
+        #nrApply:enabled{background:#be123c;border-color:#be123c;color:white}
+        @media(max-width:1080px){
+            .nr .nr-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 15px;align-items:start}
+            .nr .nr-row>div:nth-child(3){grid-row:2}
+            .nr .nr-row>div:last-child{grid-column:2;grid-row:2}
+        }
+        @media(max-width:600px){
+            .nr .nr-tabs{width:100%;flex-wrap:nowrap;align-items:stretch}
+            .nr .nr-tabs button{padding:6px;flex:1 1 0;line-height:1.5}
+            .nr .nr-filters label:has(#nrState),.nr .nr-filters label:has(#nrVault){flex-basis:100%}
+            .nr .nr-filters label{flex-basis:112px}
+            .nr .nr-tools>.nr-line,.nr .nr-tools>.nr-line button,.nr #nrHard{flex:1 1 auto}
+            .nr .nr-tools>.nr-line{width:100%}
+            .nr .nr-row{padding:12px 0;font-size:13px}
+            .nr .nr-row label{gap:6px}
+        }
+    </style>
     <style id="nft-earn-admin-style">
         #nftEarnLink[hidden],.ne [hidden]{display:none!important}
         .ne,.ne-stack{display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
@@ -5485,6 +5575,63 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
         .ne .ne-plan{display:grid;gap:8px;min-width:0}
         .ne .ne-check{display:flex;align-items:center;gap:10px;min-width:0;min-height:38px;font-size:13px;line-height:1.4;color:#324f68;cursor:pointer}
         .ne .ne-check input{appearance:auto;width:17px;height:17px;min-height:0;padding:0;flex:none;accent-color:#0369a1}
+        .ne .ne-bulk[hidden]{display:none}
+        .ne .ne-bulk{background:#f5faff;border:1px solid #dcebf7;border-radius:12px;padding:14px;min-width:0}
+        .ne .ne-bulk .o-links{align-items:end;gap:10px}
+        .ne .ne-bulk .o-links .o-field{max-width:125px;margin:0}
+        .ne #nvMatches{font-variant-numeric:tabular-nums;margin:0}
+        @media(max-width:520px){.ne .ne-bulk .o-links .o-btn:first-child{width:100%}}
+        .ne .vp-panel{--vp-tone:#007d71;border:1px solid #d9e6f0;border-radius:15px;overflow:hidden;min-width:0;background:white}
+        .ne .vp-panel .ne-stack{gap:11px}
+        .ne .vp-block{padding:clamp(12px,1.4vw,22px);min-width:0}
+        .ne .vp-block+.vp-block{border-top:1px solid #deebf4}
+        .ne .vp-lead{background:linear-gradient(112deg,#f0f8ff,#f7fbfd)}
+        .ne .vp-preview{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}
+        .ne .vp-preview .vp-sample{padding:12px 16px;background:var(--vp-tone);color:var(--vp-ink);border-radius:11px;min-width:0;flex:1 1 150px;overflow-wrap:anywhere;display:grid;gap:5px}
+        .ne .vp-sample strong{font-size:17px;letter-spacing:-.02em}
+        .ne .vp-sample small{font-size:12px;color:inherit}
+        .ne .vp-sample span{justify-self:start;padding:4px 10px;font-weight:750;color:#182b40;border:1px solid #f7fcff;border-radius:999px;font-size:12px;background:linear-gradient(113deg,#b9c9db,#fafdff 26%,#d3dfec 48%,#f0f6fb 72%,#b5c6d9);box-shadow:0 1px 4px #142b4b38,0 0 8px #dbeaff70}
+        .ne .vp-sequence{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+        .ne .vp-sequence span{max-width:100%;overflow-wrap:anywhere;unicode-bidi:plaintext}
+        .ne #vpAvailableSample{background:var(--vp-tone);color:var(--vp-ink);border-color:currentColor;box-shadow:none}
+        .ne #vpDelaySample{font-variant-numeric:tabular-nums;font-weight:600}
+        .ne .vp-panel .vp-badge-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+        .ne .vp-panel :is(#vpDelay25,#vpDelay30){min-height:35px;padding:6px 12px}
+        @media(max-width:700px){.ne .vp-panel .ne-grid.vp-badge-fields{grid-template-columns:minmax(0,1fr)}}
+        .ne .vp-colors{flex:2 1 240px;min-width:0;align-items:end}
+        .ne .vp-colors .o-field{flex:1 1 84px;max-width:114px}
+        .ne #vpColor{padding:3px;background:white;border:1px solid #cbdfea;border-radius:9px;cursor:pointer;height:42px;min-width:55px}
+        .ne .vp-chip{background:var(--vp-swatch);flex:0 0 29px;height:29px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #b9ccdc}
+        .ne .vp-chip[aria-pressed=true]{box-shadow:0 0 0 2px #155480}
+        .ne .vp-panel h4{color:var(--o-ink);font-size:15px;font-weight:650}
+        .ne .vp-panel .ne-grid{gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}
+        .ne .vp-panel .ne-grid .o-field{min-width:0}
+        .ne .vp-panel .vp-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .ne .vp-panel .vp-tools .o-btn{min-height:38px;padding:7px 10px}
+        .ne .vp-tools .vp-total{min-width:100px;color:#1e4665;font-size:13px;font-weight:650}
+        .ne .vp-panel .vp-premium{color:#874a03;background:#fff8e5;border-color:#edd497}
+        .ne .vp-list{max-height:330px;overflow:auto;overscroll-behavior:contain;border:1px solid #dce6ee;border-radius:11px;background:white;min-width:0}
+        .ne .vp-list:empty{display:none}
+        .ne .vp-item{display:grid;grid-template-columns:minmax(0,1fr) 105px 105px;gap:10px;padding:9px 12px;align-items:center;font-size:13px;line-height:1.4}
+        .ne .vp-item:nth-child(even){background:#f8fbfd}
+        .ne .vp-item+.vp-item{border-top:1px solid #e5edf3}
+        .ne .vp-item .ne-check{min-height:34px}
+        .ne .vp-item .ne-check:has(:checked){font-weight:650;color:#075985}
+        .ne .vp-item .ne-check:first-of-type input{accent-color:#9b5805}
+        .ne .vp-item .ne-check:first-of-type:has(:checked){color:#874a03}
+        .ne .vp-item b,.ne .vp-item small{display:block;overflow-wrap:anywhere}
+        .ne .vp-item small{color:#455f76}
+        .ne .vp-panel input:disabled,.ne .vp-panel select:disabled{cursor:not-allowed;opacity:.75;background:#f4f7f9}
+        .ne .vp-rates .o-field{background:#fffbf1;border:1px solid #f2e5b7;padding:10px;border-radius:10px;color:#78420d}
+        .ne .vp-panel .vp-tools .o-btn:hover:enabled{border-color:#94b9d5}
+        @media(max-width:700px){
+            .ne .vp-item{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+            .ne .vp-item>div{grid-column:1/-1}
+            .ne .vp-panel .ne-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+            .ne .vp-tools .vp-total{width:100%}
+            .ne .vp-colors .o-field{max-width:none}
+            .ne .vp-panel .vp-tools .o-btn{flex:1 1 auto}
+        }
         .ne .ne-choices{max-height:360px;overflow:auto;overscroll-behavior:contain}
         .ne .ne-choices label{border-bottom:1px solid var(--o-line);padding:9px 3px;overflow-wrap:anywhere}
         .ne .ne-record{display:grid;grid-template-columns:1.3fr 1.3fr 1fr 1fr;gap:12px;align-items:start;padding:14px 0;border-top:1px solid var(--o-line);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
@@ -5554,6 +5701,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                     <a href="#reconciliation" data-console-route="reconciliation" class="nav-item" onclick="event.preventDefault();switchTab('reconciliation',this)"><span>Balance Reconciliation</span></a>
                 </div>
             </div>
+            <button id="oSwitchAlert" type="button" aria-live="polite" hidden onclick="oceanAdmin.openIdSwitch()"></button>
             <div class="console-group" data-console-group="Users &amp; Ranks">
                 <button type="button" class="console-group-title" aria-expanded="false" aria-controls="menu-tools" onclick="consoleToggleGroup(this)">
                     <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M16 4a3.5 3.5 0 0 1 0 7m1 3a5 5 0 0 1 5 5v1"/></svg><span>Users &amp; Ranks</span><i id="icon-tools" class="console-chevron" aria-hidden="true"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></i>
@@ -5597,6 +5745,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                 </button>
                 <div id="console-group-3" class="console-group-links hidden">
                     <a href="#mainnet" data-console-route="mainnet" class="nav-item" onclick="event.preventDefault();switchTab('mainnet',this)"><span>Gallery &amp; price reset</span></a>
+                    <a id="nftResetLink" href="#mainnet/reset" class="nav-item" hidden onclick="event.preventDefault();switchTab('mainnet/reset',this)"><span>NFT Reset</span></a>
                     <a href="#import" data-console-route="import" class="nav-item" onclick="event.preventDefault();switchTab('import',this)"><span>Import &amp; Publish</span></a>
                     <a id="nftEarnLink" href="#reservations/earn" class="nav-item" hidden onclick="event.preventDefault();switchTab('reservations/earn',this)"><span>Earn Vaults &amp; Plans</span></a>
                     <a href="#reservations" data-console-route="reservations" class="nav-item" onclick="event.preventDefault();switchTab('reservations',this)"><span>Reservations</span></a>
@@ -6035,6 +6184,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
 
         <div id="section-lifecycle" class="admin-section hidden fade-in">
+            <div id="oIdSwitch" class="o-card o-work"></div>
             <div class="flex flex-wrap gap-3 mb-4" role="group" aria-label="Account lifecycle views">
                 <button type="button" class="cyber-btn px-3 py-2 rounded" data-lifecycle="pending" onclick="l4View('pending')">Pending deletion</button>
                 <button type="button" class="cyber-btn px-3 py-2 rounded" data-lifecycle="closed" onclick="l4View('closed')">Deleted Accounts</button>
@@ -6499,7 +6649,84 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
 
 
-    <div id="section-tracking" class="admin-section hidden fade-in" data-console-status="planned"><div class="glass-card console-planned"><span class="console-status">In development</span><h3>Order tracking is scheduled for the next stage.</h3><p>Search by Order ID, UID or transaction hash, then review the saved record and audit timeline. No financial records will be deleted.</p><button type="button" class="console-link" onclick="switchTab('deposits')">Open deposit queue</button></div></div><div id="section-p2p" class="admin-section hidden fade-in" data-console-status="planned"><div class="glass-card console-planned"><span class="console-status">In development</span><h3>Admin P2P history is scheduled for the next stage.</h3><p>Sender, receiver, amount, fee and internal ledger references will be shown from saved records.</p></div></div><div id="section-mainnet" class="admin-section hidden fade-in">
+    <div id="section-tracking" class="admin-section hidden fade-in" data-console-status="planned"><div class="glass-card console-planned"><span class="console-status">In development</span><h3>Order tracking is scheduled for the next stage.</h3><p>Search by Order ID, UID or transaction hash, then review the saved record and audit timeline. No financial records will be deleted.</p><button type="button" class="console-link" onclick="switchTab('deposits')">Open deposit queue</button></div></div><div id="section-p2p" class="admin-section hidden fade-in" data-console-status="planned"><div class="glass-card console-planned"><span class="console-status">In development</span><h3>Admin P2P history is scheduled for the next stage.</h3><p>Sender, receiver, amount, fee and internal ledger references will be shown from saved records.</p></div></div><div id="section-nft-reset" class="admin-section hidden fade-in"></div>
+    <template id="nrTemplate">
+        <div class="nr">
+            <section class="o-card" aria-label="NFT selection">
+                <div class="o-between">
+                    <div class="nr-tabs" role="group" aria-label="NFT groups">
+                        <button id="nrSingle" type="button" aria-pressed="true">Single NFTs (No Vault) <b id="nrSinglesTotal"></b></button>
+                        <button id="nrVaults" type="button" aria-pressed="false">Vault / Folder NFTs <b id="nrVaultsTotal"></b></button>
+                    </div>
+                    <button class="o-btn" type="button" id="nrRefresh">Refresh</button>
+                </div>
+                <fieldset class="nr-filters" id="nrFilters" disabled>
+                    <label class="o-field" hidden>Vault / Folder<select id="nrVault"><option value="">All vaults</option></select></label>
+                    <label class="o-field">NFT ID or name<input id="nrFind" type="search" autocomplete="off" placeholder="Search NFTs" maxlength="100"></label>
+                    <label class="o-field">Current level<select id="nrLevel"><option value="">All levels</option><option value="1">L1</option><option value="2">L2</option><option value="3">L3</option><option value="4">L4</option><option value="5">L5</option><option value="6">L6</option></select></label>
+                    <label class="o-field">Min base (USDT)<input id="nrMin" inputmode="decimal" placeholder="Any" maxlength="20"></label>
+                    <label class="o-field">Max base (USDT)<input id="nrMax" inputmode="decimal" placeholder="Any" maxlength="20"></label>
+                    <label class="o-field">State<select id="nrState">
+                        <option value="">All states</option>
+                        <option value="BASE">Available (At Base)</option>
+                        <option value="INFLATED">Available (Inflated)</option>
+                        <option value="REVIEW">Stale / Review / Locked</option>
+                        <option value="ACTIVE">Active Earn/Reservation</option>
+                    </select></label>
+                    <button type="button" class="o-btn" id="nrClear">Clear filters</button>
+                </fieldset>
+                <p>Enter the same minimum and maximum for an exact base price. Changing filters clears the selection.</p>
+                <p class="o-notice" id="nrNotice" role="status"></p>
+                <details id="nrReport" hidden>
+                    <summary>Batch receipts and skipped NFTs</summary>
+                    <div id="nrLog"></div>
+                    <div class="nr-line"><button type="button" id="nrLogPrev" class="o-btn">Previous</button><small id="nrLogPage"></small><button type="button" id="nrLogNext" class="o-btn">Next</button></div>
+                </details>
+            </section>
+            <section class="o-card" aria-label="Filtered NFTs">
+                <div class="o-between">
+                    <h3 id="nrSummary" aria-live="polite">Checking inventory…</h3>
+                    <button type="button" class="o-btn o-danger" id="nrHard" disabled>Hard Reset All Eligible</button>
+                </div>
+                <p>Reset up to 5,000 available NFTs above their base price at a time. Active reservations, stakes and pending payments are protected. Hard reset uses this tab and its filters across all pages.</p>
+                <div class="o-between nr-tools">
+                    <div class="nr-line">
+                        <button class="o-btn" type="button" id="nrAll" disabled>Select All (Filtered)</button>
+                        <input id="nrCount" aria-label="Number of eligible NFTs to select" inputmode="numeric" maxlength="8" placeholder="50" disabled>
+                        <button class="o-btn" type="button" id="nrFirst" disabled>Select first N</button>
+                    </div>
+                    <div class="nr-line">
+                        <b id="nrSelected">0 selected</b>
+                        <button type="button" id="nrNone" class="o-btn" disabled>Clear</button>
+                        <button type="button" id="nrReset" class="o-btn o-primary" disabled>Reset selected</button>
+                    </div>
+                </div>
+                <div id="nrRows" class="nr-list"></div>
+                <div class="o-between">
+                    <small id="nrPage" aria-live="polite"></small>
+                    <div class="nr-line">
+                        <button class="o-btn" type="button" id="nrPrev" disabled>Previous</button>
+                        <button class="o-btn" type="button" id="nrNext" disabled>Next</button>
+                    </div>
+                </div>
+            </section>
+            <dialog id="nrDialog" aria-labelledby="nrHeading" aria-describedby="nrScope nrTotals">
+                <h3 id="nrHeading"></h3>
+                <p id="nrScope"></p>
+                <p id="nrTotals" class="o-notice"></p>
+                <div id="nrChanges" class="nr-list"></div>
+                <div class="o-between" id="nrChangeTools"><button type="button" class="o-btn" id="nrPrior">Previous</button><small id="nrPosition"></small><button type="button" class="o-btn" id="nrMore">Next</button></div>
+                <p id="nrWarning"></p>
+                <label class="o-field" id="nrChallenge" hidden>Type RESET to confirm the full filtered selection<input id="nrType" autocomplete="off" spellcheck="false"></label>
+                <div class="o-between">
+                    <button type="button" class="o-btn" id="nrCancel" autofocus>Cancel</button>
+                    <button type="button" class="o-btn o-primary" id="nrConfirm">Continue</button>
+                    <button type="button" class="o-btn o-danger" id="nrApply" hidden disabled>Confirm reset</button>
+                </div>
+            </dialog>
+        </div>
+    </template>
+    <div id="section-mainnet" class="admin-section hidden fade-in">
             <aside class="o-split" aria-label="Current reservation policy">
                 <div><b>New NFT orders · 21% of gross profit</b><small>Older orders retain their original terms.</small></div>
                 <span>A <b>9%</b></span><span>B <b>6%</b></span><span>C <b>3%</b></span><span>Price growth <b>3%</b></span>
@@ -7303,7 +7530,7 @@ const BACKEND_URL = new URL(API_BASE_URL).origin;
 const _rawAdminFetch = window.fetch.bind(window);
 function needsApproval(path) {
     return path === '/finance/reverse-withdrawal' || (path.startsWith('/admin/') &&
-        !/^\/admin\/(?:login|activity|reauth|maintenance\/reviews\/seen|support\/[^/]+|ai\/assist|announcements\/(?:preview|manage)|broadcast|order-note|order-search|archive-page|dividend-preview|nft-mainnet\/candidate\/preview)$/.test(path));
+        !/^\/admin\/(?:login|activity|reauth|maintenance\/reviews\/seen|support\/[^/]+|ai\/assist|announcements\/(?:preview|manage)|broadcast|order-note|order-search|archive-page|dividend-preview|nft-mainnet\/candidate\/preview|nft\/(?:reset-batch-preview|reset-diagnose|reset-batch)|nft\/earn\/rate-preview)$/.test(path));
 }
 
 let confirmingAdminAction = false;
@@ -7326,6 +7553,10 @@ function askForAdminFactors(target, payload, signal) {
             <button type="submit" style="background:#0369a1;color:white;border-radius:9px;padding:10px 16px">Confirm once</button></div>
         </form>`;
         dialog.querySelector('strong').textContent = target.split('/').slice(2).join(' / ').replaceAll('-', ' ');
+        if (target === '/admin/nft/reset-authorize') dialog.querySelector('strong').textContent =
+            'Restore base prices for '+payload.confirmedCount+(payload.confirmedCount===1?' NFT':' NFTs')+' in the reviewed selection?';
+        if (target === '/admin/nft/reset-repair') dialog.querySelector('strong').textContent =
+            'Repair the reviewed price and lock details for '+payload.items[0].id+'? This action is audited.';
         if (target === '/admin/chat-storage/settings') dialog.querySelector('strong').textContent =
             'Save chat upload limits and '+payload.retentionDays+' days of retention? Auto-delete will keep its current setting.';
         if (target === '/admin/chat-storage/confirm') dialog.querySelector('strong').textContent =
@@ -7598,6 +7829,7 @@ async function resumeAdminSession(session) {
     }
     adminSecurityUI.apply(session);
     document.getElementById('nftEarnLink').hidden = !adminSecurityUI.allows('reservations');
+    document.getElementById('nftResetLink').hidden = !adminSecurityUI.allows('mainnet');
 
     lastAdminActivity = Date.now();
 
@@ -8271,7 +8503,7 @@ window.triggerAdminRecovery = async function () {
 
         const consolePages = {"storage":["Firebase Storage","Chat media"],"maintenance":["Maintenance","Privacy & System Controls"],"dashboard":["Overview","Overview & Treasury"],"tracking":["Track an Order","Deposits & Withdrawals"],"deposits":["Deposits","Deposits & Withdrawals"],"withdrawals":["Withdrawals","Deposits & Withdrawals"],"p2p":["P2P Transfers","Deposits & Withdrawals"],"rejected":["Rejected & locked","Deposits & Withdrawals"],"mainnet":["Gallery & price reset","NFT Marketplace"],"import":["Import & Publish","NFT Marketplace"],"reservations":["Reservations","NFT Marketplace"],"settlements":["Settlement History","NFT Marketplace"],"salary":["Salary","Users & Ranks"],"members":["Users & partner tiers","Users & Ranks"],"vault":["Wallet & Vault","Users & Ranks"],"lifecycle":["Account Lifecycle","Users & Ranks"],"account":["Access Control & Staff","Administration"],"kyc":["Privacy & System Controls","Global Live Feed & KYC"],"treasury":["Treasury & transfers","Overview & Treasury"],"referrals":["Referral management","Referral & Bonuses"],"fees":["Fees & Tax Control","Deposits & Withdrawals"],"dividends":["Dividend distribution","Overview & Treasury"],"reconciliation":["Balance Reconciliation","Overview & Treasury"],"airdrop":["Airdrop Engine","Referral & Bonuses"],"broadcast":["Send Announcement","Support & Announcements"],"announcements":["Announcement History","Support & Announcements"],"support":["Support Inbox","Support & Announcements"],"email":["Email Delivery","Support & Announcements"],"recovery":["Settlement Recovery","Cron & Pipelines"],"jobs":["Pipeline health","Cron & Pipelines"],"audit":["Admin Audit Logs","Cron & Pipelines"],"testnet":["Testnet Preview","NFT Marketplace"]};
 
-        let consoleCurrentPage = 'dashboard', consoleEarnView = false;
+        let consoleCurrentPage = 'dashboard', consoleEarnView = false, consoleResetView = false;
 
 
 
@@ -8696,6 +8928,11 @@ window.triggerAdminRecovery = async function () {
                     link.append(el('small','',group));
                     matches.append(link);
                 }
+                if (byId('nftResetLink')?.hidden===false && 'nft marketplace nft reset'.includes(term)) {
+                        const link=button('NFT Reset',()=>{dialog.close(); switchTab('mainnet/reset');},'o-match');
+                        link.append(el('small','','NFT Marketplace'));
+                        matches.append(link);
+                    }
                 if (byId('nftEarnLink')?.hidden===false && 'nft marketplace earn vaults & plans'.includes(term)) {
                         const link=button('Earn Vaults & Plans',()=>{dialog.close(); switchTab('reservations/earn');},'o-match');
                         link.append(el('small','','NFT Marketplace'));
@@ -9292,6 +9529,131 @@ window.triggerAdminRecovery = async function () {
                 } finally {busy=false;render();}
             }
 
+            // ID Switch evidence stays inside the Owner workspace, separate from support tickets.
+            let switchRevision=0;
+            function switchAlert(count){
+                const alert=byId('oSwitchAlert');
+                if(!alert)return;
+                alert.hidden=!Number.isSafeInteger(count)||count<=0;
+                alert.textContent=alert.hidden?'':'ID Switch · '+count+' pending';
+            }
+            async function idSwitchBadge(){
+                const current=page('dashboard',byId('oSwitchAlert')), revision=++switchRevision;
+                if(!current()||adminAuthState.isOwner!==true)return;
+                try{
+                    const data=await api('team-switch?summary=1');
+                    if(current()&&adminAuthState.isOwner===true&&revision===switchRevision)switchAlert(data.pending);
+                }catch{/* Owner can refresh the queue in Account Lifecycle. */}
+            }
+            function idSwitchWorkspace(){
+                const root=byId('oIdSwitch'), active=page('lifecycle',root);
+                if(!active()||adminAuthState.isOwner!==true)return;
+                const note=status(), content=el('div','o-form'), queue=el('details');
+                const title=el('summary','','ID Switch · Owner review');
+                const refresh=button('Refresh',()=>load());
+                const current=()=>active()&&adminAuthState.isOwner===true&&queue.isConnected;
+                queue.append(title,note,content);
+                root.replaceChildren(queue);
+                let busy=false;
+                function check(group,label,on){
+                    const line=el('label'),box=el('input');
+                    box.type='checkbox';
+                    box.checked=on===true;
+                    line.append(box,el('span','',label));
+                    group.append(line);
+                    return box;
+                }
+                function review(request,enabled){
+                    const card=el('details','o-list'),actions=el('div','o-links');
+                    const movers=request.movers,ready=request.leaderAccepted===true&&Date.now()>=request.choiceDeadline;
+                    const canApprove=enabled&&ready&&movers.length>0;
+                    const state=ready?'Ready for review':request.leaderAccepted?'Downline choice open':'Waiting for new leader';
+                    const summary=el('summary','',request.sourceUid+' → '+request.targetUid+' · ');
+                    summary.append(el('span',ready?'o-flag is-live':'o-flag is-warn',state));
+                    card.append(summary,
+                        el('p','',(request.sourceName||request.sourceUid)+' · Current leader '+request.oldUid+' · Requested '+l4Date(request.createdAt)),
+                        el('p','', (request.leaderAccepted?'Leader accepted':'Leader consent due '+l4Date(request.leaderDeadline))+
+                            ' · Downline deadline '+l4Date(request.choiceDeadline)+' · No response means Stay.'),
+                        el('h4','','Private member statement'),
+                        el('p','o-notice',request.evidence||'No statement recorded.'),
+                        el('h4','','Moving members · '+movers.length));
+                    for(const member of movers){
+                        card.append(el('p','',member.uid+' · '+(member.name||'No name on file')+
+                            (member.kycVerified===true?' · Verified KYC on file':' · Requires manual KYC review')));
+                    }
+                    if(!ready)card.append(el('small','','Refresh after both decision windows close to see the final list.'));
+                    if(!enabled)card.append(el('small','','Team Switch is off. New requests and approvals are paused. Members can still respond to existing requests before their deadlines or cancel their own request.'));
+                    const confirmed=check(card,'I verified every moving member’s identity and reviewed this transfer.',false);
+                    const approve=button('Approve switch',()=>submit({action:'approve',id:request.id,kycConfirmed:true,
+                        movers:movers.map(m=>m.uid)},'Move '+request.sourceUid+' to '+request.targetUid+'? '+movers.length+
+                        ' moving member(s) will each receive a 240-hour lock.',approve),'o-btn o-primary');
+                    const reject=button('Reject',()=>submit({action:'reject',id:request.id},'Reject the switch requested by '+request.sourceUid+'?',reject),'o-btn o-danger');
+                    confirmed.disabled=!canApprove;
+                    approve.disabled=true;
+                    confirmed.onchange=()=>{approve.disabled=!canApprove||!confirmed.checked;};
+                    actions.append(approve,reject);
+                    card.append(actions);
+                    return card;
+                }
+                function render(data){
+                    switchAlert(data.pending);
+                    title.textContent='ID Switch · '+data.pending+' pending · Owner review';
+                    const settings=el('div','o-flat'), enabled=check(settings,'Team Switch',data.enabled);
+                    const fast=check(settings,'Fast-Track Unlock · 10 USDT',data.fastTrackEnabled);
+                    const save=button('Save settings',()=>submit({action:'settings',enabled:enabled.checked,fastTrackEnabled:fast.checked},
+                        'Save Team Switch '+(enabled.checked?'ON':'OFF')+' and Fast-Track Unlock '+(fast.checked?'ON':'OFF')+'?',save),'o-btn o-primary');
+                    settings.append(save,refresh);
+                    content.replaceChildren(settings,
+                        el('p','','Members get free access after 240 hours. Optional early unlock uses verified earnings only and creates no deposit or referral credit.'),
+                        ...data.requests.map(r=>review(r,data.enabled===true)));
+                    if(!data.requests.length)content.append(el('p','','No pending requests.'));
+                    if(data.next)content.append(button('Next page',()=>load(data.next)));
+                }
+                async function load(cursor='',success=''){
+                    if(!current()||busy)return;
+                    busy=true;
+                    ++switchRevision;
+                    content.replaceChildren();
+                    message(note,'Loading ID Switch requests…');
+                    try{
+                        const data=await api('team-switch'+(cursor?'?cursor='+encodeURIComponent(cursor):''));
+                        if(!current())return;
+                        render(data);
+                        message(note,success);
+                    }catch(error){
+                        if(current()){
+                            message(note,(success?success+' ':'')+(error.publicText||'Could not load ID Switch. Please refresh.'),true);
+                            content.replaceChildren(refresh);
+                        }
+                    }finally{busy=false;}
+                }
+                async function submit(payload,prompt,trigger){
+                    if(busy||trigger.disabled||!trigger.isConnected||!current()||!confirm(prompt)||!current())return;
+                    busy=true;
+                    content.inert=true;
+                    message(note,'Saving…');
+                    try{
+                        await api('team-switch',payload);
+                    }catch(error){
+                        if(current()){
+                            message(note,error.publicText||'Could not confirm the result. Refresh before trying again.',true);
+                            note.scrollIntoView({block:'nearest'});
+                        }
+                        return;
+                    }finally{busy=false;content.inert=false;}
+                    await load('','Saved.');
+                }
+                queue.ontoggle=()=>{if(queue.open)return load();};
+            }
+            function openIdSwitch(){
+                if(!adminAuthState.ready||adminAuthState.isOwner!==true)return;
+                switchTab('lifecycle');
+                const queue=byId('oIdSwitch').firstElementChild;
+                if(queue)queue.open=true;
+            }
+            document.addEventListener('tcm:admin-page-leave',()=>byId('oIdSwitch')?.replaceChildren());
+            document.addEventListener('tcm:admin-session-reset',()=>switchAlert(0));
+
             // Keep the irreversible review bound to the displayed request and wallet revision.
             let stopDeletionQueue, submittingDeletion;
             function deletionQueue() {
@@ -9319,7 +9681,12 @@ window.triggerAdminRecovery = async function () {
                 review.id='oDeletionReview';
                 review.hidden=more.hidden=true;
                 receipt.id='oDeletionReceipt';
-                root.replaceChildren(heading('User Account Reset & Deletion Requests',refresh),search,receipt,note,rows,more,review);
+                root.replaceChildren(heading('Assisted account closure',refresh),search,receipt,note,rows,more,review);
+                const labels={PENDING:'Pending Owner review',DIRECT:'Lookup only',SCHEDULED:'Scheduled',
+                    CANCELLED:'Cancelled',COMPLETED:'Completed',CLOSED_SELF_SERVICE:'Closed by member'};
+                const canApprove=item=>item.status==='PENDING' && item.canApprove===true &&
+                    !item.blockers.length && item.requestId && item.revision && item.wallet &&
+                    money(item.wallet.mainMicro)!=='—';
 
                 function balances(w) {
                     const data=el('div','o-data');
@@ -9328,20 +9695,28 @@ window.triggerAdminRecovery = async function () {
                 }
                 function row(item) {
                     const card=el('article','o-list'), top=el('div','o-between'), who=el('div');
-                    const pending=item.status==='PENDING', direct=item.status==='DIRECT', w=item.wallet;
+                    const w=item.wallet;
+                    if (!Object.hasOwn(labels,item.status) || !Array.isArray(item.blockers)) throw Error();
                     who.append(el('b','',item.uid),el('small','',item.name || ''));
-                    top.append(who,el('span','o-flag',pending?'Pending request':direct?'Direct lookup':'Completed'));
+                    top.append(who,el('span','o-flag',labels[item.status]));
                     card.append(top);
                     if (item.requestedAt) card.append(el('small','',l4Date(item.requestedAt)));
                     if (item.reason) card.append(el('p','o-request-note','User note · '+item.reason));
                     if (w) card.append(el('p','','Main '+money(w.mainMicro)+' · Locked '+money(w.lockedMicro)+' · Debt '+money(w.debtMicro)));
-                    if (!['PENDING','DIRECT','COMPLETED'].includes(item.status)) throw Error();
-                    if (item.status==='COMPLETED' && item.settlementId) {
+                    if (item.minimum) card.append(el('small','','Withdrawal minimum · '+item.minimum+' USDT'));
+                    if (item.status==='SCHEDULED') {
+                        card.append(el('p','o-notice','Cancellation deadline · '+l4Date(item.deleteTime)+
+                            '. The account will be checked again before closure.'));
+                    } else if (item.status==='DIRECT') {
+                        card.append(el('p','o-notice','A member request is required. A UID lookup cannot authorize closure.'));
+                    } else if (item.status==='CANCELLED') {
+                        card.append(el('p','o-notice','The member must submit a new request before another review.'));
+                    } else if (item.status==='COMPLETED' && item.settlementId) {
                         card.append(el('p','o-notice','Treasury suspense · '+money(item.settledMicro)+' · Receipt '+
                             item.settlementId+(item.cleanupPending?' · Authentication cleanup pending.':'')));
                     } else if (item.blockers.length) {
                         card.append(el('p','o-notice o-error',item.blockers.join(' ')));
-                    } else if ((pending || direct) && w && money(w.mainMicro)!=='—' && item.revision && (pending ? item.requestId : item.requestId===null)) {
+                    } else if (canApprove(item)) {
                         const open=button('Review',()=>openReview(item,open),'o-btn o-primary');
                         open.dataset.reviewUid=item.uid;
                         open.setAttribute('aria-label','Review deletion for '+item.uid);
@@ -9350,7 +9725,7 @@ window.triggerAdminRecovery = async function () {
                     return card;
                 }
                 function openReview(item,trigger) {
-                    if (!current() || busy || selected || !trigger.isConnected) return;
+                    if (!current() || busy || selected || !trigger.isConnected || !canApprove(item)) return;
                     selected=item;
                     rows.hidden=more.hidden=refresh.hidden=search.hidden=note.hidden=true;
                     review.hidden=false;
@@ -9359,16 +9734,13 @@ window.triggerAdminRecovery = async function () {
                     const title=el('h4','','Review account deletion · '+item.uid);
                     title.tabIndex=-1;
                     review.replaceChildren(title,el('p','',item.name || ''));
-                    if (item.status==='DIRECT') {
-                        review.append(el('p','o-notice o-error','Direct action without a pending user request. Verify identity and authorization for this settlement. Record the basis in your audit reason.'));
-                    } else {
-                        review.append(el('p','o-request-note','User request · '+(item.reason || 'No note supplied')));
-                        if (item.snapshot) review.append(el('div','','At request'),balances(item.snapshot));
-                    }
+                    review.append(el('p','o-request-note','Member request · '+item.requestId+' · '+(item.reason || 'No note supplied')));
+                    if (item.snapshot) review.append(el('div','','At request'),balances(item.snapshot));
                     review.append(el('div','','Current wallet'),balances(item.wallet),
-                        el('p','o-notice o-error','This permanently closes the account and revokes all sessions. The remaining '+money(item.wallet.mainMicro)+
-                            ' will move to treasury suspense as unallocated funds. No payout is sent. Financial records and the deletion audit remain. This cannot be undone.'));
-                    const reasonLabel=el('label','o-field','Admin reason for the audit record'), reason=el('textarea');
+                        el('p','o-notice','Owner approval starts a 24-hour cancellation window. The member keeps access during that time. '+
+                            'After the final checks, the profile is removed and '+money(item.wallet.mainMicro)+
+                            ' goes to a non-spendable settlement account. No payout is sent. Financial and audit records are retained.'));
+                    const reasonLabel=el('label','o-field','Owner reason for the audit record'), reason=el('textarea');
                     reason.name='reason';
                     reason.maxLength=500;
                     reason.rows=2;
@@ -9379,12 +9751,12 @@ window.triggerAdminRecovery = async function () {
                     confirm.name='confirm';
                     confirm.spellcheck=false;
                     const actions=el('div','o-links'), progress=status();
-                    const cancel=button('Cancel',()=>closeReview(trigger)), submit=button('Reset & delete account',commit,'o-btn o-danger');
+                    const cancel=button('Cancel',()=>closeReview(trigger)), submit=button('Approve 24-hour closure window',commit,'o-btn o-danger');
                     cancel.id='oDeletionCancel';
                     submit.id='oDeletionSubmit';
                     actions.append(cancel,submit);
                     review.append(actions,progress);
-                    const ready=()=>current() && !busy && !submittingDeletion && selected===item &&
+                    const ready=()=>current() && !busy && !submittingDeletion && selected===item && canApprove(item) &&
                         reason.value.trim().length>0 && reason.value.trim().length<=500 && confirm.value===phrase;
                     reason.oninput=confirm.oninput=()=>{submit.disabled=!ready();};
                     submit.disabled=true;
@@ -9392,17 +9764,18 @@ window.triggerAdminRecovery = async function () {
                     async function commit() {
                         if (!ready() || !submit.isConnected) return;
                         busy=submit.disabled=cancel.disabled=reason.disabled=confirm.disabled=true;
-                        message(progress,'Submitting settlement and revoking access…');
+                        message(progress,'Scheduling account closure…');
                         const {uid,requestId,revision}=item;
                         try {
                             submittingDeletion=api('account-reset-delete',{uid,requestId,revision,reason:reason.value.trim(),confirm:confirm.value});
                             const result=await submittingDeletion;
                             if (!current()) return;
-                            if (result.uid!==uid || result.status!=='COMPLETED' || result.settledMicro!==item.wallet.mainMicro || !result.settlementId) throw Error();
-                            message(receipt,uid+' · '+(result.duplicate?'Already closed. ':'Account closed. ')+'Settled to treasury suspense · '+
-                                money(result.settledMicro)+' · Receipt '+result.settlementId+(result.cleanupPending?' · Session cleanup pending.':''));
+                            if (result.uid!==uid || result.requestId!==requestId || result.status!=='SCHEDULED' ||
+                                !Number.isSafeInteger(result.deleteTime) || result.deleteTime<=0) throw Error();
+                            message(receipt,uid+' · '+(result.duplicate?'Already scheduled. ':'Closure scheduled. ')+
+                                'Cancellation deadline · '+l4Date(result.deleteTime)+'. No funds moved on approval.');
                         } catch (e) {
-                            if (current()) message(receipt,uid+' · '+(e.publicText || 'Result unconfirmed. Look up this UID and verify settlement history before another action.'),true);
+                            if (current()) message(receipt,uid+' · '+(e.publicText || 'Result unconfirmed. Look up this UID and check its status before trying again.'),true);
                         } finally {
                             submittingDeletion=null;
                             busy=false;
@@ -9443,7 +9816,7 @@ window.triggerAdminRecovery = async function () {
                         more.hidden=!cursor;
                         message(note,target?(items.length?'Exact UID match':'No matching account.') :
                             (items.length?'Pending requests':'No pending requests on this page.')+
-                            ' · Eligible balances are below 10 USDT with no locks, debt or open obligations. New credits require a fresh user request.');
+                            ' · Only the Owner can approve a member request below the current withdrawal minimum. Clear locks, debt and open activity first. Balance or minimum changes require fresh consent. Members have 24 hours to cancel after approval.');
                     } catch (e) {
                         if (!current()) return;
                         rows.replaceChildren();
@@ -11256,6 +11629,362 @@ window.triggerAdminRecovery = async function () {
                     reviewFilters.box,reviewNote,list,reviewNav);
                 await reload();
             }
+            // Reset shares the gallery permission. A page owns its inventory, selection and approvals.
+            function nftReset() {
+                const root = byId('nrTemplate').content.firstElementChild.cloneNode(true);
+                byId('section-nft-reset').replaceChildren(root);
+                const current = page('mainnet',root), ui = key => root.querySelector('#nr'+key);
+                document.addEventListener('tcm:admin-page-leave',()=>root.remove(),{once:true});
+                const labels = {BASE:'At base', INFLATED:'Inflated', REVIEW:'Needs review', ACTIVE:'In use'};
+                const selected = new Set(), pageSize=20, batchSize=20;
+                let rows=[], matches=[], eligible=[], vaults=false, owner=false, busy=false, ready=false, offset=0;
+                const note = (msg,error=false) => message(ui('Notice'),msg,error);
+                function price(value) {
+                    if (!/^\d+$/.test(String(value))) return 'Unknown';
+                    const digits=String(value).padStart(7,'0');
+                    return digits.slice(0,-6)+'.'+digits.slice(-6)+' USDT';
+                }
+                function amount(key) {
+                    const raw=ui(key).value.trim();
+                    if (!raw) return null;
+                    if (!/^(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(raw)) throw Error('price');
+                    const [whole,fraction='']=raw.split('.');
+                    return BigInt(whole+fraction.padEnd(6,'0'));
+                }
+                function actions() {
+                    const off = !ready || busy;
+                    ui('Refresh').disabled=busy;
+                    ui('Filters').disabled=off;
+                    for (const key of ['Single','Vaults']) ui(key).disabled=off;
+                    for (const key of ['Count','First','All','Hard']) ui(key).disabled=off || !eligible.length;
+                    ui('Reset').disabled=ui('None').disabled=off || !selected.size;
+                    ui('Selected').textContent=selected.size+' selected';
+                    ui('Prev').disabled=off || !offset;
+                    ui('Next').disabled=off || offset+pageSize>=matches.length;
+                    for (const input of ui('Rows').querySelectorAll('button,input')) input.disabled=off;
+                }
+                function draw() {
+                    const list=ui('Rows');
+                    list.replaceChildren();
+                    ui('Summary').textContent=matches.length+' matched · '+eligible.length+' eligible · '+(matches.length-eligible.length)+' excluded';
+                    const end=Math.min(matches.length,offset+pageSize);
+                    ui('Page').textContent=matches.length ? (offset+1)+'–'+end+' of '+matches.length : '';
+                    if (!matches.length) list.append(el('p','','No NFTs match these filters.'));
+                    for (const item of matches.slice(offset,end)) {
+                        const row=el('article','nr-row'), id=el('label'), title=el('span');
+                        row.dataset.nftId=item.id;
+                        row.dataset.kind=item.kind;
+                        const asset=item.assetId || item.id;
+                        if (item.kind==='INFLATED') {
+                            const check=el('input');
+                            check.type='checkbox';
+                            check.setAttribute('aria-label','Select '+asset);
+                            check.checked=selected.has(item.id);
+                            row.dataset.selected=String(check.checked);
+                            check.onchange=()=>{
+                                if (busy) return;
+                                if (check.checked) selected.add(item.id); else selected.delete(item.id);
+                                row.dataset.selected=String(check.checked);
+                                actions();
+                            };
+                            id.append(check);
+                        }
+                        title.append(el('b','',asset));
+                        if (item.name && item.name!==asset) title.append(el('small','',item.name));
+                        id.append(title);
+                        const place=el('div'), prices=el('div'), state=el('div');
+                        place.append(el('b','',item.vaultName || item.vaultId || 'No vault'),
+                            el('small','','Level '+(item.level ?? 'unknown')+' · Base level '+(item.baseLevel ?? 'unknown')));
+                        prices.append(el('b','',price(item.currentPriceMicro)),el('small','','Base '+price(item.basePriceMicro)));
+                        state.append(el('span','nr-tag',labels[item.kind] || 'Unavailable'));
+                        if (item.reason) state.append(el('small','',item.reason));
+                        if (owner && item.kind==='REVIEW') {
+                            const diagnose=button('Diagnose & Repair NFT',()=>review([item],'repair'),'o-btn o-danger');
+                            diagnose.dataset.repair=item.id;
+                            state.append(diagnose);
+                        }
+                        row.append(id,place,prices,state);
+                        list.append(row);
+                    }
+                    actions();
+                }
+                function filter() {
+                    selected.clear();
+                    offset=0;
+                    const level=ui('Level').value, state=ui('State').value, vault=ui('Vault').value;
+                    const term=ui('Find').value.trim().toLowerCase();
+                    let low,high;
+                    try {
+                        low=amount('Min'); high=amount('Max');
+                        if (low!==null && high!==null && high<low) throw Error('range');
+                    } catch(error) {
+                        matches=[]; eligible=[]; draw();
+                        note(error.message==='range' ? 'The maximum must be at least the minimum.' :
+                            'Use a positive USDT price with up to six decimal places.',true);
+                        return;
+                    }
+                    matches=rows.filter(item=>{
+                        if (term && ![item.id,item.assetId,item.name].some(value=>String(value||'').toLowerCase().includes(term))) return false;
+                        if (Boolean(item.vaultId)!==vaults || (vaults && vault && item.vaultId!==vault) ||
+                            (level && String(item.level)!==level) || (state && item.kind!==state)) return false;
+                        if (low===null && high===null) return true;
+                        if (!/^\d+$/.test(String(item.basePriceMicro))) return false;
+                        const base=BigInt(item.basePriceMicro);
+                        return (low===null || base>=low) && (high===null || base<=high);
+                    });
+                    eligible=matches.filter(item=>item.kind==='INFLATED');
+                    note('');
+                    draw();
+                }
+                function tab(vault) {
+                    if (busy || vault===vaults) return;
+                    vaults=vault;
+                    ui('Single').setAttribute('aria-pressed',String(!vault));
+                    ui('Vaults').setAttribute('aria-pressed',String(vault));
+                    ui('Vault').parentElement.hidden=!vault;
+                    filter();
+                }
+                ui('Single').onclick=()=>tab(false);
+                ui('Vaults').onclick=()=>tab(true);
+                ui('Clear').onclick=()=>{
+                    for (const name of ['Find','Min','Max','State','Level','Vault']) ui(name).value='';
+                    filter();
+                };
+                for (const key of ['Find','Min','Max']) ui(key).oninput=filter;
+                for (const key of ['Level','State','Vault']) ui(key).onchange=filter;
+                ui('Next').onclick=()=>{offset+=pageSize; draw();};
+                ui('Prev').onclick=()=>{offset-=pageSize; draw();};
+                function select(count) {
+                    if (!Number.isSafeInteger(count) || count<0 || count>eligible.length) {
+                        note('Choose a count from 1 to '+eligible.length+'.',true);
+                        return;
+                    }
+                    selected.clear();
+                    for (const item of eligible.slice(0,count)) selected.add(item.id);
+                    note('');
+                    draw();
+                }
+                ui('First').onclick=()=>select(/^[1-9]\d*$/.test(ui('Count').value.trim()) ? Number(ui('Count').value) : NaN);
+                ui('All').onclick=()=>select(eligible.length);
+                ui('None').onclick=()=>select(0);
+                ui('Reset').onclick=()=>review(eligible.filter(item=>selected.has(item.id)),'selected');
+                ui('Hard').onclick=()=>review(eligible.slice(),'hard');
+
+                async function load(result='',warning=false) {
+                    if (busy || !current()) return;
+                    ready=false; busy=true; actions();
+                    ui('Summary').textContent='Checking inventory…';
+                    note('Loading NFTs…');
+                    const next=[], ids=new Set(), cursors=new Set(), options=new Map();
+                    let cursor=null, assigned=0;
+                    owner=adminAuthState.isOwner===true;
+                    try {
+                        do {
+                            const data=await api('nft/reset-inventory'+(cursor ? '?cursor='+encodeURIComponent(cursor) : ''));
+                            if (!current()) return;
+                            if (!Array.isArray(data.items) || data.items.length>50) throw Error('inventory');
+                            owner=owner && data.isOwner===true;
+                            for (const item of data.items) {
+                                if (!item.id || ids.has(item.id)) throw Error('duplicate');
+                                ids.add(item.id);
+                                next.push(item);
+                                if (item.vaultId) {assigned++; options.set(item.vaultId,item.vaultName || item.vaultId);}
+                            }
+                            cursor=data.nextCursor;
+                            if (cursor && (typeof cursor!=='string' || cursors.has(cursor))) throw Error('cursor');
+                            cursors.add(cursor);
+                            note('Loaded '+next.length+' NFTs…');
+                        } while (cursor);
+                        const vault=ui('Vault'), previous=vault.value;
+                        vault.replaceChildren(new Option('All vaults',''));
+                        for (const [id,name] of [...options].sort((a,b)=>a[1].localeCompare(b[1]))) vault.add(new Option(name,id));
+                        // Preserve the exact scope if the last NFT moved out of a chosen vault.
+                        if (previous && !options.has(previous)) vault.add(new Option('Previous vault (empty)',previous));
+                        vault.value=previous;
+                        ui('VaultsTotal').textContent=assigned;
+                        ui('SinglesTotal').textContent=next.length-assigned;
+                        rows=next; ready=true; busy=false;
+                        filter();
+                        if (result) note(result,warning);
+                    } catch(error) {
+                        if (!current()) return;
+                        busy=false;
+                        ui('Rows').replaceChildren();
+                        ui('Summary').textContent='Inventory unavailable';
+                        note([result,error.publicText || 'Could not load every page. Refresh to check again.'].filter(Boolean).join('\n'),true);
+                        actions();
+                    }
+                }
+                ui('Refresh').onclick=()=>load();
+
+                function report(log) {
+                    ui('Report').hidden=!log.length;
+                    ui('Report').open=false;
+                    let start=0;
+                    function show() {
+                        ui('Log').replaceChildren(...log.slice(start,start+pageSize).map(line=>el('p','',line)));
+                        ui('LogPrev').disabled=!start;
+                        ui('LogNext').disabled=start+pageSize>=log.length;
+                        ui('LogPage').textContent=(start+1)+'–'+Math.min(log.length,start+pageSize)+' of '+log.length;
+                    }
+                    ui('LogPrev').onclick=()=>{start-=pageSize; show();};
+                    ui('LogNext').onclick=()=>{start+=pageSize; show();};
+                    if (log.length) show();
+                }
+                function scopeText() {
+                    return [
+                        vaults ? 'Vault / Folder NFTs · '+ui('Vault').selectedOptions[0].text : 'Single NFTs (No Vault)',
+                        ui('Level').selectedOptions[0].text, ui('State').selectedOptions[0].text,
+                        ui('Find').value.trim() ? 'Search “'+ui('Find').value.trim()+'”' : '',
+                        ui('Min').value ? 'Base from '+ui('Min').value+' USDT' : '',
+                        ui('Max').value ? 'Base up to '+ui('Max').value+' USDT' : ''
+                    ].filter(Boolean).join(' · ');
+                }
+                function confirmPlan(action,scope,changes,skips,count) {
+                    const dialog=ui('Dialog'), hard=action==='hard', repair=action==='repair';
+                    const verb=repair ? 'Repair' : 'Reset', title=hard ? 'Hard Reset All Eligible' : repair ? 'Diagnose & Repair NFT' : 'Reset selected';
+                    const entries=[...changes,...skips], amount=changes.length;
+                    let final=false, start=0;
+                    function show() {
+                        const list=ui('Changes');
+                        list.replaceChildren();
+                        for (const item of entries.slice(start,start+pageSize)) {
+                            const row=el('div');
+                            row.append(el('b','',item.assetId || item.id));
+                            if (Object.hasOwn(item,'beforeMicro')) {
+                                row.append(el('span','',' · '+price(item.beforeMicro)+' → '+price(item.afterMicro)));
+                                if (item.fields?.length) row.append(el('small','',item.fields.join(' · ')));
+                            } else row.append(el('small','','Skipped · '+(item.reason || 'Review required')));
+                            list.append(row);
+                        }
+                        list.scrollTop=0;
+                        ui('Position').textContent=(start+1)+'–'+Math.min(entries.length,start+pageSize)+' of '+entries.length;
+                        ui('Prior').disabled=!start;
+                        ui('More').disabled=start+pageSize>=entries.length;
+                        ui('ChangeTools').hidden=entries.length<=pageSize;
+                    }
+                    ui('More').onclick=()=>{start+=pageSize; show();};
+                    ui('Prior').onclick=()=>{start-=pageSize; show();};
+                    show();
+                    ui('Heading').textContent=title+' · Review changes';
+                    ui('Scope').textContent=scope;
+                    ui('Totals').textContent=(repair ? '1 NFT checked' : matches.length+' matched · '+(matches.length-eligible.length)+' excluded · '+count+' selected')+
+                        '\n'+amount+' to '+verb.toLowerCase()+' · '+skips.length+' skipped after safety checks';
+                    ui('Warning').textContent=repair ? 'Owner only. Review each field before clearing any outdated details.' :
+                        'Review the price changes across all pages. Vault assignments stay in place.';
+                    ui('Type').value='';
+                    ui('Challenge').hidden=true;
+                    ui('Confirm').hidden=!amount;
+                    ui('Confirm').textContent='Continue with '+amount;
+                    ui('Cancel').textContent=amount ? 'Cancel' : 'Close';
+                    ui('Apply').hidden=ui('Apply').disabled=true;
+                    ui('Apply').textContent=verb+' '+amount+(amount===1?' NFT':' NFTs');
+                    ui('Cancel').onclick=()=>dialog.close('cancel');
+                    ui('Confirm').onclick=()=>{
+                        if (!amount || final) return;
+                        final=true;
+                        ui('Heading').textContent='Final confirmation · '+title;
+                        ui('Warning').textContent='This change cannot be undone. Stay on this page until the receipt appears.';
+                        ui('Confirm').hidden=true;
+                        ui('Challenge').hidden=!hard;
+                        ui('Apply').hidden=false;
+                        ui('Apply').disabled=hard;
+                        (hard ? ui('Type') : ui('Cancel')).focus();
+                    };
+                    ui('Type').oninput=()=>{ui('Apply').disabled=!final || ui('Type').value!=='RESET';};
+                    ui('Apply').onclick=()=>{
+                        if (amount && final && (!hard || ui('Type').value==='RESET')) dialog.close('apply');
+                    };
+                    dialog.returnValue='';
+                    dialog.showModal();
+                    return new Promise(resolve=>{
+                        dialog.onclose=()=>resolve(final && dialog.returnValue==='apply' && (!hard || ui('Type').value==='RESET'));
+                    });
+                }
+
+                async function review(items,action) {
+                    const repair=action==='repair';
+                    if (!current() || busy || !ready || !items.length || (repair && (!owner || items.length!==1))) return;
+                    if (items.length>5000) return note('Select up to 5,000 NFTs or narrow the filters.',true);
+                    const scope=scopeText(), plans=[], changes=[], skips=[], receipts=[];
+                    const checked=items.map(({id,preview})=>({id,preview}));
+                    let attempted=false, done=0, skipped=0, result='', warning=false, cachePending=false;
+                    busy=true;
+                    actions();
+                    const logSkips=items=>items.map(item=>'Skipped '+item.id+' · '+(item.reason || 'Review required'));
+                    const summary=()=>done+' '+(repair?'repaired':'reset')+' · '+skipped+' skipped · '+(checked.length-done-skipped)+' unconfirmed';
+                    try {
+                        for (let start=0; start<checked.length; start+=batchSize) {
+                            const batch=checked.slice(start,start+batchSize);
+                            note('Checking '+(start+1)+'–'+(start+batch.length)+' of '+checked.length+' before confirmation…');
+                            const data=await api(repair?'nft/reset-diagnose':'nft/reset-batch-preview',{items:batch});
+                            if (!current()) return;
+                            const seen=new Set([...data.items,...data.skipped].map(item=>item.id));
+                            if (data.items.length!==data.eligible || data.eligible+data.skipped.length!==batch.length ||
+                                batch.some(item=>!seen.has(item.id)) || (data.eligible && !/^[\da-f]{64}$/i.test(data.preview))) throw Error('preview');
+                            skips.push(...data.skipped);
+                            changes.push(...data.items);
+                            if (data.eligible) plans.push({items:batch,preview:data.preview,requestId:crypto.randomUUID(),confirmedCount:data.eligible});
+                        }
+                        skipped=skips.length;
+                        note('Ready for review.');
+                        const approved=await confirmPlan(action,scope,changes,skips,checked.length);
+                        if (!current()) return;
+                        if (!approved) {
+                            if (!changes.length) report(logSkips(skips));
+                            note(changes.length ? 'Canceled. No changes made.' : skipped+' skipped after safety checks. No changes made.');
+                            return;
+                        }
+                        let approvalId;
+                        if (!repair) {
+                            note('Waiting for reset approval…');
+                            const approval=await api('nft/reset-authorize',{plans,confirmedCount:changes.length});
+                            if (!current()) return;
+                            approvalId=approval.approvalId;
+                            if (!/^[a-f0-9]{64}$/.test(approvalId)) throw Error('approval');
+                        }
+                        for (const [index,plan] of plans.entries()) {
+                            if (!current()) return;
+                            note('Saving batch '+(index+1)+' of '+plans.length+' · '+done+' confirmed. Stay on this page.');
+                            attempted=true;
+                            const data=await api(repair?'nft/reset-repair':'nft/reset-batch',repair?plan:{...plan,approvalId});
+                            if (!current()) return;
+                            const count=repair?data.repaired:data.reset;
+                            if (!Number.isSafeInteger(count) || count<0 || count>plan.confirmedCount || !data.receiptId) throw Error('receipt');
+                            done+=count;
+                            cachePending ||= data.cacheCleared!==true;
+                            receipts.push('Batch '+(index+1)+' · '+count+' confirmed · Receipt '+data.receiptId+(data.replayed?' (already processed)':''));
+                            for (const item of data.skipped || []) {
+                                if (!skips.some(skip=>skip.id===item.id)) {skips.push(item); skipped++;}
+                            }
+                            // A new hold skips only its own NFT. A partial or ambiguous receipt stops the run.
+                            const skippedIds=new Set((data.skipped||[]).map(item=>item.id));
+                            if (count+skippedIds.size!==plan.items.length ||
+                                [...skippedIds].some(id=>!plan.items.some(item=>item.id===id))) throw Error('changed');
+                        }
+                        result='Completed. '+summary()+'.';
+                    } catch(error) {
+                        warning=true;
+                        result=attempted ? 'Stopped. '+summary()+'. Check audit logs before retrying.' :
+                            'Stopped before saving. No changes made. Refresh and review the selection.';
+                        if (error.publicText) result+=' '+error.publicText;
+                    } finally {
+                        busy=false;
+                        if (current()) {
+                            if (attempted) {
+                                report([...receipts,...logSkips(skips)]);
+                                if (cachePending) result+=' Display prices may take time to refresh.';
+                                await load(result,warning || cachePending);
+                            } else {
+                                if (result) note(result,warning);
+                                actions();
+                            }
+                        }
+                    }
+                }
+                return load();
+            }
+
             // Earn uses the existing NFT permission and reservations page lifecycle.
             function openEarnLookup(reference) {
                 if (!adminAuthState.ready || !adminSecurityUI.allows('reservations')) return;
@@ -11477,15 +12206,51 @@ window.triggerAdminRecovery = async function () {
                             return 'Unavailable. Check the gallery before changing this assignment.';
                         return '';
                     }
-                    async function write(path,payload,prompt,note) {
-                        if (!owner || !active() || writing || !note.isConnected || !adminAuthState.isOwner || !confirm(prompt) || !active()) return;
+                    function previewRequired(folder,value) {
+                        if (value.appearance?.premiumRates.length || folder.appearance?.premiumRates?.length) return true;
+                        return value.plans.some(plan=>{
+                            const previous=folder.plans?.find(saved=>saved.days===plan.days);
+                            return previous && previous.ratePercent!==plan.ratePercent;
+                        });
+                    }
+                    function liabilitySummary(data) {
+                        const valid=count=>Number.isInteger(count) && count>=0 && count<=100;
+                        const moneyText=value=>typeof value==='string' && /^\d{1,40}$/.test(value);
+                        if (!data || !/^[a-f0-9]{64}$/.test(data.digest) || !moneyText(data.maxExtraMicro) ||
+                            !valid(data.count) || !Array.isArray(data.terms) || data.terms.length>6 ||
+                            data.terms.some(t=>![3,7,15,30,60,90].includes(t.days) || !valid(t.count) || !moneyText(t.extraMicro)))
+                            throw Error('Invalid preview');
+                        return [
+                            'Additional profit at current prices',
+                            ...data.terms.map(t=>t.days+' days · '+t.count+' NFTs · +'+money(t.extraMicro)),
+                            'Maximum additional payout · '+money(data.maxExtraMicro)+' across '+data.count+' NFTs',
+                            'This uses the largest increase for each NFT for one new stake. Existing stakes keep their original rates.'
+                        ].join('\n');
+                    }
+                    async function write(path,payload,prompt,note,previewRates=false) {
+                        const allowed=()=>owner && active() && note.isConnected && adminAuthState.isOwner;
+                        if (!allowed() || writing) return;
                         writing=true; root.inert=true;
-                        message(note,'Saving…');
+                        let sent=false;
                         try {
+                            if (previewRates) {
+                                message(note,'Checking the additional payout at current prices…');
+                                const {liability}=await api('nft/earn/rate-preview',{folder:payload.folder});
+                                if (!allowed()) return;
+                                prompt+='\n\n'+liabilitySummary(liability);
+                                payload.liabilityDigest=liability.digest;
+                            }
+                            if (!confirm(prompt) || !allowed()) {
+                                if (allowed()) message(note,'Canceled. Your draft is unchanged.');
+                                return;
+                            }
+                            sent=true;
+                            message(note,'Saving…');
                             await api('nft/earn/'+path,payload);
                         } catch(error) {
-                            if (!active()) return;
-                            if (error.definitive) message(note,reportError(error) || 'The settings could not be saved. Review your changes.',true);
+                            if (!allowed()) return;
+                            if (!sent) message(note,reportError(error) || 'Could not verify the additional payout. No changes saved.',true);
+                            else if (error.definitive) message(note,reportError(error) || 'The settings could not be saved. Review your changes.',true);
                             else {
                                 message(note,'Save not confirmed. Check the saved settings before trying again.',true);
                                 pane.replaceChildren(note,button('Reload vaults',()=>read(0)));
@@ -11544,6 +12309,7 @@ window.triggerAdminRecovery = async function () {
                                 inventory.append(el('summary','',folder.availableCount+' available · '+folder.nftIds.length+' assigned'));
                                 for (const item of folder.items) inventory.append(text([item.assetId || item.id,item.name,item.status,
                                     item.holderUid,item.remainingDays!=null?item.remainingDays+' days left':''].filter(Boolean).join(' · ')));
+                                if (folder.appearance?.premiumIds?.length) plans.append(badge(folder.appearance.premiumIds.length+' Premium',true));
                                 tile.append(plans,inventory);
                                 area.append(tile);
                             }
@@ -11553,6 +12319,271 @@ window.triggerAdminRecovery = async function () {
                             message(note,(saved?saved+' ':'')+(reportError(error) || 'Unable to load vaults.'),true);
                             area.replaceChildren(note,button('Retry',()=>read(0)));
                         }
+                    }
+                    function badgeSettings(intro,sample,saved) {
+                        const fields=el('div','ne-grid vp-badge-fields');
+                        const available=field(fields,'Available Label',saved?.availableLabel || 'AVAILABLE');
+                        const premium=field(fields,'Premium Label',saved?.premiumLabel || 'PREMIUM');
+                        const delay=field(fields,'Transition Delay (seconds)',String((saved?.delayMs ?? 2500)/1000),'number');
+                        available.id='vpAvailableLabel'; available.placeholder='AVAILABLE';
+                        premium.id='vpPremiumLabel'; premium.placeholder='PREMIUM';
+                        Object.assign(delay,{id:'vpDelay',min:0.5,max:30,step:0.1,required:true,inputMode:'decimal'});
+                        const before=el('span'), after=el('span'), time=el('small'), error=status();
+                        before.id='vpAvailableSample'; after.id='vpPremiumSample'; time.id='vpDelaySample';
+                        error.id='vpBadgeError';
+                        const sequence=row(before,time,after);
+                        sequence.className='vp-sequence';
+                        sample.append(sequence);
+                        function label(input,fallback) {
+                            const raw=input.value, value=raw.trim();
+                            if (/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069<>\ud800-\udfff]/u.test(raw))
+                                throw Error('Use plain badge text without angle brackets or control characters.');
+                            if (/^[\s\p{Cf}]*$/u.test(value)) return fallback;
+                            if ([...value].length>16) throw Error('Keep each badge label within 16 characters.');
+                            return value;
+                        }
+                        function read() {
+                            const availableLabel=label(available,'AVAILABLE'), premiumLabel=label(premium,'PREMIUM');
+                            const seconds=String(delay.value).trim();
+                            if (!/^(?:\d+(?:\.\d0*)?|\.\d0*)$/.test(seconds) || Number(seconds)<0.5 || Number(seconds)>30)
+                                throw Error('Choose a delay from 0.5 to 30 seconds in steps of 0.1.');
+                            const delayMs=Math.round(Number(seconds)*10)*100;
+                            if (saved || availableLabel!=='AVAILABLE' || premiumLabel!=='PREMIUM' || delayMs!==2500)
+                                return {availableLabel,premiumLabel,delayMs};
+                        }
+                        function preview() {
+                            try {
+                                const value=read();
+                                before.textContent=value?.availableLabel || 'AVAILABLE';
+                                after.textContent='◆ '+(value?.premiumLabel || 'PREMIUM');
+                                time.textContent=((value?.delayMs ?? 2500)/1000)+' s →';
+                                message(error,'');
+                            } catch(e) {message(error,e.message,true);}
+                        }
+                        const presets=row();
+                        for (const value of ['2.5','3']) {
+                            const preset=button(value+' s',()=>{delay.value=value;preview();});
+                            preset.id=value==='3'?'vpDelay30':'vpDelay25';
+                            presets.append(preset);
+                        }
+                        for (const input of [available,premium,delay]) {
+                            input.setAttribute('aria-describedby',error.id);
+                            input.oninput=preview;
+                        }
+                        intro.append(heading('Badge labels & timing',presets),fields,
+                            text('Use up to 16 characters per label. Blank labels use AVAILABLE and PREMIUM. When a Premium NFT enters view, its badge changes after 0.5–30 seconds. Badge effects start after the change.'),error);
+                        preview();
+                        return read;
+                    }
+                    function appearanceEditor(folder,plans,ids,name) {
+                        const initial=folder.appearance || {}, animation=initial.animation || {};
+                        const premium=new Set(initial.premiumIds || []), animated=new Set(animation.ids || []);
+                        const panel=el('section','vp-panel'), intro=el('div','vp-block ne-stack vp-lead');
+                        panel.id='vpAppearance';
+                        let records=new Map(), touched=!!folder.appearance;
+                        const dirty=()=>{touched=true;};
+                        const choices=row(), colors=row(), sample=el('div','vp-sample');
+                        const display=el('strong'), swatches=new Map();
+                        sample.append(display,el('small','','Vault preview'));
+                        choices.className='vp-preview';
+                        colors.className='o-links vp-colors';
+                        const color=field(colors,'Theme Color',initial.color || '#007D71','color');
+                        const hex=field(colors,'Hex color',color.value.toUpperCase());
+                        color.id='vpColor'; hex.id='vpHex'; hex.maxLength=7; hex.pattern='#[a-fA-F0-9]{6}'; hex.required=true;
+                        const palette=row();
+                        for (const [value,label] of [['#007D71','Teal'],['#0369A1','Ocean'],['#4F46E5','Indigo'],['#9333A8','Violet'],['#B32652','Rose'],['#B56108','Amber']]) {
+                            const swatch=button('',()=>paint(value),'vp-chip');
+                            swatch.title=label;
+                            swatch.setAttribute('aria-label',label+' '+value);
+                            swatch.setAttribute('style','--vp-swatch:'+value);
+                            swatch.setAttribute('data-vp-color',value);
+                            swatches.set(value,swatch);
+                            palette.append(swatch);
+                        }
+                        function paint(value,edit=true) {
+                            if (edit) dirty();
+                            if (!/^#[a-f0-9]{6}$/i.test(value)) return;
+                            color.value=value; hex.value=value.toUpperCase();
+                            const [r,g,b]=value.slice(1).match(/../g).map(pair=>{
+                                const channel=parseInt(pair,16)/255;
+                                return channel<=0.04045 ? channel/12.92 : ((channel+0.055)/1.055)**2.4;
+                            });
+                            const ink=r*0.2126+g*0.7152+b*0.0722>0.179 ? '#000' : '#fff';
+                            sample.setAttribute('style','--vp-tone:'+value+';--vp-ink:'+ink);
+                            for (const [v,b] of swatches) b.setAttribute('aria-pressed',String(v===hex.value));
+                        }
+                        color.oninput=()=>paint(color.value);
+                        hex.oninput=()=>paint(hex.value);
+                        paint(color.value,false);
+                        const updateName=()=>{display.textContent=String(name.value).trim() || 'Your vault';};
+                        updateName();
+                        colors.append(palette);
+                        choices.append(colors,sample);
+                        intro.append(el('h3','','Appearance & Premium Settings'),choices);
+                        const readBadge=badgeSettings(intro,sample,initial.badge);
+                        const assignments=el('div','vp-block ne-stack'), filters=el('div','ne-grid');
+                        const search=field(filters,'NFT name or ID','','search');
+                        const level=select(filters,'Current level',[['','All levels'],...levels.map(n=>[String(n),'L'+n])],'');
+                        const low=field(filters,'Min price (USDT)',''), high=field(filters,'Max price (USDT)','');
+                        const summary=text(''), rows=el('div','vp-list');
+                        rows.id='vpRows';
+                        summary.id='vpMatches'; summary.setAttribute('aria-live','polite');
+                        let visible=[];
+                        const groups=[];
+                        function group(target,key,label) {
+                            const total=el('span','vp-total');
+                            const apply=button('Select All Filtered',()=>{for (const id of visible) target.add(id); dirty(); draw();},key==='Premium'?'o-btn vp-premium':'o-btn');
+                            const clear=button('Clear all',()=>{target.clear();dirty();draw();});
+                            apply.id='vp'+key+'All'; clear.id='vp'+key+'Clear';
+                            apply.setAttribute('aria-label','Select matching for '+label);
+                            clear.setAttribute('aria-label','Clear all '+label+' selections');
+                            total.id='vp'+key+'Total';
+                            groups.push({total,target,label,apply,clear});
+                            const line=el('div','vp-tools');
+                            line.append(total,apply,clear);
+                            return line;
+                        }
+                        const premiumTools=group(premium,'Premium','Premium'), animationTools=group(animated,'Animation','Animation');
+                        function filterPrice(input) {
+                            const raw=input.value.trim();
+                            if (!raw) return null;
+                            if (!/^(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(raw)) throw Error('Enter a USDT price with up to six decimal places.');
+                            const [whole,fraction='']=raw.split('.');
+                            return BigInt(whole+fraction.padEnd(6,'0'));
+                        }
+                        const reset=button('Reset price and level filters',()=>{search.value=level.value=low.value=high.value='';draw();});
+                        reset.id='vpClear';
+                        for (const [input,key] of [[search,'Search'],[level,'Level'],[low,'Min'],[high,'Max']]) {
+                            input.id='vp'+key;
+                            if (input===level) input.onchange=draw;
+                            else {
+                                input.oninput=draw;
+                                input.onkeydown=e=>{if (e.key==='Enter') e.preventDefault();};
+                                if (input!==search) {input.inputMode='decimal';input.maxLength=18;input.placeholder='Any';}
+                            }
+                        }
+                        const limits=row();
+                        for (const limit of [500,2000]) {
+                            const pick=button(limit===500?'≥ 500 USDT':'≥ 2,000 USDT',()=>{
+                                low.value=String(limit); high.value=''; draw();
+                            });
+                            pick.id='vp'+limit;
+                            limits.append(pick);
+                        }
+                        limits.append(reset);
+                        assignments.append(el('h4','','Premium NFT selection'),text('Premium and animation can be selected separately. Filter by current price, or enter the same minimum and maximum for an exact match. Clearing a selection affects every assigned NFT.'),filters,limits,summary,premiumTools,animationTools,rows);
+                        const rates=el('div','vp-block ne-stack'), grid=el('div','ne-grid vp-rates');
+                        const overrides=plans.map(plan=>{
+                            const picked=initial.premiumRates?.find(p=>p.days===plan.days);
+                            const input=field(grid,plan.days+' days (%)',picked?.ratePercent ?? '');
+                            input.id='vpRate'+plan.days; input.inputMode='decimal'; input.pattern=plan.rate.pattern;
+                            input.maxLength=10;
+                            input.setAttribute('aria-label',plan.days+' day Premium profit (%)');
+                            input.oninput=dirty;
+                            const refresh=()=>{
+                                input.disabled=!plan.on.checked;
+                                input.placeholder=plan.on.checked ? (plan.rate.value ? plan.rate.value+'% standard' : 'Standard') : 'Term off';
+                            };
+                            const change=plan.on.onchange;
+                            plan.on.onchange=()=>{change();refresh();};
+                            plan.rate.oninput=refresh;
+                            refresh();
+                            return {plan,input};
+                        });
+                        rates.append(el('h4','','Premium Rate Override'),text('Set 0–100% for the full term with up to six decimals. A blank field keeps the standard rate. Rates apply to new stakes on selected Premium NFTs only.'),grid);
+                        const effects=el('div','vp-block ne-stack'), options=el('div','ne-grid');
+                        effects.append(el('h4','','Animation controls'));
+                        const enabled=check(effects,'Enable animation',animation.enabled===true);
+                        const effect=select(options,'Effect',[['shimmer','Shimmer'],['glow','Soft Glow'],['slide','Slide']],animation.effect || 'shimmer');
+                        const speed=select(options,'Speed',[['slow','Slow'],['medium','Medium'],['fast','Fast']],animation.speed || 'medium');
+                        const target=select(options,'Apply to',[['badge','Badge'],['button','Button'],['both','Both']],animation.target || 'both');
+                        const repeat=field(options,'Repeats',String(animation.repeat ?? 0),'number');
+                        Object.assign(repeat,{min:0,max:100,step:1,required:true});
+                        for (const [node,key] of [[enabled,'Enabled'],[effect,'Effect'],[speed,'Speed'],[target,'Target'],[repeat,'Repeat']]) {
+                            node.id='vp'+key;
+                            node.onchange=dirty;
+                        }
+                        repeat.oninput=dirty;
+                        const continuous=button('Continuous',()=>{repeat.value='0';dirty();});
+                        continuous.id='vpContinuous';
+                        effects.append(options,row(continuous,text('Choose 1–100 repeats or 0 for continuous motion. Only NFTs checked for animation receive this effect.')));
+                        panel.append(intro,assignments,rates,effects);
+                        function totals() {
+                            for (const group of groups) {
+                                group.total.textContent=group.label+' · '+group.target.size;
+                                group.apply.disabled=!visible.some(id=>!group.target.has(id));
+                                group.clear.disabled=!group.target.size;
+                            }
+                        }
+                        function draw() {
+                            visible=[];
+                            rows.replaceChildren();
+                            let min,max;
+                            try {
+                                min=filterPrice(low);max=filterPrice(high);
+                                if (min!==null && max!==null && min>max) throw Error('Maximum price must be at least the minimum.');
+                            } catch(error) {
+                                summary.textContent=error.message;
+                                totals();
+                                return;
+                            }
+                            const term=search.value.trim().toLowerCase();
+                            for (const id of ids) {
+                                const item=records.get(id) || {id};
+                                const title=[item.assetId || id,item.name].filter(Boolean).join(' · ');
+                                if (term && !(title+' '+id).toLowerCase().includes(term)) continue;
+                                if (level.value && level.value!==String(item.level)) continue;
+                                const raw=item.currentPriceMicro ?? item.priceMicro;
+                                const price=/^\d{1,16}$/.test(String(raw)) ? BigInt(raw) : null;
+                                if (min!==null && (price===null || price<min) || max!==null && (price===null || price>max)) continue;
+                                visible.push(id);
+                                const line=el('div','vp-item'), identity=el('div');
+                                identity.append(el('b','',title),el('small','',[item.level?'L'+item.level:'',
+                                    price===null?'Price unavailable':amount(raw)+' USDT',item.status].filter(Boolean).join(' · ')));
+                                line.append(identity);
+                                for (const group of groups) {
+                                    const on=check(line,group.label,group.target.has(id));
+                                    on.setAttribute('data-'+group.label.toLowerCase()+'-id',id);
+                                    on.setAttribute('aria-label',group.label+' for '+title);
+                                    on.onchange=()=>{
+                                        if (on.checked && ids.has(id)) group.target.add(id);
+                                        else group.target.delete(id);
+                                        dirty(); totals();
+                                    };
+                                }
+                                rows.append(line);
+                            }
+                            summary.textContent=ids.size ? visible.length+' matched · '+ids.size+' assigned to this vault' : 'Assign NFTs above to choose Premium and animation settings.';
+                            totals();
+                        }
+                        function sync(entries) {
+                            records=entries;
+                            for (const selected of [premium,animated]) {
+                                for (const id of selected) if (!ids.has(id)) {selected.delete(id);dirty();}
+                            }
+                            updateName(); draw();
+                        }
+                        function read() {
+                            const badge=readBadge();
+                            if (!touched && !badge) return;
+                            if (!/^#[a-f0-9]{6}$/i.test(hex.value)) throw Error('Choose a color or enter a six-digit hex value.');
+                            if (!/^(?:0|[1-9]\d?|100)$/.test(String(repeat.value))) throw Error('Use a whole number from 0 to 100 for repeats.');
+                            const premiumRates=[];
+                            for (const {plan,input} of overrides) {
+                                const ratePercent=input.value.trim();
+                                if (!ratePercent || !plan.on.checked) continue;
+                                if (!/^(?:(?:0|[1-9]\d?)(?:\.\d{1,6})?|100(?:\.0{1,6})?)$/.test(ratePercent))
+                                    throw Error('Use a Premium rate from 0 to 100% with up to six decimals.');
+                                premiumRates.push({days:plan.days,ratePercent});
+                            }
+                            const assigned=set=>[...ids].filter(id=>set.has(id));
+                            return {
+                                color:hex.value.toUpperCase(),premiumIds:assigned(premium),premiumRates,...(badge?{badge}:{}),
+                                animation:{enabled:enabled.checked,effect:effect.value,speed:speed.value,
+                                    repeat:Number(repeat.value),target:target.value,ids:assigned(animated)}
+                            };
+                        }
+                        return {panel,sync,read,updateName};
                     }
                     function edit(folder={}) {
                         if (!active() || writing || !owner) return;
@@ -11567,7 +12598,7 @@ window.triggerAdminRecovery = async function () {
                         };
                         const suggestion=text('');
                         suggestion.setAttribute('aria-live','polite');
-                        let autoName=!folder.id;
+                        let autoName=!folder.id, appearance;
                         const useName=button('Use suggested name',()=>{
                             autoName=true;
                             suggestName();
@@ -11576,11 +12607,11 @@ window.triggerAdminRecovery = async function () {
                         function suggestName() {
                             const value=presets[access.value];
                             suggestion.textContent='Suggested name · '+value;
-                            if (autoName) name.value=value;
+                            if (autoName) {name.value=value;appearance?.updateName();}
                             useName.disabled=name.value===value;
                         }
                         // A saved or manually edited name survives every access change.
-                        name.oninput=()=>{ autoName=false; useName.disabled=name.value===presets[access.value]; };
+                        name.oninput=()=>{ autoName=false; appearance?.updateName(); useName.disabled=name.value===presets[access.value]; };
                         access.onchange=suggestName;
                         suggestName();
                         const state=select(data,'Visibility',[['ACTIVE','Active'],['PAUSED','Paused'],['HIDDEN','Hidden']],folder.status || 'PAUSED');
@@ -11617,7 +12648,9 @@ window.triggerAdminRecovery = async function () {
                             plans.append(cell);
                             return {days,on,rate};
                         });
-                        const ids=new Set(folder.nftIds || []), picker=assignments(form,ids,folder.items || [],folder.id);
+                        const ids=new Set(folder.nftIds || []);
+                        appearance=appearanceEditor(folder,inputs,ids,name);
+                        const picker=assignments(form,ids,folder.items || [],folder.id,appearance.sync);
                         const submit=primary(folder.id?labels.save:labels.create); submit.type='submit';
                         const cancel=button('Cancel',()=>read(number));
                         form.append(data,row(suggestion,useName),text('Paused vaults stop new stakes. Hidden vaults leave the member list. Members can still settle existing contracts.'),label,
@@ -11625,7 +12658,7 @@ window.triggerAdminRecovery = async function () {
                             text('Use public HTTPS image links. Without a banner, the thumbnail also appears as the cover.'),preview,
                             el('h3','','Plans & profit rates'),
                             text('Choose at least one term. Enter 0–100% with up to six decimals. Profit applies once to the full term at maturity, before debt recovery. Existing contracts keep their rates.'),
-                            plans,picker,note,row(submit,cancel));
+                            plans,picker,appearance.panel,note,row(submit,cancel));
                         form.onsubmit=event=>{
                             event.preventDefault();
                             const selected=inputs.filter(p=>p.on.checked).map(p=>({days:p.days,ratePercent:p.rate.value.trim()}));
@@ -11637,14 +12670,20 @@ window.triggerAdminRecovery = async function () {
                                 thumbnailUrl:thumb.value.trim(),...(banner.value.trim() || folder.bannerUrl?{bannerUrl:banner.value.trim()}:{}),
                                 displayOrder:Number(order.value),accessMode:access.value,status:state.value,
                                 uidVisibility:visibility.value,plans:selected,nftIds:[...ids]};
+                            try {
+                                const settings=appearance.read();
+                                if (settings) value.appearance=settings;
+                            } catch(error) {return message(note,error.message,true);}
+                            const terms=value.appearance?.premiumRates || [];
+                            const premium=terms.length ? '\nPremium · '+value.appearance.premiumIds.length+' selected · '+terms.map(p=>p.days+' days at '+p.ratePercent+'%').join(', ') : '';
                             return write('folder',{action:'save',folder:value},
-                                'Save “'+value.name+'” as '+value.status+' with '+ids.size+' NFTs? '+selected.map(p=>p.days+' days at '+p.ratePercent+'%').join(', '),note);
+                                'Save “'+value.name+'” as '+value.status+' with '+ids.size+' NFTs? '+selected.map(p=>p.days+' days at '+p.ratePercent+'%').join(', ')+premium,note,previewRequired(folder,value));
                         };
                         box.append(heading(folder.id?labels.edit:labels.create),form);
                         pane.replaceChildren(box); name.focus();
                         if (thumb.value || banner.value) showPreview();
                     }
-                    function assignments(form,ids,initial,vaultId) {
+                    function assignments(form,ids,initial,vaultId,syncAppearance) {
                         const box=el('div','ne-stack'), choices=el('div','ne-choices'), note=status(), count=el('b');
                         const entries=new Map(initial.map(item=>[item.id,item]));
                         for (const id of ids) if (!entries.has(id)) entries.set(id,{id});
@@ -11658,6 +12697,7 @@ window.triggerAdminRecovery = async function () {
                                     if ((item.earnFolderId && item.earnFolderId!==vaultId) || (claimed.has(item.id) && !entries.has(item.id))) continue;
                                     entries.set(item.id,item);
                                 }
+                                bulk.hidden=false;
                                 message(note,'Select available NFTs. Locked NFTs keep their assignments until released.');
                                 draw(); open.hidden=true;
                             } catch(error) {
@@ -11669,19 +12709,80 @@ window.triggerAdminRecovery = async function () {
                         box.append(heading('Assigned NFTs',row(count,open)),
                             text('Export your custody NFTs from /multi, then use Import & Publish to verify them in the gallery. In this Vault Editor, select available NFTs, arrange them, and save. Removing one only releases its vault assignment.'),note);
                         const search=field(box,'Find an NFT by name or ID','','search');
+                        const bulk=el('div','ne-stack ne-bulk'), filters=el('div','ne-grid'), tools=row();
+                        bulk.hidden=true;
+                        const level=select(filters,'Level',[['','All levels'],...levels.map(n=>[String(n),'L'+n])],'');
+                        const low=field(filters,'Min base price (USDT)',''), high=field(filters,'Max base price (USDT)','');
+                        const all=button('Select All (Filtered)',()=>addMatches(true));
+                        tools.append(all);
+                        const quantity=field(tools,'Count','');
+                        const first=button('Select First N',()=>addMatches(false)), matches=text('');
+                        const clear=button('Clear filters',()=>{
+                            search.value=level.value=low.value=high.value='';
+                            draw();
+                        });
+                        for (const [input,id] of [[level,'Level'],[low,'Min'],[high,'Max'],[all,'All'],
+                            [quantity,'FirstCount'],[first,'First'],[matches,'Matches']]) input.id='nv'+id;
+                        for (const input of [low,high,quantity]) {
+                            input.inputMode=input===quantity?'numeric':'decimal';
+                            input.maxLength=input===quantity?3:18;
+                            input.onkeydown=event=>{if(event.key==='Enter')event.preventDefault();};
+                        }
+                        low.placeholder=high.placeholder='Any';
+                        quantity.placeholder='e.g. 20';
+                        matches.setAttribute('aria-live','polite');
+                        tools.append(first,clear);
+                        bulk.append(filters,text('Use the same minimum and maximum for an exact price. Bulk selection adds available matches to your draft in gallery order.'),tools,matches);
+                        box.append(bulk);
                         const stockRows=new Map();
+                        function micro(input) {
+                            const raw=input.value.trim();
+                            if (!raw) return null;
+                            if (!/^(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(raw)) throw Error('Use a USDT price with up to six decimal places.');
+                            const [whole,fraction='']=raw.split('.');
+                            return BigInt(whole+fraction.padEnd(6,'0'));
+                        }
+                        function addMatches(every) {
+                            if (bulk.hidden || writing || !active() || !form.isConnected) return;
+                            const available=draw();
+                            if (!available.length) return;
+                            const n=every ? available.length : Number(quantity.value.trim());
+                            if (!every && !/^[1-9]\d{0,2}$/.test(quantity.value.trim()))
+                                return message(note,'Enter a whole number from 1 to 100.',true);
+                            const remaining=100-ids.size;
+                            if (n>remaining) return message(note,'Only '+remaining+' open spots. Narrow the filters or choose a smaller count. Nothing was added.',true);
+                            if (n>available.length) return message(note,'Only '+available.length+' new matches are available. Nothing was added.',true);
+                            for (const id of available.slice(0,n)) ids.add(id);
+                            draw();
+                            message(note,'Added '+n+' to this draft. Save to apply changes.');
+                        }
                         function draw(focusId) {
                             const visible=[];
+                            syncAppearance(entries);
                             count.textContent=ids.size+' / 100';
                             const term=search.value.trim().toLowerCase();
-                            const order=[...ids];
+                            const order=[...ids], available=[];
+                            let min,max;
+                            try {
+                                min=micro(low); max=micro(high);
+                                if (min!==null && max!==null && min>max) throw Error('Maximum price must be at least the minimum.');
+                            } catch(e) {
+                                choices.replaceChildren();
+                                first.disabled=all.disabled=true;
+                                matches.textContent=e.message;
+                                return available;
+                            }
                             let focus;
                             const catalog=order.concat([...entries.keys()].filter(id=>!ids.has(id)));
                             for (const [position,id] of catalog.entries()) {
                                 const item=entries.get(id);
                                 const title=[item.assetId || id,item.name,item.level?'L'+item.level:'',item.status].filter(Boolean).join(' · ');
                                 if (term && !(title+' '+id).toLowerCase().includes(term)) continue;
+                                if (level.value && String(item.level)!==level.value) continue;
+                                const base=/^\d{1,16}$/.test(String(item.basePriceMicro)) ? BigInt(item.basePriceMicro) : null;
+                                if ((min!==null && (base===null || base<min)) || (max!==null && (base===null || base>max))) continue;
                                 const assigned=ids.has(id), reason=lockReason(item);
+                                if (!assigned && !reason) available.push(id);
                                 // Preserve the checkbox itself when its row moves into the selected group.
                                 if (!stockRows.has(id)) {
                                     const entry=el('div','ne-stock'), label=el('label','ne-check');
@@ -11691,7 +12792,7 @@ window.triggerAdminRecovery = async function () {
                                     stockRows.set(id,{entry,label,option,caption});
                                 }
                                 const {entry,label,option,caption}=stockRows.get(id);
-                                caption.textContent=(assigned?(position+1)+'. ':'')+title;
+                                caption.textContent=(assigned?(position+1)+'. ':'')+title+(base===null?'':' · Base '+amount(item.basePriceMicro)+' USDT');
                                 entry.replaceChildren(label);
                                 option.checked=assigned;
                                 if (focusId===id) focus=option;
@@ -11730,9 +12831,12 @@ window.triggerAdminRecovery = async function () {
                             }
                             choices.replaceChildren(...visible);
                             if (!choices.children.length) choices.append(text(entries.size?'No matches.':'No NFTs selected.'));
+                            matches.textContent=visible.length+' matched · '+available.length+' available to add · '+(100-ids.size)+' open spots';
+                            first.disabled=all.disabled=!available.length || ids.size>=100;
                             if (focus && !focus.disabled) focus.focus();
+                            return available;
                         }
-                        search.oninput=()=>draw();
+                        level.onchange=search.oninput=low.oninput=high.oninput=()=>draw();
                         search.onkeydown=event=>{ if (event.key==='Enter') event.preventDefault(); };
                         box.append(choices);
                         draw();
@@ -11742,7 +12846,7 @@ window.triggerAdminRecovery = async function () {
                 }
                 return earn && lookup!==undefined ? section('history',lookup) : section();
             }
-            return {mediaLibrary,nftTools,openEarnLookup,reviewBadge,maintenance,overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,dashboardTicker,airdropRepair,walletVerification,fees,economy,readEconomy,chatStorage};
+            return {mediaLibrary,nftTools,openEarnLookup,idSwitchBadge,idSwitchWorkspace,openIdSwitch,nftReset,reviewBadge,maintenance,overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,dashboardTicker,airdropRepair,walletVerification,fees,economy,readEconomy,chatStorage};
         })();
 
         /* NFT base price reset — every confirmation is bound to one server preview. */
@@ -11900,6 +13004,7 @@ window.triggerAdminRecovery = async function () {
                 (consoleCurrentPage==='dashboard' && Date.now()-m1Terminal.summarySeenAt>=60000)) m1QueueSummaryRefresh();
 
             const page = consoleCurrentPage;
+            if (page === 'mainnet' && consoleResetView) return oceanAdmin.nftReset();
             if (page === 'reservations' || page === 'settlements') return oceanAdmin.nftTools(page,consoleEarnView);
 
             if (page === 'airdrop' && adminAuthState.isOwner === true) oceanAdmin.airdropRepair();
@@ -11927,6 +13032,7 @@ window.triggerAdminRecovery = async function () {
             if (page === 'members') oceanAdmin.inspector();
             if (page === 'p2p') oceanAdmin.p2pPolicy();
             if (page === 'dashboard') void oceanAdmin.overview();
+            if (page === 'dashboard' && adminAuthState.isOwner) void oceanAdmin.idSwitchBadge();
             if (window.adminRecordsEnter && window.adminRecordsEnter(page)) return;
 
             if (page === 'deposits') void m1LoadTerminalPage('deposit');
@@ -11940,7 +13046,7 @@ window.triggerAdminRecovery = async function () {
 
             else if (page === 'audit') void checkAdminAuditHead();
 
-            else if (page === 'lifecycle') { void l4Load(false, false); if (adminAuthState.isOwner) void oceanAdmin.deletionQueue(); }
+            else if (page === 'lifecycle') { void l4Load(false, false); if (adminAuthState.isOwner) { oceanAdmin.idSwitchWorkspace(); void oceanAdmin.deletionQueue(); } }
 
             else if (page === 'support') void initAdminSupportInbox();
 
@@ -12005,23 +13111,26 @@ window.triggerAdminRecovery = async function () {
         function switchTab(sectionId, element) {
             const earn = sectionId === 'reservations/earn';
             if (earn) sectionId = 'reservations';
+            const reset = sectionId === 'mainnet/reset';
+            if (reset) sectionId = 'mainnet';
 
             if (!Object.prototype.hasOwnProperty.call(consolePages, sectionId)) return;
 
-            const target = document.getElementById('section-' + sectionId);
+            const target = document.getElementById(reset ? 'section-nft-reset' : 'section-' + sectionId);
 
             if (!target) return;
 
-            const changedPage = sectionId !== consoleCurrentPage || consoleEarnView !== earn;
+            const changedPage = sectionId !== consoleCurrentPage || consoleEarnView !== earn || consoleResetView !== reset;
 
             if (changedPage) consoleClosePageUI();
             consoleEarnView = earn;
+            consoleResetView = reset;
 
             document.querySelectorAll('.admin-section').forEach(node => node.classList.toggle('hidden', node !== target));
 
-            document.querySelectorAll('[data-console-route], #nftEarnLink').forEach(node => {
+            document.querySelectorAll('[data-console-route], #nftEarnLink, #nftResetLink').forEach(node => {
 
-                const active = earn ? node.id === 'nftEarnLink' : node.dataset.consoleRoute === sectionId;
+                const active = reset ? node.id === 'nftResetLink' : earn ? node.id === 'nftEarnLink' : node.dataset.consoleRoute === sectionId;
 
                 node.classList.toggle('active', active);
 
@@ -12047,11 +13156,11 @@ window.triggerAdminRecovery = async function () {
 
             consoleCurrentPage = sectionId;
 
-            const pageTitle = earn ? 'Earn Vaults & Plans' : consolePages[sectionId][0];
+            const pageTitle = reset ? 'NFT Reset' : earn ? 'Earn Vaults & Plans' : consolePages[sectionId][0];
             document.getElementById('section-title').textContent = pageTitle;
 
             document.getElementById('section-subtitle').textContent = ({
-                dashboard:'Account activity and pending requests', mainnet:'Verified listings and price controls',
+                dashboard:'Account activity and pending requests', mainnet:reset ? 'Review and restore base prices' : 'Verified listings and price controls',
                 members:'Active members and rank review', jobs:'Background tasks and execution receipts',
                 referrals:'Reward rates, funding and contracts'
             })[sectionId] || '';
@@ -12060,7 +13169,7 @@ window.triggerAdminRecovery = async function () {
 
             document.title = pageTitle + ' | TCM Admin';
 
-            const nextHash = '#' + sectionId + (earn ? '/earn' : '');
+            const nextHash = '#' + sectionId + (reset ? '/reset' : earn ? '/earn' : '');
             if (location.hash !== nextHash) history.pushState(null, '', nextHash);
 
             document.getElementById('consoleMain').scrollTop = 0;
@@ -12077,7 +13186,7 @@ window.triggerAdminRecovery = async function () {
 
         function openConsoleHash() {
             const key = location.hash.slice(1);
-            switchTab(key === 'reservations/earn' || Object.hasOwn(consolePages,key) ? key : 'dashboard');
+            switchTab(key === 'mainnet/reset' || key === 'reservations/earn' || Object.hasOwn(consolePages,key) ? key : 'dashboard');
         }
         window.addEventListener('hashchange', openConsoleHash);
         window.addEventListener('load', openConsoleHash);
@@ -15998,7 +17107,17 @@ window.triggerAdminRecovery = async function () {
 
         let candidate = null, approved = null, busy = false, generation = 0;
 
-        const status = text => { el('status').textContent = text; };
+        const status = (text, duplicate=false) => {
+            el('status').classList.toggle('nft-duplicate',duplicate);
+            el('status').textContent = text;
+        };
+        function importFailure(err, fallback) {
+            if (err.code !== 'NFT_ALREADY_EXISTS') return status(fallback);
+            candidate = null;
+            invalidate();
+            el('file').value = '';
+            status(err.message,true);
+        }
 
         function controls() {
 
@@ -16064,11 +17183,15 @@ window.triggerAdminRecovery = async function () {
 
             try {
 
-                const response = await (path.endsWith('/preview') ? (input, options) => consoleReadFetch(input, options, _nativeFetch) : _nativeFetch)(new URL(path, BACKEND_URL).href, { method: 'POST', cache: 'no-store',
-
-                    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-
-                    body: JSON.stringify(body), signal: controller.signal });
+                const options = {method:body ? 'POST' : 'GET',cache:'no-store',signal:controller.signal,
+                    headers:{Authorization:'Bearer '+token}};
+                if (body) {
+                    options.headers['Content-Type']='application/json';
+                    options.body=JSON.stringify(body);
+                }
+                const url=new URL(path,BACKEND_URL).href;
+                const response = !body || path.endsWith('/preview')
+                    ? await consoleReadFetch(url,options,_nativeFetch) : await _nativeFetch(url,options);
 
                 if (!(response.headers.get('content-type') || '').includes('application/json')) throw Error('Backend returned non-JSON. Check the deployment.');
 
@@ -16076,7 +17199,8 @@ window.triggerAdminRecovery = async function () {
 
                 if (session !== adminAuthState.generation || token !== adminAuthState.token || !adminAuthState.ready) throw Error('Administrator session changed. Verify again.');
 
-                if (!response.ok || !result.success) throw Error(result.message || 'Request failed.');
+                if (!response.ok || !result.success)
+                    throw Object.assign(Error(result.message || 'Request failed.'),{code:result.code});
 
                 return { data: result.data, token, session };
 
@@ -16108,13 +17232,21 @@ window.triggerAdminRecovery = async function () {
 
                 if (file.size > 32768) throw Error('Candidate must be at most 32 KB.');
 
-                candidate = readCandidate(JSON.parse(await file.text()));
-
-                el('identity').textContent = candidate.Name + ' · ' + candidate.Asset_ID + ' · Token ' + candidate.Blockchain.Token_ID;
-
-                status('Imported locally. Choose Level and price, then Verify & Preview. No server request or publication yet.');
-
-            } catch (err) { status(err.message); }
+                const version = generation, session = adminAuthState.generation;
+                const selected = readCandidate(JSON.parse(await file.text()));
+                if (version !== generation || session !== adminAuthState.generation) return;
+                el('identity').textContent = selected.Name + ' · ' + selected.Asset_ID + ' · Token ' + selected.Blockchain.Token_ID;
+                status('Checking the catalog and gallery for this NFT…');
+                const query = new URLSearchParams({assetId:selected.Asset_ID,tokenId:selected.Blockchain.Token_ID});
+                const checked = await request('/api/admin/nft-mainnet/candidate/check?'+query);
+                if (version !== generation || session !== adminAuthState.generation) return;
+                if (checked.data?.available !== true) throw Error('Could not check this NFT. Select the file again.');
+                candidate = selected;
+                status('No duplicate found. Choose a level and price, then Verify & Preview.');
+            } catch (err) {
+                el('file').value = '';
+                importFailure(err,err.message);
+            }
 
             finally { busy = false; controls(); }
 
@@ -16122,6 +17254,7 @@ window.triggerAdminRecovery = async function () {
 
         for (const name of ['level', 'price']) el(name).addEventListener('input', () => {
 
+            if (!candidate) return;
             invalidate(); status('Level or price changed. Verify this exact configuration again.');
 
         });
@@ -16200,7 +17333,7 @@ window.triggerAdminRecovery = async function () {
 
                 status('PASS | Mint, platform custody and metadata verified. Review the card and tick approval before publishing. No Gallery listing or financial change yet.');
 
-            } catch (err) { status('Preview not ready: ' + err.message); }
+            } catch (err) { importFailure(err,'Preview not ready: ' + err.message); }
 
             finally { busy = false; controls(); }
 
@@ -16242,11 +17375,11 @@ window.triggerAdminRecovery = async function () {
 
                 status((data.alreadyPublished ? 'Already published' : 'Published') + ' | ' + a.assetId + ' | Level ' + (data.currentLevel ?? saved.level) + ' | ' + (data.currentPrice ?? saved.price) +
 
-                    ' USDT | Current status: ' + data.status + '. No mint, ownership transfer or financial credit occurred.');
+                    ' USDT | Current status: ' + data.status + '. No mint, ownership transfer or financial credit occurred.',data.alreadyPublished);
 
                 el('approve').checked = false;
 
-            } catch (err) { status('Publication not confirmed: ' + err.message + ' Keep this candidate. Retry the same preview if the response was interrupted; do not mint again.'); }
+            } catch (err) { importFailure(err,'Publication not confirmed: ' + err.message + ' Keep this candidate. Retry the same preview if the response was interrupted; do not mint again.'); }
 
             finally { busy = false; controls(); }
 
@@ -16300,7 +17433,10 @@ window.triggerAdminRecovery = async function () {
 
         let busy = false, verification = null, verifiedSession = null, verifiedToken = null, generation = 0;
 
-        const status = message => { node('status').textContent = message; };
+        const status = (message,duplicate=false) => {
+            node('status').classList.toggle('nft-duplicate',duplicate);
+            node('status').textContent = message;
+        };
 
         function invalidate() { generation++; verification = null; verifiedSession = null; verifiedToken = null; }
 
@@ -16370,7 +17506,8 @@ window.triggerAdminRecovery = async function () {
 
                 if (session !== adminAuthState.generation || token !== adminAuthState.token || !adminAuthState.ready) throw new Error('Administrator session changed. Verify again.');
 
-                if (!response.ok || !result.success) throw new Error(result.message || 'Request failed.');
+                if (!response.ok || !result.success)
+                    throw Object.assign(Error(result.message || 'Request failed.'),{code:result.code});
 
                 return { result, token, session };
 
@@ -16550,9 +17687,13 @@ window.triggerAdminRecovery = async function () {
 
                 status((result.data.alreadyPublished ? 'Already published' : 'Published') + ' | ' + asset.assetId + ' | Level ' + (result.data.currentLevel ?? asset.level) +
 
-                    ' | ' + (result.data.currentPrice ?? asset.price) + ' USDT | Current status: ' + result.data.status + '. No mint, ownership transfer or financial credit occurred.');
+                    ' | ' + (result.data.currentPrice ?? asset.price) + ' USDT | Current status: ' + result.data.status + '. No mint, ownership transfer or financial credit occurred.',result.data.alreadyPublished);
+                if (result.data.alreadyPublished) invalidate();
 
-            } catch (error) { status('Publication not confirmed: ' + error.message + ' Verify and retry the same listing if the response was interrupted.'); }
+            } catch (error) {
+                if (error.code==='NFT_ALREADY_EXISTS') { invalidate(); status(error.message,true); }
+                else status('Publication not confirmed: ' + error.message + ' Verify and retry the same listing if the response was interrupted.');
+            }
 
             finally { busy = false; controls(); }
 
@@ -18375,9 +19516,11 @@ window.TCMSupportKit=(()=>{
     return (await window.uploadAdminMedia('support',f,f.name)).url;
  };
 
- const bubble=(r,adminSide=false)=>{const own=r.sender===(adminSide?'admin':'user'),n=node('article',{class:'s5-bubble '+(own?'s5-own':'s5-other'),'data-message-id':r.id});n.append(node('small',{},(r.sender==='ai'?'AI Assistant':r.sender==='admin'?'Support Admin':'User')+' · '+time(r.timestamp)));
-if(r.category)n.append(node('small',{},r.category+(r.orderId?' · '+r.orderId:'')));
-if(r.message)n.append(node('p',{},r.message));if(typeof r.image==='string'&&/^\/api\/media\/support\/[a-f0-9]{40}$/.test(r.image)){
+ const bubble=(r,adminSide=false,receipt=null)=>{const own=r.sender===(adminSide?'admin':'user'),n=node('article',{class:'s5-bubble '+(own?'s5-own':'s5-other'),'data-message-id':r.id});n.append(node('small',{},(r.sender==='ai'?'AI Assistant':r.sender==='admin'?'Support Admin':'User')+' · '+time(r.timestamp)));
+if(!receipt&&r.category)n.append(node('small',{},r.category+(r.orderId?' · '+r.orderId:'')));
+if(r.message)n.append(node('p',{},r.message));
+if(receipt)n.append(receipt);
+if(typeof r.image==='string'&&/^\/api\/media\/support\/[a-f0-9]{40}$/.test(r.image)){
     const link=button('View screenshot',async()=>{
         if(link.disabled)return;
         link.disabled=true;link.textContent='Opening…';
@@ -18393,7 +19536,7 @@ if(r.message)n.append(node('p',{},r.message));if(typeof r.image==='string'&&/^\/
         finally{link.disabled=false;}
     });
     n.append(link);
- }else if(safeImage(r.image)){const img=node('img',{src:r.image,alt:'Support attachment',loading:'lazy',class:'s5-image'}),link=node('button',{type:'button',class:'s5-image-open','aria-label':'View support image'});link.append(img);link.addEventListener('click',()=>{const d=node('dialog',{class:'s5-image-dialog'}),close=button('Close',()=>d.close()),full=node('img',{src:r.image,alt:'Support attachment'});d.append(close,full);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();});n.append(link);}if(r.orderId)n.append(node('small',{},'Order reference: '+r.orderId));if(adminSide&&r.sender==='ai'&&Array.isArray(r.quickActions)&&r.quickActions.length){const group=node('div',{class:'s42-quick-actions','aria-label':'Options offered to user'});for(const action of r.quickActions){const chip=node('button',{type:'button',class:'s42-quick-chip',disabled:'disabled'},action.label);group.append(chip);}n.append(group);}
+ }else if(safeImage(r.image)){const img=node('img',{src:r.image,alt:'Support attachment',loading:'lazy',class:'s5-image'}),link=node('button',{type:'button',class:'s5-image-open','aria-label':'View support image'});link.append(img);link.addEventListener('click',()=>{const d=node('dialog',{class:'s5-image-dialog'}),close=button('Close',()=>d.close()),full=node('img',{src:r.image,alt:'Support attachment'});d.append(close,full);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();});n.append(link);}if(!receipt&&r.orderId)n.append(node('small',{},'Order reference: '+r.orderId));if(adminSide&&r.sender==='ai'&&Array.isArray(r.quickActions)&&r.quickActions.length){const group=node('div',{class:'s42-quick-actions','aria-label':'Options offered to user'});for(const action of r.quickActions){const chip=node('button',{type:'button',class:'s42-quick-chip',disabled:'disabled'},action.label);group.append(chip);}n.append(group);}
   const summaries=Array.isArray(r.orderSummaries)?r.orderSummaries:[],summarized=new Set(summaries.map(x=>x.orderId));
   const bn=/[\u0980-\u09ff]/.test(r.message||'');
   for(const row of summaries){
@@ -18807,7 +19950,100 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
 
  }
 
- function renderMessages(appendOlder=false){const oldHeight=body.scrollHeight,oldTop=body.scrollTop,nearBottom=oldHeight-body.clientHeight-oldTop<80;body.replaceChildren();const rows=[...messages.values()].sort(compareMessages);for(const r of rows)body.append(bubble(r,true));if(!rows.length)body.append(node('p',{class:'s5-notice'},'No messages recorded for this ticket.'));if(appendOlder)body.scrollTop=body.scrollHeight-oldHeight+oldTop;else if(nearBottom)body.scrollTop=body.scrollHeight;controls();}
+ // Render only the server-projected message receipt. Typed order references stay plain text.
+ const supportReceiptTopics={
+  deposit:['Deposit','deposits'],withdrawal:['Withdrawal','withdrawals'],p2p:['P2P','p2p'],
+  nft:['NFT Trading','reservations'],staking:['Staking','deposits'],earn:['NFT Earn','reservations'],
+  salary:['Salary & Partner','salary'],referral:['Referral','referrals'],kyc:['KYC & Account Safety','kyc']
+ };
+
+ function supportReceiptCard(message){
+  const r=message.receipt;
+  if(message.sender!=='user'||!r||r.uid!==selected||!r.recordId||!Object.hasOwn(supportReceiptTopics,r.topic))return null;
+  const [name,scope]=supportReceiptTopics[r.topic];
+  const card=node('section',{class:'s6-receipt','aria-label':name+' receipt'});
+  const money=v=>/^\d+(?:\.\d{1,6})?$/.test(String(v))?String(v)+' USDT':null;
+  const status=v=>String(v||'Not recorded').replaceAll('_',' ');
+  function copyId(label,value){
+   const id=button(value,async()=>{
+    if(id.disabled)return;
+    id.disabled=true;
+    try{
+     if(await window.tcmCopyText(value,label)){
+      id.textContent='✓ Copied';
+      setTimeout(()=>{id.textContent=value;id.disabled=false;},1250);
+      return;
+     }
+     const range=document.createRange(),selection=window.getSelection();
+     range.selectNodeContents(id);selection.removeAllRanges();selection.addRange(range);
+    }catch{notice.textContent='Select the ID and copy it manually.';}
+    id.disabled=false;
+   },'s6-copy-id');
+   id.setAttribute('aria-label','Copy '+label+' '+value);
+   return id;
+  }
+  function fields(data,full){
+   const list=node('dl');
+   function row(label,value,copy=false){
+    if(value==null||value==='')return;
+    const cell=node('dd');
+    if(copy)cell.append(copyId(label,value));else cell.textContent=String(value);
+    list.append(node('dt',{},label),cell);
+   }
+   if(!full){
+    row('UID',data.uid,true);
+    row('Order ID',data.orderId,true);
+    if(data.topic!=='kyc')row('Amount',money(data.amount));
+    row('Recorded',time(data.at));
+   }else{
+    row('Record ID',data.recordId,true);
+    row('Transaction ID',data.transactionId,true);
+    row('Blockchain hash',data.txHash,true);
+    row('Network',data.network);
+    if(data.kind)row('Type',status(data.kind));
+    row('NFT',data.assetId);row('Vault',data.vault);row('Period',data.period);row('Level',data.level);
+    if(data.days!=null)row('Term',data.days+' days');
+    if(data.ratePercent!=null)row('Fixed rate',data.ratePercent+'%');
+    if(data.dailyPercent!=null)row('Daily rate',data.dailyPercent+'%');
+    for(const [key,label] of [['principal','Principal'],['gross','Gross'],['yield','Yield'],['fee','Fee'],['debt','Debt paid'],['net','Net'],['total','Total']])row(label,money(data[key]));
+    if(data.maturesAt)row('Maturity',time(data.maturesAt));
+    if(data.settledAt)row('Settled',time(data.settledAt));
+   }
+   return list;
+  }
+  const header=node('div',{class:'s6-receipt-head'}),details=node('details');
+  header.append(node('span',{class:'s6-badge s6-badge-open'},name),node('strong',{},status(r.status)));
+  details.append(node('summary',{},'Receipt details'),fields(r,true));
+  card.append(header,fields(r,false),details);
+  const allowed=()=>adminSecurityUI.allows('support')&&adminSecurityUI.allows(scope);
+  if(!allowed())return card;
+
+  // Resolve the original through the ticket message. Never follow a URL from a receipt.
+  const original=node('div',{class:'s6-original',role:'status'}),ticketId=message.ticketId||'legacy';
+  const current=()=>card.isConnected&&visible()&&allowed()&&r.uid===selected&&
+      (viewingTicket||selectedConversation()?.ticketId||'legacy')===ticketId;
+  const view=button('View original record',async()=>{
+   if(view.disabled||!current())return;
+   if(original.childElementCount){
+    original.replaceChildren();view.textContent='View original record';return;
+   }
+   view.disabled=true;original.textContent='Checking record…';
+   try{
+    const q=new URLSearchParams({uid:selected,ticketId,messageId:message.id});
+    const {receipt}=await api('receipt?'+q);
+    if(!current())return;
+    if(!receipt||receipt.uid!==r.uid||receipt.topic!==r.topic||receipt.recordId!==r.recordId)throw Error();
+    original.replaceChildren(node('strong',{},'Current record · '+status(receipt.status)),fields(receipt,false),fields(receipt,true));
+    view.textContent='Hide original record';
+   }catch(e){
+    if(current())original.textContent=e.status===403?'Permission required.':'Original record unavailable.';
+   }finally{view.disabled=false;if(!current())original.replaceChildren();}
+  },'s6-original-link');
+  card.append(view,original);
+  return card;
+ }
+
+ function renderMessages(appendOlder=false){const oldHeight=body.scrollHeight,oldTop=body.scrollTop,nearBottom=oldHeight-body.clientHeight-oldTop<80;body.replaceChildren();const rows=[...messages.values()].sort(compareMessages);for(const r of rows)body.append(bubble(r,true,supportReceiptCard(r)));if(!rows.length)body.append(node('p',{class:'s5-notice'},'No messages recorded for this ticket.'));if(appendOlder)body.scrollTop=body.scrollHeight-oldHeight+oldTop;else if(nearBottom)body.scrollTop=body.scrollHeight;controls();}
 
  async function api(path,payload,signal){requireAdminSession();const response=await(payload===undefined?consoleReadFetch:adminApiFetch)('/api/admin/support/'+path,{signal,...(payload===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})}),r=await response.json();if(!response.ok||!r.success)throw Object.assign(new Error(r.message||'Support unavailable.'),{status:response.status});return r;}
 
@@ -18875,7 +20111,7 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
         for(const m of data.items){
           if(m.ticketId!==c.ticketId)continue;
           const old=messages.get(m.id);
-          if(old&&!old.hasImage&&old.timestamp===m.timestamp&&old.message===m.message&&old.image===m.image)continue;
+          if(old&&!old.hasImage&&old.timestamp===m.timestamp&&old.message===m.message&&old.image===m.image&&!!old.receipt===!!m.receipt)continue;
           messages.set(m.id,m);changed=true;
         }
         if(data.initial&&!messageCursor)messageCursor=data.nextCursor;

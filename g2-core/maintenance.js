@@ -112,14 +112,71 @@
         signal.setAttribute('aria-label',label);
         popover.textContent=label+(state.note&&!/^We['’]ll be back soon\.$/.test(state.note)?' · '+state.note:'');
     }
+    // A modal <dialog> makes the rest of the document inert. Bring only the
+    // existing cancellation form and its feedback into that top layer.
+    const restoreNodes=new Map();
+    let cancelAction,deadlineTimer,sessionTimer;
+    function cancellationAccess(full){
+        clearTimeout(deadlineTimer);
+        const user=window.RAM_STATE?.user,session=window.dashboardSession;
+        const deadline=user?.Delete_At;
+        const pending=full && session?.verified && !session.closed && !session.blocked &&
+            user?.Status==='Pending_Deletion' && Number.isFinite(deadline) && deadline>Date.now();
+        if(!pending){
+            if(cancelAction){
+                if(full && user?.Status==='Active'){
+                    $('pauseNotice').textContent='Deletion cancelled. Account restored.';
+                }else if(full && user?.Status==='Pending_Deletion' && deadline<=Date.now()){
+                    $('pauseNotice').textContent='The cancellation window has ended.';
+                    window.closeModal('cancelDeleteModal');
+                    window.deletionCancelOTP=null;
+                }
+                cancelAction.remove();
+                cancelAction=null;
+                for(const [node,marker] of restoreNodes)marker.replaceWith(node);
+                restoreNodes.clear();
+            }
+            return false;
+        }
+        if(!cancelAction){
+            cancelAction=document.createElement('button');
+            cancelAction.id='pauseCancelDeletion';
+            cancelAction.type='button';
+            cancelAction.textContent='Cancel account deletion';
+            cancelAction.onclick=()=>window.openModal('cancelDeleteModal');
+            $('pauseCheck').before(cancelAction);
+            for(const node of [$('cancelDeleteModal'),$('toast')]){
+                if(!node)continue;
+                const marker=document.createComment('maintenance');
+                node.before(marker);
+                restoreNodes.set(node,marker);
+                dialog.append(node);
+            }
+        }
+        deadlineTimer=setTimeout(closureChanged,Math.min(86400000,Math.max(1,deadline-Date.now())));
+        return true;
+    }
+    function closureChanged(){
+        if(state?.full)apply(state);
+    }
+    function signOut(){
+        if(!leaving){leaving=true;window.logout();}
+    }
     function apply(next) {
         if(!next || state&&(next.version<state.version || next.economyVersion<state.economyVersion))return;
         const previous=state;
         state=next;
         if(!guest){
-            if(next.full && next.fullAction==='FORCE_LOGOUT'){
-                if(!leaving){leaving=true;window.logout();}
-                return;
+            const pending=cancellationAccess(next.full);
+            // Never sign out between an admitted closure request and its bounded response.
+            if(next.full && next.fullAction==='FORCE_LOGOUT' && !pending && !window.deletionVerification?.scheduling){
+                // A socket event can precede the first authenticated dashboard snapshot.
+                // Keep the pause locked during that single request, then fail closed.
+                if(window.dashboardSession?.verified || window.dashboardSession?.closed)return signOut();
+                if(!sessionTimer)sessionTimer=setTimeout(signOut,25000);
+            }else{
+                clearTimeout(sessionTimer);
+                sessionTimer=null;
             }
             paintSignal();updateQuota(next);
         }
@@ -203,7 +260,8 @@
     document.addEventListener('click',hide);
     document.addEventListener('scroll',hide,true);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
-    window.TCMMaintenance={apply,refresh,review,chatPaused:()=>!!state?.chatPaused,salaryPaused:()=>!!state?.salaryPaused};
+    window.addEventListener('tcm:dashboard-ready',closureChanged);
+    window.TCMMaintenance={apply,refresh,review,closureChanged,chatPaused:()=>!!state?.chatPaused,salaryPaused:()=>!!state?.salaryPaused};
     window.socket?.on('platform_maintenance',m=>{
         window.economyDisplay?.expire();
         apply(m);

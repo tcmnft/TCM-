@@ -44,7 +44,10 @@
     height:44px!important;width:44px!important;font-size:19px;line-height:1;transition:translate .15s ease-out,transform .13s ease-out!important;
 }
 #userSupportModal #ariaClose:active {transform:scale(.86)}
-#userSupportModal #ariaGuide {flex:1 1 0;overflow-y:auto;overscroll-behavior:contain;min-height:0;}
+#userSupportModal #ariaGuide {flex:1 1 0;overflow-y:auto;min-height:0;}
+#userSupportModal :is(#ariaGuide,#ariaChat,#userSupportMessages) {
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+}
 #userSupportModal .aria-wrap {padding:24px 26px 32px}
 #userSupportModal #ariaLanguages {display:flex;flex-wrap:wrap;gap:7px;margin:0 0 24px}
 #userSupportModal .aria-lang, #userSupportModal .aria-link, #userSupportModal #ariaMore {
@@ -77,6 +80,9 @@
 #userSupportModal .aria-main svg {
     width:42px;height:42px;border-radius:14px;stroke:currentColor;fill:none;stroke-width:1.8;
     stroke-linecap:round;stroke-linejoin:round;padding:10px;background:var(--ar-soft);color:var(--ar-ink);flex:none;
+}
+#userSupportModal .aria-topic > span:not([aria-hidden]) {
+    min-width:0;max-width:100%;line-height:1.5;white-space:normal;padding-bottom:2px;
 }
 #userSupportModal .aria-topic span:last-child {margin-left:auto;font-size:20px;font-weight:400;color:var(--ar-sub)}
 #userSupportModal .aria-topic:nth-child(3n + 1) svg {background:#19ae8b19;color:#0b9175}
@@ -137,7 +143,8 @@
     #userSupportModal #ariaLanguages {margin-bottom:18px;gap:6px}
     #userSupportModal .aria-card, #userSupportModal #ariaArticle {padding:16px;}
     #userSupportModal #ariaTopics {gap:9px;}
-    #userSupportModal .aria-topic {flex-direction:column;align-items:start;position:relative;gap:9px;min-height:96px;font-size:14px;padding:13px;}
+    #userSupportModal .aria-topic {flex-direction:column;align-items:start;position:relative;gap:9px;min-height:118px;height:auto;font-size:14px;padding:13px 13px 16px;}
+    #userSupportModal .aria-topic > span:not([aria-hidden]) {flex:none;}
     #userSupportModal .aria-topic span:last-child {position:absolute;right:14px;top:12px;}
     #userSupportModal .aria-topic svg {width:36px;height:36px;padding:8px;border-radius:11px;}
     #userSupportModal .aria-main h3 {margin-bottom:15px;}
@@ -147,7 +154,7 @@
 @media(max-height:480px) {
     #userSupportModal .aria-top {padding-block:4px;}
     #userSupportModal .aria-chat-head {padding:4px 10px;}
-    #userSupportModal .aria-chat .s43-admin-banner, #userSupportModal .aria-footer {display:none!important;}
+    #userSupportModal .aria-chat .s43-admin-banner {display:none!important;}
     #userSupportModal #ariaChat {overflow-y:auto;}
 }
 
@@ -187,3 +194,102 @@
 #userSupportModal .ev-help .ev-record h3 {font-size:16px;margin:0}
 #userSupportModal .ev-help .ev-fields strong {overflow-wrap:anywhere}
 #userSupportModal .ev-help .ev-chip {min-width:0}
+
+/* Support navigation stays outside the guide scroll surface. */
+#userSupportModal .aria-top {
+    padding-inline-start:max(14px,env(safe-area-inset-left));
+    padding-inline-end:max(14px,env(safe-area-inset-right));
+}
+#userSupportModal #ariaBack {
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;
+    min-height:44px;max-width:36%;padding:7px 12px;color:var(--ar-ink);
+    background:var(--ar-soft);border:1px solid var(--ar-line);line-height:1.3;overflow-wrap:anywhere;
+}
+#userSupportModal #ariaBack:disabled {opacity:1;background:transparent;border-color:transparent;color:var(--ar-sub)}
+#userSupportModal #ariaBack span:first-child {font-size:18px}
+#userSupportModal .aria-chat-head {justify-content:flex-end}
+#userSupportModal.aria-screen .aria-footer {
+    min-height:44px;padding:9px 18px calc(9px + env(safe-area-inset-bottom));max-width:100%;overflow-wrap:anywhere;
+}
+@media(max-width:540px) {
+    #userSupportModal #ariaBack {font-size:13px;padding-inline:10px}
+    #userSupportModal #ariaPageTitle {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+    #userSupportModal .aria-mark {margin-left:auto}
+}
+@media(max-width:350px) {
+    #userSupportModal .aria-mark {display:none}
+    #userSupportModal .aria-identity {margin-left:auto}
+}
+@media(max-height:480px) {
+    #userSupportModal.aria-screen .aria-footer {min-height:36px;padding-block:5px calc(5px + env(safe-area-inset-bottom))}
+    #userSupportModal .aria-identity {line-height:1.25}
+    #userSupportModal .aria-wrap {padding-block:12px}
+}
+#userSupportModal #ariaArticle .ar-latest {
+    display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;
+    padding:10px 14px;margin:14px 0 6px;border-radius:13px;background:var(--ar-action);color:#fff;
+}
+#userSupportModal .ar-entries {display:grid;gap:12px;margin-top:14px}
+#userSupportModal .ar-entry {
+    background:var(--ar-page);border:1px solid var(--ar-line);border-radius:14px;
+    padding:14px;min-width:0;overflow-wrap:anywhere;
+}
+#userSupportModal .ar-entry header {
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    position:static;background:none;padding:0;color:var(--ar-text);font-size:14px;
+}
+#userSupportModal .ar-entry header span {
+    padding:4px 9px;border-radius:20px;background:var(--ar-soft);color:var(--ar-ink);font-size:12px;font-weight:650;
+}
+#userSupportModal .ar-entry code {display:block;margin-top:7px;color:var(--ar-sub);font-size:12px;user-select:text}
+#userSupportModal #ariaArticle .ar-entry dl {grid-template-columns:44% 56%;margin:10px 0 0}
+#userSupportModal #ariaArticle .ar-entry :is(dt,dd) {font-size:13px;padding-block:8px}
+#userSupportModal #ariaArticle .ar-entry :is(dt,dd):last-of-type {padding-bottom:0}
+#userSupportModal .ar-tiers {margin-block:12px;min-width:0}
+#userSupportModal .ar-tiers summary {cursor:pointer;color:var(--ar-ink);font-weight:650}
+#userSupportModal #ariaManual .ar-tiers dl {grid-template-columns:42% minmax(0,1fr);overflow-wrap:anywhere}
+
+#userSupportModal .ar-identifiers {display:grid;grid-template-columns:minmax(0,1fr);margin-top:4px}
+#userSupportModal .ar-identifiers small {font-size:12px;font-weight:600;color:var(--ar-sub);margin-top:8px}
+#userSupportModal .ar-identifiers .tcm-copy-id {text-align:left;justify-content:flex-start}
+#userSupportModal .ar-send {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+#userSupportModal .ar-send .ar-submit {background:var(--ar-action);color:white;flex:1;min-width:0;min-height:44px;line-height:1.4;overflow-wrap:anywhere}
+#userSupportModal .ar-photo {width:44px;height:44px;padding:0;font-size:18px}
+#userSupportModal .ar-send small {flex-basis:100%;color:var(--ar-text);font-size:13px}
+#userSupportModal .ar-send small:empty {display:none}
+
+/* ID transfer uses the same compact cards in Account Info and the guide. */
+.team-switch {
+    --ts-bg:var(--ar-page,var(--bg-main)); --ts-text:var(--ar-text,var(--text-main));
+    --ts-muted:var(--ar-sub,var(--text-sub)); --ts-edge:var(--ar-line,var(--border));
+    --ts-action:var(--ar-ink,#006598); --ts-soft:var(--ar-soft,#e6f6fe);
+    display:grid; grid-template-columns:minmax(0,1fr); gap:10px; color:var(--ts-text);
+    line-height:1.45; font-size:14px; overflow-wrap:anywhere; text-align:left;
+}
+.team-switch:empty,.team-switch small:empty {display:none}
+[data-theme="dark"] #teamAccount {--ts-action:#87dfff;--ts-soft:#11334b}
+#teamAccount {padding:12px 15px;border-radius:12px;border:1px solid var(--ts-edge)}
+.team-switch .team-body,.team-switch .team-card:not(details) {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.team-switch .team-card {background:var(--ts-bg);padding:12px;border:1px solid var(--ts-edge);border-radius:12px}
+.team-switch details>* {display:block;margin-top:8px}
+.team-switch details summary {display:list-item;cursor:pointer;font-weight:700;margin:0}
+.team-switch details strong {margin-top:14px}
+.team-switch small,.team-switch label {font-size:13px;color:var(--ts-muted)}
+.team-switch .team-button {
+    color:var(--ts-action);background:var(--ts-soft);border:1px solid var(--ts-edge);font-size:14px;
+    padding:10px 12px;min-height:42px;font-weight:700;border-radius:10px;cursor:pointer;white-space:normal;
+}
+.team-switch .team-button[type="submit"],.team-switch .team-fee button:last-child {background:#006598;color:white}
+.team-switch textarea {
+    display:block;resize:vertical;width:100%;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--ts-edge);
+    font-size:16px;font-family:inherit;background:var(--ar-card,var(--bg-card));color:var(--ts-text);
+}
+.team-switch .team-consent {display:flex;align-items:start;gap:10px;cursor:pointer}
+#userSupportModal #ariaArticle .team-consent input {width:18px;height:18px;flex:0 0 auto;margin:2px 0;padding:0;appearance:auto}
+.team-switch .team-fee {
+    margin:auto;inset:0;width:min(90vw,390px);background:var(--ar-card,var(--bg-main));color:var(--ts-text);
+    padding:20px;border:1px solid var(--ts-edge);border-radius:18px;max-height:90vh;overflow:auto;
+}
+.team-switch .team-fee::backdrop {background:#071321a6}
+.team-switch .team-fee p {margin:12px 0}
+.team-switch .team-fee button {width:100%;margin-top:8px}
