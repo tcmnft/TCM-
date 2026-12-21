@@ -2152,6 +2152,26 @@
         #btnRequestAdminDeletion:disabled { opacity: .65; cursor: default; }
         #adminDeletionStatus { font-weight: 600; overflow-wrap: anywhere; }
         #adminDeletionStatus:empty { display: none; }
+        #pendingOwnerReview:not([hidden]) {
+            display: grid; gap: 8px; padding: 13px; margin: 0 0 12px; border-radius: 14px;
+            border: 1px solid #f2cc93; background: #fff8eb; color: #783909;
+            text-align: left; line-height: 1.5; font-size: 13px; overflow-wrap: anywhere;
+        }
+        [data-theme="dark"] #pendingOwnerReview:not([hidden]) {
+            border-color: #805938; background: #30251f; color: #ffdda9;
+        }
+        #pendingOwnerReview strong { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+        #pendingOwnerReview strong::before {
+            content: ""; width: 8px; height: 8px; background: #d97706; border-radius: 50%;
+            box-shadow: 0 0 0 4px #f59e0b24;
+        }
+        #pendingOwnerReview p { margin: 0; color: inherit; }
+        #pendingReviewBlockers { margin: 0; padding-left: 18px; max-height: 132px;
+            overflow-y: auto; overscroll-behavior: contain; list-style: disc; }
+        #pendingReviewBlockers:empty { display: none; }
+        #btnCancelReviewRequest { border: 0; border-radius: 10px; background: #9f283e;
+            color: #fff; font-size: 13px; font-weight: 700; min-height: 42px; padding: 8px 12px; cursor: pointer; }
+        #btnCancelReviewRequest:disabled { opacity: .75; cursor: wait; }
         #accountDeleteModal .deletion-clearance {
             margin: 0 0 14px;
             padding: 12px;
@@ -4054,7 +4074,7 @@ html[data-chat-locked] :is(#chat-head-badge,#unreadMessagesBanner,#dashboardPrev
 [data-theme="dark"] #chat-window{--voice-ink:#5cefff;--voice-tint:rgba(0,226,255,.11);--voice-track:rgba(124,231,248,.28)}
 #chat-composer #chat-record{flex:none;color:var(--voice-ink);min-width:32px;min-height:38px}
 #chat-attachment-notice{position:absolute;bottom:calc(100% + 6px);inset-inline:10px;padding:10px 14px;border:1px solid var(--border);border-inline-start:4px solid #e05353;border-radius:12px;background:var(--bg-card);color:var(--text-main);box-shadow:0 6px 20px rgba(17,39,58,.16);font-size:13px;line-height:1.4;overflow-wrap:anywhere;pointer-events:none}
-#chat-attach-options{position:absolute;left:10px;bottom:calc(100% + 6px);padding:6px;width:min(284px,calc(100% - 20px));box-sizing:border-box;border:1px solid var(--border);border-radius:18px;background:var(--bg-card);box-shadow:0 10px 32px rgba(17,39,58,.16)}
+#chat-attach-options{position:absolute;max-height:calc(var(--chat-height-limit,100dvh) - 132px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;left:10px;bottom:calc(100% + 6px);padding:6px;width:min(284px,calc(100% - 20px));box-sizing:border-box;border:1px solid var(--border);border-radius:18px;background:var(--bg-card);box-shadow:0 10px 32px rgba(17,39,58,.16)}
 #chat-attach-options button{display:flex;align-items:center;width:100%;gap:12px;padding:12px;border:0;background:none;color:var(--text-main);text-align:left;font:inherit;font-size:.88rem;border-radius:12px;cursor:pointer}
 #chat-attach-options button:focus-visible,#chat-attach-options button:hover{background:var(--voice-tint)}
 #chat-attach-options i{color:var(--voice-ink);width:20px;text-align:center}
@@ -4104,6 +4124,18 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.main-container::-webkit-scrollb
 #chat-window .m15-date{flex:0 0 auto;margin:10px 0 16px;padding:4px 0 6px;min-height:32px;box-sizing:content-box}
 #chat-window .m15-date span{display:inline-block;line-height:1.5;padding:5px 14px;white-space:nowrap}
 #chat-window #chat-composer{flex:0 0 auto}
+#chat-composer.has-private-media{flex-wrap:wrap}
+#chat-composer.has-private-media>.sm-compose{flex:1 0 100%;max-width:100%;gap:7px}
+#chat-composer.has-media-draft>:not(.sm-compose):not(#chat-attachment-notice){display:none!important}
+#chat-composer.has-private-media:not(.has-media-draft)>.sm-compose{display:none}
+#chat-media-picks:not(:empty){display:grid;grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr);gap:6px;padding:3px 3px 9px;margin-bottom:3px;border-bottom:1px solid var(--border)}
+#chat-attach-options #chat-media-picks button{justify-content:center;min-width:0;min-height:42px;padding:8px 3px;background:var(--voice-tint);color:var(--voice-ink);font-size:.8rem;line-height:1.3;font-weight:650}
+#chat-attach-options #chat-media-picks button:is(:focus-visible,:hover){box-shadow:inset 0 0 0 1px var(--voice-ink)}
+#chat-composer .sm-preview{gap:8px;padding:8px}
+#chat-composer .sm-compose button.sm-send{flex:none;min-height:36px;background:#006e65;color:#fff;border-color:transparent}
+#chat-composer .sm-preview .sm-remove{flex:none;font-size:20px;line-height:1;width:34px;border-radius:50%;padding:0}
+#chat-composer .sm-preview .sm-info{font-variant-numeric:tabular-nums}
+@media(max-width:380px){#chat-composer .sm-preview video.sm-visual{width:72px;height:48px}}
 /* A single image frame sized to the image, with no black outer bubble or nested glass panel. */
 #chat-window .m15-file-open{display:block;box-sizing:border-box;max-width:100%;padding:8px 12px;border:1px solid rgba(2,132,199,.15);border-radius:16px;background:rgba(255,255,255,.5);color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}
 [data-theme="dark"] #chat-window .m15-file-open{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.045)}
@@ -4156,8 +4188,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.main-container::-webkit-scrollb
 .m15-screen .m15-count{margin-right:auto;padding:7px 12px;background:#06111aa6;color:#fff;border-radius:22px;font-variant-numeric:tabular-nums}
 .m15-screen .m15-auto{width:auto;border-radius:24px;padding-inline:13px;font:700 13px system-ui}
 .m15-screen .m15-auto[aria-pressed=true]{color:#8dffec;background:#093b3aed;border-color:#54ffe594}
-.m15-screen .m15-snap{height:100%;width:100%;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
+.m15-screen .m15-snap{height:100%;width:100%;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
 .m15-screen .m15-snap::-webkit-scrollbar{display:none}
+.m15-screen .m15-snap,.m15-screen .m15-snap video{touch-action:pan-y pinch-zoom}
 .m15-screen .m15-slide{position:relative;display:grid;place-items:center;width:100%;height:100%;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always}
 .m15-screen .m15-slide :is(video,img){position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain;max-height:none;user-select:none}
 .m15-screen .m15-slide img{touch-action:none;-webkit-user-drag:none}
@@ -5859,7 +5892,32 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
     --primary:#7ce4fc;
     --team-purple:#efaafb;
 }
-#teamModal .team-hand-box {background:var(--bg-card); transition:background-color .15s}
+#salaryManpower .rx-header {flex-wrap:nowrap;gap:.5rem;margin-bottom:.35rem}
+#salaryManpower .rx-title {font-size:clamp(.96rem,4vw,1.1rem);line-height:1.35}
+#salaryManpower button {border:1px solid var(--border);border-radius:.75rem;background:var(--bg-card);color:var(--text-main);min-height:40px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+#salaryManpower button[hidden] {display:none}
+#salaryManpowerRefresh {flex:0 0 40px}
+#salaryManpower .mp-group {--mp-ink:#076452;--mp-tint:rgba(20,184,166,.10);margin-top:.75rem;border-radius:1rem;background:var(--bg-card);border:1px solid var(--border);overflow:hidden}
+#salaryManpower #salaryManpowerPending {--mp-ink:#8a4d05;--mp-tint:rgba(245,158,11,.11)}
+[data-theme="dark"] #salaryManpower .mp-group {--mp-ink:#72e3ca}
+[data-theme="dark"] #salaryManpower #salaryManpowerPending {--mp-ink:#ffca79}
+#salaryManpower h3,#salaryManpower li {display:flex;align-items:center;justify-content:space-between;gap:.55rem;margin:0;padding:.6rem .7rem;line-height:1.4;font-size:.82rem}
+#salaryManpower h3 {color:var(--mp-ink);background:var(--mp-tint)}
+#salaryManpower h3 b {font-variant-numeric:tabular-nums;padding:.14rem .48rem;border-radius:1rem;background:var(--bg-card)}
+#salaryManpower ul {list-style:none;padding:0;margin:0}
+#salaryManpower li + li {border-top:1px solid var(--border)}
+#salaryManpower li strong {display:block;color:var(--text-main)}
+#salaryManpower li small {display:block;font-size:.73rem;color:var(--text-sub)}
+#salaryManpower li > div:last-child {flex:none;max-width:40%;text-align:right}
+#salaryManpower li b {display:block;color:var(--mp-ink);font-size:.73rem}
+#salaryManpower .mp-group button {width:100%;border-width:1px 0 0;border-radius:0}
+#teamModal .team-hand-box {display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:14px;box-sizing:border-box;font:inherit;background:var(--bg-card);color:var(--text-main);transition:background-color .15s}
+#teamModal .team-hand-box strong {margin-right:auto}
+#teamModal .team-hand-box>i {font-size:.72rem;color:var(--text-sub)}
+#teamModal .team-hand-box[aria-expanded="true"]>i {transform:rotate(180deg)}
+#teamModal .team-list-container {margin-bottom:0;padding:5px}
+.team-main-value {font-size:.78rem;font-weight:700;line-height:1.5;color:var(--text-main);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.team-copy {display:inline-grid;place-items:center;min-width:24px;min-height:24px;cursor:pointer;background:transparent;border:0;color:var(--primary);padding:0}
 #teamModal .team-hand-box:is(:hover,:active) {background:var(--bg-main)}
 #teamModal .team-hand-box .badge {box-shadow:none}
 #teamModal .glow-green {color:var(--success)}
@@ -5910,6 +5968,18 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
 
 [data-theme="light"] #view-assets :is(.asset-toggle-box,.chart-time-filters) {background:#dae4ef}
 [data-theme="light"] #view-assets :is(.a-toggle,.c-filter):not(.active) {color:var(--text-main)}
+#assetModeTeam .ledger-table {table-layout:fixed;min-width:0}
+#assetModeTeam .ledger-table :is(th,td) {padding:12px 8px;white-space:normal;overflow-wrap:anywhere}
+#assetModeTeam .ledger-table th:nth-child(2) {width:17%}
+#assetModeTeam .ledger-table th:last-child {width:34%}
+#assetModeTeam .ledger-table :is(th,td):nth-child(2) {text-align:center}
+#assetModeTeam .ledger-table :is(th,td):nth-child(3) {text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:480px) {
+    #assetModeTeam .ledger-wrapper {padding:10px}
+    #assetModeTeam .ledger-table :is(th,td) {padding:10px 5px;font-size:.75rem}
+    #assetModeTeam .ledger-table th {font-size:.63rem;letter-spacing:.02em}
+    #assetModeTeam .lt-uid {font-size:.64rem}
+}
 #view-assets :is(.sync-btn,.lt-uid) {color:#c4b5fd}
 [data-theme="light"] #view-assets :is(.sync-btn,.lt-uid) {color:#5826a9}
 #view-assets .wv-input::placeholder,#txModal input::placeholder {color:var(--text-sub);opacity:1}
@@ -6309,6 +6379,12 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
             You have 24 hours to cancel a scheduled deletion. Financial records are retained.
         </p>
 
+        <section id="pendingOwnerReview" hidden aria-labelledby="pendingReviewTitle">
+            <strong id="pendingReviewTitle">Pending Owner review</strong>
+            <p id="pendingReviewMessage" role="status"></p>
+            <ul id="pendingReviewBlockers"></ul>
+            <button type="button" id="btnCancelReviewRequest" onclick="window.cancelReviewRequest()">Cancel Review Request</button>
+        </section>
         <section class="deletion-clearance" aria-labelledby="deleteClearanceTitle">
             <strong id="deleteClearanceTitle">Account settlement</strong>
             <p id="deleteClearanceSummary" role="status" aria-live="polite">Settlement has not been checked.</p>
@@ -6508,41 +6584,26 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
 
         <div style="padding-right: 40px; text-align: left;">
             <h2 style="font-size:1.3rem; margin-bottom:5px; font-weight:700;"><i class="fas fa-network-wired" style="color:var(--primary);"></i> Network Tree</h2>
-            <p style="font-size:0.8rem; color:var(--text-sub); margin-bottom:20px;">Choose a hand to view members and qualification.</p>
+            <p style="font-size:0.8rem; color:var(--text-sub); margin-bottom:20px;">Choose a hand to see members and their Main Balance.</p>
         </div>
 
         <div id="teamLoader" class="loading-list" role="status" style="display:none; margin-bottom:20px;"></div>
 
         <div id="teamDataBox" style="display:none; flex-direction: column; gap: 8px;">
             <div id="teamDepositVolume" style="color:var(--text-main);font-size:.85rem;font-weight:700;"></div>
-            <div class="team-hand-box" style="border-color: rgba(16, 185, 129, 0.3);" onclick="toggleTeamList('A')">
-                <div style="display:flex; justify-content:space-between; margin-bottom: 5px;">
-                    <strong style="color:var(--success); font-size: 0.9rem;"><i class="fas fa-level-down-alt"></i> A-Hand</strong><span class="badge glow-green" id="tAMem">0 Users</span>
-                </div>
-                <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-sub);">
-                    <span>Qualified:</span> <span style="color:var(--text-main); font-weight:700;" id="tARes">—</span>
-                </div>
-            </div>
+            <button type="button" class="team-hand-box" aria-expanded="false" aria-controls="listABox" onclick="toggleTeamList('A')">
+                <strong style="color:var(--success); font-size: 0.9rem;"><i class="fas fa-level-down-alt"></i> A-Hand</strong><span class="badge glow-green" id="tAMem">0 Users</span><i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
             <div class="team-list-container" id="listABox"></div>
 
-            <div class="team-hand-box" style="border-color: rgba(0, 188, 212, 0.3);" onclick="toggleTeamList('B')">
-                <div style="display:flex; justify-content:space-between; margin-bottom: 5px;">
-                    <strong style="color:var(--primary); font-size: 0.9rem;"><i class="fas fa-level-down-alt"></i> B-Hand</strong><span class="badge glow-blue" id="tBMem">0 Users</span>
-                </div>
-                <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-sub);">
-                    <span>Qualified:</span> <span style="color:var(--text-main); font-weight:700;" id="tBRes">—</span>
-                </div>
-            </div>
+            <button type="button" class="team-hand-box" aria-expanded="false" aria-controls="listBBox" onclick="toggleTeamList('B')">
+                <strong style="color:var(--primary); font-size: 0.9rem;"><i class="fas fa-level-down-alt"></i> B-Hand</strong><span class="badge glow-blue" id="tBMem">0 Users</span><i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
             <div class="team-list-container" id="listBBox"></div>
 
-            <div class="team-hand-box" style="border-color: rgba(192, 38, 211, 0.3);" onclick="toggleTeamList('C')">
-                <div style="display:flex; justify-content:space-between; margin-bottom: 5px;">
-                    <strong style="color:var(--team-purple); font-size: 0.9rem;"><i class="fas fa-level-down-alt"></i> C-Hand</strong><span class="badge glow-released" id="tCMem">0 Users</span>
-                </div>
-                <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-sub);">
-                    <span>Qualified:</span> <span style="color:var(--text-main); font-weight:700;" id="tCRes">—</span>
-                </div>
-            </div>
+            <button type="button" class="team-hand-box" aria-expanded="false" aria-controls="listCBox" onclick="toggleTeamList('C')">
+                <strong style="color:var(--team-purple); font-size: 0.9rem;"><i class="fas fa-level-down-alt"></i> C-Hand</strong><span class="badge glow-released" id="tCMem">0 Users</span><i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
             <div class="team-list-container" id="listCBox"></div>
 
             <div style="margin-top: 15px; border-top: 1px solid var(--border); padding-top: 15px;">
@@ -7530,8 +7591,13 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
 
                 <div class="grid-panel">
                     <p class="sec-title">Core Functions</p>
+                    <button type="button" id="supportReplyBanner" hidden>
+                        <i class="fas fa-comment-dots" aria-hidden="true"></i>
+                        <span class="reply-copy"><strong>New Admin Reply</strong><span id="supportReplyTopic"></span></span>
+                        <span class="reply-open">Open <i class="fas fa-chevron-right" aria-hidden="true"></i></span>
+                    </button>
                     <div class="grid-box">
-                        <div class="f-item" role="button" tabindex="0" onclick="openSupportChat()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"><div class="f-icon"><i class="fas fa-headset" aria-hidden="true"></i></div><span>Help Center</span></div>
+                        <div class="f-item" role="button" tabindex="0" onclick="openSupportChat()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"><div class="f-icon"><i class="fas fa-headset" aria-hidden="true"></i><b id="helpCenterUnread" class="reply-count" hidden></b></div><span>Help Center</span></div>
                         <div class="f-item" role="button" tabindex="0" onclick="switchPageView('rewards')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchPageView('rewards');}"><div class="f-icon" style="color:#facc15;"><i class="fas fa-gift"></i></div><span>Salary</span></div>
                         <div class="f-item" onclick="openTeamModal()"><div class="f-icon"><i class="fas fa-users"></i></div><span>Team</span></div>
 
@@ -7953,6 +8019,23 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
             </div>
         </div>
 
+        <section id="salaryManpower" class="rx-card rx-booster" aria-labelledby="salaryManpowerTitle">
+            <div class="rx-header">
+                <h2 id="salaryManpowerTitle" class="rx-title">Manpower &amp; Verification</h2>
+                <button id="salaryManpowerRefresh" type="button" aria-label="Refresh team qualification" title="Refresh team qualification"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
+            </div>
+            <p id="salaryManpowerNotice" class="rx-reward-note" role="status">Current team qualification</p>
+            <div class="mp-group" id="salaryManpowerQualified">
+                <h3><span>Qualified Manpower Wallets</span><b id="salaryManpowerQualifiedCount">—</b></h3>
+                <ul id="salaryManpowerQualifiedList" aria-label="Qualified manpower wallets"></ul>
+                <button id="salaryManpowerQualifiedMore" type="button" hidden>Show more</button>
+            </div>
+            <div class="mp-group" id="salaryManpowerPending">
+                <h3><span>Wallet / Qualification Pending</span><b id="salaryManpowerPendingCount">—</b></h3>
+                <ul id="salaryManpowerPendingList" aria-label="Pending and unmet qualifications"></ul>
+                <button id="salaryManpowerPendingMore" type="button" hidden>Show more</button>
+            </div>
+        </section>
         <section class="grid-panel rx-card rx-booster" id="teamSalaryPanel" aria-labelledby="teamSalaryTitle">
             <div class="rx-header">
                 <h2 class="rx-title" id="teamSalaryTitle"><i class="fas fa-users" aria-hidden="true"></i> Team Salary</h2>
@@ -8053,11 +8136,11 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
         <div id="assetModeTeam" style="display: none; animation: fadeIn 0.4s ease;">
             <div class="chart-glass-wrapper" style="margin-top: 10px;">
                 <div class="chart-header">
-                    <span><i class="fas fa-network-wired" style="color:#8b5cf6; margin-right:5px;"></i> Team Size & Qualification</span>
+                    <span><i class="fas fa-network-wired" style="color:#8b5cf6; margin-right:5px;"></i> Team by hand</span>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;color:var(--text-main);font-size:0.72rem;">
-                    <span id="teamBusinessKpi" style="padding:7px 10px;border:1px solid rgba(139,92,246,0.35);border-radius:10px;background:rgba(139,92,246,0.08);">Total Team Business: Awaiting data</span>
-                    <span id="teamNetworkKpi" style="padding:7px 10px;border:1px solid var(--border);border-radius:10px;">Team Network Size: Awaiting data</span>
+                    <span id="teamBusinessKpi" style="padding:7px 10px;border:1px solid rgba(139,92,246,0.35);border-radius:10px;background:rgba(139,92,246,0.08);">Team deposits · —</span>
+                    <span id="teamNetworkKpi" style="padding:7px 10px;border:1px solid var(--border);border-radius:10px;">Team size · —</span>
                 </div>
                 <div style="position: relative; height: 200px; width: 100%;">
                     <canvas id="teamRadarChart"></canvas>
@@ -8075,11 +8158,11 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
                         <tr>
                             <th>User Info</th>
                             <th>Hand</th>
-                            <th>Qualification</th>
+                            <th>Main Balance</th>
                         </tr>
                         </thead>
                         <tbody id="teamLedgerBody">
-                        <tr><td colspan="3" style="text-align:center; padding:30px;"><i class="fas fa-spinner fa-spin" style="font-size:1.5rem; color:var(--primary);"></i><br><span style="font-size:0.8rem; color:var(--text-sub); display:block; margin-top:10px;">Awaiting Node Sync...</span></td></tr>
+                        <tr><td colspan="3" style="text-align:center; padding:30px;"><i class="fas fa-spinner fa-spin" style="font-size:1.5rem; color:var(--primary);"></i><br><span style="font-size:0.8rem; color:var(--text-sub); display:block; margin-top:10px;">Loading team…</span></td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -8207,6 +8290,7 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
                 <div class="aria-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="36" height="36" fill="currentColor"><path d="M18 3Q19 20 35 21Q19 22 18 38Q17 22 1 21Q17 20 18 3Z"/><path d="M31 1Q32 9 39 10Q32 11 31 18Q30 11 23 10Q30 9 31 1Z"/></svg></div>
                 <div class="aria-identity"><h4>TCM Aria</h4><span class="aria-online" data-word="online">Online</span></div>
                 <h2 id="ariaPageTitle">Supporting Box</h2>
+                <button type="button" id="ariaUnread" hidden><i class="fas fa-comment-dots" aria-hidden="true"></i><b class="reply-count" id="ariaUnreadCount"></b></button>
                 <button type="button" id="ariaClose" data-dm-x aria-label="Close Supporting Box" onclick="closeSupportChat()">✕</button>
             </div>
         </header>
@@ -8383,6 +8467,13 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
     window.toggleBalanceFormat = () => {
        window.balFormatIndex = (window.balFormatIndex + 1) % 4;
        localStorage.setItem('tcm_bal_format', window.balFormatIndex);
+       if (window.balFormatIndex === 3) {
+           document.querySelectorAll('.team-main-value').forEach(el => { el.textContent = 'Main: **** ₮'; });
+           for (const id of ['teamDepositVolume','teamBusinessKpi']) {
+               const el = document.getElementById(id);
+               if (el) el.textContent = 'Team deposits · **** ₮';
+           }
+       }
        if (typeof window.hideAssetFlowTooltip === 'function') window.hideAssetFlowTooltip();
        if (window.lastWalletData) window.renderWalletData(window.lastWalletData);
        if (window.myChartInstance) window.myChartInstance.update('none');
@@ -18695,10 +18786,8 @@ window.withdrawalLimits = createWithdrawalLimits();
 
     // Retire the legacy unscoped wallet cache, including on devices upgraded in place.
     try { localStorage.removeItem('tcm_team_cache'); } catch (_) {}
-    window.teamQualification = member => member.qualified === true ? 'Qualified'
-        : member.qualified === false ? 'Not qualified' : 'Awaiting verification';
     window.teamBusinessText = micro => {
-        if (typeof micro !== 'string' || !/^\d{1,16}$/.test(micro)) return 'Unavailable';
+        if (typeof micro !== 'string' || !/^\d{1,16}$/.test(micro)) return '—';
         if (window.balFormatIndex === 3) return '**** ₮';
         const cents = (BigInt(micro) + 5000n) / 10000n;
         const whole = (cents / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -18721,13 +18810,42 @@ window.withdrawalLimits = createWithdrawalLimits();
         return { hands, businessMicro: typeof data.businessMicro === 'string' ? data.businessMicro : null };
     };
 
-    window.renderHandChunk = (hand, boxId) => {
+    // Main balances are private to this open page. Never take them from the cached network response.
+    window.loadTeamMain = async (root) => {
+        const targets = [...root.querySelectorAll('.team-main-value[data-member]')];
+        if (!targets.length) return;
+        const uid = localStorage.getItem('uid'), token = localStorage.getItem('token');
+        const masked = () => window.balFormatIndex === 3;
+        for (const node of targets) {
+            node.textContent = masked() ? 'Main: **** ₮' : 'Main: …';
+            node.removeAttribute('data-member');
+        }
+        if (!uid || !token || masked()) return;
+        const ids = [...new Set(targets.map(node => node.dataset.uid))];
+        const current = () => uid === localStorage.getItem('uid') && token === localStorage.getItem('token');
+        try {
+            const response = await window.fetchAPI('/team/main-balances?members=' + encodeURIComponent(ids.join(',')));
+            if (!current()) return;
+            if (!response?.success || !Array.isArray(response.rows)) throw new Error('Team balance read failed');
+            const balances = new Map(response.rows.map(row => [row.uid, row.mainMicro]));
+            for (const node of targets) {
+                if (!root.contains(node)) continue;
+                const amount = balances.get(node.dataset.uid);
+                node.textContent = masked() ? 'Main: **** ₮' : 'Main: ' +
+                    (typeof amount === 'string' && /^\d{1,16}$/.test(amount) ? window.teamBusinessText(amount) : '—');
+            }
+        } catch {
+            if (current()) for (const node of targets) if (root.contains(node)) node.textContent = 'Main: —';
+        }
+    };
+
+    window.renderHandChunk = (hand, boxId, append = false) => {
         const box = document.getElementById(boxId);
         if (!box) return;
 
         const users = window.teamNetworkData[hand] || [];
         const limit = window.teamNetworkLimits[hand];
-        const currentUsers = users.slice(0, limit);
+        const currentUsers = users.slice(append ? limit - 5 : 0, limit);
 
         if (users.length === 0) {
             box.innerHTML = `<div style="text-align:center; padding:15px; font-size:0.8rem; color:var(--text-sub);">No active members found in this hand</div>`;
@@ -18742,12 +18860,12 @@ window.withdrawalLimits = createWithdrawalLimits();
                     <span class="team-u-name" style="font-weight:700; color:var(--text-main); display:block; margin-bottom:2px;"><i class="fas fa-user-circle" style="color:var(--text-sub); margin-right:4px;"></i>${window.escapeTeamLedgerText(u.name)}</span>
                     <span class="team-u-id" style="font-size:0.65rem; color:var(--text-sub); font-family:monospace; display: flex; align-items: center; gap: 6px;">
                         UID: <span id="teamUid_${u.uid}">${u.uid}</span>
-                        <i class="far fa-copy copy-trigger" style="cursor:pointer; color:var(--primary); font-size:0.75rem; transition:0.2s;" onclick="window.copyText('${u.uid}', this)" title="Copy UID"></i>
+                        <button type="button" class="team-copy" onclick="window.copyText('${u.uid}', this.firstElementChild)" aria-label="Copy UID"><i class="far fa-copy copy-trigger" aria-hidden="true"></i></button>
                     </span>
                 </div>
                 <div style="text-align: right;">
                     <span class="team-u-rank" style="font-size:0.6rem; padding:2px 6px; border-radius:6px; background:rgba(0, 245, 255, 0.1); color:var(--primary); font-weight:600; display:inline-block; margin-bottom:4px;">LV ${u.rank}</span>
-                    <div style="font-size: 0.8rem; color: var(--success); font-weight: 700; font-family:monospace;">${window.teamQualification(u)}</div>
+                    <div class="team-main-value" data-member data-uid="${u.uid}">Main: …</div>
                 </div>
             </div>`;
         });
@@ -18758,12 +18876,16 @@ window.withdrawalLimits = createWithdrawalLimits();
             html += `<button style="width:100%; margin-top:10px; padding:10px; border-radius:10px; border:1px dashed var(--primary); background:transparent; color:var(--primary); font-weight:700; cursor:pointer;" onclick="window.loadMoreTeamHand('${hand}', '${boxId}')">Load More (+${nextLoad})</button>`;
         }
 
-        box.innerHTML = html;
+        if (append) {
+            box.lastElementChild?.remove();
+            box.insertAdjacentHTML('beforeend', html);
+        } else box.innerHTML = html;
+        void window.loadTeamMain(box);
     };
 
     window.loadMoreTeamHand = (hand, boxId) => {
         window.teamNetworkLimits[hand] += 5;
-        window.renderHandChunk(hand, boxId);
+        window.renderHandChunk(hand, boxId, true);
     };
 
     window.openTeamModal = async (forceSync = false) => {
@@ -18794,11 +18916,10 @@ window.withdrawalLimits = createWithdrawalLimits();
             document.getElementById('teamDepositVolume').textContent = 'Team deposits · ' + window.teamBusinessText(team.businessMicro);
             for (const hand of ['A', 'B', 'C']) {
                 const members = team.hands[hand];
-                const qualified = members.filter(m => m.qualified === true).length;
-                const pending = members.filter(m => m.qualified === null).length;
                 document.getElementById('t' + hand + 'Mem').textContent = members.length + (members.length === 1 ? ' User' : ' Users');
-                document.getElementById('t' + hand + 'Res').textContent = qualified + (pending ? ' · ' + pending + ' pending' : '');
-                window.renderHandChunk(hand, 'list' + hand + 'Box');
+                const box = document.getElementById('list' + hand + 'Box');
+                box.replaceChildren();
+                if (box.style.display === 'block') window.renderHandChunk(hand, box.id);
             }
             window.renderTeamBonusHistory();
             if (loader) { loader.setAttribute('aria-busy','false'); loader.style.display = 'none'; }
@@ -18816,7 +18937,13 @@ window.withdrawalLimits = createWithdrawalLimits();
 
     window.toggleTeamList = (hand) => {
        const box = document.getElementById(`list${hand}Box`);
-       if(box) box.style.display = box.style.display === 'block' ? 'none' : 'block';
+       if (!box) return;
+       const open = box.style.display !== 'block';
+       box.style.display = open ? 'block' : 'none';
+       document.querySelector('[aria-controls="' + box.id + '"]')?.setAttribute('aria-expanded', String(open));
+       window.teamNetworkLimits[hand] = 5;
+       if (open) window.renderHandChunk(hand, box.id);
+       else box.replaceChildren();
     };
  /* JS 19 | TEAM NETWORK & BONUS LOGIC | END */
 /* JS 20 | SMART AVATAR UPLOAD & COMPRESSION | START */
@@ -20401,12 +20528,17 @@ window.withdrawalLimits = createWithdrawalLimits();
     window.formatChatListTime=ms=>{if(!ms)return '';const d=new Date(ms),today=new Date();const diff=Math.round((new Date(today.getFullYear(),today.getMonth(),today.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/86400000);return diff===0?window.formatTimeShort(ms):diff===1?'Yesterday':diff>1&&diff<7?d.toLocaleDateString('en-US',{weekday:'long'}):window.formatDisplayDate(ms,{dateOnly:true});};
     window.isSelectMode=false;window.selectedMessages=new Set();
     let busy=false,menuId='',longPress=null,typingTimer=null,presence={online:false,lastActive:0},typing=false,roomVersion=0;
-    let fileEpoch=0,viewer=null,visibleMedia=[],imageObserver=null,imageBusy=0;const imageQueue=[];
+    let fileEpoch=0,privateMedia=null,viewer=null,visibleMedia=[],imageObserver=null,imageBusy=0;const imageQueue=[];
     const urls=new Map(),fileFlights=new Map(),deleted=new Set();
     let activeSave=null,waitingPort=null;
     function releaseFiles(){
         // Discard file selections only when the conversation or session ends.
         picking=null;$('chat-attachment-notice')?.remove();
+        if(privateMedia){
+            $('chat-media-picks')?.replaceChildren();
+            privateMedia.clear();privateMedia.bar.remove();privateMedia=null;
+            $('chat-composer').classList.remove('has-private-media');
+        }
         activeSave?.abort();
         viewer?.close();visibleMedia=[];
         messageDOM=null;fileEpoch++;imageObserver?.disconnect();imageQueue.length=0;
@@ -20443,7 +20575,7 @@ window.withdrawalLimits = createWithdrawalLimits();
     const composer=$('chat-composer');
     const attachmentTypes={
         images:{png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'},
-        videos:{webm:'video/webm',mp4:'video/mp4'},
+        videos:{webm:'video/webm',mp4:'video/mp4',mov:'video/quicktime'},
         docs:{pdf:'application/pdf',txt:'text/plain',doc:'application/msword',
             docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}
     };
@@ -20451,7 +20583,7 @@ window.withdrawalLimits = createWithdrawalLimits();
     const picks={
         images:['Images','fa-image','maxImageBytes',acceptTypes('images')],
         audio:['Audio','fa-microphone','maxAudioBytes','audio/webm,audio/ogg,audio/mp4,audio/mpeg'],
-        videos:['Short Video','fa-video','maxVideoBytes',acceptTypes('videos')],
+        videos:['Short Video','fa-video','maxVideoBytes','video/webm,video/mp4'],
         docs:['Documents','fa-file-alt','maxDocumentBytes',acceptTypes('docs')]
     };
     const chatAvailable=()=>!window.memberChatAccess?.locked()&&!window.TCMMaintenance?.chatPaused?.();
@@ -20663,12 +20795,38 @@ window.withdrawalLimits = createWithdrawalLimits();
         notice.textContent=message;composer.append(notice);
         setTimeout(()=>notice.remove(),5000);
     }
+    function enablePrivateMedia(){
+        const s=current(),epoch=fileEpoch;
+        if(s.mode!=='private'||!usable(s)||!window.TCMedia?.privateComposer)return;
+        const active=()=>epoch===fileEpoch&&usable(s);
+        privateMedia=window.TCMedia.privateComposer({
+            active,
+            pick(kind){
+                if(!active()||outgoing||studio)return;
+                hideChoices();chooseFile(kind);
+            },
+            drafting(value){composer.classList.toggle('has-media-draft',value);},
+            send:(kind,file,draft)=>sendMedia(s,kind,file,draft)
+        });
+        // Reuse the private pickers and their room-bound handlers. Only the preview belongs in the composer.
+        $('chat-media-picks')?.replaceChildren(...privateMedia.bar.querySelectorAll('.sm-pick'));
+        composer.classList.add('has-private-media');
+        composer.prepend(privateMedia.bar);
+    }
     function chooseFile(kind){
         const input=$('chat-file-input');
         $('chat-attachment-notice')?.remove();
         picking={kind,s:current(),epoch:fileEpoch};
         try{
-            input.value='';input.accept=picks[kind][3];input.click();
+            input.value='';
+            if(kind==='camera'){
+                input.accept='image/*';input.setAttribute('capture','environment');
+            }else{
+                input.removeAttribute?.('capture');
+                input.accept=kind==='gallery'?'image/*,.mp4,.mov,.webm,video/mp4,video/quicktime,video/webm':
+                    kind==='videos'&&picking.s.mode==='private'?acceptTypes('videos'):picks[kind][3];
+            }
+            input.click();
         }catch(_){
             picking=null;attachmentError('Could not open the file picker. Please try again.');
         }
@@ -20679,6 +20837,10 @@ window.withdrawalLimits = createWithdrawalLimits();
         const choice=picking;picking=null;
         if(choice.epoch!==fileEpoch||!usable(choice.s))return;
         if(outgoing||studio){attachmentError('Finish your current message, then choose the file again.');return;}
+        if(choice.s.mode==='private'&&choice.kind!=='docs'){
+            if(!privateMedia)return attachmentError('Reopen this chat to preview media.');
+            return privateMedia.select(choice.file);
+        }
         await sendMedia(choice.s,choice.kind,choice.file);
     }
     const input=$('chat-input');
@@ -20690,6 +20852,8 @@ window.withdrawalLimits = createWithdrawalLimits();
         options.id='chat-attach-options';area.id='chat-studio';
         options.hidden=area.hidden=true;
         button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',options.id);
+        const shortcuts=document.createElement('div');
+        shortcuts.id='chat-media-picks';options.append(shortcuts);
         const hints=new Map(),note=document.createElement('div');
         note.className='m15-storage-note';note.setAttribute('role','status');
         for(const [kind,[label,icon,size]] of Object.entries(picks)){
@@ -20708,7 +20872,10 @@ window.withdrawalLimits = createWithdrawalLimits();
             try{
                 const limits=await window.TCMedia.refreshPolicy();
                 if(options.hidden)return;
-                for(const [key,hint] of hints)hint.textContent=limits[key]/1048576+' MB';
+                for(const [key,hint] of hints){
+                    const cap=limits[key]/1048576;
+                    hint.textContent=(privateMedia&&key==='maxVideoBytes'?Math.min(cap,15):cap)+' MB';
+                }
                 const info=[];
                 if(limits.remaining!==null)info.push(limits.remaining+' of '+limits.dailyLimit+' uploads left. Resets at midnight IST.');
                 if(limits.pressureActive)info.push('Video uploads are temporarily limited.');
@@ -20783,7 +20950,7 @@ window.withdrawalLimits = createWithdrawalLimits();
         await origOpen(mode,name,window.chatSafeAvatar(avatar),target,options);
         if(version!==roomVersion)return;
         const el=$('header-permanent-status');if(el)el.style.display=mode==='private'?'flex':'none';
-        if(mode==='private'){renderPresence();watch();void readRoom();}
+        if(mode==='private'){enablePrivateMedia();renderPresence();watch();void readRoom();}
         if(mode==='global'&&crater){crater.style.display='flex';$('active-chat-avatar').src='https://api.iconify.design/solar:earth-bold-duotone.svg?color=%2300f5ff';}
     };
     // The legacy open function references this ID; keep its node rather than removing it.
@@ -20961,12 +21128,12 @@ window.withdrawalLimits = createWithdrawalLimits();
         const release=()=>{URL.revokeObjectURL(url);urls.delete(url);};
         img.onload=()=>{if(img.isConnected&&img.naturalWidth&&img.naturalHeight){const width=Math.max(1,Math.min(280,img.naturalWidth,280*img.naturalWidth/img.naturalHeight)),avatar=img.closest('.m15-global-body')?42:0;img.closest('.m15-media-wrapper')?.style.setProperty('--chat-image-width',(width+avatar)+'px');}release();};
         img.onerror=()=>{release();if(img.isConnected){const current=img.closest('.m15-file-open');img.remove();imageFailure(current);}};
-        img.alt='Shared image';img.className='m15-shared-image';img.src=url;preview.appendChild(img);
+        img.alt='Shared image';img.loading='lazy';img.decoding='async';img.className='m15-shared-image';img.src=url;preview.appendChild(img);
     }
     // Save only authenticated chat responses. Never hand a bearer token to a download service.
     const extensions=new Map(Object.entries({
         'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif',
-        'video/mp4':'mp4','video/webm':'webm','application/pdf':'pdf','text/plain':'txt',
+        'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','application/pdf':'pdf','text/plain':'txt',
         'application/msword':'doc','application/vnd.openxmlformats-officedocument.wordprocessingml.document':'docx',
         'audio/ogg':'ogg','audio/mp4':'m4a','audio/mpeg':'mp3','audio/webm':'webm'
     }));
@@ -21131,6 +21298,28 @@ window.withdrawalLimits = createWithdrawalLimits();
             }else previousTap=now;
         };
     }
+    // Native snap can return a deliberate short swipe to the same full-height slide.
+    // Only assist that case. Keep normal touch scrolling, momentum and player controls.
+    function manualShortSwipes(stage,enabled,move){
+        let start;
+        const passive={passive:true};
+        stage.addEventListener('touchstart',event=>{
+            start=null;
+            if(!enabled()||event.touches.length!==1||event.target.closest('button,input,select,.m15-clip-tools'))return;
+            const touch=event.touches[0];
+            start={x:touch.clientX,y:touch.clientY,top:stage.scrollTop};
+        },passive);
+        stage.addEventListener('touchcancel',()=>{start=null;},passive);
+        stage.addEventListener('touchend',event=>{
+            const from=start;start=null;
+            if(!from||!enabled()||event.touches.length||!event.changedTouches.length)return;
+            const touch=event.changedTouches[0],dy=from.y-touch.clientY;
+            if(Math.abs(dy)<48||Math.abs(dy)<Math.abs(from.x-touch.clientX)*1.4)return;
+            requestAnimationFrame(()=>{
+                if(!start&&enabled()&&Math.abs(stage.scrollTop-from.top)<stage.clientHeight/2)move(dy>0?1:-1);
+            });
+        },passive);
+    }
     function openViewer(row,kind){
         const s=current(),epoch=fileEpoch,box=$('chat-content');
         if(!usable(s)||!row||!box.contains(row))return;
@@ -21221,6 +21410,7 @@ window.withdrawalLimits = createWithdrawalLimits();
         if(shorts){
             const pill=find('.m15-auto');
             pill.onclick=()=>{auto=!auto;pill.setAttribute('aria-pressed',String(auto));pill.textContent=auto?'Auto ON':'Auto OFF';};
+            manualShortSwipes(stage,()=>!auto&&validView(),move);
             stage.onscroll=()=>{
                 if(Math.abs(stage.scrollTop-index*stage.clientHeight)>stage.clientHeight/2)viewer?.pause();
                 clearTimeout(timer);timer=setTimeout(()=>{
@@ -21298,7 +21488,7 @@ window.withdrawalLimits = createWithdrawalLimits();
             }
         }
         const video=document.createElement('video'),tools=document.createElement('div');
-        video.playsInline=true;video.preload='auto';video.setAttribute('aria-label','Short video');
+        video.playsInline=true;video.preload='metadata';video.setAttribute('aria-label','Short video');
         tools.className='m15-clip-tools';
         const play=makeButton('Play'),volume=makeButton('Mute');
         const seek=document.createElement('input'),speed=document.createElement('select');
@@ -21412,7 +21602,7 @@ window.withdrawalLimits = createWithdrawalLimits();
                 urls.set(url,{fileId:id,owner:holder,player,original:target});
                 target.replaceWith(holder);
                 if((!previewOnly||el.playWhenReady)&&!document.hidden&&!viewer)void player.play().catch(()=>{ /* The visible play control is always available. */ });
-            }else if(message.mediaKind==='videos'&&/^video\/(mp4|webm)$/.test(mime)){
+            }else if(message.mediaKind==='videos'&&/^video\/(mp4|webm|quicktime)$/.test(mime)){
                 const shouldPlay=(!previewOnly||el.playWhenReady)&&!document.hidden&&target.inView!==false;
                 clipPlayer(target,url,shouldPlay);
             }else{URL.revokeObjectURL(url);throw Error('File unavailable.');}
@@ -21455,9 +21645,11 @@ window.withdrawalLimits = createWithdrawalLimits();
         $('chat-file-upload-btn').disabled=$('chat-record').disabled=true;
         window.showToast('Sending…');
         try{
-            draft.media??=await window.TCMedia.upload('chat/'+kind,file,()=>uploadEpoch===fileEpoch&&usable(s));
-            if(uploadEpoch!==fileEpoch||!usable(s))return false;
+            const active=()=>uploadEpoch===fileEpoch&&usable(s)&&!draft.transfer?.signal.aborted;
+            draft.media??=await window.TCMedia.upload('chat/'+kind,file,active,draft.transfer);
+            if(!active())return false;
             if(!valid(draft.media?.id)||draft.media.kind!==kind)throw Error('Upload failed.');
+            draft.transfer?.binding();
             const result=await window.fetchAPI('/chat/v15/send-file','POST',{mode:s.mode,target:s.target,mediaId:draft.media.id});
             if(!live(s)||!chatAvailable())return false;
             if(!result.success){
@@ -21470,7 +21662,7 @@ window.withdrawalLimits = createWithdrawalLimits();
             void window.syncChatListRadar();
             return true;
         }catch(error){
-            if(uploadEpoch===fileEpoch&&same(s)){
+            if(uploadEpoch===fileEpoch&&same(s)&&!draft.transfer?.signal.aborted){
                 if(error?.publicMessage)warn(error.publicMessage);
                 else if(error?.name==='AbortError')warn('Upload timed out. Check your connection and try again.');
                 else if(error?.name==='NotReadableError')warn('Cannot read this file. Choose a local copy.');
@@ -21577,7 +21769,9 @@ window.TCMSupportKit=(()=>{
     if(f.size>3*1024*1024||!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error('Choose a PNG, JPEG or WebP up to 3 MB.');
     return (await window.TCMedia.upload('support',f)).url;
  };
- const bubble=(r,adminSide=false)=>{const own=r.sender===(adminSide?'admin':'user'),n=node('article',{class:'s5-bubble '+(own?'s5-own':'s5-other'),'data-message-id':r.id});n.append(node('small',{},(r.sender==='ai'?'AI Assistant':r.sender==='admin'?'Support Admin':'User')+' · '+time(r.timestamp)));if(r.message)n.append(node('p',{},r.message));if(typeof r.image==='string'&&/^\/api\/media\/support\/[a-f0-9]{40}$/.test(r.image)){
+ const bubble=(r,adminSide=false)=>{const own=r.sender===(adminSide?'admin':'user'),n=node('article',{class:'s5-bubble '+(own?'s5-own':'s5-other'),'data-message-id':r.id});n.append(node('small',{},(r.sender==='ai'?'AI Assistant':r.sender==='admin'?'Support Admin':'User')+' · '+time(r.timestamp)));if(r.message)n.append(node('p',{},r.message));if(r.mediaExpired&&r.message!=='Media expired')n.append(node('small',{},'Media expired'));if(typeof r.image==='string'&&/^\/api\/media\/support\/[a-f0-9]{40}$/.test(r.image)){
+    if(window.TCMSupportMedia){n.append(window.TCMSupportMedia.attachment(r,()=>window.TCMedia.blob(r.image)));}
+    else{
     const link=button('View screenshot',async()=>{
         if(link.disabled)return;
         link.disabled=true;link.textContent='Opening…';
@@ -21593,7 +21787,8 @@ window.TCMSupportKit=(()=>{
         finally{link.disabled=false;}
     });
     n.append(link);
- }else if(safeImage(r.image)){const img=node('img',{src:r.image,alt:'Support attachment',loading:'lazy',class:'s5-image'}),link=node('button',{type:'button',class:'s5-image-open','aria-label':'View support image'});link.append(img);link.addEventListener('click',()=>{const d=node('dialog',{class:'s5-image-dialog'}),close=button('✕',()=>DashboardMotion.closeDialog(d)),full=node('img',{src:r.image,alt:'Support attachment'});d.append(close,full);d.addEventListener('close',()=>d.remove());document.body.append(d);
+    }
+ }else if(safeImage(r.image)){const img=node('img',{src:r.image,alt:'Support attachment',loading:'lazy',decoding:'async',class:'s5-image'}),link=node('button',{type:'button',class:'s5-image-open','aria-label':'View support image'});link.append(img);link.addEventListener('click',()=>{const d=node('dialog',{class:'s5-image-dialog'}),close=button('✕',()=>DashboardMotion.closeDialog(d)),full=node('img',{src:r.image,alt:'Support attachment'});d.append(close,full);d.addEventListener('close',()=>d.remove());document.body.append(d);
     DashboardMotion.prepare(d);
     close.classList.add('dm-corner');
     DashboardMotion.controls(d,()=>DashboardMotion.closeDialog(d),close);
@@ -22325,7 +22520,7 @@ window.TCMSupportPending = function(validate) {
 
     // MEMO: TCM-TEAM-CORE-R1 | 2026-10-10 | Asia/Kolkata
     window.teamLedgerData = [];
-    window.teamLedgerLimit = 50;
+    window.teamLedgerLimit = 20;
     window.teamLedgerState = 'unloaded';
     window.teamLedgerSyncSequence = 0;
 
@@ -22335,7 +22530,7 @@ window.TCMSupportPending = function(validate) {
 
     window.teamBusinessMicro = null;
 
-    window.renderLedgerChunk = () => {
+    window.renderLedgerChunk = (append = false) => {
         const tbody = document.getElementById('teamLedgerBody');
         if (!tbody) return;
 
@@ -22351,33 +22546,37 @@ window.TCMSupportPending = function(validate) {
             return;
         }
 
-        const currentUsers = window.teamLedgerData.slice(0, window.teamLedgerLimit);
+        const currentUsers = window.teamLedgerData.slice(append ? window.teamLedgerLimit - 20 : 0, window.teamLedgerLimit);
         let html = '';
 
         currentUsers.forEach(m => {
             html += `<tr>
                 <td>
                     <span style="font-weight:800; font-size:0.9rem;">${window.escapeTeamLedgerText(m.name || 'User')}</span>
-                    <span class="lt-uid">ID: ${window.escapeTeamLedgerText(m.uid)} <span style="color:var(--primary);">| LV${window.escapeTeamLedgerText(m.rank ?? 0)}</span></span>
+                    <span class="lt-uid">UID: ${window.escapeTeamLedgerText(m.uid)} <button type="button" class="team-copy" aria-label="Copy UID" onclick="window.copyText('${m.uid}',this.firstElementChild)"><i class="far fa-copy" aria-hidden="true"></i></button> <span style="color:var(--primary);">LV ${m.rank}</span></span>
                 </td>
                 <td>${window.escapeTeamLedgerText(m.hand)}</td>
-                <td style="color:var(--text-main);font-size:.75rem;">${window.teamQualification(m)}</td>
+                <td class="team-main-value" data-member data-uid="${m.uid}">Main: …</td>
             </tr>`;
         });
 
         if (window.teamLedgerLimit < window.teamLedgerData.length) {
             const remaining = window.teamLedgerData.length - window.teamLedgerLimit;
             html += `<tr><td colspan="3" style="text-align:center; padding:15px; border-top: 1px dashed rgba(255,255,255,0.1);">
-                <button style="width:100%; max-width:300px; margin: 0 auto; background:transparent; color:var(--primary); border:1px dashed var(--primary); padding: 10px; border-radius: 12px; font-weight: 700; cursor: pointer;" onclick="window.loadMoreLedger()">Load More (+${remaining})</button>
+                <button style="width:100%; max-width:300px; margin: 0 auto; background:transparent; color:var(--primary); border:1px dashed var(--primary); padding: 10px; border-radius: 12px; font-weight: 700; cursor: pointer;" onclick="window.loadMoreLedger()">Load More (+${Math.min(20, remaining)})</button>
             </td></tr>`;
         }
 
-        tbody.innerHTML = html;
+        if (append) {
+            tbody.lastElementChild?.remove();
+            tbody.insertAdjacentHTML('beforeend', html);
+        } else tbody.innerHTML = html;
+        void window.loadTeamMain(tbody);
     };
 
     window.loadMoreLedger = () => {
-        window.teamLedgerLimit += 50;
-        window.renderLedgerChunk();
+        window.teamLedgerLimit += 20;
+        window.renderLedgerChunk(true);
     };
 
     // 🔥 ALGORITHM FIXED: Server Sync for Team Ledger using existing /team/network API
@@ -22405,7 +22604,7 @@ window.TCMSupportPending = function(validate) {
             window.teamLedgerData = allTeamMembers;
             window.teamLedgerLoadedUid = uid;
             window.teamLedgerState = allTeamMembers.length === 0 ? 'empty' : 'ready';
-            window.teamLedgerLimit = 50;
+            window.teamLedgerLimit = 20;
             window.renderLedgerChunk();
             window.renderTeamRadarChart();
             if (forceAlert) window.showToast('Team Ledger Synced Successfully!');
@@ -22436,15 +22635,15 @@ window.TCMSupportPending = function(validate) {
             const business = document.getElementById('teamBusinessKpi');
             const network = document.getElementById('teamNetworkKpi');
             if (business) {
-                business.textContent = 'Total Team Business: ' + (ready ? window.teamBusinessText(window.teamBusinessMicro) : 'Unavailable');
+                business.textContent = 'Team deposits · ' + (ready ? window.teamBusinessText(window.teamBusinessMicro) : '—');
                 business.title = 'Cumulative team deposits attributed to your account.';
             }
-            if (network) network.textContent = 'Team Network Size: ' + (ready ? members.length + ' Members' : 'Unavailable');
+            if (network) network.textContent = 'Team size · ' + (ready ? members.length : '—');
             if (typeof Chart === 'undefined') return;
             const perHand = ['A', 'B', 'C'].map(letter => members.filter(m => m.hand === letter).length);
             const datasets = ready && members.length ? [{
                 label: 'Team members',
-                data: [...perHand, members.filter(m => m.qualified === true).length, members.filter(m => m.qualified === null).length],
+                data: perHand,
                 backgroundColor: 'rgba(139,92,246,0.14)', borderColor: '#8b5cf6', borderWidth: 3,
                 pointBackgroundColor: dark ? '#c4b5fd' : '#7c3aed', pointBorderColor: '#8b5cf6',
                 pointBorderWidth: 2, pointRadius: 4, pointHoverRadius: 6,
@@ -22475,7 +22674,7 @@ window.TCMSupportPending = function(validate) {
             window.teamChartInstance = new Chart(canvas.getContext('2d'), {
                 type: 'radar',
                 data: {
-                    labels: ['A-Hand', 'B-Hand', 'C-Hand', 'Qualified', 'Pending'],
+                    labels: ['A-Hand', 'B-Hand', 'C-Hand'],
                     datasets
                 },
                 plugins: [{
@@ -23554,11 +23753,69 @@ window.TCMSupportPending = function(validate) {
 
     window.deletionClearance = { version: 0, pending: null, report: null, current: null };
 
+    function showPendingReview(ticket, report, failure) {
+        if (!ticket?.requestId) return;
+        const state = window.deletionClearance;
+        const uid = localStorage.getItem('uid'), token = localStorage.getItem('token');
+        if (!uid || !token || (report && report.account?.uid !== uid)) return;
+        state.adminReview = { uid, token, epoch: window.dashboardSession.epoch, report,
+            sent:true, requestId:ticket.requestId };
+        const blockers = (report?.rows || []).filter(r => r.status === 'blocked' || r.status === 'unknown')
+            .map(r => r.label + ' — ' + r.detail);
+        if (report?.closure?.tier === 'WITHDRAW_FIRST') blockers.push('Withdraw the available balance before Owner approval.');
+        if (failure) blockers.push(failure);
+        if (ticket.needsRenewal) blockers.push('Your balance or the withdrawal minimum changed. Cancel this request and submit a new one.');
+        const list = document.getElementById('pendingReviewBlockers');
+        list.textContent = '';
+        for (const text of blockers) {
+            const item = document.createElement('li');
+            item.textContent = text;
+            list.append(item);
+        }
+        document.getElementById('pendingReviewMessage').textContent = blockers.length
+            ? 'Your account remains open. Approval is blocked until these issues are resolved.'
+            : 'Your account remains open. You can withdraw this request before the Owner approves it.';
+        document.getElementById('btnCancelReviewRequest').disabled = false;
+        document.getElementById('pendingOwnerReview').hidden = false;
+        document.getElementById('adminDeletionRequest').hidden = true;
+        document.getElementById('deleteVerificationPanel').hidden = true;
+        document.getElementById('memberClosure').hidden = true;
+        window.closureTransfers?.resetSender(null);
+    }
+
+    window.cancelReviewRequest = async () => {
+        const state = window.deletionClearance, review = state.adminReview;
+        const current = () => review === state.adminReview && state.current?.() &&
+            review.uid === localStorage.getItem('uid') && review.token === localStorage.getItem('token') &&
+            review.epoch === window.dashboardSession.epoch;
+        if (!review?.sent || !review.requestId || review.busy || state.pending || !current()) return;
+        const button = document.getElementById('btnCancelReviewRequest');
+        const refresh = document.getElementById('btnRefreshDeleteClearance');
+        const message = document.getElementById('pendingReviewMessage');
+        review.busy = button.disabled = refresh.disabled = true;
+        message.textContent = 'Withdrawing your request…';
+        try {
+            const result = await window.fetchAPI('/account/cancel-admin-deletion', 'POST', {requestId:review.requestId});
+            if (!current()) return;
+            if (!result?.success || result.cancelled !== true || result.requestId !== review.requestId || result.uid !== review.uid) {
+                message.textContent = result?.message || 'Use Check again to confirm the latest status.';
+                return;
+            }
+            window.showToast('Review request cancelled. Your account remains open.');
+            return window.loadDeletionClearance();
+        } catch {
+            if (current()) message.textContent = 'Request unconfirmed. Use Check again to refresh the status.';
+        } finally {
+            if (current()) review.busy = button.disabled = refresh.disabled = false;
+        }
+    };
+
     // Keep administrative review distinct from the self-service verification flow.
     function showAdminDeletionRequest(report) {
         const section = document.getElementById('adminDeletionRequest');
         const state = window.deletionClearance;
         state.adminReview = null;
+        document.getElementById('pendingOwnerReview').hidden = true;
         section.hidden = true;
         document.getElementById('adminDeletionStatus').textContent = '';
         const reason = document.getElementById('adminDeletionReason');
@@ -23568,6 +23825,7 @@ window.TCMSupportPending = function(validate) {
         reason.disabled = consent.disabled = document.getElementById('btnRequestAdminDeletion').disabled = false;
         const options = document.getElementById('adminDeletionOptions');
         options.open = false;
+        if (report?.pendingReview) return showPendingReview(report.pendingReview, report);
         if (report?.canRequestAssistance !== true || report.verified !== true ||
             report.walletState !== 'available' || !Array.isArray(report.rows)) return;
         const uid = localStorage.getItem('uid'), token = localStorage.getItem('token');
@@ -23627,6 +23885,9 @@ window.TCMSupportPending = function(validate) {
             review.sent = true;
             status.textContent = (result.duplicate ? 'Existing request' : 'Request') + ' ' + result.requestId +
                 ' is pending Owner review. Your account remains open. You can cancel for 24 hours after approval.';
+            showPendingReview(result, review.report);
+            refresh.disabled = false;
+            document.getElementById('pendingOwnerReview').scrollIntoView?.({block:'nearest'});
         } catch {
             if (current()) status.textContent = 'The request could not be confirmed. Check again.';
         } finally {
@@ -23701,7 +23962,7 @@ window.TCMSupportPending = function(validate) {
         window.deletionClearance.report = report;
         showAdminDeletionRequest(report);
         const quote = report.closure;
-        if (report.canDelete && quote && quote.amountMicro !== '0') {
+        if (!report.pendingReview && report.canDelete && quote && quote.amountMicro !== '0') {
             const recommended = quote.tier === 'WITHDRAW_FIRST';
             closurePanel.hidden = false;
             document.getElementById('surrenderAmount').textContent = quote.amount;
@@ -23717,7 +23978,9 @@ window.TCMSupportPending = function(validate) {
             const row = report.rows.find(item => item.key === key), item = document.createElement('div'), heading = document.createElement('strong');
             heading.textContent = label;item.append(heading, document.createTextNode(row && typeof row.amount === 'string' ? row.amount + ' USDT' : 'Not verified'));accountBox.append(item);
         }
-        summary.textContent = report.walletState === 'missing'
+        summary.textContent = report.pendingReview && report.canDelete
+            ? 'Review requested. Eligibility will be checked again before approval.'
+            : report.walletState === 'missing'
             ? 'Wallet record is missing. Settlement cannot be verified. Contact support with your UID.'
             : report.canDelete === true
             ? 'Clear to continue. Eligibility is checked again when you submit.'
@@ -23783,9 +24046,10 @@ window.TCMSupportPending = function(validate) {
             try {
                 const result = await window.fetchAPI('/user/deletion-clearance', 'GET');
                 if (!current()) return;
-                if (result.code === 'TWO_FA_REQUIRED') return showDeletionAuthenticatorRequired();
-                window.renderDeletionClearance(result.success ? result.clearance : null);
-                if (!result.success) {
+                if (result.code === 'TWO_FA_REQUIRED') showDeletionAuthenticatorRequired();
+                else window.renderDeletionClearance(result.success ? result.clearance : null);
+                if (result.pendingReview) showPendingReview(result.pendingReview, null, result.message || 'Please check your account status again.');
+                if (!result.success && result.code !== 'TWO_FA_REQUIRED') {
                     document.getElementById('deleteClearanceSummary').textContent =
                         result.message || 'Settlement could not be verified. Please try again.';
                 }
@@ -25256,23 +25520,43 @@ window.TCMSupportPending = function(validate) {
   controls.append(starPicker(item),group);return controls;
  }
  // This private alert is separate from the public announcement sequence.
- let reply=null,acknowledging=null,replyGeneration=0;
+ let reply=null,replyGeneration=0,replyCheck=null;
  const replyCard=node('div',{class:'ann-card ann-unread',hidden:''});
  const replyButton=button('You have a new support reply.',()=>{
   if(!reply||!live())return;
-  closeInbox();window.openSupportChat({replyTicket:reply.ticketId});
+  closeInbox();window.openSupportChat({replyTicket:reply.ticketId,replyId:reply.id});
  },'ann-title');
  replyCard.append(replyButton);
  body.insertBefore(replyCard,rows);
  function setReply(value){
-  reply=value||null;replyCard.hidden=!reply;replyCard.classList.toggle("ann-unread",!!reply&&reply.id!==seenReply);badge(unreadCurrent);
+  reply=value||null;
+  if(reply)window.TCMSupportDelivered?.(reply);
+  window.TCMSupportUnread?.(reply);
+  const detail=$('#supportReplyTopic')?.textContent;
+  replyButton.textContent=reply&&detail?'New Admin Reply · '+detail:'You have a new support reply.';
+  replyCard.hidden=!reply;replyCard.classList.toggle("ann-unread",!!reply&&reply.id!==seenReply);badge(unreadCurrent);
  }
- async function seenSupport(ticketId,messages){
-  if(!live()||!reply||ticketId!==reply.ticketId||!messages.has(reply.id)||acknowledging===reply.id)return;
-  const id=acknowledging=reply.id,epoch=version;
-  try{await rawRequest('/support-read','POST',{id});if(version===epoch&&reply?.id===id){++replyGeneration;setReply(null);}}
-  catch{ /* Retain the unread bell until the ticket opens again. */ }
-  finally{if(acknowledging===id)acknowledging=null;}
+ // Only the authenticated acknowledgment of a visible message may consume an alert.
+ function seenSupport(ticketId,id,next){
+  if(!live()||!reply||ticketId!==reply.ticketId)return;
+  if(reply.id!==id&&(next?.id!==reply.id||next.unreadCount>=reply.unreadCount))return;
+  ++replyGeneration;setReply(next);
+ }
+ // Coalesce foreground events. A newer socket notification or read wins over an old response.
+ async function refreshSupport(){
+  if(!live()||document.hidden||replyCheck)return;
+  const generation=replyGeneration,epoch=version,ctl=replyCheck=new AbortController();
+  const timeout=setTimeout(()=>ctl.abort(),10000);
+  try{
+   const r=await fetch(API_BASE_URL+'/support/unread',{cache:'no-store',signal:ctl.signal,
+    headers:{Authorization:'Bearer '+identity.token,Accept:'application/json'}});
+   if(!r.ok)return;
+   const data=await r.json();
+   if(data.success&&generation===replyGeneration&&epoch===version&&live()) {
+    ++replyGeneration;setReply(data.supportReply);
+   }
+  }catch{ /* Preserve the last confirmed badge until the next foreground or socket update. */ }
+  finally{clearTimeout(timeout);if(replyCheck===ctl)replyCheck=null;}
  }
  // Private sign-in notices share the bell, never the public announcement feed.
  let signIns=[];
@@ -25507,7 +25791,7 @@ window.TCMSupportPending = function(validate) {
   if(inboxOpen())viewSupportMarker();
   for(const {kind,id} of clearing.values())if(kind==='announcement'&&inboxRows.get(id)?.read===false)count--;
   count=Math.max(0,count)+signIns.filter(a=>!a.read&&!clearing.has(a.id)).length;
-  if(reply&&reply.id!==seenReply)count++;
+  if(reply&&reply.id!==seenReply)count+=reply.unreadCount||1;
   if(reading)count=0;
   const el=$('#announcementUnread');if(!el)return;
   el.textContent=count>99?'99+':String(count);el.hidden=count===0;
@@ -25529,7 +25813,7 @@ window.TCMSupportPending = function(validate) {
   for(const op of clearing.values())clearTimeout(op.timer);
   clearing.clear();dismissed.clear();readAlerts.clear();
   reading=false;readThrough=0;clearedThrough=0;seenReply=null;
-  ++version;++inboxVersion;++contentGeneration;knownRevision=0;handledHintRevision=0;syncFlight=null;stopped=true;fetching=false;pumping=false;readRevision=0;locallyRead.clear();votes.clear();savingStars.clear();savedStars.clear();++replyGeneration;acknowledging=null;reply=null;replyCard.hidden=true;signIns=[];reviewedSignIns.clear();popupController?.abort();inboxController?.abort();queue=[];dirty=false;morePending=false;dismissPopup();identity=null;inboxRows.clear();inboxCursor=null;inboxTotal=null;badge(0);rows.replaceChildren();notice.textContent='Sign in to view announcements.';if(modal.style.display==='flex'||modal.classList.contains('show'))window.closeModal?.('messageModal');}
+  ++version;++inboxVersion;++contentGeneration;knownRevision=0;handledHintRevision=0;syncFlight=null;stopped=true;fetching=false;pumping=false;readRevision=0;locallyRead.clear();votes.clear();savingStars.clear();savedStars.clear();++replyGeneration;replyCheck?.abort();replyCheck=null;reply=null;window.TCMSupportUnread?.(null);replyCard.hidden=true;signIns=[];reviewedSignIns.clear();popupController?.abort();inboxController?.abort();queue=[];dirty=false;morePending=false;dismissPopup();identity=null;inboxRows.clear();inboxCursor=null;inboxTotal=null;badge(0);rows.replaceChildren();notice.textContent='Sign in to view announcements.';if(modal.style.display==='flex'||modal.classList.contains('show'))window.closeModal?.('messageModal');}
  function start(force=false){const next=identityNow();if(!next){if(identity)dispose();return;}if(!same(identity,next)){dispose();stopped=false;identity=next;restorePending();}if(!force&&fetching)return;dirty=true;if(queue.length&&!active)void pump();else void pending();}
  async function pending(){if(!live()||document.hidden)return;if(fetching){dirty=true;return;}if(queue.length||active){dirty=true;return;}fetching=true;dirty=false;const epoch=version,revision=readRevision,generation=contentGeneration;const marker=replyGeneration;popupController=new AbortController();try{const r=await request('/pending','GET',null,popupController.signal);if(epoch!==version||generation!==contentGeneration||!live())return;if(revision===readRevision)badge(r.unread);if(marker===replyGeneration)setReply(r.supportReply);setSignIns(r.signInAlerts);queue=r.items.filter(visible);morePending=r.hasMore;}
   catch(e){if(e.name!=='AbortError'&&live())notice.textContent='Announcements will sync when the connection is available.';}
@@ -25599,13 +25883,23 @@ window.TCMSupportPending = function(validate) {
  function readPopup(){if(!active)return;const item=active;dismissPopup(true);window.openModal?.('messageModal');inboxController?.abort();++inboxVersion;inboxRows.clear();inboxCursor=null;inboxTotal=null;inboxRows.set(item.id,{...item,read:false});rows.replaceChildren();const card=node('article',{class:'ann-card ann-unread','data-announcement-id':item.id});rows.append(card);notice.textContent='Full announcement';more.hidden=true;expand(inboxRows.get(item.id),card);}
  // The existing modal manager also handles outside-click and Escape closure.
  const originalClose=window.closeModal;window.closeModal=function(id,...args){if(id==='messageModal'){++inboxVersion;inboxController?.abort();}return originalClose?.call(this,id,...args);};
- window.TCMAnnouncements={start,dispose,releaseChanged,seenSupport};
+ window.TCMAnnouncements={start,dispose,releaseChanged,seenSupport,unreadReply:()=>live()?reply:null};
+ window.addEventListener('focus',refreshSupport);
+ document.addEventListener('visibilitychange',refreshSupport);
+ window.addEventListener('online',refreshSupport);
  if(window.socket){
   window.socket.on('system_announcement_reactions',refreshVotes);
   window.socket.on('support_reply',data=>{
-   if(!live()||!data?.id||reply&&data.revision<=reply.revision)return;
+   if(!live()||!data?.id)return;
+   if(data.readId){
+    if(reply&&(reply.id===data.readId||reply.id===data.id&&data.unreadCount<reply.unreadCount)){
+     ++replyGeneration;setReply(data);
+    }
+    return;
+   }
+   if(reply&&data.revision<=reply.revision)return;
    ++replyGeneration;setReply(data);
-   if(!document.hidden)window.showToast?.('You have a new support reply.');
+   if(!document.hidden&&!$('#supportReplyBanner')?.getClientRects().length)window.showToast?.('You have a new support reply.');
   });
   window.socket.on('support_read',data=>{if(live()&&reply&&reply.id===data?.id){++replyGeneration;setReply(null);}});
  }

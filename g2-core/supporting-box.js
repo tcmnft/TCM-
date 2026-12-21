@@ -170,9 +170,8 @@
     order.setAttribute('aria-label',order.placeholder);
     category.setAttribute('aria-label',words.topic);
     for(const option of category.options)option.textContent=categoryName(option.value);
-    more.textContent=words.olderMessages;remove.textContent=words.removeImage;
-    clip.title=words.attachImage;clip.setAttribute('aria-label',words.attachImage);
-    attach.setAttribute('aria-label',words.attachImage);ticketSelect.setAttribute('aria-label',words.history);
+    more.textContent=words.olderMessages;
+    ticketSelect.setAttribute('aria-label',words.history);
     drawerHint.textContent=words.finishTicket;
     drawerTitle.textContent=words.tickets;drawerClose.textContent='← '+words.toChat;
     newButton.textContent='+ '+words.newTicket;ticketMore.textContent=words.older;
@@ -716,7 +715,7 @@
  });
  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();void window.sendUserSupportMessage();}});
 
- let ctx=null,version=0,loadVersion=0,controller=null,rows=new Map(),cursor=null,picture='',fileVersion=0,busy=false,liveRevision=0,sendController=null;
+ let ctx=null,version=0,loadVersion=0,controller=null,rows=new Map(),cursor=null,picture='',busy=false,liveRevision=0,sendController=null;
  let selectedTicket=null,activeTicket=null,currentConversation=null,viewConversation=null,newDraft=false,ready=false,ticketCursor=null,ticketVersion=0;
  let ticketHistoryLoaded=false,ticketHistoryLoading=false,ticketRequest=null;
  let streamController=null,streamTimer=null,streamVersion=0,streamAttempt=0,streamOnline=false;
@@ -726,9 +725,13 @@
   if(Object.hasOwn(data,'conversation')){const c=data.conversation;if(c&&currentConversation&&c.ticketId===currentConversation.ticketId&&c.revision<currentConversation.revision)return;currentConversation=c;activeTicket=data.activeTicketId||null;if(c){ticketRows.set(c.ticketId,c);drawTickets();}if(!newDraft&&selectedTicket&&selectedTicket!==activeTicket){paintStatus();pendingUI();render();}if(!newDraft&&(!selectedTicket||selectedTicket===activeTicket)){selectedTicket=c?.ticketId||null;viewConversation=c;ready=true;paintStatus();pendingUI();render();}}
   if(Array.isArray(data.items)){
    const op=saved(),confirmed=op&&data.items.find(m=>m.sender==='user'&&m.requestId===op.requestId);
-   if(confirmed){acknowledge(op);if(newDraft&&op.newTicket){newDraft=false;selectedTicket=data.ticketId;viewConversation=currentConversation;ready=true;}if(input.value.trim()===op.message)input.value='';if(picture===op.image){picture='';attach.value='';attachment.textContent='';remove.hidden=true;}paintStatus();pendingUI();}
+   if(confirmed){acknowledge(op);if(newDraft&&op.newTicket){newDraft=false;selectedTicket=data.ticketId;viewConversation=currentConversation;ready=true;}if(input.value.trim()===op.message)input.value='';if(picture===op.image)media?.clear();paintStatus();pendingUI();}
   }
-  if(Array.isArray(data.items)&&!newDraft&&data.ticketId===selectedTicket){if(data.initial){rows.clear();cursor=data.nextCursor;}else if(!cursor)cursor=data.nextCursor;for(const m of data.items)if(m.ticketId===selectedTicket)rows.set(m.id,m);render();resumeSaved();}
+  if(Array.isArray(data.items)&&!newDraft&&data.ticketId===selectedTicket){if(data.initial){
+     const linked=rows.get(unreadReply()?.id);
+     rows.clear();cursor=data.nextCursor;
+     if(linked?.ticketId===selectedTicket)rows.set(linked.id,linked);
+   }else if(!cursor)cursor=data.nextCursor;for(const m of data.items)if(m.ticketId===selectedTicket)rows.set(m.id,m);render();resumeSaved();}
  }
  function startStream(){
   if(!valid()||document.hidden||streamController)return;clearTimeout(streamTimer);streamTimer=null;
@@ -747,11 +750,14 @@
   })();
  }
  const ticketRows=new Map(),isClosed=c=>['Resolved','Closed'].includes(c?.status);
- const notice=node('p',{class:'s5-notice',role:'status'}),more=button('Load earlier messages',()=>load(true)),status=node('p',{class:'s5-notice'}),order=node('input',{maxlength:'160',placeholder:'Order ID reference (optional)','aria-label':'Support Order ID reference'}),attach=node('input',{type:'file',accept:'image/png,image/jpeg,image/webp','aria-label':'Attach support image'}),attachment=node('p',{class:'s5-notice'}),remove=button('Remove image',()=>{picture='';remove.hidden=true;attach.value='';attachment.textContent='';++fileVersion;}),send=button('Send',()=>sendUserSupportMessage()),retry=button('Retry saved message',()=>sendSaved());
+ const notice=node('p',{class:'s5-notice',role:'status'}),more=button('Load earlier messages',()=>load(true)),status=node('p',{class:'s5-notice'}),order=node('input',{maxlength:'160',placeholder:'Order ID reference (optional)','aria-label':'Support Order ID reference'}),send=button('Send',()=>sendUserSupportMessage()),retry=button('Retry saved message',()=>sendSaved());
  input.maxLength=4000;input.placeholder=words.message;
- remove.hidden=true;const compose=input.parentElement;compose.classList.add('s5-user-compose');
- const inputLine=node('div',{class:'s5-input-line'}),clip=button('📎',()=>attach.click(),'s43-clip');clip.setAttribute('aria-label','Attach screenshot');clip.title='Attach screenshot';
- attach.hidden=true;inputLine.append(clip,input,send);compose.replaceChildren(inputLine,attach,attachment,remove,retry);box.before(notice,more);more.hidden=true;retry.hidden=true;
+ const compose=input.parentElement;compose.classList.add('s5-user-compose');
+ const media=window.TCMSupportMedia?.composer(path=>{picture=path;});
+ const inputLine=node('div',{class:'s5-input-line sm-line'});
+ inputLine.append(input,send);compose.replaceChildren(inputLine,retry);
+ if(media)inputLine.before(media.bar);
+ box.before(notice,more);more.hidden=true;retry.hidden=true;
  const ticketSelect=node('select',{size:'6','aria-label':'Ticket history',class:'s43-ticket-list'}),ticketBar=node('dialog',{id:'supportTicketDrawer',class:'s43-drawer','aria-labelledby':'supportDrawerTitle'}),newButton=button('+ New Ticket',()=>{beginNew();closeDrawer();}),ticketMore=button('Older tickets',()=>loadTickets(!!ticketCursor));
  const connection=node('p',{class:'s43-connection',role:'status'}),drawerTitle=node('h3',{id:'supportDrawerTitle'},'Your support tickets'),drawerClose=button('← Back to chat',()=>closeDrawer()),ticketRef=button('No active ticket',async()=>{
   const id=currentConversation?.ticketId;if(!id)return;
@@ -786,18 +792,24 @@
     menu.setAttribute('aria-expanded','false');copyValue.hidden=true;
  }
  ticketBar.addEventListener('click',e=>{const r=ticketBar.getBoundingClientRect();if(e.target===ticketBar&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closeDrawer();});
- ticketBar.addEventListener('close',()=>{menu.setAttribute('aria-expanded','false');if(valid())menu.focus();});
+ ticketBar.addEventListener('close',()=>{if(valid())observeIncoming([...rows.values()].sort(compareMessages));menu.setAttribute('aria-expanded','false');if(valid())menu.focus();});
  ticketBar.addEventListener('cancel',event=>{event.preventDefault();event.stopImmediatePropagation();closeDrawer();},true);
- const editUnsent=button('Edit unsent message',()=>{const op=saved();if(!op||!sendError||busy)return;if(!pending.clear(key(ctx),op))return;input.value=op.message;order.value=op.orderId;category.value=op.category||'General';picture=op.image;sendError='';editUnsent.hidden=true;pendingUI();render();input.focus();});
+ const editUnsent=button('Edit unsent message',()=>{const op=saved();if(!op||!sendError||busy)return;if(!pending.clear(key(ctx),op))return;input.value=op.message;order.value=op.orderId;category.value=op.category||'General';media?.clear(op.image);sendError='';editUnsent.hidden=true;pendingUI();render();input.focus();});
  editUnsent.hidden=true;compose.before(editUnsent);
- function choose(id){++version;++fileVersion;controller?.abort();selectedTicket=id;newDraft=false;ready=false;rows.clear();cursor=null;picture='';input.value='';order.value='';category.value='General';attach.value='';attachment.textContent='';remove.hidden=true;render();pendingUI();void load();}
+ function choose(id){++version;controller?.abort();selectedTicket=id;
+    const alert=unreadReply();replyTarget=alert?.ticketId===id?alert.id:null;
+    newDraft=false;ready=false;rows.clear();cursor=null;media?.clear();input.value='';order.value='';category.value='General';render();pendingUI();void load();}
  ticketSelect.addEventListener('change',()=>{choose(ticketSelect.value);closeDrawer();});
- function beginNew(){if(!valid()||busy||saved()||pendingState().blocked||currentConversation&&!isClosed(currentConversation))return;++version;controller?.abort();newDraft=true;ready=true;selectedTicket=null;viewConversation=null;rows.clear();cursor=null;picture='';++fileVersion;input.value='';order.value='';category.value='General';attach.value='';attachment.textContent='';remove.hidden=true;render();paintStatus();pendingUI();input.focus();}
+ function beginNew(){if(!valid()||busy||saved()||pendingState().blocked||currentConversation&&!isClosed(currentConversation))return;++version;controller?.abort();newDraft=true;ready=true;selectedTicket=null;viewConversation=null;rows.clear();cursor=null;media?.clear();input.value='';order.value='';category.value='General';render();paintStatus();pendingUI();input.focus();}
 
  function paintStatus(){
     const c=viewConversation,closed=isClosed(c)||!!selectedTicket&&selectedTicket!==activeTicket;
     const waiting=c?.adminWaiting===true&&!closed;
     status.textContent=!ready?words.loading:closed?words.closed:waiting?words.waiting:words.contact;
+    if(ready&&c?.category){
+        const reference=!closed&&!waiting&&c.orderId?shortTicket(c.orderId):status.textContent;
+        status.textContent=categoryName(c.category)+' · '+reference;
+    }
     status.dataset.mode=closed?'resolved':'human';
     adminBanner.hidden=closed||!ready;adminBanner.textContent=words.safe;
     drawerHint.hidden=!currentConversation||isClosed(currentConversation);
@@ -805,7 +817,7 @@
     ticketRef.disabled=!currentConversation?.ticketId;
  }
  function shortTicket(id){return id?.length>18?id.slice(0,10)+'…'+id.slice(-4):id||'Ticket';}
- function drawTickets(){ticketSelect.replaceChildren();for(const c of ticketRows.values())ticketSelect.append(node('option',{value:c.ticketId},shortTicket(c.ticketId)+' · '+(c.category?categoryName(c.category)+' · ':'')+(isClosed(c)?words.closed:words.status_ACTIVE)));ticketSelect.value=selectedTicket||'';ticketMore.hidden=!ticketCursor;
+ function drawTickets(){ticketSelect.replaceChildren();for(const c of ticketRows.values())ticketSelect.append(node('option',{value:c.ticketId},(unreadReply()?.ticketId===c.ticketId?'● ':'')+shortTicket(c.ticketId)+' · '+(c.category?categoryName(c.category)+' · ':'')+(isClosed(c)?words.closed:words.status_ACTIVE)));ticketSelect.value=selectedTicket||'';ticketMore.hidden=!ticketCursor;
     if(!ticketRows.size)ticketSelect.append(node('option',{disabled:'',value:''},ticketHistoryLoaded?words.noTickets:words.loading));
  }
  async function loadTickets(older=false){if(!valid()||ticketHistoryLoading||older&&!ticketCursor)return;ticketHistoryLoading=true;const c=ctx,v=++ticketVersion,ctl=ticketRequest=new AbortController();try{const response=await fetch(API_BASE_URL+'/support/tickets'+(older?'?before='+encodeURIComponent(ticketCursor):''),{headers:{Authorization:'Bearer '+c.token},cache:'no-store',signal:ctl.signal}),r=await response.json();if(!valid()||v!==ticketVersion)return;if(!response.ok||!r.success)throw Error(r.message||'Ticket list unavailable.');ticketHistoryLoaded=true;if(!older)ticketRows.clear();for(const t of r.items)ticketRows.set(t.ticketId,t);ticketCursor=r.nextCursor;drawTickets();}catch(e){if(valid()&&v===ticketVersion){notice.textContent=words.unavailable;connection.textContent=words.unavailable;ticketMore.hidden=false;}}finally{if(v===ticketVersion)ticketHistoryLoading=false;}}
@@ -1010,41 +1022,103 @@
   if(!ctx)return;connection.textContent=navigator.onLine===false?'Offline. Messages will resume when connected.':streamOnline?'Live support connected.':'Connecting live support. You can still send messages.';
   const st=pendingState();if(!st.op&&!st.blocked&&!sendError&&/^Sending|^Offline|^Your message is saved/.test(notice.textContent))notice.textContent='';reset.hidden=!st.blocked;retry.hidden=true;editUnsent.hidden=!st.op||!sendError;
   const writable=ready&&(newDraft||viewConversation&&!isClosed(viewConversation)&&selectedTicket===activeTicket);
-  compose.hidden=!writable;input.disabled=order.disabled=category.disabled=attach.disabled=!writable||busy;
+  compose.hidden=!writable;input.disabled=order.disabled=category.disabled=!writable||busy;
   newButton.disabled=!ready||busy||st.blocked||!!st.op||!!currentConversation&&!isClosed(currentConversation);newButton.hidden=newDraft;
-  ticketSelect.disabled=busy;send.disabled=!writable||busy||st.blocked||!!st.op;send.textContent=busy?'…':st.op?'…':'➜';send.setAttribute('aria-label',busy?'Sending message':st.op?'Message pending':words.send);clip.disabled=attach.disabled;paintStatus();
+  ticketSelect.disabled=busy;send.disabled=!writable||busy||st.blocked||!!st.op;send.textContent=busy?'…':st.op?'…':'➜';send.setAttribute('aria-label',busy?'Sending message':st.op?'Message pending':words.send);if(media)media.disabled=send.disabled;paintStatus();
   if(st.blocked)notice.textContent=st.problem;
   else if(st.op)notice.textContent=sendError|| (busy?'Sending your message…':navigator.onLine===false?'Offline. Your message is saved.':'Your message is saved. Delivery will be checked automatically.');
+ }
+ // The receipt clock belongs to the opposite participant. Only persisted messages get ticks.
+ function receiptTick(row,receipt){
+    const state=row.timestamp>0&&row.timestamp<=receipt?.lastReadAt?'read':
+        row.timestamp>0&&row.timestamp<=receipt?.lastDeliveredAt?'delivered':'sent';
+    const label=state==='read'?words.msgSeen:state==='delivered'?words.msgDelivered:words.sent;
+    return node('span',{class:'support-tick','data-delivery-state':state,role:'img',title:label,'aria-label':label},state==='sent'?'✓':'✓✓');
+ }
+ const confirmations=new Set();
+ let readObserver=null;
+ async function confirmSupport(ticketId,id,state){
+    const c=context();
+    if(!c||!id||!ticketId||!/^ADMIN-[a-f0-9]{64}$/.test(id))return;
+    const key=[c.uid,c.epoch,ticketId,id,state].join(':');
+    if(confirmations.has(key)||confirmations.has([c.uid,c.epoch,ticketId,id,'read'].join(':')))return;
+    confirmations.add(key);
+    if(confirmations.size>100)confirmations.delete(confirmations.values().next().value);
+    try{
+        const r=await fetch(API_BASE_URL+'/support/ack',{method:'POST',headers:{Authorization:'Bearer '+c.token,
+            'Content-Type':'application/json'},body:JSON.stringify({ticketId,id,state}),cache:'no-store'});
+        const result=r.ok&&await r.json();
+        if(!result?.success){confirmations.delete(key);return;}
+        if(state==='read'&&same(c,context()))window.TCMAnnouncements?.seenSupport?.(ticketId,id,result.supportReply);
+    }catch{confirmations.delete(key);}
+ }
+ // Receiving the private bell is delivery. It is never evidence that the thread was read.
+ window.TCMSupportDelivered=reply=>void confirmSupport(reply.ticketId,reply.id,'delivered');
+ function observeIncoming(rendered){
+    readObserver?.disconnect();readObserver=null;
+    const eligible=()=>selectedTicket===activeTicket||selectedTicket===window.TCMAnnouncements?.unreadReply?.()?.ticketId;
+    if(!valid()||document.hidden||!selectedTicket||!eligible())return;
+    const incoming=rendered.filter(m=>m.sender==='admin'&&m.ticketId===selectedTicket&&m.timestamp>0);
+    const latest=incoming.at(-1);
+    if(!latest)return;
+    const ticket=selectedTicket, prior=viewConversation?.receipts?.user;
+    if(!(latest.timestamp<=prior?.lastDeliveredAt))void confirmSupport(ticket,latest.id,'delivered');
+    function seen(message){
+        if(!valid()||ticket!==selectedTicket||!eligible()||ticketBar.open||document.hidden)return;
+        if(!(message.timestamp<=prior?.lastReadAt)||window.TCMAnnouncements?.unreadReply?.()?.id===message.id)
+            void confirmSupport(ticket,message.id,'read');
+    }
+    const visible=new Map();
+    if(typeof IntersectionObserver==='function'){
+        const observer=new IntersectionObserver(entries=>{
+            if(observer!==readObserver)return;
+            for(const e of entries){
+                if(e.isIntersecting&&e.intersectionRect.height>0)visible.set(e.target,rows.get(e.target.dataset.messageId));
+                else visible.delete(e.target);
+            }
+            const latestVisible=[...visible.values()].filter(Boolean).sort(compareMessages).at(-1);
+            if(latestVisible)seen(latestVisible);
+        });
+        readObserver=observer;
+        for(const n of box.children)if(rows.get(n.dataset.messageId)?.sender==='admin')observer.observe(n);
+    }else if(box.clientHeight&&box.scrollHeight-box.scrollTop-box.clientHeight<2)seen(latest);
  }
  function render(older=false){
   const h=box.scrollHeight,top=box.scrollTop,nearBottom=h-top-box.clientHeight<70;box.replaceChildren();
   const rendered=[...rows.values()].sort(compareMessages),op=saved();
-  for(const row of rendered){const n=bubble(row);if(row.sender==='user')n.append(node('small',{'data-delivery-state':'sent','aria-label':'Message delivered'},'✓'));box.append(n);}
+  for(const row of rendered){const n=bubble(row);if(row.sender==='user')n.append(receiptTick(row,viewConversation?.receipts?.admin));box.append(n);}
   if(op&&(op.ticketId===selectedTicket||op.newTicket&&newDraft)&&!rendered.some(m=>m.requestId===op.requestId)){
-   const n=bubble({id:'pending-'+op.requestId,sender:'user',message:op.message,image:op.image,orderId:op.orderId,timestamp:null});
+   const n=bubble({id:'pending-'+op.requestId,sender:'user',message:op.message,orderId:op.orderId,timestamp:null});
+   // The draft has no verified media type until the server binds it. Never prefetch it as a photo.
+   if(op.image)n.append(node('small',{},'📎'));
    n.append(node('small',{'data-delivery-state':sendError?'failed':'pending'},sendError|| (busy?'Sending…':'Pending delivery')));box.append(n);
   }
   if(!box.children.length)box.append(node('p',{class:'s5-notice'},words.empty));
-  if(valid()&&!document.hidden&&selectedTicket)window.TCMAnnouncements?.seenSupport?.(selectedTicket,rows);
+  observeIncoming(rendered);
   if(older)box.scrollTop=box.scrollHeight-h+top;else if(nearBottom)box.scrollTop=box.scrollHeight;more.hidden=!cursor;
+  revealReply();
  }
- async function load(older=false,refresh=false){if(!valid()||older&&!cursor)return;controller?.abort();controller=new AbortController();const c=ctx,gen=version,v=++loadVersion,events=liveRevision;notice.textContent='';try{const response=await fetch(API_BASE_URL+'/support/messages?uid='+encodeURIComponent(c.uid)+(selectedTicket?'&ticketId='+encodeURIComponent(selectedTicket):'')+(older?'&before='+encodeURIComponent(cursor):''),{headers:{Authorization:'Bearer '+c.token},cache:'no-store',signal:controller.signal}),r=await response.json();if(!valid()||gen!==version||v!==loadVersion)return;if(response.status===401||response.status===403)window.handleDashboardAccess?.(response.status,r.message,r.code);if(!response.ok||!r.success)throw new Error(r.message||'Support unavailable.');if(events!==liveRevision&&r.conversation?.ticketId!==activeTicket&&(!selectedTicket||selectedTicket===activeTicket))return;if(!older&&!refresh&&events===liveRevision)rows.clear();for(const m of r.items||r.data)rows.set(m.id,m);if(!refresh)cursor=r.nextCursor;if(!currentConversation||!r.conversation||r.conversation.revision>=currentConversation.revision)activeTicket=r.activeTicketId;selectedTicket=r.conversation?.ticketId||null;viewConversation=selectedTicket===currentConversation?.ticketId&&currentConversation.revision>r.conversation.revision?currentConversation:r.conversation;ready=true;if(!selectedTicket&&!activeTicket)newDraft=true;if(selectedTicket===activeTicket||!activeTicket)currentConversation=viewConversation;
+ async function load(older=false,refresh=false){if(!valid()||older&&!cursor)return;controller?.abort();controller=new AbortController();const c=ctx,gen=version,v=++loadVersion,events=liveRevision;notice.textContent='';try{const response=await fetch(API_BASE_URL+'/support/messages?uid='+encodeURIComponent(c.uid)+(selectedTicket?'&ticketId='+encodeURIComponent(selectedTicket):'')+(replyTarget&&!older?'&replyId='+encodeURIComponent(replyTarget):'')+(older?'&before='+encodeURIComponent(cursor):''),{headers:{Authorization:'Bearer '+c.token},cache:'no-store',signal:controller.signal}),r=await response.json();if(!valid()||gen!==version||v!==loadVersion)return;if(response.status===401||response.status===403)window.handleDashboardAccess?.(response.status,r.message,r.code);if(!response.ok||!r.success)throw new Error(r.message||'Support unavailable.');if(events!==liveRevision&&r.conversation?.ticketId!==activeTicket&&(!selectedTicket||selectedTicket===activeTicket))return;if(!older&&!refresh&&events===liveRevision)rows.clear();for(const m of r.items||r.data)rows.set(m.id,m);
+    if(r.linkedReply?.id===replyTarget&&r.linkedReply?.sender==='admin'&&r.linkedReply.ticketId===selectedTicket)rows.set(replyTarget,r.linkedReply);
+    if(!refresh)cursor=r.nextCursor;if(!currentConversation||!r.conversation||r.conversation.revision>=currentConversation.revision)activeTicket=r.activeTicketId;selectedTicket=r.conversation?.ticketId||null;viewConversation=selectedTicket===currentConversation?.ticketId&&currentConversation.revision>r.conversation.revision?currentConversation:r.conversation;ready=true;if(!selectedTicket&&!activeTicket)newDraft=true;if(selectedTicket===activeTicket||!activeTicket)currentConversation=viewConversation;
     if(!refresh&&!older&&viewConversation?.category){
       category.value=viewConversation.category;
       if(category.value==='NFT Earn')order.value=viewConversation.orderId||'';
     }
-    paintStatus();render(older);notice.textContent='';pendingUI();resumeSaved();}catch(e){if(e.name!=='AbortError'&&gen===version&&valid())notice.textContent=e.message;}}
+    // Lay out the composer before positioning a deep link, especially in landscape.
+    notice.textContent='';pendingUI();render(older);resumeSaved();}catch(e){if(e.name!=='AbortError'&&gen===version&&valid())notice.textContent=e.message;}}
 
  function stopChat(){
+    readObserver?.disconnect();readObserver=null;
     closeDrawer(false);stopStream();clearTimeout(resendTimer);resendTimer=null;sendError='';
     sendController?.abort();sendController=null;busy=false;
     ++version;++loadVersion;controller?.abort();rows.clear();cursor=null;
-    selectedTicket=activeTicket=null;currentConversation=viewConversation=null;ready=false;newDraft=false;
+    replyTarget=null;selectedTicket=activeTicket=null;currentConversation=viewConversation=null;ready=false;newDraft=false;
     ticketRows.clear();ticketSelect.replaceChildren();ticketCursor=null;
     ticketHistoryLoaded=ticketHistoryLoading=false;++ticketVersion;ticketRequest?.abort();ticketRequest=null;
-    compose.hidden=true;picture='';remove.hidden=true;input.value='';order.value='';category.value='General';attach.value='';
-    attachment.textContent='';notice.textContent='';reset.hidden=true;status.textContent='';box.replaceChildren();
-    more.hidden=true;retry.hidden=true;++fileVersion;closeImages();adminBanner.hidden=true;
+    compose.hidden=true;media?.clear();input.value='';order.value='';category.value='General';
+    notice.textContent='';reset.hidden=true;status.textContent='';box.replaceChildren();
+    more.hidden=true;retry.hidden=true;closeImages();adminBanner.hidden=true;
     copyValue.value='';connection.textContent='';chat.hidden=true;resendAttempt=streamAttempt=0;
  }
  function leave(){
@@ -1058,11 +1132,11 @@
     ctx=null;topic=null;earnSearch=null;earnReference='';article.replaceChildren();by('ariaBanner').replaceChildren();
     closeButton.style.translate='';expanded=moreLanguages=false;
  }
- async function openHuman(tickets,replyTicket,linkedEarn){
+ async function openHuman(tickets,replyTicket,linkedEarn,replyId){
     if(!active()||!chat.hidden||!navigation.push())return;
     resetLookup();guide.hidden=true;chat.hidden=false;pendingUI();
     const generation=version;
-    if(replyTicket)selectedTicket=replyTicket;
+    if(replyTicket){selectedTicket=replyTicket;replyTarget=replyId||null;}
     if(tickets)menu.click();
     else backButton.focus({preventScroll:true});
     await load();
@@ -1089,9 +1163,68 @@
     const requested=earnReference?'earn':Object.hasOwn(paths,key)?key:null;
     if(requested&&navigation.push())topic=requested;
     guide.scrollTop=0;renderGuide();closeButton.focus({preventScroll:true});
-    if(typeof key==='object'&&key?.replyTicket)void openHuman(false,key.replyTicket);
+    if(typeof key==='object'&&key?.replyTicket)void openHuman(false,key.replyTicket,null,key.replyId);
  };
  const acknowledged=new Set();let resendTimer=null,resendAttempt=0,sendError='';
+ // The dashboard, ticket picker and support header share the same private alert.
+ const replyBanner=by('supportReplyBanner'),helpCount=by('helpCenterUnread');
+ const headerReply=by('ariaUnread'),headerCount=by('ariaUnreadCount');
+ const unreadReply=()=>window.TCMAnnouncements?.unreadReply?.();
+ let arrivalId=null,pulseTimer=null,replyTarget=null;
+ function endPulse(){
+    clearTimeout(pulseTimer);
+    for(const b of [helpCount,headerCount])b.classList.remove('reply-arriving');
+ }
+ function paintReply(alert){
+    const count=alert?(Number.isSafeInteger(alert.unreadCount)&&alert.unreadCount>0?alert.unreadCount:1):0;
+    const orderId=typeof alert?.orderId==='string'?alert.orderId.trim().slice(0,160):'';
+    const section=alert?.topic==='Account'?'Account & Identity':alert?.topic||'General';
+    const topicText=section+(orderId?' · Order ID '+orderId:'');
+    const label=count+' unread admin '+(count===1?'reply':'replies');
+    replyBanner.hidden=helpCount.hidden=headerReply.hidden=!count;
+    helpCount.textContent=headerCount.textContent=count?String(count):'';
+    by('supportReplyTopic').textContent=count?topicText:'';
+    headerReply.setAttribute('aria-label',count?'Open '+topicText+', '+label:'No unread replies');
+    helpCount.closest('.f-item').setAttribute('aria-label',count?'Help Center, '+label:'Help Center');
+    if(ticketBar.open)drawTickets();
+    if(!count){arrivalId=null;endPulse();return;}
+    if(alert.id!==arrivalId){
+        arrivalId=alert.id;endPulse();
+        if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+            for(const b of [helpCount,headerCount]){
+                b.classList.add('reply-arriving');
+                const effect=b.getAnimations?.().find(a=>a.animationName==='support-arrival');
+                if(effect)effect.currentTime=0;
+            }
+            pulseTimer=setTimeout(endPulse,15000);
+        }
+    }
+ }
+ function revealReply(){
+    if(!replyTarget)return;
+    const target=[...box.children].find(el=>el.dataset.messageId===replyTarget);
+    if(!target)return;
+    box.scrollTop+=target.getBoundingClientRect().top-box.getBoundingClientRect().top-14;
+    target.classList.add('support-linked-reply');
+    replyTarget=null;
+ }
+ function jumpToReply(){
+    const alert=unreadReply();if(!alert)return;
+    if(!active())return window.openSupportChat({replyTicket:alert.ticketId,replyId:alert.id});
+    if(chat.hidden)return openHuman(false,alert.ticketId,null,alert.id);
+    if(selectedTicket===alert.ticketId&&!newDraft){
+        replyTarget=alert.id;revealReply();
+        if(replyTarget)void load(false,true);
+        else observeIncoming([...rows.values()].sort(compareMessages));
+    }else if(busy||saved()||input.value.trim()||picture||order.value.trim()){
+        window.showToast?.('Finish your current draft before switching tickets.',true);
+    }else choose(alert.ticketId);
+ }
+ replyBanner.onclick=headerReply.onclick=jumpToReply;
+ window.TCMSupportUnread=paintReply;
+ paintReply(unreadReply());
+ if(unreadReply())window.TCMSupportDelivered(unreadReply());
+
  function acknowledge(op){acknowledged.add(op.requestId);pending.clear(key(ctx),op);clearTimeout(resendTimer);resendTimer=null;resendAttempt=0;sendError='';if(busy)sendController?.abort();}
  function resumeSaved(){
   clearTimeout(resendTimer);resendTimer=null;
@@ -1121,7 +1254,7 @@
     const m=r.data?.message;if(m&&typeof m.id==='string')rows.set(m.id,{...m,requestId:op.requestId,deliveryState:'sent'});
     if(r.data?.actionReply?.id)rows.set(r.data.actionReply.id,r.data.actionReply);
     if(input.value.trim()===op.message)input.value='';
-    if(picture===op.image){picture='';remove.hidden=true;attach.value='';attachment.textContent='';++fileVersion;}
+    if(picture===op.image)media?.clear();
     paintStatus();render();box.scrollTop=box.scrollHeight;
    }
    // No history reload is required to confirm a successful send.
@@ -1139,21 +1272,11 @@
    if(valid()){pendingUI();render();resumeSaved();}
   }
  }
- window.sendUserSupportMessage=async()=>{if(attaching===fileVersion){notice.textContent=words.uploading;return;}if(!valid()||busy||!ready||!newDraft&&(!viewConversation||isClosed(viewConversation)||selectedTicket!==activeTicket))return;if(pendingState().blocked||saved()){pendingUI();return;}const message=input.value.trim();if(!message&&!picture)return;if(category.value==='NFT Earn'&&order.value.trim()&&!/^NFTE-[0-9a-f]{40}$/i.test(order.value.trim())){
+ window.sendUserSupportMessage=async()=>{if(media?.busy){notice.textContent=words.uploading;return;}if(!valid()||busy||!ready||!newDraft&&(!viewConversation||isClosed(viewConversation)||selectedTicket!==activeTicket))return;if(pendingState().blocked||saved()){pendingUI();return;}const message=input.value.trim();if(!message&&!picture)return;if(category.value==='NFT Earn'&&order.value.trim()&&!/^NFTE-[0-9a-f]{40}$/i.test(order.value.trim())){
       notice.textContent=words.earnOnly;order.focus();return;
     }
     const op={uid:ctx.uid,directAdmin:true,message,category:category.value,image:picture,orderId:order.value.trim(),requestId:crypto.randomUUID(),...(newDraft?{newTicket:true,previousTicketId:activeTicket}:{ticketId:selectedTicket})};const durable=pending.persist(key(ctx),op);if(!durable.ok){pendingUI();notice.textContent=durable.problem;return;}await sendSaved();};
- let attaching=false;
- attach.addEventListener('change',async()=>{
-    const gen=version,v=++fileVersion;
-    picture='';remove.hidden=true;attaching=v;attachment.textContent='Uploading…';
-    try{
-        const upload=await file(attach.files[0]);
-        if(gen===version&&v===fileVersion){picture=upload;remove.hidden=!upload;attachment.textContent=upload?words.attached:'';}
-    }catch(e){
-        if(gen===version&&v===fileVersion){attach.value='';attachment.textContent='';notice.textContent=e.message||'Please try again.';}
-    }finally{if(v===fileVersion)attaching=false;}
- });
+
 
  document.addEventListener('visibilitychange',()=>{
     if(document.hidden){

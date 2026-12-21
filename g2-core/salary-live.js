@@ -427,6 +427,7 @@
             revision = -1;
             resetClaims();
         }
+        if (manpowerView.visible && !manpowerView.checkedAt) void readManpower();
         if (teamVisible && !teamLoaded && !teamBusy) void teamPage('eligible',[null]);
         task = {
             context: owner,
@@ -463,6 +464,7 @@
         draw();
         armExpiry();
         start();
+        if (manpowerView.visible) void readManpower();
     }
     // Each period is a single entitlement. Neither a local clock nor a profile role can grant one.
     let busy = false, selection = null, historyId = 0, history = [], historyLoaded = false;
@@ -486,6 +488,7 @@
     const bound = network => window.RAM_STATE?.user?.['Wallet_'+network] || '';
     const selected = () => document.querySelector('input[name="salaryChainSelect"]:checked')?.value;
     function resetClaims() {
+        resetManpower();
         committedPeriod=null;
         ++teamSeq;
         teamBatch='eligible'; teamPages=[null]; teamNext=null;
@@ -605,6 +608,102 @@
         item.textContent = label;
         item.className = cls;
         return item;
+    }
+    // Current team qualification is independent of monthly salary assessments and payouts.
+    const manpowerView={visible:false, busy:false, checkedAt:0, seq:0};
+    function manpowerGroup(group,rows,session) {
+        const key='salaryManpower'+group, list=byId(key+'List'), more=byId(key+'More');
+        if (!list || !more) return;
+        list.replaceChildren();
+        text(key+'Count', rows ? String(rows.length) : '—');
+        more.hidden=true;
+        more.onclick=null;
+        if (!rows) return;
+        if (!rows.length) {
+            const empty=node('li','');
+            empty.append(node('small',group==='Qualified'?'No confirmed wallets yet.':'No pending members.'));
+            list.append(empty);
+            return;
+        }
+        let shown=0;
+        function next() {
+            if (!same(session,context()) || !visible()) return;
+            for (const row of rows.slice(shown,shown+(shown ? 5 : 3))) {
+                const li=node('li',''), details=node('div','');
+                details.append(node('strong',row.name),node('small',row.uid+' · LV '+row.rank));
+                const status=node('div','');
+                status.append(node('small',row.hand+'-Hand'));
+                if (row.qualified!==true) status.append(node('b',row.qualified===false?'Not qualified':'No result yet'));
+                li.append(details,status);
+                list.append(li);
+                shown++;
+            }
+            more.hidden=shown>=rows.length;
+            more.textContent='Show more ('+(rows.length-shown)+')';
+        }
+        more.onclick=next;
+        next();
+    }
+    function resetManpower() {
+        manpowerView.seq++;
+        manpowerView.checkedAt=0;
+        manpowerView.busy=false;
+        const button=byId('salaryManpowerRefresh');
+        if (!button) return;
+        button.disabled=false;
+        byId('salaryManpower')?.setAttribute('aria-busy','false');
+        manpowerGroup('Qualified',null);
+        manpowerGroup('Pending',null);
+        text('salaryManpowerNotice','Current team qualification');
+    }
+    async function readManpower(manual=false) {
+        const session=context(), panel=byId('salaryManpower'), refresh=byId('salaryManpowerRefresh');
+        if (!panel || !refresh || !same(owner,session) || !visible() || manpowerView.busy) return;
+        if (!manual && (!manpowerView.visible || (manpowerView.checkedAt && Date.now()-manpowerView.checkedAt<60000))) return;
+        const seq=++manpowerView.seq;
+        manpowerView.checkedAt=0;
+        refresh.disabled=manpowerView.busy=true;
+        panel.setAttribute('aria-busy','true');
+        text('salaryManpowerNotice','Checking current team qualification…');
+        try {
+            const response=await window.fetchAPI('/team/network?uid='+encodeURIComponent(session.uid));
+            if (seq!==manpowerView.seq || !same(session,context()) || !visible()) return;
+            const {hands}=window.readTeamNetwork(response);
+            // Only a positive proof counts. A missing proof is distinct from a negative result.
+            const people=new Map();
+            for (const row of [...hands.A,...hands.B,...hands.C]) {
+                if (!people.has(row.uid) || row.qualified===true) people.set(row.uid,row);
+            }
+            const members=[...people.values()];
+            manpowerGroup('Qualified',members.filter(m=>m.qualified===true),session);
+            manpowerGroup('Pending',members.filter(m=>m.qualified!==true),session);
+            const missing=members.filter(m=>m.qualified===null).length;
+            text('salaryManpowerNotice',missing
+                ? missing+(missing===1?' member has':' members have')+' no current result.'
+                : 'Current team eligibility. Salary payments use the assessed month.');
+            manpowerView.checkedAt=Date.now();
+        } catch {
+            if (seq!==manpowerView.seq || !same(session,context())) return;
+            manpowerGroup('Qualified',null);
+            manpowerGroup('Pending',null);
+            text('salaryManpowerNotice','Could not load qualification results. Tap refresh to retry.');
+            manpowerView.checkedAt=Date.now();
+        } finally {
+            if (seq===manpowerView.seq) {
+                refresh.disabled=manpowerView.busy=false;
+                panel.setAttribute('aria-busy','false');
+            }
+        }
+    }
+    function installManpower() {
+        const panel=byId('salaryManpower'), refresh=byId('salaryManpowerRefresh');
+        if (!panel || !refresh) return;
+        refresh.onclick=()=>readManpower(true);
+        if (!window.IntersectionObserver) { manpowerView.visible=true; return; }
+        new IntersectionObserver(([entry])=>{
+            manpowerView.visible=entry.isIntersecting;
+            if (manpowerView.visible) void readManpower();
+        }).observe(panel);
     }
     function teamControls() {
         byId('teamSalaryList')?.setAttribute('aria-busy',String(teamBusy && !teamLoaded));
@@ -818,6 +917,7 @@
         if (month && !month.value) month.value = istMonth();
         for (const radio of document.querySelectorAll('input[name="salaryChainSelect"]')) radio.onchange=choose;
         clear();
+        installManpower();
         installTeam();
         window.addEventListener('tcm-maintenance',draw);
         installHighlights();

@@ -3424,6 +3424,14 @@ dialog.bg-slate-900::backdrop,
 
 }
 
+.s5-own .support-tick {
+    display:block; width:max-content; margin:5px 0 0 auto; padding:0 7px 0 4px;
+    border-radius:12px; font:700 14px/19px system-ui,sans-serif; letter-spacing:-3px;
+    background:#e1eaf2; color:#40536b;
+}
+.s5-own .support-tick[data-delivery-state="read"] {background:#c9f6e9; color:#00634e}
+[data-theme="dark"] .s5-own .support-tick {background:#213d54; color:#d5e2ef}
+[data-theme="dark"] .s5-own .support-tick[data-delivery-state="read"] {background:#114d4d; color:#74ffe0}
 .s5-own{
 
     align-self:flex-end;
@@ -5064,15 +5072,46 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 .ec-grid .ec-span{grid-column:1/-1}
 .ec-switch{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;padding:6px 0;cursor:pointer}
 .ec-switch small{display:block;margin-top:3px}
-:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification,#oTicker) .ec-switch input{appearance:none;padding:0;position:relative;border-radius:24px;min-width:44px;width:44px;height:26px;cursor:pointer;background:#6b8196;border:0}
-:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification,#oTicker) .ec-switch input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 2px #1234}
-:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification,#oTicker) .ec-switch input:checked{background:#0369a1}
-:is(#oEconomy,#oLiveFeed,#oMemberControls,#oWalletVerification,#oTicker) .ec-switch input:checked::after{left:21px}
+:is(#oEconomy,#oLiveFeed,#oMemberControls,#oTicker) .ec-switch input{appearance:none;padding:0;position:relative;border-radius:24px;min-width:44px;width:44px;height:26px;cursor:pointer;background:#6b8196;border:0}
+:is(#oEconomy,#oLiveFeed,#oMemberControls,#oTicker) .ec-switch input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 2px #1234}
+:is(#oEconomy,#oLiveFeed,#oMemberControls,#oTicker) .ec-switch input:checked{background:#0369a1}
+:is(#oEconomy,#oLiveFeed,#oMemberControls,#oTicker) .ec-switch input:checked::after{left:21px}
 .ec-footer{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:16px 0 0}
 .ec-footer .o-notice{flex:1 1 180px;margin:0}
 #oEconomy .ec-group .o-note{padding:0 16px 14px;line-height:1.6}
 #oEconomy :disabled{cursor:default;opacity:.65}
 @media(max-width:560px){.ec-footer .o-notice{flex:1 1 100%}.ec-footer button{flex:1 1 130px}.ec-grid{gap:12px;padding:12px}.ec-group summary{padding:13px}}
+/* Keep the referral directory and salary checks in their own workspaces. */
+#oInspector{scroll-margin-top:90px}
+.team-lookup .tl-form{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;margin:14px 0}
+.team-lookup .tl-form .o-field{flex:1 1 180px;max-width:350px}
+.team-lookup .tl-form input{min-height:42px;border:1px solid #bed4e7;border-radius:9px;padding:8px 12px;color:var(--o-ink);background:#fff}
+.team-lookup .tl-summary{margin-left:auto;text-align:right;color:var(--o-muted);font-size:12px}
+.team-lookup .tl-summary b{display:block;font-size:18px;color:#075985;font-variant-numeric:tabular-nums}
+.team-lookup .tl-groups{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+#oManpower{margin-bottom:0}
+#oManpower .tl-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+.team-lookup .tl-group{border:1px solid var(--o-line);border-radius:13px;overflow:hidden}
+.team-lookup .tl-group h4{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:#eff6ff;color:#1d4f91;font-size:14px}
+.team-lookup .tl-group h4 b{font-size:11px;letter-spacing:.04em;text-transform:uppercase;flex:none}
+.team-lookup .tl-group[data-key="A"] h4,.team-lookup .tl-group[data-key="qualified"] h4{color:#07644e;background:#e8f8f3}
+.team-lookup .tl-group[data-key="C"] h4{color:#6841a0;background:#f3efff}
+.team-lookup .tl-group[data-key="pending"] h4,.team-lookup .tl-warning{color:#854709;background:#fff5e3}
+.team-lookup .tl-warning{padding:10px 13px;border-radius:9px}
+.team-lookup .tl-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--o-line);color:var(--o-ink);font-size:13px}
+.team-lookup .tl-row>div{min-width:0}
+.team-lookup .tl-row strong{font-weight:650}
+.team-lookup .tl-row small{display:block;font-size:12px}
+.team-lookup .tl-uid{color:#075985;background:none;border:0;cursor:pointer;font-family:inherit;display:block;text-align:left;padding:2px 0;font-size:12px;font-weight:550;overflow-wrap:anywhere}
+.team-lookup .tl-uid:hover{text-decoration:underline}
+.team-lookup .tl-uid:after{content:' ⧉'}
+.team-lookup .tl-value{text-align:right;font-variant-numeric:tabular-nums;max-width:49%}
+.team-lookup .tl-value .o-flag{white-space:normal;margin-top:4px;font-size:11px;padding:3px 8px}
+.team-lookup .tl-level{display:inline-block;font-size:11px;font-weight:650;padding:2px 6px;border-radius:5px;color:#425c76;background:#eef3f9}
+.team-lookup .tl-empty{padding:16px 14px}
+.team-lookup .tl-pages{margin-top:12px}
+@media(max-width:1160px){.team-lookup .tl-groups,#oManpower .tl-groups{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:580px){.team-lookup .tl-form .o-field,.team-lookup .tl-summary{flex-basis:100%;max-width:none;text-align:left}.team-lookup .tl-form button{flex-grow:1}.team-lookup .tl-row{padding:9px}}
 .salary-board{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 .salary-board[aria-busy="true"]{cursor:progress}
 .salary-board[aria-busy="true"] button{pointer-events:none;opacity:.6}
@@ -5189,6 +5228,21 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
     .o-tier{padding:10px}
 }
 @media(max-width:395px){.o-time{display:none} .o-shortcuts button{font-size:13px}}
+/* Action queues share a single Owner read stream. */
+#consoleSidebar .queue-number,.queue-chip{font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;justify-content:center;min-width:22px;padding:2px 7px;line-height:1.45;border-radius:30px;font-weight:750;font-size:12px;color:#923509;background:#fff1da}
+#consoleSidebar .queue-number{margin-left:auto;flex:none}
+#consoleSidebar .console-group-title:has(.queue-number){gap:5px}
+#consoleSidebar .queue-number[hidden],.queue-chip[hidden]{display:none!important}
+.queue-chip{gap:5px;vertical-align:middle;margin:0 0 10px 0}
+.queue-chip::after{content:attr(data-caption)}
+.queue-chip:has(+ #oDeletionQueue[hidden]){display:none}
+#section-support .s5-toolbar .queue-chip{margin:0;flex:none}
+@keyframes queue-arrival{0%,100%{box-shadow:0 0 0 0 #ffa64d00;transform:scale(1)}45%{box-shadow:0 0 0 5px #ffc06957;transform:scale(1.045)}}
+@media (prefers-reduced-motion:no-preference){
+    .queue-pulse{animation:queue-arrival 1.5s ease-in-out 10}
+    [data-pending-key]{transition:box-shadow .38s ease,outline-color .38s ease}
+    [data-pending-key].queue-glow{outline:2px solid #0ea5e9;outline-offset:-2px;box-shadow:0 0 0 4px #38bdf832,0 7px 20px #0369a122,inset 0 0 22px #38bdf81f!important}
+}
 #consoleSidebar #oSwitchAlert{width:100%;padding:9px 12px;margin:4px 0;border-radius:8px;font-weight:650;color:#9a3412;background:#fff1db}
 #oIdSwitch{font-size:14px;line-height:1.5}
 #oIdSwitch summary{cursor:pointer;font-weight:650;color:var(--o-ocean)}
@@ -5198,6 +5252,50 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 #oIdSwitch label{display:flex;gap:8px;align-items:center}
 #oIdSwitch input[type=checkbox]{flex:none;width:18px;height:18px;accent-color:#0369a1}
 #oIdSwitch .o-flat{align-items:center}
+#oIdSwitch:empty{display:none}
+#oIdSwitch{padding:0;border-color:#c8deef}
+#oIdSwitch .id-engine{border-radius:inherit}
+#oIdSwitch .id-engine>summary{
+    margin:0;padding:var(--o-space);border-radius:inherit;list-style:none;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    background:linear-gradient(115deg,#f0f9ff 0%,#fff 65%,#eef8ff 100%)
+}
+#oIdSwitch .id-engine>summary::-webkit-details-marker{display:none}
+#oIdSwitch .id-engine[open]>summary{margin-bottom:0;border-radius:15px 15px 0 0}
+#oIdSwitch .id-heading{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;flex:1 1 400px;min-width:0}
+#oIdSwitch .id-icon{display:grid;place-items:center;width:44px;height:44px;grid-row:span 2;border:1px solid #badcf6;border-radius:13px;background:#dff2ff;color:#0369a1;font:600 26px/1 var(--font-sans)}
+#oIdSwitch .id-title{font-size:clamp(18px,1.6vw,22px);letter-spacing:-.025em;line-height:1.25;color:var(--o-ink)}
+#oIdSwitch .id-caption{color:#465f76;font-size:13px;font-weight:450;line-height:1.5}
+#oIdSwitch .id-pills{grid-column:2;display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+#oIdSwitch .id-pills .o-flag{white-space:nowrap;border:1px solid #0c4a6e12;padding:4px 10px}
+#oIdSwitch .id-controls{display:inline-flex;gap:12px;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#0369a1;color:white;padding:10px 16px;box-shadow:0 3px 7px #07598520}
+#oIdSwitch summary:hover .id-controls{background:#075985}
+#oIdSwitch .id-controls::after{content:"";height:8px;width:8px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg);transition:transform .22s}
+#oIdSwitch .id-engine[open] .id-controls::after{transform:translateY(2px) rotate(225deg)}
+#oIdSwitch .id-engine[open] .id-open,#oIdSwitch .id-engine:not([open]) .id-hide{display:none}
+#oIdSwitch .id-panel{padding:var(--o-space);border-top:1px solid var(--o-line)}
+#oIdSwitch .id-panel>.o-notice{margin-top:0}
+#oIdSwitch .id-panel .o-flat{gap:14px 20px}
+#oIdSwitch .id-panel .o-flat label{font-weight:600}
+#oIdSwitch .id-panel .o-flat .o-primary{margin-left:auto}
+#oIdSwitch .id-panel .o-form{grid-template-columns:minmax(0,1fr)}
+#oIdSwitch .id-panel .o-list{min-width:0}
+@media(min-width:761px){#oIdSwitch .id-heading{flex-basis:320px}}
+@media(max-width:760px){
+    #oIdSwitch .id-controls{width:100%}
+    #oIdSwitch .id-heading{flex-basis:100%;column-gap:10px}
+    #oIdSwitch .id-caption,#oIdSwitch .id-pills{grid-column:1/-1}
+    #oIdSwitch .id-icon{grid-row:1;width:38px;height:38px;font-size:24px}
+    #oIdSwitch .id-panel .o-flat label{width:100%}
+    #oIdSwitch .id-panel .o-flat .o-btn{flex:1 1 100px}
+}
+@media(prefers-reduced-motion:no-preference){
+    @supports selector(details::details-content) and (interpolate-size:allow-keywords){
+        #oIdSwitch .id-engine::details-content{interpolate-size:allow-keywords;overflow:clip;block-size:0;opacity:0;transition:block-size .22s cubic-bezier(.22,1,.36,1),opacity .18s,content-visibility .22s allow-discrete}
+        #oIdSwitch .id-engine[open]::details-content{block-size:auto;opacity:1}
+    }
+}
+@media(prefers-reduced-motion:reduce){#oIdSwitch .id-controls::after{transition:none}}
 /* Lifecycle queue and irreversible settlement review */
 #oDeletionQueue{overflow-wrap:anywhere;font-size:14px;line-height:1.55}
 #oDeletionQueue [hidden]{display:none!important}
@@ -5210,6 +5308,12 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 #oDeletionMore{margin-top:14px}
 #oDeletionReview .o-data{grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 0;font-variant-numeric:tabular-nums}
 #oDeletionReview textarea{resize:vertical;min-height:72px}
+#oDeletionRows .o-review-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#oDeletionRows .o-reject-request{background:#fff1f2;color:#9f1239;border-color:#fda4af}
+#oDeletionRows .o-reject-request:hover{background:#ffe4e6}
+#oDeletionRows .o-reject-form:not([hidden]){display:grid;gap:10px;margin-top:10px;padding:12px;border:1px solid var(--o-border,#d7e1ec);border-radius:10px}
+#oDeletionRows .o-reject-form textarea{resize:vertical;min-height:64px}
+#oDeletionRows .o-review-actions button{min-height:40px}
 #oDeletionSubmit:enabled{background:#be123c;color:white;border-color:#be123c}
 #oDeletionSubmit:hover:enabled{background:#9f1239}
 @media(max-width:620px){
@@ -5294,11 +5398,116 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 #oAirdropRepair{margin-top:18px;overflow-wrap:anywhere}
 #oAirdropRepair .o-field{flex:1 1 186px;max-width:26rem}
 #oAirdropRepair .o-data{margin:14px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));font-variant-numeric:tabular-nums}
-#oAirdropRepair .o-links,#oWalletVerification .o-links{margin:14px 0}
-#oWalletVerification .o-field{flex:1 1 220px;max-width:25rem}
-#oWalletVerification .ec-switch input:disabled{opacity:.65;cursor:wait}
-#oWalletVerification .o-between{flex-wrap:wrap}
-#oWalletVerification .o-wallet-override{border-top:1px solid var(--o-line);padding-top:16px}
+#oAirdropRepair .o-links{margin:14px 0}
+.wv-moved{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between}
+.wv-moved a{color:#0369a1;font-weight:600}
+#oWalletVerification{
+    container-type:inline-size;--wv-card:#fff;--wv-soft:#f3f7fb;--wv-stroke:#c8d7e5;
+    --wv-ok:#06664e;--wv-ok-bg:#def7ed;--wv-warn:#914408;--wv-warn-bg:#fff1d8;
+    --wv-info:#075985;--wv-info-bg:#e6f4ff;--wv-error:#ad2542;--wv-error-bg:#fff1f2;
+    font-variant-numeric:tabular-nums;color:var(--o-ink);line-height:1.5
+}
+#oWalletVerification [hidden]{display:none!important}
+.wv-grid{display:grid;gap:18px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.wv-grid .o-card{padding:clamp(16px,2cqi,24px);background:var(--wv-card);border-color:var(--o-line)}
+.wv-grid :is(.wv-overview,.wv-history){grid-column:1/-1}
+.wv-grid .o-between{gap:8px}
+.wv-grid .o-card>.o-between{margin-bottom:16px}
+.wv-grid :is(.o-field,strong){font-size:14px;color:var(--o-ink);font-weight:625}
+.wv-grid small{font-size:13px;line-height:1.5;display:block;color:var(--o-muted);font-weight:400}
+.wv-grid .wv-overview small{font-size:12px}
+.wv-counts,.wv-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.wv-counts>div,.wv-facts>div{border-radius:12px;background:var(--wv-soft);padding:15px}
+.wv-counts>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;align-items:center}
+.wv-counts svg{width:36px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round;padding:8px;border-radius:11px;grid-row:1/3;grid-column:2;align-self:start}
+.wv-counts>div:nth-child(1) svg,.wv-grid [data-tone=warn]{background:var(--wv-warn-bg);color:var(--wv-warn)}
+.wv-counts>div:nth-child(2) svg,.wv-grid [data-tone=info]{background:var(--wv-info-bg);color:var(--wv-info)}
+.wv-counts>div:nth-child(3) svg,.wv-grid [data-tone=ok]{background:var(--wv-ok-bg);color:var(--wv-ok)}
+.wv-counts span{font-size:13px;font-weight:600}
+.wv-counts b{font-size:28px;line-height:1.2;letter-spacing:-.035em}
+.wv-counts small{grid-column:1/-1}
+.wv-pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;font-size:12px;font-weight:650;padding:4px 10px;line-height:1.4;background:var(--wv-soft);color:var(--o-muted);justify-self:start}
+.wv-rule{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:7px 10px;cursor:pointer;border-bottom:1px solid var(--o-line);padding:0 0 15px;margin-bottom:15px}
+.wv-rule small{grid-column:1/-1}
+.wv-rule .wv-pill{min-width:46px;justify-content:center}
+#oWalletVerification .wv-rule input{
+    appearance:none;position:relative;cursor:pointer;width:44px;min-width:44px;height:26px;min-height:26px;
+    border:0;border-radius:24px;padding:0;margin:0;background:#667b90;transition:background .16s ease
+}
+#oWalletVerification .wv-rule input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003;transition:transform .16s ease}
+#oWalletVerification .wv-rule input:checked{background:#06815f}
+#oWalletVerification .wv-rule input:checked::after{transform:translateX(18px)}
+#oWalletVerification .wv-rule input:disabled{cursor:wait;opacity:.7}
+#oWalletVerification :is(button,input,summary):focus-visible{outline:3px solid #2696dc;outline-offset:3px}
+#oWalletVerification .o-field input{border-color:var(--wv-stroke);color:var(--o-ink);background:var(--wv-card);min-height:42px}
+.wv-rules .o-field{display:grid;grid-template-columns:minmax(0,1fr) 106px;align-items:center;gap:10px;margin-bottom:6px}
+.wv-saved{font-size:12.5px;color:var(--o-muted);background:var(--wv-soft);border-radius:9px;padding:10px 12px;margin:16px 0}
+.wv-saved:empty{display:none}
+.wv-actions,.wv-search,.wv-clear{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.wv-actions .o-primary{min-width:96px}
+.wv-search{align-items:end}
+.wv-search label{flex:1 1 140px}
+.wv-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wv-facts>div{padding:10px 13px}
+.wv-facts span{font-size:12px;color:var(--o-muted);display:block}
+.wv-facts b{font-size:15px}
+.wv-member:not(:empty){display:grid;gap:12px;margin-top:16px}
+.wv-member,.wv-clear{font-size:13px}
+.wv-details{display:grid;gap:5px}
+.wv-details ul{margin:0 0 2px;padding-left:18px;list-style:disc}
+.wv-details li+li{margin-top:4px}
+.wv-details strong{font-size:13px;color:var(--wv-warn)}
+.wv-member summary{cursor:pointer;color:var(--wv-info);font-weight:600}
+.wv-member details p{margin-top:6px;color:var(--o-muted)}
+.wv-clear{margin-top:16px;border-top:1px solid var(--o-line);padding-top:14px}
+.wv-grid .o-notice:not(:empty){background:var(--wv-info-bg);color:var(--wv-info)}
+.wv-grid .o-notice.o-error{background:var(--wv-error-bg);color:var(--wv-error)}
+.wv-events{list-style:none;margin:0;padding:0}
+.wv-events li{display:grid;align-items:center;grid-template-columns:124px minmax(0,1fr) auto;gap:8px 15px;padding:13px 0;border-top:1px solid var(--o-line)}
+.wv-history .wv-actions{justify-content:flex-end;padding-top:14px;border-top:1px solid var(--o-line)}
+@container(max-width:900px){
+    .wv-grid{grid-template-columns:minmax(0,1fr)}
+    .wv-counts>div{padding:13px}
+    .wv-counts svg{width:28px;padding:5px}
+}
+@container(max-width:660px){
+    .wv-counts{grid-template-columns:1fr;gap:7px}
+    .wv-counts>div{padding:9px 12px;grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px}
+    .wv-counts svg{grid-column:1;grid-row:1/3;align-self:center;width:32px;padding:7px}
+    .wv-counts b{grid-column:3;grid-row:1/3;font-size:22px}
+    .wv-counts small{grid-column:2}
+    .wv-events li{grid-template-columns:1fr auto;gap:6px}
+    .wv-events li>div{grid-column:1/-1;grid-row:2}
+    .wv-events li>small{font-size:11px}
+    .wv-history .wv-actions{justify-content:space-between;gap:6px}
+    .wv-history .wv-actions small{font-size:12px}
+    .wv-history .o-btn{padding:8px 11px}
+    .wv-grid .o-card{padding:15px}
+    .wv-rule{gap:7px}
+    .wv-rules .o-field{grid-template-columns:minmax(0,1fr) 86px}
+    #oWalletVerification .o-field input{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){#oWalletVerification .wv-rule input,#oWalletVerification .wv-rule input::after{transition:none}}
+@media(prefers-color-scheme:dark){
+    #consoleMain:has(#section-verification:not(.hidden)){background:#0c1827}
+    #consoleMain:has(#section-verification:not(.hidden))>header.o-header{background:#132337;border-color:#2d455d}
+    #consoleMain:has(#section-verification:not(.hidden)) :is(#section-title,.o-time,.console-menu-button){color:#edf6ff}
+    #consoleMain:has(#section-verification:not(.hidden)) #consoleBreadcrumb{color:#80d7ff}
+    #consoleMain:has(#section-verification:not(.hidden)) :is(#oFind,#oFind kbd,.console-menu-button,#adminAiToggleBtn){background:#1d354d;border-color:#395775;color:#daecff}
+    #consoleMain:has(#section-verification:not(.hidden)) .o-header .tcm-brand{--brand-ink:#fff;--brand-note:#bfd3e4}
+    #oWalletVerification{
+        color-scheme:dark;--wv-card:#14263b;--wv-soft:#1e354c;--wv-stroke:#49637f;
+        --o-ink:#edf6ff;--o-muted:#b9cfe1;--o-line:#314a64;--o-ocean:#80d7ff;
+        --wv-ok-bg:#103f38;--wv-ok:#7cecc3;--wv-warn-bg:#493523;--wv-warn:#ffce8a;
+        --wv-info-bg:#163e5d;--wv-info:#9cdbff;--wv-error-bg:#4c2536;--wv-error:#ffc6cd
+    }
+    #oWalletVerification .o-field input{background:#0e1d2d}
+    #oWalletVerification input::placeholder{color:#a6bcd2}
+    #oWalletVerification .o-btn:not(.o-primary){color:#c8e7ff;background:#1d354d;border-color:#45607a}
+    #oWalletVerification .o-btn.o-primary:enabled{background:#0674ab;border-color:#118dca;color:white}
+    #oWalletVerification .o-btn:enabled:hover{background:#145982}
+    #oWalletVerification .o-btn:disabled{background:#23374a;color:#a2b8ce;border-color:#354e67}
+}
 #oInspector .o-partners{grid-template-columns:repeat(4,minmax(0,1fr));font-size:14px}
 #oInspector .o-partners>div{background:var(--tint);border-top:3px solid var(--gem)}
 #oInspector .o-partners span{font-size:14px;color:var(--gem);font-weight:700}
@@ -5309,10 +5518,9 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 #oInspector .o-links select{max-width:100%}
 #oInspector h4{margin-top:18px}
 @media(max-width:940px){#oInspector .o-partners{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){#oWalletVerification .o-links>*{width:100%;max-width:none}}
-:is(#oLiveFeed,#oMemberControls,#oWalletVerification) .ec-switch{justify-content:space-between;gap:20px;margin:14px 0 8px;padding:14px 16px;background:#f3f9fd;border-radius:12px}
-:is(#oLiveFeed,#oMemberControls,#oWalletVerification) .ec-switch input{flex:none;order:1;margin:0}
-:is(#oLiveFeed,#oMemberControls,#oWalletVerification) .ec-switch small{color:#46637a;font-size:13px;line-height:1.5;font-weight:400;max-width:72ch}
+:is(#oLiveFeed,#oMemberControls) .ec-switch{justify-content:space-between;gap:20px;margin:14px 0 8px;padding:14px 16px;background:#f3f9fd;border-radius:12px}
+:is(#oLiveFeed,#oMemberControls) .ec-switch input{flex:none;order:1;margin:0}
+:is(#oLiveFeed,#oMemberControls) .ec-switch small{color:#46637a;font-size:13px;line-height:1.5;font-weight:400;max-width:72ch}
 #oKyc .o-links{margin:18px 0 4px}
 #oKyc .o-tip{margin:16px 0 4px;color:var(--o-ink);font-size:14px;font-weight:600}
 #oScan h4{margin-top:20px}
@@ -5373,6 +5581,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 }
 </style>
     <link rel="stylesheet" href="g2-core/admin-security.css">
+    <link rel="stylesheet" href="g2-core/supporting-box.css">
 <link rel="stylesheet" href="g2-core/tcm-brand.css">
 <link rel="icon" type="image/svg+xml" href="g2-core/tcm-cube.svg">
 <style>
@@ -5462,6 +5671,28 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
             #section-storage .cs-limits .o-field:last-child{grid-column:1/-1}
             #section-storage .cs-search .o-field{flex-basis:100%;max-width:none}
             #section-storage :is(.cs-limits,.cs-rules,.cs-search) input{font-size:16px}
+        }
+        #section-storage .cs-cleanup{display:grid;gap:14px}
+        #section-storage .cs-cleanup p{font-size:13px;line-height:1.5;margin:0}
+        #section-storage .cs-cleanup .cs-options{margin:0;gap:12px}
+        #section-storage .cs-scope{display:flex;gap:4px;padding:4px;background:var(--cs-soft);border-radius:12px}
+        #section-storage .cs-scope .o-btn{flex:1;background:transparent;color:var(--cs-label);border:1px solid transparent;font-size:13px;min-height:36px;white-space:nowrap}
+        #section-storage .cs-scope [aria-pressed=true]{background:var(--cs-card);border-color:var(--o-line);box-shadow:0 2px 3px #17395012;color:var(--o-ocean)}
+        #section-storage .cs-cleanup select{padding:8px 12px;border:1px solid var(--o-line);border-radius:10px}
+        #section-storage .cs-cleanup .cs-options>.o-btn{min-height:44px}
+        #section-storage .cs-cleanup .cs-callout{margin:0;display:grid;gap:10px}
+        #section-storage .cs-checks{padding:0 12px;background:var(--cs-card);border-radius:8px;max-height:255px;overflow-y:auto;overscroll-behavior:contain}
+        #section-storage .cs-entry{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:6px 14px;align-items:center;padding:10px 0;overflow-wrap:anywhere}
+        #section-storage .cs-entry+.cs-entry{border-top:1px solid var(--o-line)}
+        #section-storage .cs-entry time{color:var(--cs-label);font-size:12px}
+        #section-storage .cs-cleanup .o-danger:hover:enabled{background:var(--cs-card)}
+        @media(max-width:760px){
+            #section-storage .cs-cleanup .cs-options .o-field{flex-basis:100%}
+            #section-storage .cs-cleanup .cs-options>.o-btn{width:100%}
+            #section-storage .cs-scope .o-btn{padding:7px 4px}
+            #section-storage .cs-entry{grid-template-columns:minmax(0,1fr) auto}
+            #section-storage .cs-entry :nth-child(even){text-align:right}
+            #section-storage .cs-cleanup .cs-callout>.cs-line>.o-btn{flex-grow:1}
         }
         #section-storage .cs-files{margin-top:18px}
         #section-storage .o-btn{color:var(--o-ocean);background:var(--cs-card);border-color:var(--o-line);padding:8px 13px}
@@ -5671,6 +5902,100 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
             .ne .o-btn{padding:8px 11px}
         }
     </style>
+<style id="support-smart-style">
+/* Leave the transcript and manual Send action in page flow even on short screens. */
+#section-support .s5-layout,#section-support .s5-panel{height:auto}
+#section-support .s5-sidebar{min-width:0}
+#section-support .s5-messages{flex:1 1 0;min-height:clamp(195px,29dvh,350px)}
+#section-support .s5-head{flex-wrap:wrap}
+#section-support .s5-head h3{flex:1 0 min(180px,100%)}
+#section-support .s5-compose{
+    --sr-card:#fff;--sr-tint:#f3f8fd;--sr-text:#15314b;--sr-dim:#465e75;
+    --sr-accent:#006397;--sr-pale:#e7f5ff;--sr-line:#cbdde9;
+    grid-template-columns:minmax(0,1fr);gap:9px;padding:6px 0 max(4px,env(safe-area-inset-bottom));
+}
+#section-support .s5-compose [hidden]{display:none!important}
+#section-support .s5-compose button{margin:0;cursor:pointer;line-height:1.3;font-size:12px;font-weight:600;min-width:0}
+#section-support .s5-compose button:disabled{opacity:.55;cursor:default}
+#section-support .s5-compose :focus-visible{outline:2px solid #1699de;outline-offset:1px}
+#section-support .s5-compose textarea{
+    color:var(--sr-text);background:var(--sr-card);border:1px solid var(--sr-line);
+    padding:10px 12px;border-radius:10px;line-height:1.48;margin:0;min-width:0;max-height:210px;
+}
+#section-support #supportReplyInput{min-height:91px;field-sizing:content;max-height:240px}
+#section-support .sr-tabs .sr-tab[aria-pressed=true],#section-support .s5-compose .sr-tabs .sr-tab[aria-pressed=true]:hover{background:#00689e;color:white;border-color:#00689e}
+#section-support .sr-footer .sr-resolve{color:var(--sr-accent);background:var(--sr-card);border:1px solid var(--sr-line);min-height:38px;border-radius:9px;padding:6px 10px}
+#section-support .sr-tools select{width:auto}
+#section-support .sr-disclosure{grid-column:1/-1;margin:0;color:var(--sr-dim);font-size:12px;line-height:1.4}
+#section-support .s5-panel>.s5-toolbar:not(:has(button:not(:last-child):not([hidden]))) select:first-child{grid-column:span 2}
+@media(min-width:1121px){#section-support .s5-panel>.s5-toolbar:not(:has(button:not(:last-child):not([hidden]))){grid-template-columns:minmax(0,1fr) 0 minmax(135px,1fr) auto}}
+#section-support .sr-tabs,#section-support .sr-replies,#section-support .sr-footer,#section-support .sr-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#section-support .sr-tabs{gap:3px;background:var(--sr-tint);border-radius:10px;padding:4px}
+#section-support .sr-tab{flex:auto;border:1px solid transparent;padding:7px 9px;color:var(--sr-dim);background:transparent;border-radius:7px}
+#section-support .sr-tab[aria-pressed="true"]{background:var(--sr-card);border-color:var(--sr-line);color:var(--sr-accent);box-shadow:0 1px 3px #1b425013}
+#section-support .sr-chip,#section-support .sr-speak,#section-support .sr-hide{
+    padding:7px 11px;color:var(--sr-accent);background:var(--sr-card);border:1px solid var(--sr-line);border-radius:18px;
+}
+#section-support .s5-compose :is(.sr-chip,.sr-tab,.sr-speak,.sr-hide):hover:enabled{background:var(--sr-pale)}
+#section-support .sr-footer .s5-options{flex:1 1 165px;background:var(--sr-tint);padding:10px 12px}
+#section-support .sr-footer .s5-options[open]{flex-basis:100%}
+#section-support .sr-footer .s5-options summary{color:var(--sr-accent)}
+#section-support .sr-speak{min-height:38px;border-radius:9px;margin-left:auto;background:var(--sr-pale)}
+#section-support .sr-speak::before{content:'';display:inline-block;vertical-align:-3px;margin-right:5px;width:14px;height:16px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='5' y='1' width='6' height='10' rx='3'/%3E%3Cpath d='M2 8a6 6 0 0 0 12 0M8 14v3M5 17h6'/%3E%3C/svg%3E") center/contain no-repeat}
+#section-support .sr-speak.sr-live{background:#ffe3e5;color:#942135}
+#section-support .sr-footer>.s5-button,#section-support .sr-convert{background:#00689e;color:#fff;border:0;border-radius:9px;min-height:38px;padding:8px 17px}
+#section-support .sr-footer>.s5-button:hover:enabled,#section-support .sr-convert:hover:enabled{background:#005886}
+#section-support .sr-voice{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px;background:var(--sr-tint);border:1px solid var(--sr-line);border-radius:12px}
+#section-support .sr-tools{grid-column:1/-1}
+#section-support .sr-tools label{margin:0 auto 0 0;color:var(--sr-text);font-size:13px;font-weight:600}
+#section-support .sr-tools select{min-height:32px;max-width:100%;padding:4px 9px;margin:0;color:var(--sr-text);font-size:12px;background:var(--sr-card);border:1px solid var(--sr-line)}
+#section-support .sr-tools .sr-hide{font-size:18px;line-height:1;width:32px;height:32px;padding:0}
+#section-support .sr-hint{color:var(--sr-dim);font-size:12px;line-height:1.4;margin:0}
+#section-support .sr-convert{min-height:34px}
+@media(min-width:1101px){#section-support .s5-sidebar{contain:size}}
+@media(max-width:1100px){
+   #section-support .s5-layout{grid-template-columns:minmax(0,1fr)}
+   #section-support .s5-sidebar{max-height:230px}
+}
+/* WebKit otherwise expands the scroll area to the full width of long ticket IDs. */
+#section-support .s5-panel>.s5-toolbar select{width:0;min-width:100%;box-sizing:border-box;contain:paint;text-overflow:ellipsis}
+#section-support #supportTranscript{field-sizing:content}
+@supports not (field-sizing:content){@media(max-width:440px){
+   #section-support #supportTranscript{min-height:96px}
+   #section-support #supportReplyInput{min-height:191px}
+}}
+@media(max-width:1120px){
+    #section-support .s5-panel>.s5-toolbar{grid-template-columns:minmax(0,1fr) auto}
+    #section-support .s5-panel>.s5-toolbar select{grid-column:1}
+}
+@media(max-width:767px){
+    #section-support .s5-messages{min-height:245px}
+    #section-support .s5-panel{padding:10px}
+    #section-support .s5-compose textarea{font-size:16px}
+    #section-support #supportReplyInput{min-height:118px}
+    #section-support .s5-compose .sr-tab{padding:9px 4px}
+    #section-support .sr-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+    #section-support .sr-tab{grid-column:span 2}
+    #section-support .sr-tab:nth-child(n+4){grid-column:span 3}
+    #section-support .s5-compose .sr-chip{padding:9px 10px;flex:auto}
+    #section-support .sr-footer .s5-options{flex-basis:100%}
+    #section-support .sr-footer>.s5-button,#section-support .sr-speak{flex:auto;min-height:42px;padding-inline:8px}
+    #section-support .sr-voice{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:445px){#section-support .sr-tools label{flex-basis:100%}#section-support .sr-tools select{flex:1}}
+:root[data-theme=dark] #section-support .s5-compose{
+    --sr-card:#15283c;--sr-tint:#0c1b2c;--sr-text:#edf6ff;--sr-dim:#b5c9de;
+    --sr-accent:#82d5ff;--sr-pale:#1d425d;--sr-line:#385672;
+}
+:root[data-theme=dark] #section-support :is(.s5-layout,.s5-panel,.s5-bubble,.s5-conversation,select,input){background:#15283c;color:#edf6ff;color-scheme:dark}
+:root[data-theme=dark] #section-support :is(.s5-sidebar,.s5-messages,.s5-panel>.s5-toolbar,.s6-meta-bar,.s6-receipt){background:#0c1b2c;border-color:#355269;color:#d2e6f8}
+:root[data-theme=dark] #section-support :is(.s5-head h3,.s5-conversation strong,.s5-conversation p){color:#edf6ff}
+:root[data-theme=dark] #section-support :is(.s5-conversation small,.s5-bubble small,.s6-receipt dt){color:#b5c9de}
+:root[data-theme=dark] #section-support .s6-receipt :is(button,summary){color:#82d5ff}
+:root[data-theme=dark] #section-support :is(.r3-copy-btn,.s6-badge){color:#97dcff}
+:root[data-theme=dark] #section-support .s6-badge-active{color:#68efcd}
+:root[data-theme=dark] #section-support .s5-compose textarea::placeholder{color:#a6bcd2}
+</style>
 </head>
 
 <body class="flex h-screen w-full relative">
@@ -5704,13 +6029,13 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
             <button id="oSwitchAlert" type="button" aria-live="polite" hidden onclick="oceanAdmin.openIdSwitch()"></button>
             <div class="console-group" data-console-group="Users &amp; Ranks">
                 <button type="button" class="console-group-title" aria-expanded="false" aria-controls="menu-tools" onclick="consoleToggleGroup(this)">
-                    <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M16 4a3.5 3.5 0 0 1 0 7m1 3a5 5 0 0 1 5 5v1"/></svg><span>Users &amp; Ranks</span><i id="icon-tools" class="console-chevron" aria-hidden="true"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></i>
+                    <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M16 4a3.5 3.5 0 0 1 0 7m1 3a5 5 0 0 1 5 5v1"/></svg><span>Users &amp; Ranks</span><span id="pending-users" class="queue-number" aria-live="polite" hidden></span><i id="icon-tools" class="console-chevron" aria-hidden="true"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></i>
                 </button>
                 <div id="menu-tools" class="console-group-links hidden">
-                    <a href="#salary" data-console-route="salary" class="nav-item" onclick="event.preventDefault();switchTab('salary',this)"><span>Salary</span></a>
+                    <a href="#salary" data-console-route="salary" class="nav-item" onclick="event.preventDefault();switchTab('salary',this)"><span>Salary</span><span id="pending-salary" class="queue-number" aria-live="polite" hidden></span></a>
                     <a href="#members" data-console-route="members" class="nav-item" onclick="event.preventDefault();switchTab('members',this)"><span>Users &amp; partner tiers</span></a>
-                    <a href="#vault" data-console-route="vault" class="nav-item" onclick="event.preventDefault();switchTab('vault',this)"><span>Wallet &amp; Vault</span></a>
-                    <a href="#lifecycle" data-console-route="lifecycle" class="nav-item" onclick="event.preventDefault();switchTab('lifecycle',this)"><span>Account Lifecycle &amp; Deleted Accounts</span></a>
+                    <a href="#vault" data-console-route="vault" class="nav-item" onclick="event.preventDefault();switchTab('vault',this)"><span>Wallet &amp; Vault</span><span id="pending-wallet" class="queue-number" aria-live="polite" hidden></span></a>
+                    <a href="#lifecycle" data-console-route="lifecycle" class="nav-item" onclick="event.preventDefault();switchTab('lifecycle',this)"><span>Account Lifecycle &amp; Deleted Accounts</span><span id="pending-lifecycle" class="queue-number" aria-live="polite" hidden></span></a>
                 </div>
             </div>
             <a href="#account" data-console-route="account" class="nav-item o-direct-route" onclick="event.preventDefault();switchTab('account',this)">
@@ -5722,6 +6047,9 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
             </a>
             <a href="#storage" data-console-route="storage" class="nav-item o-direct-route" onclick="event.preventDefault();switchTab('storage',this)">
                 <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a5 5 0 0 1-1-9.9 7 7 0 0 1 13.5 1.4A4.3 4.3 0 0 1 18 18Z"/><path d="m9 12 3-3 3 3m-3-3v6"/></svg><span>Firebase Storage</span>
+            </a>
+            <a href="#verification" data-console-route="verification" class="nav-item o-direct-route" onclick="event.preventDefault();switchTab('verification',this)">
+                <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10V8a1 1 0 0 0-1-1H5a2 2 0 0 1-.45-3.95L15 1.8V7M3 5v12a2 2 0 0 0 2 2h5"/><path d="m17 11 5 2v3c0 2.8-2 5-5 6.3-3-1.3-5-3.5-5-6.3v-3zM15 16.4l1.3 1.4 2.8-3"/></svg><span>Wallet &amp; Verification</span>
             </a>
             <a href="#kyc" data-console-route="kyc" class="nav-item o-direct-route" onclick="event.preventDefault();switchTab('kyc',this)">
                 <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5z"/><path d="m8.5 11.7 2.3 2.3 4.7-5"/></svg><span>Privacy &amp; System Controls</span>
@@ -6105,9 +6433,11 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
             <div id="oMaintenance"></div>
         </div>
         <div id="section-salary" class="admin-section hidden fade-in">
-            <div id="oSalary"></div>
+            <span id="pending-salary-section" class="queue-chip" data-caption="direct payouts in progress" aria-live="polite" hidden></span>
+            <div id="oSalary" data-pending-key="salary"></div>
         </div>
         <div id="section-members" class="admin-section hidden fade-in">
+            <section class="o-card o-work team-lookup" id="oTeamNetwork" aria-label="Network Tree"></section>
             <section class="o-card o-work" id="oInspector" aria-label="Partner Tiers &amp; Dividend Privileges"></section>
             <details class="o-card o-work" id="oPartnerVault"><summary>Leader Vault</summary></details>
 
@@ -6190,7 +6520,8 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                 <button type="button" class="cyber-btn px-3 py-2 rounded" data-lifecycle="closed" onclick="l4View('closed')">Deleted Accounts</button>
                 <button type="button" class="cyber-btn px-3 py-2 rounded" data-lifecycle="all" onclick="l4View('all')">All profile records</button>
             </div>
-            <div id="oDeletionQueue" class="o-card o-work"></div>
+            <span id="pending-review-section" class="queue-chip" data-caption="pending Owner review" aria-live="polite" hidden></span>
+            <div id="oDeletionQueue" class="o-card o-work" data-pending-key="lifecycle"></div>
 
             <div class="glass-card p-5 mb-6">
 
@@ -6593,7 +6924,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
         <!-- SUPPORT INBOX -->
 
-        <div id="section-support" class="admin-section hidden fade-in">
+        <div id="section-support" data-pending-key="support" class="admin-section hidden fade-in">
 
             <div class="glass-card flex h-[580px] overflow-hidden">
 
@@ -6899,7 +7230,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
             </section></div>
             <div id="section-reservations" class="admin-section hidden fade-in"><div id="nftTools-reservations" data-entity="Vault"></div></div>
             <div id="section-settlements" class="admin-section hidden fade-in"><div id="nftTools-settlements"></div></div>
-            <div id="section-vault" class="admin-section hidden fade-in"><div class="glass-card p-5 mb-6 border border-emerald-500/30">
+            <div id="section-vault" class="admin-section hidden fade-in"><button type="button" id="pending-wallet-section" class="queue-chip" data-caption="flagged for wallet verification · Review →" aria-live="polite" hidden onclick="switchTab('verification')"></button><div data-pending-key="wallet" class="glass-card p-5 mb-6 border border-emerald-500/30">
 
                 <div class="flex justify-between items-center mb-3">
 
@@ -6973,12 +7304,18 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                 </div>
 
             </div><button type="button" class="console-link" onclick="switchTab('members')">Open Users for individual wallet controls</button></div>
+<div id="section-verification" class="admin-section hidden fade-in">
+    <div id="oWalletVerification" data-as-owner-policy></div>
+</div>
 <div id="section-kyc" class="admin-section hidden fade-in">
     <div id="oLiveFeed" class="o-card o-work" data-as-owner-policy></div>
     <section id="oMemberControls" class="o-work" data-as-owner-policy aria-label="Chat and member exceptions"></section>
     <section id="oMediaLibrary" class="o-card o-work" data-as-owner-policy aria-label="Media Management"></section>
     <section id="oTicker" class="o-card o-work" data-as-owner-policy aria-label="Dashboard Header Ticker &amp; Promo Bar"></section>
-    <section id="oWalletVerification" class="o-card o-work" data-as-owner-policy aria-label="Wallet Verification Policy"></section>
+    <div class="o-card o-work wv-moved" data-as-owner-policy>
+        <strong>Wallet Verification Policy</strong>
+        <a href="#verification" onclick="event.preventDefault();switchTab('verification')">Moved to Wallet &amp; Verification →</a>
+    </div>
     <div id="oKyc" class="o-card o-work"></div>
 </div>
 <div id="section-treasury" class="admin-section hidden fade-in">
@@ -7504,6 +7841,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
     </dialog>
     <script src="g2-core/admin-qr.js"></script>
     <script src="g2-core/admin-security.js"></script>
+    <script src="g2-core/media.js"></script>
     <script>
 
 // MEMO: TCM-AUTH-GREENLIGHT | 2026-10-10 | Asia/Kolkata
@@ -7559,6 +7897,8 @@ function askForAdminFactors(target, payload, signal) {
             'Repair the reviewed price and lock details for '+payload.items[0].id+'? This action is audited.';
         if (target === '/admin/chat-storage/settings') dialog.querySelector('strong').textContent =
             'Save chat upload limits and '+payload.retentionDays+' days of retention? Auto-delete will keep its current setting.';
+        if (target === '/admin/chat-storage/preview' && payload.mode==='aged') dialog.querySelector('strong').textContent =
+            'Preview '+(payload.scope==='support'?'Support Chat':'Private Chat')+' attachments older than '+payload.ageDays+' days? This check will not delete files.';
         if (target === '/admin/chat-storage/confirm') dialog.querySelector('strong').textContent =
             'Permanently delete the next batch of up to 20 files from this dry run?';
         if (target === '/admin/chat-storage/policy') dialog.querySelector('strong').textContent =
@@ -7582,7 +7922,7 @@ function askForAdminFactors(target, payload, signal) {
         if (target === '/admin/wallet-verification') dialog.querySelector('strong').textContent =
             (payload.enabled ? 'Enforce wallet review' : 'Bypass wallet review for withdrawals and P2P sends globally') +
             '? Auto-clear after a single verified deposit of ' + payload.autoVerifyDepositUsdt +
-            ' USDT or more. Legacy refund flags ' + (payload.flagLegacyRefunds ? 'on.' : 'off.');
+            ' USDT or more. Review flag for old refunds ' + (payload.flagLegacyRefunds ? 'on.' : 'off.');
         if (target === '/admin/wallet-verification/clear') dialog.querySelector('strong').textContent =
             'Clear wallet review for ' + payload.uid + '? This action is audited. It will not add verified principal.';
         dialog.querySelector('pre').textContent = JSON.stringify(payload,(key,value) =>
@@ -8146,7 +8486,7 @@ window.adminMediaBlob = async (kind,id,ticket=false) => {
     if(!['chat','support','promos','maintenance'].includes(kind)||!/^[a-f0-9]{40}$/.test(id))throw Error('File unavailable.');
     const {token,generation}=adminAuthState;
     const path=ticket?'support/media?id='+id:'media/preview?kind='+kind+'&id='+id;
-    const response=await _rawAdminFetch(BACKEND_URL+'/api/admin/'+path,{cache:'no-store',redirect:'error',
+    const response=await _rawAdminFetch(BACKEND_URL+'/api/admin/'+path,{cache:ticket?'default':'no-store',redirect:'error',
         headers:{Authorization:'Bearer '+token}});
     if(!response.ok)throw Error('File unavailable.');
     const blob=await response.blob();
@@ -8501,7 +8841,7 @@ window.triggerAdminRecovery = async function () {
 
         // 🧭 UI TAB ROUTING
 
-        const consolePages = {"storage":["Firebase Storage","Chat media"],"maintenance":["Maintenance","Privacy & System Controls"],"dashboard":["Overview","Overview & Treasury"],"tracking":["Track an Order","Deposits & Withdrawals"],"deposits":["Deposits","Deposits & Withdrawals"],"withdrawals":["Withdrawals","Deposits & Withdrawals"],"p2p":["P2P Transfers","Deposits & Withdrawals"],"rejected":["Rejected & locked","Deposits & Withdrawals"],"mainnet":["Gallery & price reset","NFT Marketplace"],"import":["Import & Publish","NFT Marketplace"],"reservations":["Reservations","NFT Marketplace"],"settlements":["Settlement History","NFT Marketplace"],"salary":["Salary","Users & Ranks"],"members":["Users & partner tiers","Users & Ranks"],"vault":["Wallet & Vault","Users & Ranks"],"lifecycle":["Account Lifecycle","Users & Ranks"],"account":["Access Control & Staff","Administration"],"kyc":["Privacy & System Controls","Global Live Feed & KYC"],"treasury":["Treasury & transfers","Overview & Treasury"],"referrals":["Referral management","Referral & Bonuses"],"fees":["Fees & Tax Control","Deposits & Withdrawals"],"dividends":["Dividend distribution","Overview & Treasury"],"reconciliation":["Balance Reconciliation","Overview & Treasury"],"airdrop":["Airdrop Engine","Referral & Bonuses"],"broadcast":["Send Announcement","Support & Announcements"],"announcements":["Announcement History","Support & Announcements"],"support":["Support Inbox","Support & Announcements"],"email":["Email Delivery","Support & Announcements"],"recovery":["Settlement Recovery","Cron & Pipelines"],"jobs":["Pipeline health","Cron & Pipelines"],"audit":["Admin Audit Logs","Cron & Pipelines"],"testnet":["Testnet Preview","NFT Marketplace"]};
+        const consolePages = {"verification":["Wallet & Verification","Member safety"],"storage":["Firebase Storage","Chat media"],"maintenance":["Maintenance","Privacy & System Controls"],"dashboard":["Overview","Overview & Treasury"],"tracking":["Track an Order","Deposits & Withdrawals"],"deposits":["Deposits","Deposits & Withdrawals"],"withdrawals":["Withdrawals","Deposits & Withdrawals"],"p2p":["P2P Transfers","Deposits & Withdrawals"],"rejected":["Rejected & locked","Deposits & Withdrawals"],"mainnet":["Gallery & price reset","NFT Marketplace"],"import":["Import & Publish","NFT Marketplace"],"reservations":["Reservations","NFT Marketplace"],"settlements":["Settlement History","NFT Marketplace"],"salary":["Salary","Users & Ranks"],"members":["Users & partner tiers","Users & Ranks"],"vault":["Wallet & Vault","Users & Ranks"],"lifecycle":["Account Lifecycle","Users & Ranks"],"account":["Access Control & Staff","Administration"],"kyc":["Privacy & System Controls","Global Live Feed & KYC"],"treasury":["Treasury & transfers","Overview & Treasury"],"referrals":["Referral management","Referral & Bonuses"],"fees":["Fees & Tax Control","Deposits & Withdrawals"],"dividends":["Dividend distribution","Overview & Treasury"],"reconciliation":["Balance Reconciliation","Overview & Treasury"],"airdrop":["Airdrop Engine","Referral & Bonuses"],"broadcast":["Send Announcement","Support & Announcements"],"announcements":["Announcement History","Support & Announcements"],"support":["Support Inbox","Support & Announcements"],"email":["Email Delivery","Support & Announcements"],"recovery":["Settlement Recovery","Cron & Pipelines"],"jobs":["Pipeline health","Cron & Pipelines"],"audit":["Admin Audit Logs","Cron & Pipelines"],"testnet":["Testnet Preview","NFT Marketplace"]};
 
         let consoleCurrentPage = 'dashboard', consoleEarnView = false, consoleResetView = false;
 
@@ -8825,7 +9165,8 @@ window.triggerAdminRecovery = async function () {
                     const data = await response.json();
                     if (!response.ok || data.success !== true) {
                         const error = Error('Admin request failed');
-                        if (typeof data.message === 'string' && response.status < 500) error.publicText = data.message.slice(0,250);
+                        if (typeof data.message === 'string' && (response.status < 500 || /^wallet-verification\/(overview|history)(?:\?|$)/.test(path)))
+                            error.publicText = data.message.slice(0,250);
                         if (data.receipt) error.receipt = data.receipt;
                         error.definitive = [400,403,409,422].includes(response.status);
                         throw error;
@@ -9099,6 +9440,113 @@ window.triggerAdminRecovery = async function () {
                 };
             }
 
+            function networkTree() {
+                const root=byId('oTeamNetwork');
+                teamLookup(root,'tree',page('members',root));
+            }
+            // Each request reads just one view for one leader. Salary flags stay in the Owner workspace.
+            function teamLookup(root, view, current, membershipReady) {
+                if (!root) return;
+                const salary=view==='salary', report=el('div'), note=status(), summary=el('div','tl-summary');
+                const title=heading(salary?'Manpower & Verification':'Network Tree'), indexNote=el('p','tl-warning');
+                const badge=el('span','o-flag');
+                function readiness(ready) {
+                    badge.className='o-flag '+(ready?'is-live':'is-warn');
+                    badge.textContent=ready?'Membership index ready':'Index needs review';
+                    indexNote.hidden=ready;
+                    indexNote.textContent=ready?'':'Verified membership data needs review. Monthly qualification and salary claims require a current Ready membership index.';
+                }
+                root.replaceChildren(title);
+                if (salary) {
+                    title.append(badge);
+                    readiness(membershipReady===true);
+                    root.append(indexNote);
+                    if (!adminAuthState.isOwner) {
+                        root.append(el('p','o-note','Only the Owner can look up individual wallet verification flags.'));
+                        return;
+                    }
+                }
+                const form=el('form','tl-form'), uid=field(form,'Leader UID','','search');
+                uid.required=true;uid.maxLength=80;uid.placeholder='Enter the exact UID';
+                const submit=el('button','o-btn o-primary',salary?'Check manpower':'View tree');
+                submit.type='submit';
+                form.append(submit,summary);
+                root.append(el('p','o-note',salary?'Check which members count toward manpower. Wallet review is shown separately for each member.':
+                    'Look up a leader’s three referral generations and their current Main Balances.'),form,note,report);
+                const live=()=>current() && form.isConnected && (!salary || adminAuthState.isOwner);
+                const money=value=>{
+                    if (!/^\d{1,24}$/.test(String(value))) return '—';
+                    const cents=(BigInt(value)+5000n)/10000n;
+                    return (cents/100n).toLocaleString('en-US')+'.'+String(cents%100n).padStart(2,'0')+' ₮';
+                };
+                function teamRow(item) {
+                    const entry=el('article','tl-row'), lead=el('div'), detail=el('div','tl-value');
+                    const copy=button(item.uid,()=>live() && window.tcmCopyText(item.uid,'UID'),'tl-uid');
+                    copy.title='Copy UID';
+                    lead.append(el('strong','',item.name||'TCM User'),copy);
+                    if (salary) {
+                        lead.append(el('small','',item.hand+'-Hand · LV '+item.rank));
+                        const flags={CLEAR:'No review flag',REVIEW:'Wallet review required',MISSING:'No activation record',UNKNOWN:'Wallet status unknown'};
+                        detail.append(el('small','',item.qualified===true?'Qualified':item.qualified===false?'Not qualified':'No current result'),
+                            el('span','o-flag '+(item.walletStatus==='CLEAR'?'is-live':'is-warn'),flags[item.walletStatus]||flags.UNKNOWN));
+                    } else {
+                        detail.append(el('span','tl-level','LV '+item.rank),el('div','','Main: '+money(item.mainMicro)));
+                    }
+                    entry.append(lead,detail);
+                    return entry;
+                }
+                function render(data) {
+                    const groups=el('div','tl-groups');
+                    const sections=salary?[['qualified','Qualified Manpower Wallets',data.qualifiedCount],['pending','Wallet / Qualification Pending',data.pendingCount]]:
+                        ['A','B','C'].map(hand=>[hand,hand+'-Hand',data.counts[hand]]);
+                    for (const [key,label,count] of sections) {
+                        const group=el('section','tl-group'), h=el('h4','',label);
+                        group.dataset.key=key;
+                        h.append(el('b','',count+(count===1?' user':' users')));
+                        group.append(h);
+                        const rows=data.rows.filter(item=>salary?((item.qualified===true)===(key==='qualified')):item.hand===key);
+                        for (const item of rows) group.append(teamRow(item));
+                        if (!rows.length) group.append(el('p','tl-empty',count?'No members on this page':'No members'));
+                        groups.append(group);
+                    }
+                    report.replaceChildren(groups);
+                    summary.replaceChildren(el('span','',salary?'Team members':'Team deposits'),
+                        el('b','',salary?String(data.total):money(data.businessMicro)));
+                    if (salary) readiness(data.membershipReady===true);
+                    const pages=Math.ceil(data.total/data.pageSize);
+                    if (pages>1) {
+                        const pager=el('nav','o-between tl-pages'), previous=button('Previous',()=>load(data.page-1)), next=button('Next',()=>load(data.page+1));
+                        previous.disabled=data.page===1;next.disabled=data.page>=pages;
+                        pager.append(previous,el('small','','Page '+data.page+' of '+pages),next);
+                        report.append(pager);
+                    }
+                }
+                const clear=()=>{report.replaceChildren();summary.replaceChildren();message(note,'');};
+                uid.oninput=clear;
+                form.onsubmit=e=>{e.preventDefault();void load(1);};
+                async function load(page) {
+                    if (!live() || submit.disabled) return;
+                    clear();
+                    const leader=uid.value.trim();
+                    if (!/^[a-zA-Z0-9_-]{1,80}$/.test(leader)) return message(note,'Enter a valid leader UID.',true);
+                    uid.disabled=submit.disabled=true;
+                    message(note,'Loading members…');
+                    try {
+                        const data=await api('team-network?'+new URLSearchParams({uid:leader,view,page}));
+                        if (!live()) return;
+                        if (data.uid!==leader || data.view!==view || data.page!==page || data.pageSize!==20 || !Array.isArray(data.rows) || data.rows.length>20) throw Error();
+                        render(data);
+                        message(note,'');
+                    } catch(e) {
+                        if (live()) message(note,e.publicText || 'Could not load this team. Check the UID and try again.',true);
+                    } finally {if (live()) uid.disabled=submit.disabled=false;}
+                }
+            }
+            document.addEventListener('tcm:admin-page-leave',()=>{
+                byId('oTeamNetwork')?.replaceChildren();
+                byId('oManpower')?.replaceChildren();
+            });
+
             let stopInspector;
             function inspector() {
                 stopInspector?.();
@@ -9226,7 +9674,7 @@ window.triggerAdminRecovery = async function () {
                     if (!row || busy || !current()) return;
                     uid.value=row.dataset.inspectUid;
                     void lookup();
-                    byId('consoleMain').scrollTop=0;
+                    root.scrollIntoView?.({block:'start'});
                 }
                 stopInspector=()=>{
                     byId('member-tbody').removeEventListener('click',inspectRow);
@@ -9531,11 +9979,24 @@ window.triggerAdminRecovery = async function () {
 
             // ID Switch evidence stays inside the Owner workspace, separate from support tickets.
             let switchRevision=0;
-            function switchAlert(count){
-                const alert=byId('oSwitchAlert');
-                if(!alert)return;
-                alert.hidden=!Number.isSafeInteger(count)||count<=0;
-                alert.textContent=alert.hidden?'':'ID Switch · '+count+' pending';
+            function switchAlert(count,policy){
+                const alert=byId('oSwitchAlert'),pending=byId('oSwitchPending');
+                const valid=Number.isSafeInteger(count)&&count>=0;
+                if(alert){
+                    alert.hidden=!valid||count===0;
+                    alert.textContent=alert.hidden?'':'ID Switch · '+count+' pending';
+                }
+                if(pending&&valid){
+                    pending.textContent=count+' Pending';
+                    pending.classList.toggle('is-warn',count>0);
+                }
+                if(!policy)return;
+                for(const [id,label,on] of [['oSwitchFeature','Feature',policy.enabled],['oSwitchFast','Fast-Track',policy.fastTrackEnabled]]){
+                    const pill=byId(id);
+                    if(!pill)continue;
+                    pill.textContent=label+': '+(on===true?'ON':'OFF');
+                    pill.className='o-flag '+(on===true?'is-live':'is-muted');
+                }
             }
             async function idSwitchBadge(){
                 const current=page('dashboard',byId('oSwitchAlert')), revision=++switchRevision;
@@ -9548,13 +10009,40 @@ window.triggerAdminRecovery = async function () {
             function idSwitchWorkspace(){
                 const root=byId('oIdSwitch'), active=page('lifecycle',root);
                 if(!active()||adminAuthState.isOwner!==true)return;
-                const note=status(), content=el('div','o-form'), queue=el('details');
-                const title=el('summary','','ID Switch · Owner review');
+                const note=status(), content=el('div','o-form'), queue=el('details','id-engine');
+                queue.setAttribute('data-pending-key','switch');
+                const title=el('summary'),heading=el('span','id-heading'),icon=el('span','id-icon','⇄');
+                icon.setAttribute('aria-hidden','true');
+                const pills=el('span','id-pills'),control=el('span','id-controls');
+                pills.setAttribute('aria-live','polite');
+                for(const [id,label] of [['oSwitchFeature','Feature: —'],['oSwitchFast','Fast-Track: —'],['oSwitchPending','— Pending']]){
+                    const pill=el('span','o-flag',label);
+                    pill.id=id;
+                    pills.append(pill);
+                }
+                heading.append(icon,el('span','id-title','Team Switch / ID Transfer Engine'),
+                    el('span','id-caption','Manage leader changes and downline transfers. Only the Owner can review requests and approve moves.'),pills);
+                control.append(el('span','id-open','Open Controls'),el('span','id-hide','Hide Controls'));
+                title.append(heading,control);
+                const panel=el('div','id-panel');
                 const refresh=button('Refresh',()=>load());
                 const current=()=>active()&&adminAuthState.isOwner===true&&queue.isConnected;
-                queue.append(title,note,content);
+                panel.append(note,content);
+                queue.append(title,panel);
                 root.replaceChildren(queue);
+                globalThis.tcmPending?.scan?.();
                 let busy=false;
+                // Opening from the sidebar alert immediately loads the full page instead.
+                Promise.resolve().then(async()=>{
+                    if(!current()||queue.open)return;
+                    const revision=++switchRevision;
+                    try{
+                        const data=await api('team-switch?summary=1&policy=1');
+                        if(current()&&revision===switchRevision)switchAlert(data.pending,data);
+                    }catch{
+                        if(current()&&revision===switchRevision)byId('oSwitchPending').textContent='Open controls to retry';
+                    }
+                });
                 function check(group,label,on){
                     const line=el('label'),box=el('input');
                     box.type='checkbox';
@@ -9565,6 +10053,8 @@ window.triggerAdminRecovery = async function () {
                 }
                 function review(request,enabled){
                     const card=el('details','o-list'),actions=el('div','o-links');
+                    card.setAttribute('data-pending-key','switch');
+                    card.setAttribute('data-pending-id',request.id);
                     const movers=request.movers,ready=request.leaderAccepted===true&&Date.now()>=request.choiceDeadline;
                     const canApprove=enabled&&ready&&movers.length>0;
                     const state=ready?'Ready for review':request.leaderAccepted?'Downline choice open':'Waiting for new leader';
@@ -9596,18 +10086,19 @@ window.triggerAdminRecovery = async function () {
                     return card;
                 }
                 function render(data){
-                    switchAlert(data.pending);
-                    title.textContent='ID Switch · '+data.pending+' pending · Owner review';
+                    switchAlert(data.pending,data);
                     const settings=el('div','o-flat'), enabled=check(settings,'Team Switch',data.enabled);
                     const fast=check(settings,'Fast-Track Unlock · 10 USDT',data.fastTrackEnabled);
                     const save=button('Save settings',()=>submit({action:'settings',enabled:enabled.checked,fastTrackEnabled:fast.checked},
                         'Save Team Switch '+(enabled.checked?'ON':'OFF')+' and Fast-Track Unlock '+(fast.checked?'ON':'OFF')+'?',save),'o-btn o-primary');
                     settings.append(save,refresh);
                     content.replaceChildren(settings,
-                        el('p','','Members get free access after 240 hours. Optional early unlock uses verified earnings only and creates no deposit or referral credit.'),
+                        el('p','','Members unlock for free after 240 hours. Fast-Track uses verified earnings only. It creates no deposit or referral credit.'),
+                        el('h3','','Pending requests'),
                         ...data.requests.map(r=>review(r,data.enabled===true)));
                     if(!data.requests.length)content.append(el('p','','No pending requests.'));
                     if(data.next)content.append(button('Next page',()=>load(data.next)));
+                    globalThis.tcmPending?.scan?.();
                 }
                 async function load(cursor='',success=''){
                     if(!current()||busy)return;
@@ -9722,6 +10213,64 @@ window.triggerAdminRecovery = async function () {
                         open.setAttribute('aria-label','Review deletion for '+item.uid);
                         top.append(open);
                     }
+                    if (item.status==='PENDING') {
+                        card.dataset.pendingKey='lifecycle';
+                        card.dataset.pendingId=item.uid;
+                        const actions=el('div','o-review-actions');
+                        const ask=button('Ask User',()=>{
+                            if (!current() || busy || selected || !adminSecurityUI.allows('support')) return;
+                            switchTab('support');
+                            void window.askSupportMember(item.uid);
+                        },'o-btn o-primary o-ask-user');
+                        if (!adminSecurityUI.allows('support')) {
+                            ask.disabled=true;
+                            ask.title='Support Inbox permission required';
+                        }
+                        card.append(actions);
+                        if (adminAuthState.isOwner===true && item.canReject===true && item.requestId) {
+                            const panel=el('form','o-reject-form'), label=el('label','o-field','Reason for the audit log (optional)');
+                            const reason=el('textarea'), confirmActions=el('div','o-links'), error=status();
+                            panel.hidden=true;
+                            reason.rows=2;
+                            reason.maxLength=500;
+                            label.append(reason);
+                            const reject=button('Reject / Cancel Request',()=>{
+                                if (!current() || busy || selected) return;
+                                panel.hidden=!panel.hidden;
+                                reject.setAttribute('aria-expanded',String(!panel.hidden));
+                                if (!panel.hidden) reason.focus();
+                            },'o-btn o-reject-request');
+                            reject.setAttribute('aria-expanded','false');
+                            const confirm=button('Confirm rejection',null,'o-btn o-danger');
+                            confirm.type='submit';
+                            confirmActions.append(confirm,button('Keep pending',()=>{reject.click();reject.focus();}));
+                            panel.append(el('strong','','Cancel the review for '+item.uid+'? The account will stay open.'),label,confirmActions,error);
+                            panel.onsubmit=async event=>{
+                                event.preventDefault();
+                                if (!current() || busy || selected || !panel.isConnected || panel.hidden || adminAuthState.isOwner!==true) return;
+                                const {uid,requestId}=item;
+                                busy=panel.inert=confirm.disabled=true;
+                                message(error,'Cancelling review…');
+                                try {
+                                    submittingDeletion=api('account-deletion-reject',{uid,requestId,reason:reason.value.trim()});
+                                    const result=await submittingDeletion;
+                                    if (!current()) return;
+                                    if (result.uid!==uid || result.requestId!==requestId || result.status!=='CANCELLED') throw Error();
+                                    message(receipt,uid+' · Review cancelled. The account remains open.');
+                                } catch(e) {
+                                    if (current()) message(error,e.publicText || 'Unable to confirm cancellation. Refresh the queue.',true);
+                                    return;
+                                } finally {
+                                    submittingDeletion=null;
+                                    busy=panel.inert=confirm.disabled=false;
+                                }
+                                await load();
+                            };
+                            actions.append(reject);
+                            card.append(panel);
+                        }
+                        actions.append(ask);
+                    }
                     return card;
                 }
                 function openReview(item,trigger) {
@@ -9813,6 +10362,7 @@ window.triggerAdminRecovery = async function () {
                         if (!Array.isArray(items) || (target && (items.length>1 || items.some(item=>item.uid!==target)))) throw Error();
                         cursor=target?null:next;
                         rows.replaceChildren(...items.map(row));
+                        window.tcmPending?.scan();
                         more.hidden=!cursor;
                         message(note,target?(items.length?'Exact UID match':'No matching account.') :
                             (items.length?'Pending requests':'No pending requests on this page.')+
@@ -10106,7 +10656,8 @@ window.triggerAdminRecovery = async function () {
                 const kinds={videos:'Video',images:'Photo',audio:'Voice',docs:'PDF / Docs'};
                 const note=status(), stats=el('div','cs-stats'), manual=el('section','o-card'), explorer=el('section','o-card');
                 const files=el('div','cs-files'), pages=el('div','cs-line cs-pages'), preview=el('div','cs-callout'), inputs=el('div','cs-options');
-                let busy=false, plan=null, history=[''], mediaURL='', mediaVersion=0, open=null;
+                const cleanup=el('section','o-card cs-cleanup'),review=el('div','cs-callout');
+                let busy=false, plan=null, history=[''], mediaURL='', mediaVersion=0, open=null,reviewVersion=0;
                 const line=(...nodes)=>{const div=el('div','cs-line');div.append(...nodes);return div;};
                 function size(n) {
                     for (const [unit,power] of [['GB',30],['MB',20],['KB',10]]) if(n>=2**power)
@@ -10116,6 +10667,7 @@ window.triggerAdminRecovery = async function () {
                 const total=(n,b)=>n.toLocaleString('en-US')+' file'+(n===1?'':'s')+' · '+size(b);
                 function invalidate(){
                     plan=null;preview.hidden=true;preview.replaceChildren();
+                    ++reviewVersion;review.hidden=true;review.replaceChildren();
                 }
                 function closeMedia(){
                     ++mediaVersion;
@@ -10237,7 +10789,7 @@ window.triggerAdminRecovery = async function () {
                     });
                 };
                 settings.append(line(el('h3','','Upload limits & retention'),pressureState),
-                    el('p','','Size limits apply to new uploads only. Retention affects existing files when auto-delete is on.'),edit);
+                    el('p','','These limits apply to private and global chat uploads. Retention affects existing files when auto-delete is on.'),edit);
                 function overview(s){
                     const usage=el('section','o-card'),policy=el('section','o-card');
                     const pct=100*s.bytes/s.budgetBytes;
@@ -10268,7 +10820,7 @@ window.triggerAdminRecovery = async function () {
                     const advice=el('div','cs-callout');
                     advice.append(el('strong','','Recommended retention'),el('p','','Keep video and large files for 60 days, and photos for 60–90 days. Pin files you need longer.'));
                     policy.append(line(el('h3','','Auto-delete'),auto),
-                        el('p','',s.retentionDays+' days for all media · '+s.expiringSoon+' due now or within 7 days'+(s.partial?' (partial)':'')),
+                        el('p','',s.retentionDays+' days for private and global chat media · '+s.expiringSoon+' due now or within 7 days'+(s.partial?' (partial)':'')),
                         el('p','',on?'Only unpinned files expire. Chat text stays.':'Automatic cleanup is off. Chat text stays.'),advice);
                     stats.replaceChildren(usage,policy);
                 }
@@ -10363,8 +10915,82 @@ window.triggerAdminRecovery = async function () {
                     files.replaceChildren(...data.items.map(renderFile));
                     if(!data.items.length)files.append(el('p','','No chat files on this page.'));
                     pages.replaceChildren(prev,el('small','','Page '+stack.length),next);
-                    manual.hidden=explorer.hidden=false;
+                    cleanup.hidden=manual.hidden=explorer.hidden=false;
                     message(note,notice);
+                }
+                // A preview is bound to a single source, age and page. Never reuse a
+                // token after navigation, filter changes or a different dry run.
+                function setupAgeCleanup(){
+                    let scope='private';
+                    const titles={private:'Private Chat',support:'Support Chat'};
+                    const source=el('div','cs-scope'),age=el('select'),hint=el('p'),options=el('div','cs-options');
+                    const group=el('div','o-field','Source'),days=el('label','o-field','Older than');
+                    source.setAttribute('role','group');source.setAttribute('aria-label','Chat source');
+                    age.setAttribute('aria-label','Attachment age');
+                    function choose(key){
+                        invalidate();scope=key;
+                        for(const b of source.children)b.setAttribute('aria-pressed',String(b.dataset.scope===scope));
+                        hint.textContent=scope==='private'?
+                            'Review up to 20 files at a time across all members. Pinned files and message text stay in place.':
+                            'Review old drafts and files from closed General tickets. Active tickets, financial tickets and verified receipts stay protected.';
+                    }
+                    for(const [key,title] of Object.entries(titles)){
+                        const b=button(title,()=>choose(key));b.dataset.scope=key;source.append(b);
+                    }
+                    for(const n of [30,60,90,180]){
+                        const option=el('option','',n+' days');option.value=String(n);age.append(option);
+                    }
+                    age.value='60';age.onchange=invalidate;
+                    group.append(source);days.append(age);
+                    options.append(group,days,button('Preview files',()=>scan(),'o-btn o-primary'));
+                    cleanup.append(line(el('h3','','Clear old attachments'),el('small','cs-pressure','Owner only')),options,hint,review);
+                    review.setAttribute('aria-live','polite');choose(scope);
+                    function scan(after){
+                        return action(async()=>{
+                            invalidate();
+                            const version=reviewVersion,ageDays=Number(age.value);
+                            const batch=await api('chat-storage/preview',{mode:'aged',scope,ageDays,...(after?{after}:{})});
+                            if(!live()||version!==reviewVersion)return;
+                            if(!Array.isArray(batch.items)||batch.items.length!==batch.count||batch.count>20||
+                                batch.items.reduce((sum,f)=>sum+f.size,0)!==batch.bytes||
+                                batch.count&&(!batch.token||!(batch.expiresAt>Date.now()))){
+                                throw Object.assign(Error(),{publicText:'Could not verify this preview. Try again.'});
+                            }
+                            const title=titles[scope]+' · Older than '+ageDays+' days';
+                            review.hidden=false;
+                            review.append(line(el('strong','',title),el('small','',batch.scanned+' checked · '+batch.skipped+' skipped')));
+                            const footer=line(el('span','',batch.count?total(batch.count,batch.bytes)+' selected':'No eligible files on this page.'));
+                            if(batch.next)footer.append(button('Next page',()=>scan(batch.next)));
+                            if(batch.count){
+                                const rows=el('div','cs-checks');
+                                for(const file of batch.items){
+                                    const row=el('div','cs-entry');
+                                    row.append(el('b','',kinds[file.kind]||'File'),el('span','',file.owner),
+                                        el('time','',window.tcmFormatIST(file.createdAt)),el('b','',size(file.size)));
+                                    rows.append(row);
+                                }
+                                review.append(rows,el('small','','Review by '+window.tcmFormatIST(batch.expiresAt)+'. Deletion is permanent. Message text stays.'));
+                                footer.append(button('Delete '+batch.count+(batch.count===1?' file':' files'),()=>action(async()=>{
+                                    if(version!==reviewVersion)return;
+                                    if(Date.now()>=batch.expiresAt){invalidate();return message(note,'Preview expired. Preview the files again.',true);}
+                                    if(!confirm(title+'\nPermanently delete '+total(batch.count,batch.bytes)+' on this page?')){
+                                        return message(note,'No files deleted.');
+                                    }
+                                    invalidate();
+                                    const result=await api('chat-storage/confirm',{token:batch.token});
+                                    if(!live())return;
+                                    const summary=titles[scope]+' · Deleted '+total(result.count,result.bytes)+' · '+result.skipped+' skipped.';
+                                    await load([''],summary);
+                                    if(!live())return;
+                                    const resultLine=line(el('strong','',summary));
+                                    if(batch.next)resultLine.append(button('Next page',()=>scan(batch.next)));
+                                    review.hidden=false;review.append(resultLine);
+                                }),'o-btn o-danger'));
+                            }
+                            review.append(footer);
+                            message(note,'Preview only. No files deleted.');
+                        });
+                    }
                 }
                 const modeField=el('label','o-field','Clear by'),mode=el('select'),types=el('div','cs-types');
                 for(const [value,title] of [['oldest','Oldest files (%)'],['target','Target usage (%)'],['dates','Upload dates (IST)']]){
@@ -10416,7 +11042,7 @@ window.triggerAdminRecovery = async function () {
                         invalidate();return message(note,'Run a new preview before deleting.',true);
                     }
                     const pending=plan;
-                    if(!confirm('Delete up to 20 files from the approved '+total(pending.count,pending.bytes)+'? This cannot be undone.')){
+                    if(!confirm('Delete up to 20 files across private and global chats from the approved '+total(pending.count,pending.bytes)+'? This cannot be undone.')){
                         return message(note,'No further changes made.');
                     }
                     invalidate();
@@ -10429,12 +11055,12 @@ window.triggerAdminRecovery = async function () {
                     preview.append(el('strong','',summary),el('p','','More files remain in this dry run. Approve the next batch or stop here.'),erase);
                 }),'o-btn o-danger');
                 inputs.append(dry);
-                manual.append(el('h3','','Manual cleanup'),el('p','','Applies across all members, regardless of explorer filters. Preview up to 2,500 matching files. Protected files are always skipped.'),
+                manual.append(el('h3','','Advanced cleanup · Private & Global Chat'),el('p','','Includes both private and global chats across all members. Explorer filters do not apply. Preview up to 2,500 matching files. Pinned files are skipped.'),
                     inputs,types,preview);
                 explorer.append(line(el('h3','','Media explorer'),el('small','','20 per page · Upload times in IST')),search,chips,matches,files,pages);
-                settings.hidden=manual.hidden=explorer.hidden=true;invalidate();
+                settings.hidden=cleanup.hidden=manual.hidden=explorer.hidden=true;setupAgeCleanup();
                 stats.append(refresh);
-                root.replaceChildren(note,stats,settings,manual,explorer);
+                root.replaceChildren(note,stats,cleanup,settings,manual,explorer);
                 action(()=>load());
             }
 
@@ -10458,11 +11084,11 @@ window.triggerAdminRecovery = async function () {
                 },'o-btn o-primary');
                 tools.append(file,upload);tools.hidden=true;
                 tabs.append(button('Chat media · Firebase Storage',()=>switchTab('storage')));
-                for(const [key,title] of [['support','Support screenshots'],['promos','Promo banners']]){
+                for(const [key,title] of [['support','Support Chat media'],['promos','Promo banners']]){
                     const tab=button(title,()=>load(key));tab.dataset.kind=key;tabs.append(tab);
                 }
                 root.replaceChildren(heading('Media Management'),tabs,tools,note,content);
-                message(note,'Manage chat files and retention in Firebase Storage.');
+                message(note,'Clear old attachments in Firebase Storage.');
                 async function preview(row,section){
                     const epoch=seq;
                     try{
@@ -10474,14 +11100,14 @@ window.triggerAdminRecovery = async function () {
                             setTimeout(()=>URL.revokeObjectURL(src),30000);return;
                         }
                         const d=el('dialog','tcm-media-dialog'),close=button('Close',()=>d.close()),
-                            item=el(row.kind==='videos'?'video':row.kind==='audio'?'audio':'img');
+                            item=el(data.type.startsWith('video/')?'video':row.kind==='audio'?'audio':'img');
                         d.addEventListener('close',()=>{URL.revokeObjectURL(src);d.remove();},{once:true});
                         item.src=src;item.controls=true;item.alt='Uploaded image';item.playsInline=true;
                         d.append(heading(row.name,close),item);root.append(d);d.showModal();
                     }catch{if(current())message(note,'File unavailable. Refresh the list.',true);}
                 }
                 async function erase(row,section){
-                    if(busy||!current()||section!==kind||!confirm('Permanently delete '+row.name+'? The file will no longer open.'))return;
+                    if(busy||!current()||section!=='promos'||section!==kind||!confirm('Permanently delete '+row.name+'? The file will no longer open.'))return;
                     busy=true;
                     try{
                         await api('media/delete',{id:row.id,kind:section});
@@ -10497,12 +11123,13 @@ window.triggerAdminRecovery = async function () {
                     try{
                         const data=await api('media?kind='+kind+(after?'&after='+encodeURIComponent(after):''));
                         if(!current()||seq!==epoch)return;
-                        message(note,data.items.length?'Showing '+data.items.length+' files.':'No files here yet.');
+                        message(note,(data.items.length?'Showing '+data.items.length+' files.':'No files here yet.')+
+                            (section==='support'?' To clear old attachments, open Firebase Storage and select Support Chat.':''));
                         for(const row of data.items){
                             const line=el('div','o-between media-line'),summary=el('div'),actions=el('div','o-links');
                             summary.append(el('b','',row.name),el('small','',row.owner+' · '+Math.ceil(row.size/1024)+' KB · '+new Date(row.createdAt).toLocaleDateString()));
                             if(!row.deleting)actions.append(button(row.kind==='docs'?'Download':'Preview',()=>preview(row,section)));
-                            actions.append(button(row.deleting?'Finish deletion':'Delete',()=>erase(row,section),'o-btn o-danger'));
+                            if(section==='promos')actions.append(button(row.deleting?'Finish deletion':'Delete',()=>erase(row,section),'o-btn o-danger'));
                             line.append(summary,actions);content.append(line);
                         }
                         if(after)content.append(button('First page',()=>load(section)));
@@ -10703,101 +11330,301 @@ window.triggerAdminRecovery = async function () {
                 };
             }
             function walletVerification() {
-                const root = byId('oWalletVerification'), active = page('kyc',root);
+                const root = byId('oWalletVerification'), active = page('verification',root);
                 if (!active() || adminAuthState.isOwner !== true) return;
-                const note = status(), refresh = button('Refresh',() => sync(),'o-text');
-                const header = heading('Wallet Verification Policy',refresh);
-                const current = () => active() && adminAuthState.isOwner === true && note.isConnected;
-                const validAmount = value => /^(?:0|[1-9][0-9]{0,9})(?:\.[0-9]{1,6})?$/.test(value) &&
-                    /[1-9]/.test(value) && (value.split('.')[0].length < 10 || /^1000000000(?:\.0{1,6})?$/.test(value));
-                root.replaceChildren(header,note);
-                document.addEventListener('tcm:admin-page-leave',() => root.replaceChildren(),{once:true});
-                let busy = false;
-                function lock(value) {
-                    busy = value;
-                    for (const control of root.querySelectorAll('input,button')) control.disabled = value;
+                const url = 'wallet-verification';
+                const time = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',
+                    year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+                const date = ms => Number.isFinite(ms) ? time.format(ms)+' IST' : 'Time unavailable';
+                const money = value => Number.isFinite(value) ? value.toLocaleString('en-US',
+                    {minimumFractionDigits:2,maximumFractionDigits:6})+' USDT' : 'Check records';
+                const onOff = enabled => typeof enabled === 'boolean' ? (enabled ? 'ON' : 'OFF') : 'Unknown';
+                const grid = el('div','wv-grid');
+                const current = () => active() && grid.isConnected && adminAuthState.isOwner === true;
+                function card(name,title,...actions) {
+                    const box = el('section','o-card wv-'+name);
+                    box.setAttribute('aria-label',title);
+                    box.append(heading(title,...actions));
+                    grid.append(box);
+                    return box;
                 }
-                function toggle(label, explanation, checked) {
-                    const row = el('label','ec-switch'), caption = el('span','',label), input = el('input');
+                root.replaceChildren(grid);
+                document.addEventListener('tcm:admin-page-leave',()=>root.replaceChildren(),{once:true});
+
+                const stamp = el('small'), overview = card('overview','Overview Summary',stamp);
+                const stats = el('div','wv-counts'), countsNote = status();
+                overview.append(stats,countsNote);
+                let overviewId = 0;
+                async function loadCounts() {
+                    const seq = ++overviewId;
+                    message(countsNote,'Checking wallet records…');
+                    try {
+                        const {overview:o} = await api(url+'/overview');
+                        if (!current() || seq !== overviewId) return;
+                        const tiles = [
+                            ['Explicit review flags',o.flagged,'Currently flagged for review','M5 22V4q3-3 7 0t8 0v10q-4 3-8 0t-7 0'],
+                            ['Missing activation records',o.missing,'Includes empty legacy wallets','M3 11a9 9 0 1 1 2.6 7.4M3 5v6h6M12 7v5l3 2'],
+                            ['Cleared wallets',o.cleared,'Unique members ever cleared','M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 11.5l2.5 2.5 5-5']
+                        ];
+                        stats.replaceChildren(...tiles.map(([label,count,note,path])=>{
+                            if (!Number.isSafeInteger(count) || count<0) throw Error();
+                            const tile = el('div'), icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
+                            const shape = document.createElementNS(icon.namespaceURI,'path');
+                            shape.setAttribute('d',path);
+                            icon.setAttribute('viewBox','0 0 24 24');
+                            icon.setAttribute('aria-hidden','true');
+                            icon.append(shape);
+                            tile.append(icon,el('span','',label),el('b','',count.toLocaleString('en-US')),el('small','',note));
+                            return tile;
+                        }));
+                        message(countsNote,'');
+                        stamp.textContent = date(o.asOf)+' · Up to 60s delay · Counts can overlap';
+                    } catch (err) {
+                        if (!current() || seq !== overviewId) return;
+                        stamp.textContent = '';
+                        stats.replaceChildren();
+                        message(countsNote,err.publicText || 'Counts unavailable. Use Refresh in Verification History to retry.',true);
+                    }
+                }
+
+                const state = el('span','wv-pill'), rules = card('rules','Global Rules',state);
+                state.setAttribute('role','status');
+                const form = el('form'), saved = el('p','wv-saved'), rulesNote = status();
+                function toggle(name,explanation) {
+                    const row = el('label','wv-rule'), input = el('input'), badge = el('span','wv-pill');
                     input.type = 'checkbox';
                     input.setAttribute('role','switch');
-                    input.checked = checked;
-                    caption.append(el('small','',explanation));
-                    row.append(caption,input);
-                    root.append(row);
-                    return input;
+                    input.setAttribute('aria-label',name);
+                    badge.setAttribute('aria-hidden','true');
+                    const hint = el('small','',explanation);
+                    row.append(el('strong','',name),badge,input,hint);
+                    form.append(row);
+                    return {input,badge};
                 }
+                const block = toggle('Block Unverified Withdrawals & P2P',
+                    'ON: Members with a review flag cannot withdraw or send P2P. OFF: Bypasses this check globally (existing flags stay saved).');
+                const refund = toggle('Review Flag for Old Refunds',
+                    'ON: Automatically flags wallets when old refunds lack funding records. OFF: Stops adding new flags (existing flags remain).');
+                const threshold = field(form,'Auto-Clear Review After Deposit (USDT)','');
+                threshold.inputMode = 'decimal';
+                threshold.required = true;
+                threshold.maxLength = 17;
+                const depositHelp = el('small','','A single verified BEP20 or TRC20 deposit at or above this amount (default: 50 USDT) automatically clears the wallet review flag.');
+                const save = el('button','o-btn o-primary','Save'), discard = button('Discard / Refresh',()=>sync());
+                const actions = el('div','wv-actions');
+                save.type = 'submit';
+                actions.append(save,discard);
+                form.append(depositHelp,saved,actions);
+                rules.append(form,rulesNote);
+                const validAmount = value => typeof value === 'string' && /^(?:0|[1-9][0-9]{0,9})(?:\.[0-9]{1,6})?$/.test(value) &&
+                    /[1-9]/.test(value) && (value.split('.')[0].length < 10 || /^1000000000(?:\.0{1,6})?$/.test(value));
+                let policy, syncing = false, clearing = false;
+                function updateState() {
+                    const dirty = policy && (policy.enabled !== block.input.checked ||
+                        policy.flagLegacyRefunds !== refund.input.checked || threshold.value.trim() !== policy.autoVerifyDepositUsdt);
+                    for (const {input,badge} of [block,refund]) {
+                        badge.textContent = policy ? onOff(input.checked) : '—';
+                        badge.dataset.tone = policy && input.checked ? 'ok' : 'neutral';
+                        input.disabled = !policy || syncing || clearing;
+                    }
+                    state.textContent = dirty ? 'Unsaved changes' : policy ? 'Saved' : syncing ? 'Loading…' : 'Not loaded';
+                    state.dataset.tone = dirty ? 'warn' : policy ? 'ok' : 'neutral';
+                    threshold.disabled = !policy || syncing || clearing;
+                    save.disabled = !dirty || syncing || clearing;
+                    discard.disabled = syncing || clearing;
+                    saved.textContent = policy ? 'Saved rules · Blocking '+onOff(policy.enabled)+' · Old refunds '+
+                        onOff(policy.flagLegacyRefunds)+' · '+policy.autoVerifyDepositUsdt+' USDT' : '';
+                    clear.disabled = clearing || syncing || !policy || !inspected;
+                }
+                form.oninput = form.onchange = () => { updateState(); message(rulesNote,''); };
+                form.onsubmit = event => {
+                    event.preventDefault();
+                    if (!current() || save.disabled) return;
+                    const value = threshold.value.trim();
+                    if (!validAmount(value)) return message(rulesNote,'Enter 0.000001 to 1,000,000,000 USDT with up to six decimals.',true);
+                    void sync({version:policy.version,enabled:block.input.checked,autoVerifyDepositUsdt:value,flagLegacyRefunds:refund.input.checked});
+                };
                 async function sync(update) {
-                    if (!current() || busy) return;
-                    root.replaceChildren(header,note);
-                    lock(true);
-                    message(note,update ? 'Waiting for Owner confirmation...' : 'Loading wallet policy...');
+                    if (!current() || syncing || clearing) return;
+                    syncing = true;
+                    updateState();
+                    message(rulesNote,update ? 'Waiting for Owner confirmation…' : 'Loading saved rules…');
                     try {
-                        const {policy:p} = await api('wallet-verification',update);
+                        const {policy:p} = await api(url,update);
                         if (!current()) return;
                         if (!Number.isSafeInteger(p.version) || p.version < 0 || typeof p.enabled !== 'boolean' ||
                             typeof p.flagLegacyRefunds !== 'boolean' || !validAmount(p.autoVerifyDepositUsdt) ||
                             (update && p.version <= update.version)) throw Error();
-                        const enabled = toggle('Require wallet review',
-                            'Off bypasses review for withdrawals and P2P sends. Funding evidence, locks and limits still apply.',p.enabled);
-                        const refunds = toggle('Flag legacy refunds',
-                            'Flag refunds without funding records for review. Turning this off keeps existing flags.',p.flagLegacyRefunds);
-                        const form = el('form','o-links');
-                        const threshold = field(form,'Auto-verify deposit threshold (USDT)',p.autoVerifyDepositUsdt);
-                        threshold.inputMode = 'decimal';
-                        threshold.required = true;
-                        threshold.maxLength = 17;
-                        const save = el('button','o-btn o-primary','Save wallet policy');
-                        save.type = 'submit';
-                        form.append(save);
-                        root.append(form,el('p','o-note','A single verified on-chain deposit at or above this amount clears wallet review automatically.'));
-                        message(note,(update ? 'Saved. ' : '')+'Wallet review is '+(p.enabled ? 'ON' : 'OFF')+' globally.');
-                        form.onsubmit = event => {
-                            event.preventDefault();
-                            if (!current() || busy || !form.isConnected) return;
-                            const value = threshold.value.trim();
-                            if (!validAmount(value)) return message(note,'Enter 0.000001 to 1,000,000,000 USDT with up to six decimals.',true);
-                            void sync({version:p.version,enabled:enabled.checked,autoVerifyDepositUsdt:value,flagLegacyRefunds:refunds.checked});
-                        };
-                        override();
+                        policy = p;
+                        block.input.checked = p.enabled;
+                        refund.input.checked = p.flagLegacyRefunds;
+                        threshold.value = p.autoVerifyDepositUsdt;
+                        message(rulesNote,'');
+                        if (update) refreshReports();
+                        if (inspected) void inspect();
                     } catch (err) {
+                        if (current()) message(rulesNote,err.publicText || 'Could not confirm saved rules. Use Discard / Refresh to check.',true);
+                    } finally {
+                        if (current()) { syncing = false; updateState(); }
+                    }
+                }
+
+                const inspector = card('inspector','Member Wallet Inspector');
+                const search = el('form','wv-search'), uid = field(search,'Member UID','','search');
+                uid.required = true;
+                uid.maxLength = 80;
+                uid.placeholder = 'Enter member UID';
+                const find = el('button','o-btn o-primary','Inspect'), result = el('div','wv-member');
+                find.type = 'submit';
+                search.append(find);
+                const receipt = status(), searchNote = status(), clear = button('Clear / Verify Wallet',verify,'o-btn o-primary');
+                const clearHelp = el('small','','Only the Owner can clear a review. This adds no funds or verified principal. Existing verified deposits may restore Level 1.');
+                const clearBox = el('div','wv-clear');
+                clearBox.append(clear,clearHelp);
+                clearBox.hidden = true;
+                inspector.append(search,searchNote,result,clearBox,receipt);
+                let inspected, request, inspectionId = 0;
+                function resetMember() {
+                    ++inspectionId;
+                    inspected = null;
+                    clearBox.hidden = true;
+                    result.replaceChildren();
+                    message(searchNote,'Check balances, linked networks and withdrawal restrictions using the saved rules.');
+                    find.disabled = false;
+                    updateState();
+                }
+                uid.oninput = () => { resetMember(); message(receipt,''); };
+                search.onsubmit = event => { event.preventDefault(); void inspect(); };
+                async function inspect() {
+                    if (!current() || clearing) return;
+                    resetMember();
+                    const id = uid.value.trim(), seq = inspectionId;
+                    if (!/^[A-Za-z0-9_-]{1,80}$/.test(id) || /^__.*__$/.test(id)) return message(searchNote,'Enter a valid UID.',true);
+                    find.disabled = true;
+                    message(searchNote,'Checking wallet…');
+                    try {
+                        const {member:m} = await api(url+'/inspect?uid='+encodeURIComponent(id));
+                        if (!current() || seq !== inspectionId) return;
+                        if (m.uid !== id) throw Error();
+                        const names = el('div','wv-facts');
+                        names.append(metric('Main balance',money(m.main)),metric('Locked balance',money(m.locked)),
+                            metric('BEP20',m.bindings.BEP20),metric('TRC20',m.bindings.TRC20));
+                        const review = m.review, reviewStatus = review.required == null ? 'Check records' : review.required ?
+                            (review.enforced ? 'Review required' : 'Review bypassed') : 'No review due';
+                        const label = el('span','wv-pill',reviewStatus);
+                        label.dataset.tone = review.required === false ? 'ok' : 'warn';
+                        const identity = el('div','o-between');
+                        identity.append(el('strong','',id),label);
+                        const content = el('div','wv-details');
+                        content.append(el('p','',review.reason));
+                        if (m.cooldownUntil > m.checkedAt) content.append(el('strong','','Cooldown ends '+date(m.cooldownUntil)));
+                        function issues(title,rows) {
+                            if (!rows.length) return;
+                            const list = el('ul');
+                            list.append(...rows.map(reason=>el('li','',reason)));
+                            content.append(el('strong','',title),list);
+                        }
+                        issues('Withdrawal blockers',m.blockers);
+                        issues('Payout restrictions',m.payoutBlockers);
+                        if (!m.blockers.length && !m.payoutBlockers.length)
+                            content.append(el('p','','No account-level withdrawal blockers found.'));
+                        const more = el('details');
+                        more.append(el('summary','','Other checks · '+date(m.checkedAt)),
+                            el('p','','Authenticator '+(m.twoFactorBound?'linked':'not linked')+' · KYC '+m.kyc),
+                            ...m.requestChecks.map(note=>el('p','',note)));
+                        result.replaceChildren(identity,names,content,more);
+                        inspected = id;
+                        clearBox.hidden = review.canClear !== true;
+                        message(searchNote,'');
+                    } catch (err) {
+                        if (current() && seq === inspectionId) message(searchNote,err.publicText || 'Could not inspect this wallet. Please try again.',true);
+                    } finally {
+                        if (current() && seq === inspectionId) { find.disabled = false; updateState(); }
+                    }
+                }
+                async function verify() {
+                    const id = inspected;
+                    if (!current() || !id || clear.disabled || clearBox.hidden || id !== uid.value.trim()) return;
+                    if (!window.crypto?.randomUUID) return message(receipt,'A secure request ID is unavailable.',true);
+                    if (request?.uid !== id) request = {uid:id,requestId:window.crypto.randomUUID()};
+                    clearing = uid.disabled = find.disabled = true;
+                    updateState();
+                    message(receipt,'Waiting for Owner confirmation…');
+                    try {
+                        const data = await api(url+'/clear',request);
                         if (!current()) return;
-                        root.replaceChildren(header,note);
-                        message(note,(err.publicText || 'Wallet policy unconfirmed.')+' Refresh before retrying.',true);
-                    } finally { if (current()) lock(false); }
+                        if (data.uid !== id || typeof data.changed !== 'boolean' || typeof data.receipt !== 'string' || !data.receipt) throw Error();
+                        message(receipt,id+(data.changed ? ' cleared.' : ' already clear.')+' Receipt '+data.receipt);
+                        request = null;
+                        refreshReports();
+                    } catch (err) {
+                        if (current()) message(receipt,err.publicText || 'Unconfirmed. Check audit logs for '+request.requestId+'.',true);
+                    } finally {
+                        if (current()) {
+                            clearing = uid.disabled = find.disabled = false;
+                            updateState();
+                            if (!request) void inspect();
+                        }
+                    }
                 }
-                function override() {
-                    const form = el('form','o-links o-wallet-override'), receipt = status();
-                    const uid = field(form,'Member UID','','search');
-                    uid.required = true;
-                    uid.maxLength = 80;
-                    const clear = el('button','o-btn','Clear / Verify Wallet');
-                    clear.type = 'submit';
-                    form.append(clear);
-                    root.append(form,el('p','o-note','Clears the review flag without adding funds or principal. Existing verified funding can restore Level 1.'),receipt);
-                    let request;
-                    form.onsubmit = async event => {
-                        event.preventDefault();
-                        if (!current() || busy || !form.isConnected) return;
-                        const id = uid.value.trim();
-                        if (!/^[A-Za-z0-9_-]{1,80}$/.test(id) || /^__.*__$/.test(id)) return message(receipt,'Enter a valid UID.',true);
-                        if (!window.crypto?.randomUUID) return message(receipt,'A secure request ID is unavailable.',true);
-                        if (request?.uid !== id) request = {uid:id,requestId:window.crypto.randomUUID()};
-                        lock(true);
-                        message(receipt,'Waiting for Owner confirmation...');
-                        try {
-                            const result = await api('wallet-verification/clear',request);
-                            if (!current()) return;
-                            if (result.uid !== id || typeof result.changed !== 'boolean' ||
-                                typeof result.receipt !== 'string' || !result.receipt) throw Error();
-                            message(receipt,id+(result.changed ? ' cleared.' : ' already clear.')+' Receipt '+result.receipt);
-                            request = null;
-                            uid.value = '';
-                        } catch (err) {
-                            if (current()) message(receipt,err.publicText || 'Unconfirmed. Check audit logs for '+request.requestId+'.',true);
-                        } finally { if (current()) lock(false); }
-                    };
+
+                const refresh = button('Refresh',refreshReports);
+                const history = card('history','Verification History',refresh);
+                const list = el('ol','wv-events'), historyNote = status(), pager = el('div','wv-actions');
+                const prev = button('Previous',()=>loadHistory(pageIndex-1)), next = button('Next',()=>loadHistory(pageIndex+1));
+                const pageLabel = el('small');
+                pager.append(prev,pageLabel,next);
+                history.append(historyNote,list,pager);
+                let cursors = [null], pageIndex = 0, historyId = 0;
+                function historyRow(item) {
+                    const row = el('li'), type = el('span','wv-pill',
+                        {auto:'Auto-clear',manual:'Owner clear',policy:'Policy change'}[item.kind]);
+                    type.dataset.tone = {auto:'ok',manual:'info',policy:'neutral'}[item.kind];
+                    const thresholdText = item.thresholdUsdt ? item.thresholdUsdt+' USDT' : 'Threshold unknown';
+                    let detail;
+                    if (item.kind === 'policy') detail = 'Blocking '+onOff(item.enabled)+' · Old refunds '+
+                        onOff(item.flagLegacyRefunds)+' · '+thresholdText;
+                    else if (item.kind === 'auto') detail = (item.amountUsdt ? 'Deposit '+item.amountUsdt+' USDT' : 'Verified deposit')+
+                        (item.thresholdUsdt ? ' · Threshold '+thresholdText : '');
+                    else detail = 'Cleared by '+(item.actorUid || 'Owner');
+                    const who = el('div');
+                    who.append(el('strong','',item.uid || 'Global rules'),el('small','',detail));
+                    row.append(type,who,el('small','',date(item.at)));
+                    return row;
                 }
+                async function loadHistory(index) {
+                    if (!current() || index < 0 || (index && !cursors[index])) return;
+                    const seq = ++historyId, cursor = cursors[index];
+                    prev.disabled = next.disabled = refresh.disabled = true;
+                    message(historyNote,'Loading history…');
+                    try {
+                        const data = await api(url+'/history'+(cursor?'?cursor='+encodeURIComponent(cursor):''));
+                        if (!current() || seq !== historyId) return;
+                        list.replaceChildren(...data.items.map(historyRow));
+                        cursors[index+1] = data.nextCursor;
+                        pageIndex = index;
+                        message(historyNote,data.items.length ? '' : 'No wallet verification events recorded.');
+                        pageLabel.textContent = 'Page '+(index+1)+' · 20 per page';
+                    } catch (err) {
+                        if (current() && seq === historyId) message(historyNote,err.publicText || 'Could not load history. Refresh to try again.',true);
+                    } finally {
+                        if (current() && seq === historyId) {
+                            refresh.disabled = false;
+                            prev.disabled = pageIndex === 0;
+                            next.disabled = !cursors[pageIndex+1];
+                        }
+                    }
+                }
+                function refreshReports() {
+                    cursors = [null];
+                    pageIndex = 0;
+                    list.replaceChildren();
+                    pageLabel.textContent = '';
+                    void loadCounts();
+                    void loadHistory(0);
+                }
+                resetMember();
+                refreshReports();
                 return sync();
             }
 
@@ -11107,8 +11934,11 @@ window.triggerAdminRecovery = async function () {
                     metric('Salary period',volume?.period || snapshot.period || 'Check period'),
                     metric('Volume',volume?.state || 'Build required'));
                 config.append(summary);
-                if(snapshot.membershipReady===false)
-                    config.append(el('p','o-note','Verified membership data needs review. Monthly qualification and salary claims require a current Ready membership index.'));
+                const manpowerView=el('section','o-card o-work team-lookup');
+                manpowerView.id='oManpower';
+                manpowerView.setAttribute('aria-label','Manpower & Verification');
+                content.prepend(manpowerView);
+                teamLookup(manpowerView,'salary',current,snapshot.membershipReady);
                 if(snapshot.capsSealed)
                     config.append(el('p','o-note','This period uses its saved caps. Edits apply to the next calculation.'));
                 message(note,receipt || 'Claims open 1–5 IST for the previous month. Direct payments target 24 hours from the request.');
@@ -12846,7 +13676,7 @@ window.triggerAdminRecovery = async function () {
                 }
                 return earn && lookup!==undefined ? section('history',lookup) : section();
             }
-            return {mediaLibrary,nftTools,openEarnLookup,idSwitchBadge,idSwitchWorkspace,openIdSwitch,nftReset,reviewBadge,maintenance,overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,dashboardTicker,airdropRepair,walletVerification,fees,economy,readEconomy,chatStorage};
+            return {mediaLibrary,nftTools,openEarnLookup,networkTree,switchAlert,idSwitchBadge,idSwitchWorkspace,openIdSwitch,nftReset,reviewBadge,maintenance,overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,dashboardTicker,airdropRepair,walletVerification,fees,economy,readEconomy,chatStorage};
         })();
 
         /* NFT base price reset — every confirmation is bound to one server preview. */
@@ -13013,8 +13843,8 @@ window.triggerAdminRecovery = async function () {
                 void oceanAdmin.memberControls();
                 oceanAdmin.mediaLibrary();
                 void oceanAdmin.dashboardTicker();
-                void oceanAdmin.walletVerification();
             }
+            if (page === 'verification' && adminAuthState.isOwner === true) return oceanAdmin.walletVerification();
             if (page === 'storage' && adminAuthState.isOwner === true) return oceanAdmin.chatStorage();
             if (page === 'maintenance' && adminAuthState.isOwner === true) return oceanAdmin.maintenance();
             if (page === 'fees') return oceanAdmin.fees();
@@ -13029,6 +13859,7 @@ window.triggerAdminRecovery = async function () {
             if (page === 'account') return oceanAdmin.access();
             if (page === 'kyc') return oceanAdmin.kyc();
             if (page === 'reconciliation') return oceanAdmin.reconciliation();
+            if (page === 'members') oceanAdmin.networkTree();
             if (page === 'members') oceanAdmin.inspector();
             if (page === 'p2p') oceanAdmin.p2pPolicy();
             if (page === 'dashboard') void oceanAdmin.overview();
@@ -14732,6 +15563,134 @@ window.triggerAdminRecovery = async function () {
 
 
 
+        // Only the Owner read stream receives private queue totals. Never infer counts from a page.
+        const tcmPending = window.tcmPending = (() => {
+            const pulseMs = 15000, glowMs = 5000;
+            const ids = {
+                users: ['pending-users'], lifecycle: ['pending-lifecycle','pending-review-section'],
+                switch: ['pending-lifecycle','oSwitchAlert','oSwitchPending'],
+                salary: ['pending-salary','pending-salary-section'], wallet: ['pending-wallet','pending-wallet-section'],
+                support: ['communication-unread-badge','support-unread-badge','pending-support-section']
+            };
+            const get = id => document.getElementById(id);
+            const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const waiting = new Set(), seen = new Map(), observed = new Set(), animations = new Map();
+            let counts = {}, supportCount = null;
+            function stop(el) {
+                if (!el) return;
+                const animation = animations.get(el);
+                if (animation) {
+                    clearTimeout(animation.timer);
+                    el.classList.remove(animation.name);
+                    animations.delete(el);
+                }
+            }
+            function animate(el, name, duration) {
+                if (!el || reduced()) return;
+                stop(el);
+                el.classList.add(name);
+                if (name === 'queue-pulse') {
+                    const pulse = el.getAnimations?.().find(a => a.animationName === 'queue-arrival');
+                    if (pulse) pulse.currentTime = 0;
+                }
+                animations.set(el, {name, timer:setTimeout(() => stop(el), duration)});
+            }
+            function token(el) { return el.dataset.pendingKey + ':' + (el.dataset.pendingId || ''); }
+            function reveal(el) {
+                if (!el.isConnected || !waiting.delete(token(el))) return;
+                observer?.unobserve(el);
+                observed.delete(el);
+                animate(el, 'queue-glow', glowMs);
+            }
+            const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+                for (const e of entries) if (e.isIntersecting && e.intersectionRatio > 0) reveal(e.target);
+            }, {threshold:[0, 0.01]}) : null;
+            function scan() {
+                for (const el of observed) if (!el.isConnected || !waiting.has(token(el))) {
+                    observer?.unobserve(el); observed.delete(el);
+                }
+                for (const el of animations.keys()) if (!el.isConnected) stop(el);
+                if (!waiting.size) return;
+                for (const el of document.querySelectorAll('[data-pending-key]')) {
+                    if (!waiting.has(token(el)) || observed.has(el)) continue;
+                    if (!observer) { if (el.getClientRects().length) reveal(el); continue; }
+                    observed.add(el);
+                    observer.observe(el);
+                }
+            }
+            function arrived(key, members = []) {
+                if (reduced()) return;
+                for (const id of [...ids[key], ...(key === 'support' ? [] : ids.users)])
+                    animate(get(id), 'queue-pulse', pulseMs);
+                waiting.add(key + ':');
+                for (const id of members) if (typeof id === 'string') waiting.add(key + ':' + id);
+                while (waiting.size > 500) waiting.delete(waiting.values().next().value);
+                scan();
+            }
+            function clearKey(key) {
+                for (const id of waiting) if (id.startsWith(key + ':')) waiting.delete(id);
+                for (const el of animations.keys()) if (el.dataset.pendingKey === key) stop(el);
+            }
+            function number(id, count, label) {
+                const el = get(id); if (!el) return;
+                el.hidden = !valid(count) || !count;
+                el.textContent = valid(count) && count ? String(count) : '';
+                el.title = (count || 0) + ' ' + label;
+                el.setAttribute('aria-label', el.title);
+                if (!count) stop(el);
+            }
+            const valid = n => Number.isSafeInteger(n) && n >= 0;
+            function apply(next, arrivals = {}) {
+                if (!adminAuthState.isOwner || !adminAuthState.ready) return;
+                const {lifecycle, switch:sw, salary, wallet} = next;
+                const combined = valid(lifecycle) && valid(sw) ? lifecycle + sw : null;
+                const total = [combined,salary,wallet].every(valid) ? combined + salary + wallet : null;
+                number('pending-users',total,'pending items in Users & Ranks');
+                number('pending-lifecycle',combined,'pending deletion reviews and ID switches');
+                number('pending-review-section',lifecycle,'pending deletion reviews');
+                for (const id of ids.salary) number(id,salary,'unsettled direct salary payouts');
+                for (const id of ids.wallet) number(id,wallet,'wallets flagged for verification');
+                if (typeof oceanAdmin !== 'undefined') oceanAdmin.switchAlert(valid(sw) ? sw : null);
+                for (const key of ['lifecycle','switch','salary','wallet']) {
+                    if (!valid(next[key])) continue;
+                    if (!next[key]) clearKey(key);
+                    else if ((valid(counts[key]) && next[key] > counts[key]) || arrivals[key]?.length)
+                        arrived(key, arrivals[key]);
+                }
+                counts = {...next};
+                scan();
+            }
+            function support(n) {
+                if (!valid(n)) return;
+                number('pending-support-section',n,'unread support conversations');
+                if (!n) {
+                    clearKey('support');
+                    for (const id of ids.support) stop(get(id));
+                }
+                else if (supportCount !== null && n > supportCount) {
+                    arrived('support');
+                }
+                supportCount = n;
+            }
+            function inbox(event) {
+                const c = event.conversation;
+                if (!c || !c.uid || !Number.isFinite(c.lastTime)) return;
+                const last = seen.get(c.uid);
+                if (last != null && last >= c.lastTime) return;
+                seen.set(c.uid,c.lastTime);
+                if (seen.size > 300) seen.delete(seen.keys().next().value);
+                if (!event.initialInbox && c.unread) arrived('support',[c.uid]);
+            }
+            function reset() {
+                counts = {}; supportCount = null;
+                observer?.disconnect(); observed.clear(); waiting.clear(); seen.clear();
+                for (const el of animations.keys()) stop(el);
+                for (const id of Object.values(ids).flat()) if (id.startsWith('pending-')) number(id,0,'pending');
+                const alert = get('oSwitchAlert'); if (alert) alert.hidden = true;
+            }
+            return {apply, scan, inbox, support, reset};
+        })();
+
         // Page-independent shared unread; no acknowledgement, toast, timers, or network here.
         const m1SupportBadge = (() => {
             let session = null, generation = null, revision = -1;
@@ -14743,7 +15702,7 @@ window.triggerAdminRecovery = async function () {
                 for (const id of ['communication-unread-badge','support-unread-badge']) {
                     const el = document.getElementById(id); if (!el) continue;
                     el.hidden = ready && unread === 0; el.dataset.state = state;
-                    el.textContent = ready ? (unread > 999 ? '999+' : String(unread)) : state === 'Unavailable' ? '—' : '…';
+                    el.textContent = ready ? String(unread) : state === 'Unavailable' ? '—' : '…';
                     el.title = label; el.setAttribute('aria-label', label);
                 }
             }
@@ -14757,11 +15716,13 @@ window.triggerAdminRecovery = async function () {
                         value.state === 'Ready' && (!Number.isSafeInteger(value.unread) || value.unread < 0)) {paint('Unavailable'); return;}
                     if (generation === value.generation && value.revision <= revision) return;
                     generation = value.generation; revision = value.revision; paint(value.state, value.unread);
+                    if (value.state === 'Ready') tcmPending.support(value.unread);
                 }
             };
         })();
 
         function m1StopReadStream() {
+            tcmPending.reset();
             m1SupportBadge.stop();
 
             clearTimeout(m1Terminal.reconnect);
@@ -14879,6 +15840,11 @@ window.triggerAdminRecovery = async function () {
                             document.dispatchEvent(new CustomEvent('tcm:announcement-reactions', { detail:event }));
                             continue;
                         }
+                        if (event.kind === 'admin-pending') {
+                            if (m1Terminal.stream === controller && generation === adminAuthState.generation && token === adminAuthState.token)
+                                tcmPending.apply(event.counts, event.arrivals);
+                            continue;
+                        }
                         if (event.kind === 'support-unread') {
                             if (m1Terminal.stream === controller && generation === adminAuthState.generation && token === adminAuthState.token)
                                 m1SupportBadge.apply(event.summary, controller);
@@ -14887,6 +15853,8 @@ window.triggerAdminRecovery = async function () {
 
                         if (event.kind === 'support') {
 
+                            if (m1Terminal.stream === controller && generation === adminAuthState.generation && token === adminAuthState.token)
+                                tcmPending.inbox(event);
                             a0ApplySupportChange(event);
 
                             continue;
@@ -19519,8 +20487,11 @@ window.TCMSupportKit=(()=>{
  const bubble=(r,adminSide=false,receipt=null)=>{const own=r.sender===(adminSide?'admin':'user'),n=node('article',{class:'s5-bubble '+(own?'s5-own':'s5-other'),'data-message-id':r.id});n.append(node('small',{},(r.sender==='ai'?'AI Assistant':r.sender==='admin'?'Support Admin':'User')+' · '+time(r.timestamp)));
 if(!receipt&&r.category)n.append(node('small',{},r.category+(r.orderId?' · '+r.orderId:'')));
 if(r.message)n.append(node('p',{},r.message));
+if(r.mediaExpired&&r.message!=='Media expired')n.append(node('small',{},'Media expired'));
 if(receipt)n.append(receipt);
 if(typeof r.image==='string'&&/^\/api\/media\/support\/[a-f0-9]{40}$/.test(r.image)){
+    if(window.TCMSupportMedia){n.append(window.TCMSupportMedia.attachment(r,()=>window.adminMediaBlob('support',r.image.split('/').pop(),true)));}
+    else{
     const link=button('View screenshot',async()=>{
         if(link.disabled)return;
         link.disabled=true;link.textContent='Opening…';
@@ -19536,7 +20507,8 @@ if(typeof r.image==='string'&&/^\/api\/media\/support\/[a-f0-9]{40}$/.test(r.ima
         finally{link.disabled=false;}
     });
     n.append(link);
- }else if(safeImage(r.image)){const img=node('img',{src:r.image,alt:'Support attachment',loading:'lazy',class:'s5-image'}),link=node('button',{type:'button',class:'s5-image-open','aria-label':'View support image'});link.append(img);link.addEventListener('click',()=>{const d=node('dialog',{class:'s5-image-dialog'}),close=button('Close',()=>d.close()),full=node('img',{src:r.image,alt:'Support attachment'});d.append(close,full);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();});n.append(link);}if(!receipt&&r.orderId)n.append(node('small',{},'Order reference: '+r.orderId));if(adminSide&&r.sender==='ai'&&Array.isArray(r.quickActions)&&r.quickActions.length){const group=node('div',{class:'s42-quick-actions','aria-label':'Options offered to user'});for(const action of r.quickActions){const chip=node('button',{type:'button',class:'s42-quick-chip',disabled:'disabled'},action.label);group.append(chip);}n.append(group);}
+    }
+ }else if(safeImage(r.image)){const img=node('img',{src:r.image,alt:'Support attachment',loading:'lazy',decoding:'async',class:'s5-image'}),link=node('button',{type:'button',class:'s5-image-open','aria-label':'View support image'});link.append(img);link.addEventListener('click',()=>{const d=node('dialog',{class:'s5-image-dialog'}),close=button('Close',()=>d.close()),full=node('img',{src:r.image,alt:'Support attachment'});d.append(close,full);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();});n.append(link);}if(!receipt&&r.orderId)n.append(node('small',{},'Order reference: '+r.orderId));if(adminSide&&r.sender==='ai'&&Array.isArray(r.quickActions)&&r.quickActions.length){const group=node('div',{class:'s42-quick-actions','aria-label':'Options offered to user'});for(const action of r.quickActions){const chip=node('button',{type:'button',class:'s42-quick-chip',disabled:'disabled'},action.label);group.append(chip);}n.append(group);}
   const summaries=Array.isArray(r.orderSummaries)?r.orderSummaries:[],summarized=new Set(summaries.map(x=>x.orderId));
   const bn=/[\u0980-\u09ff]/.test(r.message||'');
   for(const row of summaries){
@@ -19635,7 +20607,7 @@ window.TCMSupportPending = function(validate) {
 
  const archived=new Map(),isClosed=c=>['Resolved','Closed'].includes(c?.status);
 
- let version=0,selected=null,conversations=new Map(),messages=new Map(),inboxCursor=null,messageCursor=null,ctrl=null,listCtrl=null,listVersion=0,msgVersion=0,image='',busy=false,eventRevision=0,chosenFile=0;
+ let version=0,selected=null,conversations=new Map(),messages=new Map(),inboxCursor=null,messageCursor=null,ctrl=null,listCtrl=null,listVersion=0,msgVersion=0,image='',busy=false,eventRevision=0;
 
  const statusBadgeClass=st=>st==='Open'?'s6-badge s6-badge-open':st==='Waiting for user'?'s6-badge s6-badge-waiting':st==='Resolved'?'s6-badge s6-badge-resolved':'s6-badge s6-badge-closed';
 
@@ -19643,9 +20615,11 @@ window.TCMSupportPending = function(validate) {
 
  for(const v of ['All statuses','Open','Waiting for user','Escalated / Waiting for Admin','Resolved','Closed'])filter.append(node('option',{value:v},v));
 
- toolbar.append(search,filter,lookup,button('Find UID',()=>loadList(false,true)));
+ const unreadChip=node('span',{class:'queue-chip',id:'pending-support-section','data-caption':'unread'});
+ unreadChip.hidden=true;
+ toolbar.append(unreadChip,search,filter,lookup,button('Find UID',()=>loadList(false,true)));
 
- const layout=node('div',{class:'s5-layout'}),aside=node('aside',{class:'s5-sidebar'}),list=node('div',{id:'supportUserList',class:'s5-conversations'}),older=button('Load older conversations',()=>loadList(true)),panel=node('div',{class:'s5-panel'}),head=node('div',{class:'s5-head'}),heading=node('h3',{id:'supportChatHeader'},'Select a conversation'),headActions=node('div',{class:'s6-head-actions'}),askAiBtn=button('Open AI Assistant',ev=>{const c=selectedConversation();if(window.openAdminAiAssistant)window.openAdminAiAssistant({source:'support-ticket',uid:selected,conversation:c||null,ticketId:c?.ticketId||viewingTicket||'legacy',messages:[...messages.values()],retrievedAt:Date.now()},ev.currentTarget);},'s5-button'),close=button('Close panel',()=>closeConversation(),'s5-button s5-button-ghost');
+ const layout=node('div',{class:'s5-layout'}),aside=node('aside',{class:'s5-sidebar'}),list=node('div',{id:'supportUserList',class:'s5-conversations'}),older=button('Load older conversations',()=>loadList(true)),panel=node('div',{class:'s5-panel'}),head=node('div',{class:'s5-head'}),heading=node('h3',{id:'supportChatHeader'},'Select a conversation'),headActions=node('div',{class:'s6-head-actions'}),askAiBtn=button('Open AI Assistant',ev=>{const c=selectedConversation();if(window.openAdminAiAssistant)window.openAdminAiAssistant({source:'support-ticket',uid:selected,conversation:c||null,ticketId:c?.ticketId||viewingTicket||'legacy',messages:[...messages.values()],retrievedAt:Date.now()},ev.currentTarget);},'s5-button'),close=button('Close panel',()=>{if(discardDraft())closeConversation();},'s5-button s5-button-ghost');
 
  close.title='Close this right-hand view panel only. Does not resolve or close the support ticket.';
 
@@ -19662,17 +20636,262 @@ window.TCMSupportPending = function(validate) {
 
  statusbar.append(ticketSelect,ticketMore,state,saveStatus);ticketMore.hidden=true;
 
- const body=node('div',{id:'supportChatMessages',class:'s5-messages'}),moreMessages=button('Load earlier messages',()=>loadMessages(true)),readonlyBanner=node('div',{class:'s6-readonly-banner',role:'status','aria-live':'polite'}),compose=node('div',{class:'s5-compose'}),input=node('textarea',{id:'supportReplyInput',rows:'3',maxlength:'4000',placeholder:'Write a reply…','aria-label':'Support reply'}),order=node('input',{maxlength:'160',placeholder:'Order ID reference (optional)','aria-label':'Reply Order ID reference'}),attach=node('input',{type:'file',accept:'image/png,image/jpeg,image/webp','aria-label':'Attach support image'}),attachment=node('p',{class:'s5-notice'}),clearImage=button('Remove image',()=>{clearImage.hidden=true;image='';attach.value='';attachment.textContent='';++chosenFile;}),send=node('button',{type:'button',class:'s5-button',onclick:'sendSupportReply()'},'Send reply'),retry=button('Retry saved action',()=>retrySaved());
+ const body=node('div',{id:'supportChatMessages',class:'s5-messages'}),moreMessages=button('Load earlier messages',()=>loadMessages(true)),readonlyBanner=node('div',{class:'s6-readonly-banner',role:'status','aria-live':'polite'}),compose=node('div',{class:'s5-compose'}),input=node('textarea',{id:'supportReplyInput',rows:'3',maxlength:'4000',placeholder:'Write a reply…','aria-label':'Support reply'}),order=node('input',{maxlength:'160',placeholder:'Order ID reference (optional)','aria-label':'Reply Order ID reference'}),send=node('button',{type:'button',class:'s5-button',onclick:'sendSupportReply()'},'Send reply'),retry=button('Retry saved action',()=>retrySaved());
 
- const options=node('details',{class:'s5-options'});options.append(node('summary',{},'Order reference / image'),order,attach,attachment,clearImage);compose.append(input,options,send);aside.append(list,older);panel.append(head,meta,statusbar,moreMessages,body,readonlyBanner,compose);layout.append(aside,panel);page.replaceChildren(toolbar,notice,retry,layout);retry.hidden=true;clearImage.hidden=true;readonlyBanner.hidden=true;
+ const options=node('details',{class:'s5-options'});options.append(node('summary',{},'Order reference'),order);aside.append(list,older);panel.append(head,meta,statusbar,moreMessages,body,readonlyBanner,compose);layout.append(aside,panel);page.replaceChildren(toolbar,notice,retry,layout);retry.hidden=true;readonlyBanner.hidden=true;
 
+ // Smart replies use only the selected ticket and its newest matching server-projected receipt.
+ const smartTopics={
+  Deposit:{
+   'Deposit Success':'Your deposit has been credited. You can check the entry in your Main Balance Ledger. Thank you for your patience.',
+   'Checking / Verifying':'We’re checking your deposit against the network record. We’ll update you here once verification is complete.',
+   'Proof Needed':'Please share the transaction hash and a cropped payment receipt showing the amount and network. Hide any personal details, passwords and security codes.',
+   'Network Mismatch':'The network shown on the receipt appears different from the selected deposit network. Please confirm the sending network and transaction hash before sending any more funds.'
+  },
+  Withdrawal:{
+   'Withdrawal Approved':'Your withdrawal has been approved. You can follow its progress in Transaction Records. Network confirmation may still take time.',
+   'Withdrawal Processing':'Your withdrawal is being processed. We’ll update you here once we have confirmation. Thank you for waiting.',
+   'Checking / Verifying':'We’re reviewing the withdrawal details and will reply in this ticket when we have an update.'
+  },
+  Staking:{
+   'Stake Claimed':'Your staking claim has been recorded. Please check your ledger and let us know if the amount looks different from what you expected.',
+   'Maturity Check':'We’re checking the maturity date and claim status of your stake. We’ll share the result here.',
+   'More Details':'Please share the staking order ID and the term you selected so we can check the correct contract.'
+  },
+  'Account / Deletion':{
+   'Deletion Review Cancelled':'Your deletion review request has been cancelled. Your account remains open. Please contact us if you need further help.',
+   'Review Pending':'Your request is awaiting Owner review. We’ll let you know here if we need any further details.',
+   'Account Safety':'Please describe what happened and when. For your safety, never share your password, OTP or Authenticator code.'
+  },
+  General:{
+   'Checking / Verifying':'Thank you for getting in touch. We’re reviewing your request and will follow up in this ticket.',
+   'More Details':'Could you share the steps you took and the message you saw? Please hide private details and security codes in any screenshots.',
+   'Resolved / Thank You':'Thank you for your patience. We’ve resolved your request. Please let us know if you need any more help.'
+  }
+ };
+ function replyContext(c,rows){
+  const clean=v=>String(v??'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').trim();
+  const matchTopic=name=>/withdraw/i.test(name)?'Withdrawal':/deposit/i.test(name)?'Deposit':
+   /stak/i.test(name)?'Staking':/account|delet|kyc|identity/i.test(name)?'Account / Deletion':'General';
+  const orderId=clean(c.orderId),ticket=c.ticketId||'legacy';
+  let latest=null;
+  for(const m of rows){
+   if(m.sender!=='user'||(m.ticketId||'legacy')!==ticket)continue;
+   const r=m.receipt;
+   if(!r||r.uid!==c.uid||!r.recordId||!Object.hasOwn(supportReceiptTopics,r.topic))continue;
+   if(orderId&&r.orderId&&r.orderId!==orderId)continue;
+   if(!latest||compareMessages(m,latest)>0)latest=m;
+  }
+  const receipt=latest?.receipt;
+  const category=matchTopic(c.category||''),topic=receipt?matchTopic(receipt.topic):category;
+  const use=category!=='General'&&category!==topic?null:receipt;
+  const name=clean(c.member?.name||c.name);
+  const who=name&&name!=='User'&&name!==c.uid?name+' ('+c.uid+')':c.uid;
+  const ref=clean(use?.orderId||orderId),amount=use?.amount;
+  const date=Number.isFinite(use?.at)&&use.at>0&&use.at<=8640000000000000?
+    new Date(use.at).toLocaleDateString('en-GB',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'}):'';
+  const details=[ref&&'Order '+ref,/^\d+(?:\.\d{1,6})?$/.test(amount)?amount+' USDT':'',
+    clean(use?.network),date&&date+' IST'].filter(Boolean).join(' · ');
+  return {who,topic:use?topic:category,details};
+ }
+ function quickReply(ctx,tab,label){
+  const details=(tab===ctx.topic||tab==='General')&&ctx.details;
+  return 'Hello '+ctx.who+',\n'+(details?details+'\n':'')+smartTopics[tab][label];
+ }
+ function buildSmartComposer(){
+  const tabs=node('div',{class:'sr-tabs',role:'group','aria-label':'Quick reply topic'});
+  const chips=node('div',{class:'sr-replies',role:'group','aria-label':'Insert a reply for review'});
+  const voice=button('Speak BN → EN',listen,'sr-speak');
+  const tray=node('div',{class:'sr-voice',id:'supportVoicePanel'});
+  const voiceHead=node('div',{class:'sr-tools'}),locale=node('select',{'aria-label':'Bengali speech language'});
+  for(const [code,label] of [['bn-IN','বাংলা · India'],['bn-BD','বাংলা · Bangladesh']])locale.append(node('option',{value:code},label));
+  const transcript=node('textarea',{id:'supportTranscript',lang:'bn',rows:'2',maxlength:'2000',placeholder:'বাংলায় বলুন বা লিখুন…','aria-label':'Bengali transcript'});
+  const convert=button('Convert to English',translate,'sr-convert');
+  const hint=node('p',{class:'sr-hint',role:'status'});
+  const hide=button('×',()=>{halt();tray.hidden=true;voice.setAttribute('aria-expanded','false');voice.focus();},'sr-hide');
+  hide.setAttribute('aria-label','Hide transcript');
+  voice.setAttribute('aria-controls',tray.id);voice.setAttribute('aria-expanded','false');
+  voice.title='Your browser may process speech online. Do not dictate private credentials.';
+  tray.hidden=true;
+  voiceHead.append(node('label',{for:transcript.id},'Bengali transcript'),locale,hide);
+  tray.append(voiceHead,transcript,node('p',{class:'sr-disclosure'},'Conversion sends the transcript to the AI assistant. Omit private details, codes and links.'),hint,convert);
+  const footer=node('div',{class:'sr-footer'});
+  let sent=null;
+  const resolve=button('Resolve ticket',()=>{
+    if(!canResolve()||!discardDraft())return;
+    void startAction('status',{status:'Resolved',revision:sent.revision});
+  },'sr-resolve');
+  resolve.hidden=true;
+  function canResolve(){
+    const c=selectedConversation();
+    return sent&&usable()&&c.uid===sent.uid&&c.ticketId===sent.ticketId&&c.revision===sent.revision&&
+     c.status==='Waiting for user'&&!c.unread;
+  }
+  footer.append(options,resolve,voice,send);
+  compose.append(tabs,chips,tray,input,footer);
+  let tab='',manual=false,generated='',speech=null,request=null;
+  const usable=()=>visible()&&!compose.hidden&&!input.disabled&&!busy&&selected&&
+   selectedConversation()?.uid===selected&&(selectedConversation().ticketId||'legacy')===(conversations.get(selected)?.ticketId||'legacy');
+  const mayReplace=()=>!input.value.trim()||input.value===generated||confirm('Replace your unsent reply?');
+  function setDraft(value,revision){
+   generated=input.value=value;
+   aiDraftRevision=revision;
+   input.scrollTop=0;
+  }
+  input.addEventListener('input',()=>{
+   generated='';
+   if(!input.value.trim())aiDraftRevision=null;
+   if(request){halt();hint.textContent='Conversion cancelled. Your edited reply was kept.';}
+  });
+  function choose(key){
+   tab=key;
+   for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent===key));
+   chips.replaceChildren();
+   for(const label of Object.keys(smartTopics[key])){
+    const chip=button(label,()=>{
+      if(!usable()||tab!==key||!mayReplace())return;
+      const c=selectedConversation(),ctx=replyContext(c,messages.values());
+      setDraft(quickReply(ctx,key,label),c.revision);
+      input.focus();
+    },'sr-chip');
+    chip.title='Insert draft for review';
+    chips.append(chip);
+   }
+  }
+  for(const key of Object.keys(smartTopics))tabs.append(button(key,()=>{
+   if(!usable())return;
+   manual=true;choose(key);
+  },'sr-tab'));
+  function sync(){
+   const disabled=input.disabled||compose.hidden;
+   resolve.hidden=!canResolve();
+   if(!disabled&&!manual){
+    const next=replyContext(selectedConversation(),messages.values()).topic;
+    if(next!==tab)choose(next);
+   }
+   if(disabled&&(speech||request))halt();
+   for(const b of [...tabs.children,...chips.children])b.disabled=disabled;
+   voice.disabled=disabled||!!request;
+   locale.disabled=disabled||!!speech||!!request;
+   transcript.readOnly=!!speech;
+   convert.disabled=disabled||!!speech||!!request||!transcript.value.trim();
+  }
+  function end(){
+   speech=null;voice.textContent='Speak BN → EN';voice.classList.remove('sr-live');
+   transcript.readOnly=false;
+  }
+  function halt(){
+   const old=speech;
+   end();
+   try{old?.abort();}catch{}
+   request?.abort();request=null;
+   convert.textContent='Convert to English';
+   hint.textContent='';
+   voice.disabled=locale.disabled=convert.disabled=input.disabled||compose.hidden;
+   if(!transcript.value.trim())convert.disabled=true;
+  }
+  function reset(){
+   halt();sent=null;tab='';manual=false;generated='';transcript.value='';tray.hidden=true;
+   voice.setAttribute('aria-expanded','false');
+   options.open=false;
+  }
+  function listen(){
+   if(!usable()||request)return;
+   if(speech){try{speech.stop();}catch{halt();}return;}
+   tray.hidden=false;voice.setAttribute('aria-expanded','true');
+   const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+   if(!Speech){
+    hint.textContent='Voice input is unavailable here. Type Bengali above or write your reply in English.';
+    transcript.focus();sync();return;
+   }
+   const base=transcript.value.trim();
+   if(base.length>=2000){hint.textContent='Shorten the transcript before dictating more.';return;}
+   try{
+    const rec=speech=new Speech();
+    rec.lang=locale.value;rec.interimResults=true;rec.continuous=false;
+    rec.onresult=e=>{
+     if(rec!==speech||!usable())return;
+     const text=Array.from(e.results,row=>row[0].transcript).join(' ').trim();
+     transcript.value=[base,text].filter(Boolean).join(' ').slice(0,2000);
+    };
+    rec.onerror=e=>{
+     if(rec!==speech)return;
+     end();sync();
+     hint.textContent=['not-allowed','service-not-allowed'].includes(e.error)?
+       'Microphone access was denied. Allow it in your browser or type Bengali above.':
+       'Could not capture speech. Try again, change language or type Bengali above.';
+    };
+    rec.onend=()=>{
+     if(rec!==speech)return;
+     end();sync();
+     hint.textContent=transcript.value.trim()?'Check the transcript before converting.':'No speech detected. Try again or type Bengali above.';
+    };
+    voice.textContent='Stop listening';voice.classList.add('sr-live');
+    hint.textContent='Listening… Avoid private information, passwords, codes and links.';sync();
+    rec.start();
+   }catch{halt();hint.textContent='Voice input could not start. Type Bengali above or write your reply in English.';}
+  }
+  transcript.addEventListener('input',()=>{
+    if(request)halt();
+    hint.textContent='Check the transcript. Remove private details and links.';sync();
+  });
+  async function translate(){
+   const query=transcript.value.trim();
+   if(!usable()||request||speech||!query)return;
+   if(!/[\u0980-\u09ff]/.test(query)){hint.textContent='Enter a Bengali transcript first.';return;}
+   if(!mayReplace())return;
+   const c=selectedConversation(),draft=input.value,generation=adminAuthState.generation;
+   const context={source:'support-ticket',uid:selected,ticketId:c.ticketId||'legacy',revision:c.revision};
+   const active=request=new AbortController(),timer=setTimeout(()=>active.abort(),25000);
+   convert.textContent='Converting…';hint.textContent='Preparing an English draft…';sync();
+   try{
+    const requestId=crypto.randomUUID();
+    const response=await adminApiFetch('/api/admin/ai/assist',{method:'POST',signal:active.signal,
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'translate-bn-en',requestId,language:'en',query,context})});
+    const result=await response.json();
+    if(active!==request||!usable()||generation!==adminAuthState.generation)return;
+    const current=selectedConversation();
+    if(result.code==='STALE_CONTEXT'||selected!==context.uid||(current.ticketId||'legacy')!==context.ticketId||
+       current.revision!==context.revision||input.value!==draft||transcript.value.trim()!==query){
+      hint.textContent='The ticket or draft changed. Review it before converting again.';return;
+    }
+    const ref=result.reference,text=result.supportDraft;
+    if(!response.ok||result.success!==true||result.mode!=='draft-only'||result.requestId!==requestId||
+       ref?.source!==context.source||ref.uid!==selected||ref.ticketId!==context.ticketId||ref.revision!==context.revision||
+       typeof text!=='string'||!text.trim()||text.length>4000){
+      if(result.code==='UNSAFE_TRANSCRIPT'){hint.textContent='Remove sensitive details and security codes before converting.';return;}
+      throw Error();
+    }
+    setDraft(text.trim(),context.revision);
+    hint.textContent='English draft ready. Review it before sending.';
+   }catch{
+    if(active===request)hint.textContent='Translation unavailable. Your transcript was kept. Write your reply in English.';
+   }finally{
+    clearTimeout(timer);
+    if(active===request){request=null;convert.textContent='Convert to English';sync();}
+   }
+  }
+  return {sync,reset,halt,replySaved:c=>{sent=c;},hasVoice:()=>Boolean(speech||request||transcript.value.trim())};
+ }
+ const smart=buildSmartComposer();
+ const media=window.TCMSupportMedia?.composer(path=>{image=path;},()=>{
+    requireAdminSession();
+    const {token,generation}=adminAuthState,uid=selected,ticket=viewingTicket;
+    return {token,origin:BACKEND_URL,
+        current:()=>adminAuthState.ready&&generation===adminAuthState.generation&&token===adminAuthState.token&&uid===selected&&ticket===viewingTicket,
+        expired:()=>pauseAdminSession('Your session expired. Sign in again.',true)};
+ });
+ if(media)input.before(media.bar);
+ function discardDraft(){
+  return !input.value.trim()&&!order.value.trim()&&!image&&!smart.hasVoice()||confirm('Discard this unsent reply and transcript?');
+ }
  function selectedConversation(){const c=conversations.get(selected);return viewingTicket&&viewingTicket!==c?.ticketId?archived.get(viewingTicket)||null:c;}
 
  let aiDraftRevision=null;
 
  window.tcmApplyAiSupportDraft=(ref,text)=>{const c=selectedConversation(),active=conversations.get(selected);if(!visible()||busy||!c||!active||isClosed(c)||(c.aiMode||'auto')==='auto'||ref.uid!==selected||ref.ticketId!==c.ticketId||ref.ticketId!==active.ticketId||ref.revision!==c.revision||input.value.trim()||image||saved()||pending.read(storageKey()).blocked||typeof text!=='string'||text.length>4000)return false;input.value=text;aiDraftRevision=ref.revision;return true;};
 
- function clearDraftState(){aiDraftRevision=null;input.value='';order.value='';image='';attach.value='';attachment.textContent='';clearImage.hidden=true;++chosenFile;closeImages();}
+ function clearDraftState(){smart.reset();aiDraftRevision=null;input.value='';order.value='';media?.clear();closeImages();}
 
  function syncTicketDropdown(){
 
@@ -19750,6 +20969,7 @@ window.TCMSupportPending = function(validate) {
   const nextTicket=ticketSelect.value||null;
 
   if(nextTicket===viewingTicket)return;
+  if(!discardDraft()){syncTicketDropdown();return;}
 
   stopObservation();
   viewingTicket=nextTicket;
@@ -19797,12 +21017,14 @@ window.TCMSupportPending = function(validate) {
   const isHistorical=!!viewingTicket&&!!activeConv?.ticketId&&viewingTicket!==activeConv.ticketId;
 
   const readonly=!c||isClosed(c)||isHistorical;
-  input.disabled=order.disabled=attach.disabled=clearImage.disabled=readonly||busy||(c.aiMode||'auto')==='auto'||st.blocked||!!op;
+  input.disabled=order.disabled=readonly||busy||(c.aiMode||'auto')==='auto'||st.blocked||!!op;
+  if(media)media.disabled=input.disabled;
   state.disabled=readonly||busy||st.blocked||!!op;
 
   send.disabled=busy||!selected||readonly||(c.aiMode||'auto')==='auto'||st.blocked||!!op;
 
   saveStatus.disabled=busy||!selected||readonly||st.blocked||!!op;
+  smart.sync();
 
  }
 
@@ -19847,7 +21069,7 @@ meta.append(actText);
 if(c.category==='NFT Earn' && adminSecurityUI.allows('reservations')){
     meta.append(button('Look up NFT Earn',()=>{
         if (busy) return;
-        if ((input.value.trim() || order.value.trim() || image) && !confirm('Leave this unsent reply and open NFT Earn history?')) return;
+        if ((input.value.trim() || order.value.trim() || image || smart.hasVoice()) && !confirm('Leave this unsent reply and open NFT Earn history?')) return;
         oceanAdmin.openEarnLookup(c.orderId || c.uid);
     }));
 }
@@ -19861,7 +21083,8 @@ if(c.category==='NFT Earn' && adminSecurityUI.allows('reservations')){
   }
 
   compose.hidden=!c||closed||isHistorical||(c.aiMode||'auto')==='auto';
-  input.disabled=order.disabled=attach.disabled=clearImage.disabled=compose.hidden||busy;
+  input.disabled=order.disabled=compose.hidden||busy;
+  if(media)media.disabled=input.disabled;
   takeover.hidden=!c||closed||isHistorical||(c.aiMode||'auto')!=='auto';takeover.disabled=busy;
 
   readonlyBanner.hidden=!c||!compose.hidden;
@@ -19934,7 +21157,10 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
 
    b.append(rowMeta);
 
-   if(c.unread)b.append(node('span',{class:'s5-new'},'Unread'));
+   if(c.unread){
+    b.dataset.pendingKey='support';b.dataset.pendingId=c.uid;b.dataset.unread='true';
+    b.append(node('span',{class:'s5-new'},'Unread'));
+   }
 
    const contact=node('div',{class:'admin-contact'});
    contact.append(adminMemberCard(c.uid,c.member?.name || c.name,c.member?.avatar,true),b);
@@ -19944,6 +21170,7 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
 
   if(!shown)list.append(node('p',{class:'s5-notice'},'No matching conversations in the loaded pages.'));
 
+  window.tcmPending?.scan();
   older.hidden=!inboxCursor;
 
   controls();
@@ -20043,7 +21270,66 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
   return card;
  }
 
- function renderMessages(appendOlder=false){const oldHeight=body.scrollHeight,oldTop=body.scrollTop,nearBottom=oldHeight-body.clientHeight-oldTop<80;body.replaceChildren();const rows=[...messages.values()].sort(compareMessages);for(const r of rows)body.append(bubble(r,true,supportReceiptCard(r)));if(!rows.length)body.append(node('p',{class:'s5-notice'},'No messages recorded for this ticket.'));if(appendOlder)body.scrollTop=body.scrollHeight-oldHeight+oldTop;else if(nearBottom)body.scrollTop=body.scrollHeight;controls();}
+ function stampTick(tick,r,receipt){
+    const read=Number.isSafeInteger(r.adminReplySeq)&&r.adminReplySeq>0&&Number.isSafeInteger(receipt?.lastReadSeq)?
+      r.adminReplySeq<=receipt.lastReadSeq:r.timestamp>0&&r.timestamp<=receipt?.lastReadAt;
+    const state=read?'read':
+        r.timestamp>0&&r.timestamp<=receipt?.lastDeliveredAt?'delivered':'sent';
+    tick.title=state==='read'?'Read':state==='delivered'?'Delivered':'Sent';
+    tick.setAttribute('aria-label',tick.title);
+    tick.dataset.deliveryState=state;
+    tick.textContent=state==='sent'?'✓':'✓✓';
+ }
+ const deliveredInbox=new Set();
+ async function confirmInbox(items){
+   if(!visible())return;
+   const delivered=[];
+   for(const c of items){
+     if(!c.unread||!c.lastUserMessageId||!(c.lastUserSentAt>0)||c.lastUserSentAt<=c.receipts?.admin?.lastDeliveredAt||
+        deliveredInbox.has(c.lastUserMessageId))continue;
+     deliveredInbox.add(c.lastUserMessageId);
+     if(deliveredInbox.size>120)deliveredInbox.delete(deliveredInbox.values().next().value);
+     delivered.push({uid:c.uid,ticketId:c.ticketId,id:c.lastUserMessageId});
+   }
+   if(!delivered.length)return;
+   try{await api('read',{delivered});}
+   catch{for(const item of delivered)deliveredInbox.delete(item.id);}
+ }
+ let receiptObserver=null;
+ function observeRead(){
+   receiptObserver?.disconnect();receiptObserver=null;
+   const c=selectedConversation(),uid=selected,gen=version;
+   if(!visible()||!c?.unread||c.ticketId!==conversations.get(uid)?.ticketId)return;
+   const incoming=[...body.children].find(n=>n.dataset.messageId===c.lastUserMessageId);
+   if(!incoming||messages.get(c.lastUserMessageId)?.sender!=='user')return;
+   if(typeof IntersectionObserver!=='function'){
+     if(body.clientHeight&&body.scrollHeight-body.scrollTop-body.clientHeight<2)void read(c,gen,uid);
+     return;
+   }
+   const observer=new IntersectionObserver(entries=>{
+     if(receiptObserver!==observer||!visible()||selectedConversation()?.readMarker!==c.readMarker)return;
+     if(entries.some(e=>e.isIntersecting&&e.intersectionRect.height>0)){
+       observer.disconnect();void read(c,gen,uid);
+     }
+   });
+   receiptObserver=observer;observer.observe(incoming);
+ }
+ function renderMessages(appendOlder=false){
+   const oldHeight=body.scrollHeight,oldTop=body.scrollTop,nearBottom=oldHeight-body.clientHeight-oldTop<80;
+   body.replaceChildren();
+   const rows=[...messages.values()].sort(compareMessages),receipt=selectedConversation()?.receipts?.user;
+   for(const r of rows){
+     const n=bubble(r,true,supportReceiptCard(r));
+     if(r.sender==='admin'){
+       const tick=node('span',{class:'support-tick',role:'img'});
+       stampTick(tick,r,receipt);n.append(tick);
+     }
+     body.append(n);
+   }
+   if(!rows.length)body.append(node('p',{class:'s5-notice'},'No messages recorded for this ticket.'));
+   if(appendOlder)body.scrollTop=body.scrollHeight-oldHeight+oldTop;else if(nearBottom)body.scrollTop=body.scrollHeight;
+   controls();observeRead();
+ }
 
  async function api(path,payload,signal){requireAdminSession();const response=await(payload===undefined?consoleReadFetch:adminApiFetch)('/api/admin/support/'+path,{signal,...(payload===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})}),r=await response.json();if(!response.ok||!r.success)throw Object.assign(new Error(r.message||'Support unavailable.'),{status:response.status});return r;}
 
@@ -20052,12 +21338,12 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
      const active=conversations.get(selected);
      conversations.clear();
      if(active)conversations.set(selected,active);
-   }for(const c of r.items){const old=conversations.get(c.uid);if(!old||events===eventRevision||(c.revision||0)>(old.revision||0))conversations.set(c.uid,c);}inboxCursor=r.nextCursor;renderList();notice.textContent=conversations.size+' conversations loaded · 20 per page. Search and status filter apply to loaded pages.';updatePending();}catch(e){if(e.name!=='AbortError'&&visible()&&gen===version)notice.textContent=e.message;}finally{if(v===listVersion){older.disabled=false;listCtrl=null;}}}
+   }for(const c of r.items){const old=conversations.get(c.uid);if(!old||events===eventRevision||(c.revision||0)>(old.revision||0))conversations.set(c.uid,c);}inboxCursor=r.nextCursor;renderList();void confirmInbox(r.items);notice.textContent=conversations.size+' conversations loaded · 20 per page. Search and status filter apply to loaded pages.';updatePending();}catch(e){if(e.name!=='AbortError'&&visible()&&gen===version)notice.textContent=e.message;}finally{if(v===listVersion){older.disabled=false;listCtrl=null;}}}
 
  const readRequests=new Set(),readConfirmed=new Set();
- async function read(c,gen,key){if(!c?.unread||!visible()||selected!==key||gen!==version)return;const requestKey=key+':'+c.readMarker;if(readRequests.has(requestKey)||readConfirmed.has(requestKey))return;readRequests.add(requestKey);try{const r=await api('read',{uid:key,marker:c.readMarker});readConfirmed.add(requestKey);if(readConfirmed.size>100)readConfirmed.delete(readConfirmed.values().next().value);if(r.changed&&visible()&&selected===key&&gen===version){const current=conversations.get(key);if(current?.readMarker===c.readMarker){if(r.conversation&&r.conversation.revision>=current.revision)conversations.set(key,r.conversation);else current.unread=false;renderList();}}}catch(e){if(visible()&&gen===version)notice.textContent='Messages loaded; unread status could not sync.';}finally{readRequests.delete(requestKey);}}
+ async function read(c,gen,key){if(!c?.unread||!visible()||selected!==key||gen!==version)return;const requestKey=key+':'+c.readMarker;if(readRequests.has(requestKey)||readConfirmed.has(requestKey))return;readRequests.add(requestKey);try{const r=await api('read',{uid:key,marker:c.readMarker,ticketId:c.ticketId,id:c.lastUserMessageId,state:'read'});readConfirmed.add(requestKey);if(readConfirmed.size>100)readConfirmed.delete(readConfirmed.values().next().value);if(r.changed&&visible()&&selected===key&&gen===version){const current=conversations.get(key);if(current?.readMarker===c.readMarker){if(r.conversation&&r.conversation.revision>=current.revision)conversations.set(key,r.conversation);else current.unread=false;renderList();}}}catch(e){if(visible()&&gen===version)notice.textContent='Messages loaded; unread status could not sync.';}finally{readRequests.delete(requestKey);}}
 
- async function loadMessages(append=false,refresh=false){if(!visible()||!selected||append&&!messageCursor)return;ctrl?.abort();ctrl=new AbortController();const gen=version,v=++msgVersion,key=selected,targetTicket=viewingTicket;if(!append&&!refresh){messages.clear();body.replaceChildren(node('p',{class:'s5-notice'},'Loading ticket conversation…'));}try{const r=await api('messages?uid='+encodeURIComponent(key)+(targetTicket?'&ticketId='+encodeURIComponent(targetTicket):'')+(append?'&before='+encodeURIComponent(messageCursor):''),undefined,ctrl.signal);if(!visible()||gen!==version||v!==msgVersion||selected!==key||targetTicket!==viewingTicket)return;for(const m of r.items)messages.set(m.id,m);if(!refresh)messageCursor=r.nextCursor;const current=conversations.get(key);if(r.conversation){if(r.conversation.ticketId)archived.set(r.conversation.ticketId,r.conversation);if(r.conversation.ticketId===r.activeTicketId&&(!current||r.conversation.revision>=current.revision))conversations.set(key,r.conversation);}renderMessages(append);if(!append){body.scrollTop=body.scrollHeight;if(r.conversation?.ticketId===r.activeTicketId&&(!viewingTicket||viewingTicket===r.activeTicketId))void read(r.conversation,gen,key);}}catch(e){if(e.name!=='AbortError'&&visible()&&gen===version)notice.textContent=e.message;}}
+ async function loadMessages(append=false,refresh=false){if(!visible()||!selected||append&&!messageCursor)return;ctrl?.abort();ctrl=new AbortController();const gen=version,v=++msgVersion,key=selected,targetTicket=viewingTicket;if(!append&&!refresh){messages.clear();body.replaceChildren(node('p',{class:'s5-notice'},'Loading ticket conversation…'));}try{const r=await api('messages?uid='+encodeURIComponent(key)+(targetTicket?'&ticketId='+encodeURIComponent(targetTicket):'')+(append?'&before='+encodeURIComponent(messageCursor):''),undefined,ctrl.signal);if(!visible()||gen!==version||v!==msgVersion||selected!==key||targetTicket!==viewingTicket)return;for(const m of r.items)messages.set(m.id,m);if(!refresh)messageCursor=r.nextCursor;const current=conversations.get(key);if(r.conversation){if(r.conversation.ticketId)archived.set(r.conversation.ticketId,r.conversation);if(r.conversation.ticketId===r.activeTicketId&&(!current||r.conversation.revision>=current.revision))conversations.set(key,r.conversation);}renderMessages(append);if(!append){body.scrollTop=body.scrollHeight;}}catch(e){if(e.name!=='AbortError'&&visible()&&gen===version)notice.textContent=e.message;}}
 
  // The ticket stream already supplies its first page. Only use a GET for
  // history, a completed ticket or one slow/unavailable initial snapshot.
@@ -20117,7 +21403,7 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
         if(data.initial&&!messageCursor)messageCursor=data.nextCursor;
         if(changed)renderMessages();
         if(firstPage)body.scrollTop=body.scrollHeight;
-        void read(c,version,uid);
+        if(!changed&&data.initial)observeRead();
       }
      }
     }
@@ -20125,12 +21411,33 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
    finally{active.abort();if(v===observeVersion){observeController=null;if(valid())observeTimer=setTimeout(observeConversation,Math.min(60000,1000*2**Math.min(observeAttempt++,6)));}}
   })();
  }
- function closeConversation(){stopObservation();++version;++msgVersion;ctrl?.abort();ticketCtrl?.abort();selected=null;activeSupportUid=null;viewingTicket=null;archived.clear();ticketSelect.replaceChildren();ticketCursor=null;++ticketVersion;messages.clear();messageCursor=null;body.replaceChildren(node('p',{class:'s5-notice'},'Select a conversation from the left list to view ticket messages.'));clearDraftState();renderList();}
+ function closeConversation(){receiptObserver?.disconnect();receiptObserver=null;stopObservation();++version;++msgVersion;ctrl?.abort();ticketCtrl?.abort();selected=null;activeSupportUid=null;viewingTicket=null;archived.clear();ticketSelect.replaceChildren();ticketCursor=null;++ticketVersion;messages.clear();messageCursor=null;body.replaceChildren(node('p',{class:'s5-notice'},'Select a conversation from the left list to view ticket messages.'));clearDraftState();renderList();}
 
+ // Lifecycle shortcuts use the same permission-checked exact lookup as Find UID.
+ window.askSupportMember=async key=>{
+   if(!visible()||!discardDraft())return;
+   closeConversation();
+   search.value='';
+   filter.value='All statuses';
+   lookup.value=key;
+   const generation=version;
+   await loadList(false,true);
+   if(!visible()||generation!==version||lookup.value!==key)return;
+   if(!conversations.has(key)){
+     if(!list.firstElementChild?.dataset.uid)body.replaceChildren(node('p',{class:'s5-notice'},'No conversation loaded for '+key+'. Ask the member to open a Supporting Box ticket if needed.'));
+     return;
+   }
+   await window.selectSupportConversation(key);
+   if(visible()&&selected===key)panel.scrollIntoView({block:'nearest'});
+ };
  window.selectSupportConversation=async key=>{
    if(!visible())return;
    const ticket=conversations.get(key)?.ticketId||null;
-   if(selected===key&&viewingTicket===ticket&&observeController)return;
+   if(selected===key&&viewingTicket===ticket){
+     if(!observeController)await openSelectedTicket(true);
+     return;
+   }
+   if(!discardDraft())return;
    closeConversation();
    selected=key;activeSupportUid=key;viewingTicket=ticket;
    renderList();
@@ -20156,10 +21463,12 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
 
   const incomingTicketId=e.conversation?.ticketId||e.message?.ticketId||null;
 
+  let receiptOnly=false;
   if(e.conversation&&old&&e.conversation.ticketId===old.ticketId){
      if(e.conversation.revision<old.revision)return;
-     // The shared dashboard stream and the selected ticket can deliver the same summary.
-     if(!e.message&&!e.refreshMessages&&Object.keys(e.conversation).every(k=>e.conversation[k]===old[k]))return;
+     // Both streams can deliver the same summary. A receipt should not replace the inbox row.
+     receiptOnly=!e.message&&!e.refreshMessages&&Object.keys(e.conversation).every(k=>k==='receipts'||e.conversation[k]===old[k]);
+     if(receiptOnly&&JSON.stringify(e.conversation.receipts)===JSON.stringify(old.receipts))return;
    }
   if(e.conversation){
 
@@ -20173,7 +21482,7 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
 
    const ticketChanged=Boolean(oldTicketId&&incomingTicketId&&oldTicketId!==incomingTicketId);
 
-   const hasOpenDraft=Boolean(input.value.trim()||image||order.value.trim());
+   const hasOpenDraft=Boolean(input.value.trim()||image||order.value.trim()||smart.hasVoice());
 
    if(ticketChanged){
 
@@ -20181,6 +21490,7 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
 
      if(!viewingTicket)viewingTicket=oldTicketId;
 
+     controls();
      notice.textContent=`New ticket (${incomingTicketId}) opened by ${e.uid}. Your current view (${viewingTicket}) was kept separate; switch via Ticket history when ready.`;
 
      syncTicketDropdown();
@@ -20191,7 +21501,7 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
 
     }
 
-    viewingTicket=incomingTicketId;
+    viewingTicket=incomingTicketId;clearDraftState();controls();
 
     messages.clear();
 
@@ -20208,6 +21518,15 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
    }
 
    const activeViewTicket=viewingTicket||e.conversation?.ticketId||oldTicketId;
+   if(e.conversation&&e.conversation.ticketId===activeViewTicket){
+     if(!receiptOnly)controls();
+     // Root-only receipt changes should not collapse expanded support receipts or scroll the thread.
+     for(const tick of body.querySelectorAll('.support-tick')){
+       const row=messages.get(tick.parentElement.dataset.messageId);
+       if(row)stampTick(tick,row,selectedConversation()?.receipts?.user);
+     }
+     observeRead();
+   }
 
    if(e.message&&(!activeViewTicket||!e.message.ticketId||activeViewTicket===e.message.ticketId)){
 
@@ -20217,7 +21536,7 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
 
     if(e.refreshMessages)void loadMessages(false,true);
 
-    else void read(e.conversation,version,e.uid);
+
 
    }
 
@@ -20225,35 +21544,26 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
 
   }
 
-  renderList();
+  if(!receiptOnly)renderList();
+  // Initial inbox pages are acknowledged as a batch by loadList. New arrivals
+  // are delivered even when another thread is selected, but remain unread.
+  if(e.conversation&&!e.initialInbox)void confirmInbox([e.conversation]);
 
  };
 
  const previousStop=window.a0StopSupport;window.a0StopSupport=()=>{stop();previousStop();};
 
- function stop(){stopObservation();++version;++listVersion;++msgVersion;++ticketVersion;ctrl?.abort();listCtrl?.abort();ticketCtrl?.abort();selected=null;activeSupportUid=null;viewingTicket=null;archived.clear();ticketSelect.replaceChildren();ticketCursor=null;conversations.clear();messages.clear();inboxCursor=null;messageCursor=null;clearDraftState();list.replaceChildren();body.replaceChildren();controls();}
+ function stop(){receiptObserver?.disconnect();receiptObserver=null;deliveredInbox.clear();stopObservation();++version;++listVersion;++msgVersion;++ticketVersion;ctrl?.abort();listCtrl?.abort();ticketCtrl?.abort();selected=null;activeSupportUid=null;viewingTicket=null;archived.clear();ticketSelect.replaceChildren();ticketCursor=null;conversations.clear();messages.clear();inboxCursor=null;messageCursor=null;clearDraftState();list.replaceChildren();body.replaceChildren();controls();}
 
- async function mutate(op){if(busy)return;const key=storageKey(),durable=pending.persist(key,op);if(!durable.ok){updatePending();notice.textContent=durable.problem;return;}const actor=adminAuthState.generation,gen=version;busy=true;updatePending();try{const r=await api(op.path,op.payload);pending.clear(key,op);if(actor!==adminAuthState.generation)return;if(visible()&&gen===version){if(r.data)window.a0ApplySupportChange({uid:op.payload.uid,...r.data});if(r.conversation)window.a0ApplySupportChange({uid:op.payload.uid,conversation:r.conversation});if(selected===op.payload.uid&&op.path==='reply'){if(input.value.trim()===op.payload.message){input.value='';aiDraftRevision=null;}if(order.value.trim()===op.payload.orderId)order.value='';if(image===op.payload.image){image='';attach.value='';attachment.textContent='';clearImage.hidden=true;++chosenFile;}}if(op.path==='reply'&&selected===op.payload.uid&&selectedConversation()?.ticketId===op.payload.ticketId)body.scrollTop=body.scrollHeight;notice.textContent=op.path==='status'?`Ticket status updated to "${op.payload.status}".`:op.path==='takeover'?'You have taken over. AI replies are paused.':'Reply sent and saved.';}}catch(e){if([400,403,404,409].includes(e.status))pending.clear(key,op);if(actor===adminAuthState.generation&&visible()&&gen===version)notice.textContent=e.message;}finally{busy=false;if(actor===adminAuthState.generation&&visible())updatePending();}}
+ async function mutate(op){if(busy)return;const key=storageKey(),durable=pending.persist(key,op);if(!durable.ok){updatePending();notice.textContent=durable.problem;return;}const actor=adminAuthState.generation,gen=version;busy=true;updatePending();try{const r=await api(op.path,op.payload);pending.clear(key,op);if(actor!==adminAuthState.generation)return;if(visible()&&gen===version){if(r.data)window.a0ApplySupportChange({uid:op.payload.uid,...r.data});if(r.conversation)window.a0ApplySupportChange({uid:op.payload.uid,conversation:r.conversation});if(selected===op.payload.uid&&op.path==='reply'){if(input.value.trim()===op.payload.message){input.value='';smart.reset();aiDraftRevision=null;}if(order.value.trim()===op.payload.orderId)order.value='';if(image===op.payload.image)media?.clear();smart.replySaved(r.data?.conversation);}if(op.path==='reply'&&selected===op.payload.uid&&selectedConversation()?.ticketId===op.payload.ticketId)body.scrollTop=body.scrollHeight;notice.textContent=op.path==='status'?`Ticket status updated to "${op.payload.status}".`:op.path==='takeover'?'You have taken over. AI replies are paused.':'Reply sent and saved.';}}catch(e){if([400,403,404,409].includes(e.status))pending.clear(key,op);if(actor===adminAuthState.generation&&visible()&&gen===version)notice.textContent=e.message;}finally{busy=false;if(actor===adminAuthState.generation&&visible())updatePending();}}
 
  async function startAction(path,payload){if(!selected||busy||!visible())return;if(pending.read(storageKey()).blocked||saved()){updatePending();return;}const c=selectedConversation(),activeConv=conversations.get(selected);if(!c||isClosed(c)||viewingTicket&&activeConv?.ticketId&&viewingTicket!==activeConv.ticketId)return;const op={path,payload:{...payload,uid:selected,ticketId:c.ticketId||'legacy',requestId:crypto.randomUUID()}};const durable=pending.persist(storageKey(),op);if(!durable.ok){updatePending();notice.textContent=durable.problem;return;}await mutate(op);}
 
- window.sendSupportReply=async()=>{if(attaching===chosenFile){notice.textContent='Your photo is still uploading.';return;}if(!input.value.trim()&&!image)return;await startAction('reply',{message:input.value.trim(),image,orderId:order.value.trim(),...(aiDraftRevision!==null?{expectedRevision:aiDraftRevision}:{})});};
+ window.sendSupportReply=async()=>{if(send.disabled||compose.hidden)return;if(media?.busy){notice.textContent='Your attachment is still uploading.';return;}if(!input.value.trim()&&!image)return;await startAction('reply',{message:input.value.trim(),image,orderId:order.value.trim(),...(aiDraftRevision!==null?{expectedRevision:aiDraftRevision}:{})});};
 
  async function changeStatus(){const c=selectedConversation();if(c)await startAction('status',{status:state.value,revision:c.revision});}
 
  async function retrySaved(){const op=saved();if(op)await mutate(op);}
-
- let attaching=false;
- attach.addEventListener('change',async()=>{
-    const gen=version,v=++chosenFile;
-    image='';clearImage.hidden=true;attaching=v;attachment.textContent='Uploading…';
-    try{
-        const upload=await file(attach.files[0]);
-        if(gen===version&&v===chosenFile){image=upload;clearImage.hidden=!upload;attachment.textContent=upload?'Screenshot attached':'';}
-    }catch(e){
-        if(gen===version&&v===chosenFile){attach.value='';attachment.textContent='';notice.textContent=e.message||'Please try again.';}
-    }finally{if(v===chosenFile)attaching=false;}
- });
 
  search.addEventListener('input',renderList);filter.addEventListener('change',renderList);
 
@@ -20261,6 +21571,7 @@ if(c.category)b.append(node('small',{},c.category+(c.orderId?' · '+c.orderId:''
 
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden){
+     smart.halt();
      stopObservation();
      ctrl?.abort();listCtrl?.abort();ticketCtrl?.abort();closeImages();
    } else if(visible()){
