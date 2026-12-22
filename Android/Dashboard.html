@@ -442,6 +442,7 @@
         .income-table { width: 100%; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
         .t-header { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.75rem; color: rgba(255,255,255,0.6); font-weight: 600; padding: 0 5px; }
         .t-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 5px; }
+        :is(#referralIncomeRow, .comp-row) :is(.v-daily, .v-total) { white-space: normal; overflow-wrap: anywhere; padding-inline-start: 4px; }
         .comp-row { background: rgba(255,255,255,0.04); padding: 12px 10px; margin: -5px -5px 15px -5px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }
         .v-name { flex: 1; color: rgba(255,255,255,0.8); display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 0.85rem; white-space: nowrap; }
         .v-daily { width: 70px; text-align: right; font-weight: 600; color: #f8f9fc; font-size: 0.85rem; white-space: nowrap; }
@@ -1893,6 +1894,7 @@
 
         #liveFeedContainer {height:auto;min-height:85px;padding:10px 14px}
         #liveFeedContainer .feed-track-wrapper {height:auto}
+        #liveFeedContainer [data-feed-state] {color:var(--text-sub);font-size:.8rem;text-align:center}
         #feedTrack {transition:opacity .18s ease,transform .18s ease;gap:6px;align-items:stretch;height:auto}
         #feedTrack [hidden] {display:none !important}
         #feedTrack .feed-identity {display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:2px 9px}
@@ -2625,128 +2627,188 @@
         .nft-item-info h4 { font-size: 0.85rem; margin: 0; color: var(--text-main); font-weight: 700; }
         .nft-item-info p { font-size: 0.8rem; margin: 0; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
 
-        #nftScanModal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: var(--z-modal); display: none; align-items: center; justify-content: center; padding: 20px; flex-direction: column; text-align: center; }
-        .luxury-nft-portal {
-            position: relative;
-            display: grid;
-            place-items: center;
-            width: 200px;
-            height: 200px;
-            flex-shrink: 0;
-            margin-bottom: 18px;
-            border-radius: 28px;
-            overflow: hidden;
-            perspective: 600px;
-            background: radial-gradient(circle at 50% 45%, #16333b, #080d16 70%);
-            border: 1px solid rgba(226, 196, 132, 0.4);
-            box-shadow:
-                inset 0 1px 1px rgba(255, 239, 195, 0.3),
-                inset 0 -1px 1px rgba(103, 232, 249, 0.2),
-                0 18px 45px rgba(0, 0, 0, 0.45);
+        /* Reservation scan and confirmation share one card and the NFT palette. */
+        #nftScanModal {
+            z-index: calc(var(--z-max) + 5);
+            padding: 12px;
+            padding-block: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
+            padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+            background: rgba(9, 20, 36, .54) !important;
+            -webkit-backdrop-filter: blur(7px) !important;
+            backdrop-filter: blur(7px) !important;
         }
-
-        .luxury-nft-orbits {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
+        /* Keep the source button's space without showing a second action through the blur. */
+        #tab-reserve .v-btn { transition-property: background-color, transform, box-shadow; }
+        body:has(#nftScanModal.show) #tab-reserve .v-btn { visibility: hidden; }
+        #nftScanModal [hidden] { display: none !important; }
+        #nftScanModal[data-state="error"] .scan-checks,
+        #nftScanModal:not([data-state="scanning"]) .scan-cube,
+        #nftScanModal:not([data-state="error"]) .scan-alert,
+        #nftScanModal:not([data-state="confirmed"]) :is(.scan-check, #nftResultInfo, #scanDetails, .scan-view),
+        #nftScanModal[data-state="confirmed"] #scanText,
+        #nftScanModal[data-state="scanning"] .scan-actions { display: none; }
+        #nftScanModal .scan-card {
+            display: flex; flex-direction: column; min-width: 0;
+            width: min(100%, 420px); max-height: 100%; overflow: hidden;
+            padding: 18px clamp(14px, 5vw, 22px) 10px;
+            background: var(--ev-surface); border: 1px solid var(--ev-edge);
+            border-radius: 25px; box-shadow: 0 18px 52px var(--shadow);
+            overflow-wrap: anywhere;
         }
-
-        .luxury-nft-ring {
-            position: absolute;
-            inset: 20px;
-            border: 1px solid rgba(232, 204, 146, 0.8);
-            border-radius: 50%;
-            border-top-color: #fff0c2;
-            border-bottom-color: rgba(232, 204, 146, 0.12);
-            box-shadow: 0 0 12px rgba(232, 204, 146, 0.15);
-            animation: orbitalSpin 3s linear infinite;
+        #nftScanModal .scan-main {
+            min-height: 0; overflow: auto; overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
         }
-
-        .luxury-nft-ring-secondary {
-            inset: 34px;
-            border-color: rgba(103, 232, 249, 0.75);
-            border-top-color: #d5fbff;
-            border-bottom-color: rgba(103, 232, 249, 0.12);
-            box-shadow: 0 0 12px rgba(103, 232, 249, 0.15);
-            animation-direction: reverse;
-            animation-delay: -1.5s;
+        #nftScanModal .scan-actions { flex: none; }
+        #nftScanModal .scan-heading { text-align: center; }
+        #nftScanModal .scan-symbol {
+            position: relative; display: grid; place-items: center; margin: 0 auto 12px;
+            width: 46px; height: 46px; border-radius: 50%; flex: none;
+            color: var(--ev-accent); background: var(--ev-tint);
         }
-
-        .luxury-nft-core {
-            position: relative;
-            z-index: 1;
-            font-size: 3rem;
-            color: #f4dfb1;
-            text-shadow:
-                0 1px 1px #ffffff,
-                0 8px 18px rgba(0, 0, 0, 0.6),
-                0 0 22px rgba(103, 232, 249, 0.35);
-            animation: luxuryAssetFloat 3s ease-in-out infinite;
+        #nftScanModal[data-state="scanning"] .scan-card { padding-block: 18px 12px; }
+        #nftScanModal[data-state="scanning"] .scan-symbol {
+            width: 76px; height: 76px; margin: 15px auto 21px;
+            box-shadow: 0 0 0 6px var(--ev-surface), 0 0 0 7px var(--ev-edge), 0 0 0 14px var(--ev-canvas);
         }
-
-        .luxury-nft-portal .nft-result-img {
-            position: relative;
-            z-index: 2;
-            width: 136px;
-            height: 136px;
-            border: 1px solid rgba(226, 196, 132, 0.45);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+        #nftScanModal[data-state="scanning"] .scan-symbol::before {
+            content: ""; position: absolute; inset: -13px; border-radius: 50%;
+            border: 3px solid transparent; border-top-color: currentColor; border-right-color: currentColor;
+            animation: reserve-spin 1.4s linear infinite;
         }
-
-        @keyframes orbitalSpin {
-            from { transform: rotateX(58deg) rotateZ(0deg); }
-            to { transform: rotateX(58deg) rotateZ(360deg); }
+        @keyframes reserve-spin { to { transform: rotate(1turn); } }
+        #nftScanModal[data-state="confirmed"] .scan-heading {
+            display: flex; align-items: center; gap: 12px; text-align: left;
         }
-
-        @keyframes luxuryAssetFloat {
-            0%, 100% { transform: translateY(0) rotateY(-12deg); }
-            50% { transform: translateY(-5px) rotateY(12deg); }
+        #nftScanModal[data-state="confirmed"] .scan-symbol { margin: 0; width: 40px; height: 40px; }
+        #nftScanModal[data-state="error"] .scan-symbol { background: var(--ev-sand); color: var(--ev-warm); }
+        #scanTitle, #scanAssetName {
+            font: 700 clamp(18px, 5.2vw, 23px)/1.25 'Space Grotesk',system-ui,sans-serif;
+            letter-spacing: -.025em; color: var(--ev-ink);
         }
-
+        #scanText { margin: 5px 0 12px; font-size: .9rem; color: var(--ev-muted); line-height: 1.5; }
+        #nftScanModal .scan-asset { display: flex; align-items: center; gap: 14px; margin: 14px 0; }
+        #nftScanModal .scan-asset > div { min-width: 0; }
+        #foundNftImg {
+            flex: none; width: 38%; max-width: 144px; aspect-ratio: 1; border-radius: 18px;
+            object-fit: cover; background: var(--ev-canvas); border: 1px solid var(--ev-edge);
+        }
+        #nftScanModal[data-premium] #foundNftImg { border-color: var(--ev-muted); }
+        #scanPremium { margin-bottom: 7px; }
+        #scanAssetName { font-size: clamp(17px, 4.8vw, 21px); }
+        #scanAssetLevel { margin-top: 4px; font-size: .8rem; color: var(--ev-muted); }
+        #scanAssetPrice { display: block; margin-top: 9px; font-size: clamp(17px, 4.8vw, 21px); color: var(--ev-accent); }
+        #scanDetails { font-size: .82rem; color: var(--ev-ink); }
+        #scanDetails:not([open]) > :not(summary) { display: none; }
+        #scanDetails summary { color: var(--ev-accent); font-weight: 600; cursor: pointer; padding: 11px 2px; min-height: 42px; }
+        #scanDetails :is(summary,a):focus-visible { outline: 2px solid var(--ev-accent); outline-offset: -2px; }
+        #scanRefresh { color: var(--ev-warm); font-size: .83rem; margin: 6px 0; }
+        #scanQuote { display: grid; grid-template-columns: 1fr 1.35fr; gap: 6px; padding-block: 6px; }
+        #scanQuote > div { font-size: .82rem; color: var(--ev-muted); min-width: 0; }
+        #scanQuote strong { display: block; margin-top: 3px; font-size: 1.05rem; color: var(--ev-ink); }
+        #scanQuote #scanNet { color: var(--ev-accent); }
+        #nftScanModal .scan-row {
+            display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center;
+            gap: 10px; padding: 8px 0;
+            font-size: .875rem; font-weight: 600;
+        }
+        #nftScanModal .scan-checks { border-top: 1px solid var(--ev-edge); }
+        #nftScanModal .scan-row svg { width: 22px; height: 22px; color: var(--ev-accent); }
+        #nftScanModal .scan-checks > :first-child svg { color: var(--ev-warm); }
+        #nftScanModal .scan-row small { display: block; color: var(--ev-muted); font-size: .75rem; font-weight: 500; margin-top: 3px; }
+        #nftScanModal .scan-row :is(span,a) { font-size: .79rem; text-align: right; color: var(--ev-accent); }
+        #nftScanModal .scan-row span { padding: 5px 9px; background: var(--ev-tint); border-radius: 999px; }
+        #nftScanModal .scan-row span.scan-neutral { background: var(--ev-canvas); color: var(--ev-muted); }
+        #scanAddress { padding-block: 5px; text-decoration: underline; text-underline-offset: 3px; }
+        #nftScanModal .scan-view { margin-top: 7px; }
+        #nftScanModal button {
+            display: flex; align-items: center; justify-content: center; gap: 9px;
+            min-height: 44px; border-radius: 13px; border: 0; padding: 10px 14px;
+            font: 600 .875rem/1.35 'Inter', system-ui, sans-serif; cursor: pointer; touch-action: manipulation;
+        }
+        #nftScanModal .scan-view {
+            width: 100%; min-height: 48px; background: var(--ev-button); color: var(--ev-on);
+            text-transform: uppercase; letter-spacing: .04em; font-weight: 700;
+        }
+        #nftScanModal .scan-close { margin: 4px auto 0; min-width: 112px; color: var(--ev-muted); background: transparent; }
+        #nftScanModal button:focus-visible { outline: 2px solid var(--ev-accent); outline-offset: 2px; }
+        #nftScanModal button:active { filter: brightness(.92); }
+        @media (hover: hover) {
+            #nftScanModal .scan-view:hover { filter: brightness(.94); }
+            #nftScanModal .scan-close:hover { background: var(--ev-canvas); color: var(--ev-ink); }
+        }
+        @media (max-width: 370px) {
+            #nftScanModal .scan-card { padding-inline: 14px; }
+            #nftScanModal .scan-asset { gap: 12px; }
+            #nftScanModal .scan-row { gap: 6px; font-size: .8rem; }
+            #nftScanModal .scan-row :is(span,a) { font-size: .74rem; }
+            #nftScanModal .scan-row span { padding: 4px 6px; }
+        }
+        @media (max-height: 680px) {
+            #nftScanModal .scan-card { padding-block: 14px 8px; }
+            #nftScanModal .scan-asset { margin-block: 10px; }
+            #foundNftImg { max-width: 112px; }
+            #nftScanModal .scan-row { padding-block: 6px; }
+            #scanQuote { padding-block: 0; }
+        }
+        @media (max-width: 459px) and (max-height: 560px) {
+            #nftScanModal[data-state="confirmed"] .scan-symbol { width: 32px; height: 32px; }
+            #nftScanModal .scan-asset { margin-block: 6px; }
+            #nftScanModal .scan-row { padding-block: 3px; }
+            #scanDetails summary { padding-block: 7px; min-height: 36px; }
+            #nftScanModal[data-state="confirmed"] .scan-actions { display: flex; gap: 6px; padding-top: 6px; }
+            #nftScanModal .scan-actions button { margin: 0; min-height: 46px; padding: 6px; font-size: .81rem; }
+            #nftScanModal .scan-view { flex: 1; }
+            #nftScanModal .scan-view svg { display: none; }
+            #nftScanModal .scan-close { min-width: 102px; }
+        }
+        @media (min-width: 460px) and (max-height: 480px) {
+            #nftScanModal[data-state="confirmed"] .scan-card {
+                display: grid; width: min(100%, 700px); grid-template-columns: minmax(0,1fr) minmax(0,1.17fr);
+                height: min(100%, 312px); grid-template-rows: minmax(0,1fr) auto; gap: 0 16px; padding: 12px 16px;
+            }
+            #nftScanModal[data-state="confirmed"] .scan-main { display: contents; }
+            #nftScanModal[data-state="confirmed"] :is(.scan-summary,.scan-information) {
+                min-height: 0; overflow: auto; overscroll-behavior: contain;
+            }
+            #nftScanModal .scan-summary { grid-area: 1 / 1 / 2 / 2; display: grid; align-content: safe center; grid-template-rows: max-content max-content; }
+            #nftScanModal .scan-checks { border-top: none; }
+            #nftScanModal .scan-row { font-size: .8rem; gap: 6px; padding-block: 3px; }
+            #nftScanModal .scan-row :is(span,a) { font-size: .75rem; }
+            #nftScanModal[data-state="confirmed"] .scan-actions {
+                grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding-top: 7px;
+            }
+            #nftScanModal .scan-view { flex: 1; margin: 0; }
+            #nftScanModal .scan-close { margin: 0; }
+            #nftScanModal .scan-information { align-content: safe center; }
+            #scanDetails summary { padding-block: 8px; min-height: 36px; }
+            #scanAddress { padding-block: 3px; }
+            #nftScanModal #foundNftImg { max-width: 100px; }
+            #scanTitle, #scanAssetName, #scanAssetPrice { font-size: 17px; }
+        }
+        @media (min-width: 460px) and (max-width: 559px) and (max-height: 480px) {
+            #nftScanModal .scan-row { grid-template-columns: minmax(0,1fr) auto; gap: 3px; }
+            #nftScanModal .scan-row svg { display: none; }
+            #nftScanModal .scan-row span { padding: 4px 6px; }
+            #nftScanModal .scan-asset { gap: 9px; }
+        }
+        @media (max-height: 460px) {
+            #nftScanModal[data-state="scanning"] .scan-symbol { width: 60px; height: 60px; margin-block: 14px 18px; }
+            #nftScanModal[data-state="scanning"] .scan-card { padding-block: 8px; }
+            #scanText { margin: 4px auto 8px; }
+        }
         @media (prefers-reduced-motion: reduce) {
-            .luxury-nft-ring,
-            .luxury-nft-core {
-                animation: none;
+            #nftScanModal[data-state="scanning"] .scan-symbol::before { animation: none; }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            #nftScanModal[data-state="confirmed"] :is(.scan-symbol, #nftResultInfo) {
+                animation: reserve-reveal 220ms cubic-bezier(.22, 1, .36, 1);
             }
         }
+        @keyframes reserve-reveal { from { opacity: 0; transform: translateY(5px); } }
+
         @keyframes scanAnim { 0% { top: 0%; } 100% { top: 100%; } }
-        .scan-text {
-            width: 100%;
-            max-width: 320px;
-            color: #d9e8ef;
-            font-family: monospace;
-            font-size: 0.8rem;
-            line-height: 1.6;
-            font-weight: 500;
-            letter-spacing: 0.08em;
-        }
-
-        #nftScanModal[data-scan-error="true"] .luxury-nft-portal {
-            display: none;
-        }
-
-        #nftScanModal[data-scan-error="true"] #scanText {
-            box-sizing: border-box;
-            width: calc(100% - 32px);
-            max-width: 320px;
-            max-height: calc(100dvh - 48px);
-            overflow-y: auto;
-            padding: 22px 18px;
-            border-radius: 20px;
-            background: linear-gradient(145deg, #0f172a, #1c1422);
-            border: 1px solid rgba(251, 113, 133, 0.3);
-            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            color: #f8fafc;
-            font-size: 0.85rem;
-            letter-spacing: normal;
-            text-align: center;
-            animation: none;
-        }
         @keyframes pulseText { 0% { opacity: 0.5; } 100% { opacity: 1; } }
-        .nft-result-img { width: 100%; height: 100%; object-fit: cover; display: none; border-radius: 18px; }
-        .nft-result-info { display: none; flex-direction: column; gap: 5px; animation: popIn 0.5s ease; }
 
         .empty-state { background: var(--bg-card); border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 8px 25px var(--shadow); text-align: center; padding: 40px 20px; color: var(--text-sub); margin-top: 15px; }
         .empty-state i { font-size: 3rem; opacity: 0.2; margin-bottom: 10px; }
@@ -3988,7 +4050,7 @@
 <style id="chat-layout-styles">
 #chat-window,#liveFeedContainer {position:relative}
 /* A tinted surface under the frost keeps both themes bright without exposing hidden data. */
-#chat-widget-container #chat-window.member-locked,#liveFeedContainer.live-feed.member-locked {
+#chat-widget-container #chat-window.member-locked {
     overflow:hidden;isolation:isolate;
     background:radial-gradient(ellipse at 12% 85%,#a4eced,transparent 60%),
         radial-gradient(ellipse at 92% 18%,#bdcbff,transparent 55%),#eaf5ff!important;
@@ -4001,7 +4063,7 @@
     -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
     box-shadow:inset 0 1px 0 #fff,inset 0 0 24px #ffffff80;border-radius:inherit;text-align:center;
 }
-:is(#chat-window,#liveFeedContainer) .member-lock span {
+#chat-window .member-lock span {
     display:inline-flex;align-items:center;gap:11px;font-size:.9rem;font-weight:650;
     color:#224864!important;text-shadow:0 1px 0 #fff;
 }
@@ -4009,6 +4071,38 @@
     box-sizing:border-box;width:38px;height:38px;padding:8px;fill:none;stroke:white;stroke-width:1.85;
     stroke-linecap:round;border:1px solid #fff9;border-radius:14px;
     background:linear-gradient(145deg,#56d4d2,#378fca);box-shadow:inset 0 1px 2px #ffffffab,0 5px 14px #208bac38;
+}
+#liveFeedContainer.live-feed.member-locked {
+    container-type:inline-size;isolation:isolate;border:0;padding:14px clamp(10px,4vw,20px);
+    background:linear-gradient(110deg,#ffffffef,#f8fdfdeb 55%,#e5f8f6e6);
+    box-shadow:0 6px 18px var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+#liveFeedContainer .feed-lock {
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+    gap:5px 12px;text-align:left;line-height:1.3;
+}
+.feed-lock-icon {
+    grid-row:1 / 3;width:44px;height:44px;padding:10px;border-radius:15px;
+    color:white;background:linear-gradient(145deg,#43d6ca,#1b98d5);
+    box-shadow:0 0 0 3px #47ced34a,0 5px 15px #19b1c44d,inset 0 1px 2px #ffffff80;
+}
+.feed-lock strong {font-size:1rem;font-weight:750;letter-spacing:-.02em;color:var(--text-main);text-transform:capitalize}
+.feed-lock-sub {grid-column:2 / 4;color:var(--text-sub);font-size:.8rem}
+.feed-lock-badge {
+    display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;
+    background:#d9f6ed;color:#086e61;font-size:.625rem;letter-spacing:.025em;font-weight:700;line-height:1.3;
+}
+.feed-lock-badge svg {width:1.1em;height:1.1em;fill:currentColor}
+[data-theme="dark"] #liveFeedContainer.live-feed.member-locked {
+    background:linear-gradient(110deg,#182236ed,#131d2eed 55%,#103336e6);
+}
+[data-theme="dark"] .feed-lock-badge {background:#16433f;color:#96f2d7}
+@container (max-width:310px) {
+    #liveFeedContainer .feed-lock {column-gap:8px}
+    .feed-lock-icon {width:36px;height:36px;padding:8px;border-radius:12px}
+    .feed-lock strong {font-size:.875rem}
+    .feed-lock-sub {font-size:.75rem}
+    .feed-lock-badge {font-size:.5625rem;padding:4px 6px}
 }
 #chat-window .member-lock span {flex-direction:column;gap:15px;font-size:1.04rem}
 #chat-window .member-lock svg {width:68px;height:68px;padding:16px;border-radius:23px}
@@ -4667,8 +4761,8 @@ dialog.m15-screen .m15-slide .m15-clip-tools{inset:auto auto calc(18px + env(saf
     }
 
     #view-rewards #bcHandBar {
-        background: linear-gradient(90deg, #0284c7 0%, #00bcd4 100%);
-        box-shadow: 0 0 10px rgba(2, 132, 199, 0.35);
+        background: linear-gradient(90deg, #0d9488 0%, #2dd4bf 100%);
+        box-shadow: 0 0 10px rgba(13, 148, 136, 0.35);
     }
 
     #view-rewards .rx-note {
@@ -4897,7 +4991,7 @@ dialog.m15-screen .m15-slide .m15-clip-tools{inset:auto auto calc(18px + env(saf
     }
 
     [data-theme="dark"] #view-rewards #bcHandBar {
-        box-shadow: 0 0 14px rgba(0, 188, 212, 0.6);
+        box-shadow: 0 0 14px rgba(45, 212, 191, 0.5);
     }
 
     [data-theme="dark"] #view-rewards .rx-note {
@@ -5128,8 +5222,7 @@ dialog.m15-screen .m15-slide .m15-clip-tools{inset:auto auto calc(18px + env(saf
 .dm-layer, dialog.dm-layer::backdrop, .dm-layer .dm-panel,
 .dm-layer :is(.dm-x, .dm-foot, .act-btn, .btn-close-3d, .chat-header-glass, .abdar-capsule,
               .unfriend-undo-pill, .tier-staked-badge,
-              .final-unlock-card, .order-card-box, .locked-glass, #dmVerifiedBadge),
-#nftScanModal #scanText, #nftResultInfo > div {
+              .final-unlock-card, .order-card-box, .locked-glass, #dmVerifiedBadge) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
 }
@@ -5213,7 +5306,7 @@ body.dm-scroll-lock { overflow: hidden !important; overscroll-behavior: none; }
 .dm-layer .dm-room { padding-right: 40px; }
 .dm-layer :is(.claim-card-pop,.dm-dark) { color: #f1f5f9; }
 #stakingSpeedInfoModal .modal-box, #reservationModal .modal-box, #claimPopup .claim-card-pop,
-#cinemaOverlay, #nftScanModal, #successOverlay { overflow-y: auto !important; max-height: 100dvh; }
+#cinemaOverlay, #successOverlay { overflow-y: auto !important; max-height: 100dvh; }
 #reservationModal .modal-box > div:first-child { gap: 8px; flex-wrap: wrap; }
 #reservationModal .modal-box > div:first-child > div { margin-left: auto; max-width: 100%; }
 #reservationMonthFilter { min-width: 0; }
@@ -5241,7 +5334,7 @@ body.dm-scroll-lock { overflow: hidden !important; overscroll-behavior: none; }
 #reservationModal .dm-foot, #tcmNFTOrderDialog .dm-foot { margin: 8px auto 12px; padding: 8px 18px; }
 #userSupportModal .dm-foot, #supportTicketDrawer .dm-x, .s5-image-dialog .dm-foot, .s5-image-dialog .dm-x,
 #sellRadarModal :is(.dm-x,.dm-foot), #reservationModal .dm-foot, #claimPopup :is(.dm-x,.dm-foot),
-#nftScanModal :is(.dm-x,.dm-foot), #successOverlay :is(.dm-x,.dm-foot), #cinemaOverlay .dm-foot { color: #f1f5f9; }
+#successOverlay :is(.dm-x,.dm-foot), #cinemaOverlay .dm-foot { color: #f1f5f9; }
 #announcementPopup { overscroll-behavior: contain; }
 @media(max-height:480px) {
     #announcementPopup { top: max(8px,env(safe-area-inset-top)); max-height: calc(100dvh - 24px); padding: 10px; }
@@ -5307,15 +5400,13 @@ button.ann-vote[data-vote=dislike] svg{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){.ann-pop,.ann-ring.ready::before{animation:none}.ann-pop::before,.ann-pop::after{display:none}}
 @media(max-height:480px){#announcementPopup{max-height:calc(100dvh - 26px);gap:5px}#announcementPopup>.ann-popup-message{max-height:30dvh}#messageModal .ann-detail-body{max-height:none}}
 
-#appDownloadModal.dm-busy :is(.dm-x,.dm-foot), #nftScanModal:not(.dm-result):not([data-scan-error="true"]) > .dm-x, #nftScanModal:not(.dm-result) > .dm-foot { display: none !important; }
+#appDownloadModal.dm-busy :is(.dm-x,.dm-foot) { display: none !important; }
 #cinemaOverlay .cinema-card-container { transform: none; }
 #cinemaOverlay .cinema-details { opacity: 1; }
-#nftScanModal .nft-result-info { animation: none; }
-#nftScanModal[data-scan-error="true"] #scanText { max-height: calc(100dvh - 108px); }
-#cinemaOverlay > *, #nftScanModal > * { flex-shrink: 0; }
-#cinemaOverlay > .dm-foot, #nftScanModal > .dm-foot { margin-bottom: 16px; }
+#cinemaOverlay > * { flex-shrink: 0; }
+#cinemaOverlay > .dm-foot { margin-bottom: 16px; }
 #cinemaOverlay { padding: 70px 0 16px; }
-#cinemaOverlay, #nftScanModal, #successOverlay { justify-content: safe center; }
+#cinemaOverlay, #successOverlay { justify-content: safe center; }
 #sidebar.dm-layer { right: 0; overflow-y: auto; transform-origin: top right; }
 #sidebar.dm-layer > * { flex-shrink: 0; }
 #sidebar.dm-layer, #mainLedgerModal .t8-scroll, #teamBonusHistoryBox {
@@ -5491,9 +5582,26 @@ window.DashboardMotion = (() => {
         const id = root.id;
         prepare(root, panel);
         root.classList.add('dm-shield');
+        // The scan card owns its single in-flow close button.
         if (id === 'nftScanModal') {
-            root.querySelector('#scanText').classList.add('dm-panel');
-            controls(root, () => window.closeNftScannerModal());
+            const details = panel.querySelector('#scanDetails');
+            details.addEventListener('toggle', () => {
+                if (!details.open) return;
+                const scroller = ['.scan-information', '.scan-main'].map(selector => panel.querySelector(selector))
+                    .find(section => section.scrollHeight > section.clientHeight);
+                if (scroller) scroller.scrollTop = scroller.scrollHeight;
+            });
+            // Keep keyboard focus off the CONFIRM button behind the dialog.
+            root.addEventListener('keydown', event => {
+                if (event.key === 'Escape') return window.closeNftScannerModal();
+                if (event.key !== 'Tab') return;
+                event.preventDefault();
+                const actions = [...panel.querySelectorAll('summary, a[href], button')].filter(el => el.getClientRects().length);
+                if (!actions.length) return;
+                const current = actions.indexOf(document.activeElement);
+                const next = event.shiftKey ? (current <= 0 ? actions.length - 1 : current - 1) : (current + 1) % actions.length;
+                actions[next].focus();
+            });
             return;
         }
         const x = panel.querySelector('.univ-close-btn, [data-dm-x]');
@@ -5597,14 +5705,14 @@ window.DashboardMotion = (() => {
 </style>
     <link rel="stylesheet" href="../g2-core/responsive.css">
 <style id="earn-vault-style">
-/* NFT Earn · all layout and palette overrides are scoped to this view or its dialog. */
-:is(#ev,#earnVaultModal,.ev-help) {
+/* Shared NFT palette for Earn and the Reservation dialog. */
+:is(#ev,#earnVaultModal,.ev-help,#nftScanModal) {
     --ev-accent:#007267; --ev-tint:#e2f7f1; --ev-muted:#56677b; --ev-surface:#fff;
     --ev-canvas:#f2f6f9; --ev-edge:#e0e8ef; --ev-ink:#12283b; --ev-warm:#955012; --ev-sand:#fff2da;
     --ev-button:#007d71; --ev-on:#fff;
     text-align:left; color:var(--ev-ink); line-height:1.4; font-size:14px; font-variant-numeric:tabular-nums;
 }
-[data-theme="dark"] :is(#ev,#earnVaultModal,.ev-help) {
+[data-theme="dark"] :is(#ev,#earnVaultModal,.ev-help,#nftScanModal) {
     --ev-accent:#5af4d3; --ev-tint:#103733; --ev-muted:#aabbcf; --ev-surface:#141b2c;
     --ev-canvas:#1f2a3e; --ev-edge:#2b384e; --ev-ink:#f2f8ff; --ev-warm:#ffcb88; --ev-sand:#3e3026;
     --ev-button:#50e5c5; --ev-on:#082c30;
@@ -5763,7 +5871,7 @@ window.DashboardMotion = (() => {
 #ev .ev-painted.ev-card {border-color:color-mix(in srgb,var(--ev-button) 24%,var(--ev-edge))}
 #ev .ev-card.ev-premium-card {
     border-color:var(--ev-button);
-    box-shadow:0 0 0 1px var(--ev-button),0 5px 18px color-mix(in srgb,var(--ev-button) 21%,transparent);
+    box-shadow:0 0 0 1px var(--ev-button),0 5px 18px color-mix(in srgb,var(--ev-button) calc(21% * var(--ev-glow,1)),transparent);
 }
 #earnVaultModal .ev-painted .ev-plans button[aria-pressed="true"] {
     background:var(--ev-button);color:var(--ev-on);border-color:var(--ev-accent);
@@ -5781,22 +5889,22 @@ window.DashboardMotion = (() => {
     padding:5px 8px;min-height:24px;font-weight:800;line-height:1.2;
 }
 :is(#ev,#earnVaultModal) .ev-badge-text {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-:is(#ev,#earnVaultModal) .ev-premium {
+:is(#ev,#earnVaultModal,#nftScanModal) .ev-premium {
     display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;gap:5px;
     max-width:100%;font-size:10px;font-weight:800;letter-spacing:.04em;line-height:1.3;padding:4px 8px;border-radius:999px;
     --ev-gleam:#fffD;color:#182b40;border:1px solid #f7fcff;
     background:linear-gradient(113deg,#b9c9db 0%,#fafdff 26%,#d3dfec 48%,#f0f6fb 72%,#b5c6d9 100%);
-    box-shadow:inset 0 1px 0 #fff,0 1px 4px #142b4b38,0 0 8px #dbeaff70;
+    box-shadow:inset 0 1px 0 #fff,0 1px 4px #142b4b38,0 0 calc(8px * var(--ev-glow,1)) #dbeaff70;
 }
-:is(#ev,#earnVaultModal) .ev-diamond {
-    font-size:1.25em;line-height:1;flex:none;color:#355574;text-shadow:0 0 3px #fff,0 0 5px #a3d4ff;
+:is(#ev,#earnVaultModal,#nftScanModal) .ev-diamond {
+    font-size:1.25em;line-height:1;flex:none;color:#355574;text-shadow:0 0 calc(3px * var(--ev-glow,1)) #fff,0 0 calc(5px * var(--ev-glow,1)) #a3d4ff;
 }
-[data-theme="dark"] :is(#ev,#earnVaultModal) .ev-premium {
+[data-theme="dark"] :is(#ev,#earnVaultModal,#nftScanModal) .ev-premium {
     --ev-gleam:#dbeeffaa;color:#f6fbff;border-color:#b9cada;
     background:linear-gradient(113deg,#192834,#415369 30%,#26394c 55%,#4b5d71 77%,#182736);
-    box-shadow:inset 0 1px 0 #ffffff42,0 1px 4px #06132566,0 0 8px #cce4ff57;
+    box-shadow:inset 0 1px 0 #ffffff42,0 1px 4px #06132566,0 0 calc(8px * var(--ev-glow,1)) #cce4ff57;
 }
-[data-theme="dark"] :is(#ev,#earnVaultModal) .ev-diamond {color:#effaff;text-shadow:0 0 4px #d4f4ff,0 0 7px #a5d4ff}
+[data-theme="dark"] :is(#ev,#earnVaultModal,#nftScanModal) .ev-diamond {color:#effaff;text-shadow:0 0 calc(4px * var(--ev-glow,1)) #d4f4ff,0 0 calc(7px * var(--ev-glow,1)) #a5d4ff}
 #ev .ev-flag.ev-pending {animation:ev-available-out 150ms ease-in var(--ev-delay) both paused}
 #ev .ev-flag.ev-arriving {animation:ev-premium-in 220ms ease-out both paused}
 #ev:not(.ev-away) .ev-premium-card.ev-in-view .ev-flag {animation-play-state:running}
@@ -5821,7 +5929,7 @@ body:has(#earnVaultModal.show) #ev .ev-premium-card.ev-in-view .ev-flag {animati
     --ev-motion:ev-shimmer;
     background:linear-gradient(112deg,transparent 27%,var(--ev-gleam,#fff4) 49%,transparent 67%);
 }
-#ev [data-ev-effect="glow"]::after {--ev-motion:ev-glow;box-shadow:inset 0 0 10px 2px var(--ev-gleam,#fff6)}
+#ev [data-ev-effect="glow"]::after {--ev-motion:ev-glow;box-shadow:inset 0 0 calc(10px * var(--ev-glow,1)) calc(2px * var(--ev-glow,1)) var(--ev-gleam,#fff6)}
 #ev [data-ev-effect="slide"]::after {
     --ev-motion:ev-slide;
     background:linear-gradient(90deg,transparent,var(--ev-gleam,#fff3));
@@ -5942,7 +6050,7 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
 [data-theme="light"] #view-assets .btn-dep {color:#075985}
 [data-theme="light"] #view-my :is(.btn-wd,.btn-wd .tx-icon-capsule) {color:#b0143a}
 [data-theme="light"] #view-my :is(.capsule-bolt-circle i,.capsule-pts-text) {color:var(--success)}
-[data-theme="light"] #view-my #liveFeedContainer {--text-sub:#ffe4e6}
+[data-theme="light"] #view-my #liveFeedContainer:not(.member-locked) {--text-sub:#ffe4e6}
 #view-my .wallet-card .t-header {color:#f1f5f9}
 :is(#view-stake,#view-assets) .portfolio-hero {
     --text-sub:#d2dfec; --success:#5cf4be; --error:#ff9aae;
@@ -6397,14 +6505,16 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
             </details>
             <small id="deleteClearanceTime"></small>
             <button type="button" id="btnRefreshDeleteClearance" onclick="window.loadDeletionClearance()">Check again</button>
+            <div id="closureTransferStatus" class="closure-strip" role="status" hidden></div>
             <details id="closureSend" class="closure-controls" hidden>
                 <summary>Transfer your balance to a team member</summary>
                 <div class="closure-body">
                     <p>Transfer your full cleared balance of <strong class="ct-amount" id="closureSendAmount"></strong> once to an upline or downline member within three generations.</p>
-                    <p>They can accept or forward within your original team, up to three forwards. Unaccepted funds return to you after 24 hours. Accepted funds are restricted under P2P rules.</p>
+                    <p>Recipients can accept or forward within your original team, up to three forwards. Accepted funds are restricted under P2P rules.</p>
+                    <p>Offers expire after 24 hours. Refund checks run every 5 minutes for up to 25 holds per pass. Backlogs or safety checks can delay refunds.</p>
                     <p>Level 1 or above required. Acceptance uses one withdrawal and one P2P slot from your limits. Return here to request deletion separately.</p>
                     <label>Recipient UID<input id="closureTarget" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Enter team member UID"></label>
-                    <label class="ct-consent"><input id="closureConsent" type="checkbox" autocomplete="off"><span>I approve holding this amount for transfer. Once accepted, the transfer is final.</span></label>
+                    <label class="ct-consent"><input id="closureConsent" type="checkbox" autocomplete="off"><span>I approve holding this amount. Acceptance is final and uses my one-time transfer even if I never delete my account.</span></label>
                     <button type="button" id="closureIssue">Send email code</button>
                     <div id="closureProof" class="closure-body" hidden>
                         <label>Email code<input id="closureEmail" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="6 digits"></label>
@@ -6710,6 +6820,15 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
     padding:10px 12px; margin:0 0 12px; overflow-wrap:anywhere;
 }
 [data-theme="dark"] :is(.closure-strip,#closureSend) {--ct-accent:#7decd8;--ct-tint:#10313a}
+#closureTransferStatus {margin:10px 0 0}
+.ct-receipt {display:flex; align-items:flex-start; gap:10px; min-width:0; font-size:12px; line-height:1.5; color:var(--text-main); text-align:left; overflow-wrap:anywhere}
+.ct-receipt > i {display:grid; place-items:center; flex:0 0 32px; height:32px; border-radius:10px; background:#eceaff; color:#4d3dbb}
+[data-theme="dark"] .ct-receipt > i {background:#282550; color:#cbc6ff}
+.ct-receipt > div {display:grid; gap:3px; min-width:0}
+.ct-receipt strong {font-size:13px}
+.ct-receipt b {display:inline-block; max-width:100%}
+.t8-row > .ct-receipt {margin-bottom:10px}
+.ct-receipt small {font-size:11px; color:var(--text-sub)}
 #closureSend {margin:10px 0 0}
 #accountDeleteModal #closureSend > summary {font-size:12px; font-weight:700; color:var(--ct-accent); cursor:pointer}
 .closure-head, .closure-pair {display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between}
@@ -7018,10 +7137,10 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
                 </div>
                 <dl class="rx-referral-metrics" aria-label="Funded, unsettled contracts on this page">
                     <div><dt>On this page</dt><dd id="referralStakedTotal">—</dd></div>
-                    <div><dt>Full cycle</dt><dd>8.4%</dd></div>
-                    <div><dt>Estimated earnings</dt><dd id="referralEstimatedYield">—</dd></div>
+                    <div><dt>Addition rate</dt><dd id="referralAdditionRate">—</dd></div>
+                    <div><dt>Est. addition</dt><dd id="referralEstimatedYield">—</dd></div>
                 </dl>
-                <p class="rx-reward-note">After the full cycle, claim your eligible bonus plus 8.4% of its value, minus any debt.</p>
+                <p class="rx-reward-note">The rate applies to each fixed bonus at maturity. Only referral rewards can be used to recover reversed bonuses.</p>
                 <p id="referralStakingState" class="rx-referral-state loading-list" role="status">Loading bonuses…</p>
                 <p id="referralClaimResult" class="rx-referral-state" role="status" hidden></p>
                 <ul id="referralStakingContracts" class="rx-referral-contracts" aria-label="Referral contracts and history" hidden></ul>
@@ -7327,32 +7446,75 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
 <!-- HTML 12 | P2P SCANNER & QR MODALS | END
 
      HTML 13 | NFT MATCHMAKING & SCAN MODALS | START -->
-<div id="nftScanModal" class="modal">
-    <div class="luxury-nft-portal">
-        <div class="luxury-nft-orbits" id="scanLine" aria-hidden="true">
-            <div class="luxury-nft-ring"></div>
-            <div class="luxury-nft-ring luxury-nft-ring-secondary"></div>
+<div id="nftScanModal" class="modal dm-smooth" data-state="scanning" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="scanTitle" aria-describedby="scanText">
+    <div class="scan-card">
+        <div class="scan-main">
+            <div class="scan-summary">
+                <div class="scan-heading">
+                    <div class="scan-symbol" aria-hidden="true">
+                        <svg class="scan-cube" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                            <path d="M24 3 43 13.5 24 24 5 13.5z" fill="currentColor" fill-opacity=".14"/>
+                            <path d="M5 13.5 24 24v21L5 34.5z" fill="currentColor" fill-opacity=".32"/>
+                            <path d="M43 13.5 24 24v21l19-10.5z M14.5 8.25l19 10.5v10.5"/>
+                        </svg>
+                        <svg class="scan-check" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>
+                        <svg class="scan-alert" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v9m0 4v.5"/></svg>
+                    </div>
+                    <div role="status" aria-live="polite" aria-atomic="true">
+                        <h2 id="scanTitle">Scanning for an NFT</h2>
+                        <p id="scanText"></p>
+                    </div>
+                </div>
+                <div id="nftResultInfo">
+                    <div class="scan-asset">
+                        <img id="foundNftImg" alt="" hidden>
+                        <div>
+                            <span id="scanPremium" class="ev-premium" hidden><span aria-hidden="true" class="ev-diamond">◆</span> PREMIUM</span>
+                            <h3 id="scanAssetName"></h3>
+                            <div id="scanAssetLevel"></div>
+                            <strong id="scanAssetPrice"></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="scan-information">
+                <div class="scan-checks">
+                    <div class="scan-row">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="m12 1 6.5 6.5-2.4 2.4L12 5.8 7.9 9.9 5.5 7.5zM1 12l2.4-2.4L5.8 12l-2.4 2.4zm8.6 0 2.4-2.4 2.4 2.4-2.4 2.4zm8.6 0 2.4-2.4L23 12l-2.4 2.4zm-12.7 4.5 2.4-2.4 4.1 4.1 4.1-4.1 2.4 2.4L12 23z"/></svg>
+                        <div>BNB Smart Chain<small id="scanChainInfo"></small></div>
+                        <span id="scanChainStatus"></span>
+                    </div>
+                    <div class="scan-row">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6m18 6h-4a2 2 0 0 0 0 4h4"/></svg>
+                        <div>Your wallet<small id="scanWalletInfo"></small></div>
+                        <span id="scanWalletStatus"></span>
+                    </div>
+                </div>
+                <p id="scanRefresh" role="status" hidden>Wallet refresh pending. Do not repeat this reservation.</p>
+                <details id="scanDetails">
+                    <summary>Reservation details</summary>
+                    <div id="scanQuote">
+                        <div>Gross rate<strong id="scanRate"></strong></div>
+                        <div>Net est. after 21%<strong id="scanNet"></strong></div>
+                    </div>
+                    <div class="scan-row" id="scanCustody" hidden>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8.5 12l2.5 2.5 5-5"/></svg>
+                        <div>Platform wallet</div>
+                        <a id="scanAddress" target="_blank" rel="noopener noreferrer"></a>
+                    </div>
+                </details>
+            </div>
         </div>
-
-        <i class="fas fa-cube luxury-nft-core"
-           id="scanIcon"
-           aria-hidden="true"></i>
-
-        <img src=""
-             id="foundNftImg"
-             class="nft-result-img"
-             alt="Allocated NFT asset">
-    </div>
-
-    <div id="scanText"
-         class="scan-text"
-         role="status"
-         aria-live="polite">Searching Liquidity Nodes</div>
-
-    <div id="nftResultInfo" class="nft-result-info">
-        <h3 style="color: white; font-size: 1.4rem; font-family: 'Space Grotesk', sans-serif;">Bored Ape #4592</h3>
-        <p style="color: var(--success); font-weight: 700; font-size: 1.2rem;">Value: 2,450.00 ₮</p>
-        <button class="act-btn btn-dep" style="margin-top: 15px; padding: 10px 30px;" onclick="closeScanAndGoToCollection()">View in Collection</button>
+        <div class="scan-actions">
+            <button type="button" class="scan-view" onclick="window.closeScanAndGoToCollection()">
+                <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <rect x="2" y="2" width="6" height="6" rx="1.5"/><rect x="12" y="2" width="6" height="6" rx="1.5"/>
+                    <rect x="2" y="12" width="6" height="6" rx="1.5"/><rect x="12" y="12" width="6" height="6" rx="1.5"/>
+                </svg>
+                View Collection
+            </button>
+            <button type="button" class="scan-close" onclick="window.closeNftScannerModal()">Close Window</button>
+        </div>
     </div>
 </div>
 
@@ -7517,9 +7679,7 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
                 </div>
 
                 <div class="live-feed" id="liveFeedContainer">
-                    <div style="padding: 0 15px; color:var(--text-sub); font-size:0.8rem;">
-                        <i class="fas fa-spinner fa-spin"></i> Syncing global blockchain data...
-                    </div>
+                    <div data-feed-state="checking" role="status">Checking live feed…</div>
                 </div>
             </div>
 
@@ -7560,6 +7720,7 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
                         <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Earning</span> <span class="v-daily" id="dEarning">—</span> <span class="v-total" id="tEarning">—</span></div>
                         <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Reserve</span> <span class="v-daily" id="dReserve">—</span> <span class="v-total" id="tReserve">—</span></div>
                         <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Team</span> <span class="v-daily" id="dTeam">—</span> <span class="v-total" id="tTeam">—</span></div>
+                        <div class="t-row" id="referralIncomeRow" title="Referral bonuses since tracking began, less reversals. Recovery appears on the claim receipt."><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14" alt=""> Referral</span> <span class="v-daily" id="dReferral">—</span> <span class="v-total" id="tReferral">—</span></div>
                         <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Staking</span> <span class="v-daily" id="dStaking">—</span> <span class="v-total" id="tStaking">—</span></div>
                         <div class="t-row"><span class="v-name"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" width="14"> Airdrop</span> <span class="v-daily" id="dAir">—</span> <span class="v-total" id="tAir">—</span></div>
                     </div>
@@ -8379,9 +8540,10 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
     window.dashboardLedgerTypes = Object.freeze({
         'Deposit': { category: '', icon: 'arrow-down', color: 'var(--success)', background: 'dep', sign: '+' },
         'Withdraw': { category: '', icon: 'arrow-up', color: 'var(--error)', background: 'wd', sign: '-' },
+        'Team Switch Fee': { category: 'Fee', icon: 'unlock', color: 'var(--error)', background: 'wd', sign: '-' },
         'Team Switch Fast-Track Unlock': { category: 'Fee', icon: 'unlock', color: 'var(--error)', background: 'wd', sign: '-' },
         'Closure transfer held': { category: '', icon: 'hourglass-half', color: 'var(--error)', background: 'wd', sign: '-' },
-        'Closure transfer accepted': { category: '', icon: 'arrow-down', color: 'var(--success)', background: 'dep', sign: '+' },
+        'Closure transfer accepted': { category: '', icon: 'right-left', color: 'var(--text-main)', background: 'closure', sign: '+' },
         'Closure transfer refund': { category: '', icon: 'rotate-left', color: 'var(--success)', background: 'dep', sign: '+' },
         'Closure transfer': { category: '', icon: 'right-left', color: 'var(--text-main)', background: 'air', sign: '' },
         'P2P Sent': { category: '', icon: 'arrow-up', color: 'var(--error)', background: 'wd', sign: '-' },
@@ -8527,14 +8689,24 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
 
         setText('r_mainBal', w.Main_Balance, true);
         setText('r_resBal', w.Total_Reserve, true);
-        setText('r_dailyRes', smartDailyComp, true);
-        setText('r_totalComp', smartTotalComp, true);
+        setText('r_dailyRes', dR, true);
+        setText('r_totalComp', tR, true);
 
         if(document.getElementById('uPoints')) {
             document.getElementById('uPoints').innerText = window.balFormatIndex === 3 ? "****" : (w.Points || 0);
         }
 
-        setText('dComp', smartDailyComp, true); setText('tComp', smartTotalComp, true);
+        // The combined wallet total includes Referral once. Reserve stays reservation-only.
+        const dReferral = Number(w.Daily_Referral || 0), tReferral = Number(w.Total_Referral || 0);
+        if (w.Daily_Referral === null || w.Total_Referral === null) {
+            for (const id of ['dReferral','tReferral','dComp','tComp']) {
+                const cell = document.getElementById(id);
+                if (cell) cell.innerText = '\u2014';
+            }
+        } else {
+            setText('dReferral', dReferral, true); setText('tReferral', tReferral, true);
+            setText('dComp', smartDailyComp + dReferral, true); setText('tComp', smartTotalComp + tReferral, true);
+        }
         setText('dEarning', dE, true); setText('tEarning', tE, true);
     window.earnVaults?.updateIncome?.(w);
         setText('dReserve', dR, true); setText('tReserve', tR, true);
@@ -8954,6 +9126,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
             if (window.modalCloseVersions.get(modal) !== version) return;
             modal.classList.remove('show');
             modal.style.display = 'none';
+            if (id === 'nftScanModal') document.querySelector('#tab-reserve.active .v-btn')?.focus({ preventScroll: true });
             if (id === 'userSupportModal') window.leaveSupportChat?.();
             if (id === 'txModal' || id === 'sendMoneyModal') modal.querySelector('.quota-meter').hidden = true;
             window.releaseModalScroll('modal:' + id);
@@ -9581,7 +9754,28 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
         return '';
     };
 
+    window.closureReceiptHTML = (row, delta = null) => {
+        const escape = window.escapeDashboardLedgerText;
+        const micro = window.parseDashboardMoneyMicro(row.Amount) ?? delta;
+        const amount = micro > 0n ? '+' + window.formatDashboardMoneyMicro(micro) + ' USDT' : 'Amount unavailable';
+        const from = row.Source_UID ? 'From ' + escape(row.Source_UID) + ' · ' : '';
+        const txId = row.transactionId || row.Transaction_ID ||
+            (/^CT-[a-f0-9-]{36}-[1-4]-Accepted$/.test(row.id) ? row.id : '');
+        const hold = row.orderId || row.Order_ID || row.Reference;
+        const ref = txId ? 'Transaction ID · ' + escape(txId) : hold ? 'Hold ID · ' + escape(hold) : 'ID unavailable';
+        const date = window.formatDisplayDate(row.Date || row.timestamp, {
+            timeZone:'Asia/Kolkata', seconds:true, suffix:' IST', fallback:'Time not recorded'
+        });
+        return '<div class="ct-receipt"><i class="fas fa-right-left" aria-hidden="true"></i><div>' +
+            '<strong>Account Closure Transfer Received</strong><span>' + from + '<b>' + amount + '</b></span>' +
+            '<span>Restricted funds · Accepted</span><small>' + ref + '</small><small>' + escape(date) + '</small></div></div>';
+    };
+
     window.buildDashboardHistoryRowHTML = tx => {
+        if (tx.Type === 'Closure transfer accepted') {
+            return '<div class="tx-item tx-item-animated" data-ledger-id="' + window.escapeDashboardLedgerText(tx.id || '') + '">' +
+                window.closureReceiptHTML(tx) + '</div>';
+        }
         let html = '';
             let tType = tx.Type || '';
             let isDep = tType === 'Deposit';
@@ -10045,6 +10239,9 @@ const referralStakingTracker = (() => {
     let tick, detail;
     const status = byId('referralStakingState'), receipt = byId('referralClaimResult');
     const staked = byId('referralStakedTotal'), yieldTotal = byId('referralEstimatedYield');
+    const additionRate = byId('referralAdditionRate');
+    // Old contracts paid the original 840 bps. A zero rate explicitly turns off the addition.
+    const additionLabel = ({maturityAdditionBps = 840}) => maturityAdditionBps === 0 ? 'Off' : (maturityAdditionBps / 100) + '%';
     const refresh = byId('referralReload'), older = byId('referralOlder'), newer = byId('referralNewer');
     const names = { LEADER_REFERRAL: 'Leader referral', WELCOME_BONUS: 'Welcome bonus' };
     const states = {
@@ -10059,6 +10256,7 @@ const referralStakingTracker = (() => {
     }
     const micros = v => typeof v === 'string' && /^(0|[1-9]\d{0,17})$/.test(v);
     const money = n => String(n / 1000000n) + '.' + String(n % 1000000n).padStart(6, '0').replace(/0{1,4}$/, '') + ' USDT';
+    const recovery = row => micros(row?.recoveredMicro) && row.recoveredMicro !== '0' ? money(BigInt(row.recoveredMicro)) : '';
     const date = t => new Date(t * 1000).toLocaleString('en-IN', {
         timeZone: 'Asia/Kolkata', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
     }) + ' IST';
@@ -10085,7 +10283,7 @@ const referralStakingTracker = (() => {
         receipt.textContent = '';
         status.setAttribute('aria-busy','false');
         status.textContent = 'Waiting for a verified wallet…';
-        staked.textContent = yieldTotal.textContent = '—';
+        staked.textContent = yieldTotal.textContent = additionRate.textContent = '—';
         lock(true);
     }
     function report(message) {
@@ -10121,7 +10319,9 @@ const referralStakingTracker = (() => {
             if (!valid(s) || seq !== generation) return;
             if (profit.open) DashboardMotion.closeDialog(profit);
             const confirmed = result?.success === true && result.order === row.order && micros(result.netMicro);
+            const recovered = recovery(result);
             report(confirmed ? 'Claim complete · Net credit ' + money(BigInt(result.netMicro)) +
+                (recovered ? ' · Referral recovery ' + recovered : '') +
                 (result.stateSyncPending ? ' · Wallet refresh pending' : '') :
                 'Claim not confirmed. Check the contract history before retrying.');
             lock(false);
@@ -10173,14 +10373,17 @@ const referralStakingTracker = (() => {
             const dt=document.createElement('dt'), dd=document.createElement('dd');
             dt.textContent=label; dd.textContent=value; details.append(dt,dd);
         }
-        line('Principal',money(BigInt(row.principalMicro)));
-        line('Earning rate','8.4% over '+term/3600+'h');
+        line('Fixed bonus',money(BigInt(row.principalMicro)));
+        line('Maturity addition',additionLabel(row)+' · '+term/3600+'h');
         line('Estimated total',money(BigInt(row.principalMicro)+BigInt(row.yieldMicro)));
         line('NFT sale days',row.proofDays+'/3');
         if (row.deadline && row.state==='SUSPENDED_HOLDING') line('Restore by',date(row.deadline));
-        if (micros(row.netMicro)) line('Credited',money(BigInt(row.netMicro)));
+        const recovered = recovery(row);
+        if (recovered) line('Referral recovery', recovered);
+        if (micros(row.netMicro)) line(row.state==='CLAWED_BACK' ? 'Original credit' : 'Credited',money(BigInt(row.netMicro)));
         if (row.displayOrderId) line('Order ID',row.displayOrderId);
-        const note = ready ? 'Ready to claim. Any debt is paid first.' :
+        const note = ready ? 'Ready to claim. The net credit reflects any applicable deductions.' :
+            row.state==='CLAWED_BACK' ? 'This bonus was reversed. Any remaining recovery applies only to referral rewards.' :
             row.state==='PAID' ? 'Your bonus has been paid.' :
             row.state==='ACTIVE' && !row.reviewRequired ? 'Estimated earnings. The new member needs sales on three different days (IST).' :
             'This bonus is not available to claim right now.';
@@ -10254,7 +10457,8 @@ const referralStakingTracker = (() => {
         if (row.reason === 'POLICY_BLOCKED_INSUFFICIENT_PROOF_OUTCOME')
             line('small', 'The active term ended with fewer than three eligible sale days. Review is required.');
         if (row.state === 'SUSPENDED_HOLDING' && row.deadline) line('span', 'Restore equity before ' + date(row.deadline));
-        if (micros(row.netMicro) && (row.state === 'PAID' || row.state === 'CLAWED_BACK')) line('span', 'Net credited ' + money(BigInt(row.netMicro)));
+        if (micros(row.netMicro) && (row.state === 'PAID' || row.state === 'CLAWED_BACK'))
+            line('span', (row.state === 'CLAWED_BACK' ? 'Original credit ' : 'Net credited ') + money(BigInt(row.netMicro)));
         if (ready) claimControls(card, row, s, generation);
         return card;
     }
@@ -10271,9 +10475,10 @@ const referralStakingTracker = (() => {
             if (!valid(s) || seq !== generation) return;
             if (!data.success || data.uid !== s.uid || !Array.isArray(data.items) ||
                 !['LIVE', 'SHADOW', 'OFF'].includes(data.mode)) throw Error();
-            const ids = new Set(), cards = [];
+            const ids = new Set(), cards = [], rates = new Set();
             let principal = 0n, interest = 0n;
             for (const row of [...data.items].sort((a,b)=>Number(b.type==='WELCOME_BONUS')-Number(a.type==='WELCOME_BONUS'))) {
+                if (row.state === 'DISABLED') continue;
                 const term = termSeconds(row);
                 if (row.beneficiaryUid !== s.uid || !Object.hasOwn(names, row.type) || !/^[a-f0-9]{64}$/.test(row.order) ||
                     ids.has(row.order) || !Number.isSafeInteger(row.revision) || row.revision < 0 ||
@@ -10283,6 +10488,7 @@ const referralStakingTracker = (() => {
                 ids.add(row.order);
                 cards.push(contract(row, data, s, generation, term));
                 if (['ACTIVE', 'SUSPENDED_HOLDING', 'MATURED'].includes(row.state)) {
+                    rates.add(additionLabel(row));
                     principal += BigInt(row.principalMicro);
                     interest += BigInt(row.yieldMicro);
                 }
@@ -10291,16 +10497,16 @@ const referralStakingTracker = (() => {
             next = typeof data.nextCursor === 'string' && !target.includes(data.nextCursor) ? data.nextCursor : null;
             newer.hidden = pages.length === 1;
             older.hidden = !next;
+            additionRate.textContent = rates.size > 1 ? 'Varies' : [...rates][0] || '—';
             staked.textContent = money(principal);
             yieldTotal.textContent = money(interest);
             list.replaceChildren(...cards);
             list.hidden = !cards.length;
-            status.textContent = (data.mode === 'LIVE' && data.disabled === false
-                ? 'Tap a member to view bonus progress.'
-                : 'Claims are paused.') +
-                (cards.length ? '' : ' No bonuses yet.');
+            status.textContent = cards.length
+                ? (data.mode === 'LIVE' && data.disabled === false ? 'Tap a member to view bonus progress.' : 'Claims are paused.')
+                : (next || pages.length > 1 ? 'No bonuses on this page.' : 'No bonuses yet.');
             // A historical page of final contracts needs no idle rereads. Explicit Refresh always works.
-            const changing = data.items.some(row => !['PAID', 'PURGED', 'CLAWED_BACK'].includes(row.state));
+            const changing = data.items.some(row => !['PAID', 'PURGED', 'CLAWED_BACK', 'DISABLED'].includes(row.state));
             if (changing && visible()) timer = setTimeout(() => {
                 if (seq === generation && !list.contains(document.activeElement)) void load(pages);
             }, 300000);
@@ -10309,7 +10515,7 @@ const referralStakingTracker = (() => {
             list.replaceChildren();
             list.hidden = older.hidden = true;
             newer.hidden = pages.length === 1;
-            staked.textContent = yieldTotal.textContent = '—';
+            staked.textContent = yieldTotal.textContent = additionRate.textContent = '—';
             status.textContent = 'Referral history is unavailable. Refresh to try again.';
         } finally {
             if (seq === generation) status.setAttribute('aria-busy','false');
@@ -11045,9 +11251,9 @@ window.closureTransfers = (() => {
             make('strong',row.amount + ' USDT','ct-amount'));
         const time = window.formatDisplayDate(row.expiresAt,{timeZone:'Asia/Kolkata',suffix:' IST',seconds:true});
         article.append(line,make('p','ID ' + row.id + ' · ' + row.forwards + '/3 forwards','ct-meta'),
-            make('p','Unaccepted funds return to the sender at ' + time + '.','ct-meta'));
+            make('p','Expiry · ' + time + '. Refund checks run every 5 minutes for up to 25 holds per pass.','ct-meta'));
         if (Date.now() >= row.expiresAt) {
-            article.append(make('p','Expired. Checking for a refund.'));
+            article.append(make('p','Expired · Refund pending. Backlogs or safety checks can delay processing.'));
         } else if (incoming) {
             const actions = make('div',null,'closure-pair'), panel = make('div',null,'closure-body');
             const status = make('p');
@@ -11106,7 +11312,7 @@ window.closureTransfers = (() => {
                 target.focus();
             }));
             article.append(actions,panel,status);
-        } else article.append(make('p','Waiting for the recipient. You can request deletion after settlement.'));
+        } else article.append(make('p','Awaiting acceptance. Acceptance uses your one-time transfer even if you keep your account.'));
         return article;
     }
     function paint(box) {
@@ -11130,7 +11336,7 @@ window.closureTransfers = (() => {
             if (!active(owner) || reading !== job) return;
             if (!result.success || !Array.isArray(result.items) || !result.items.every(valid)) throw Error();
             items = result.items;
-            error = '';
+            error = result.reviewRequired ? 'A transfer needs review. Refund checks continue every 5 minutes.' : '';
         } catch {
             if (reading !== job) return;
             items = [];
@@ -11188,8 +11394,13 @@ window.closureTransfers = (() => {
         consent.checked = false;
         issue.disabled = target.disabled = consent.disabled = confirm.disabled = false;
         discardProof();
+        const status = el('closureTransferStatus');
+        const used = report?.closureTransferUsed === true && report.account?.uid === uid();
+        status.hidden = !used;
+        status.textContent = used ? 'Transfer accepted · Your one-time transfer has been used. Account deletion is separate.' +
+            (validId(report.closureTransferId) ? ' Hold ID · ' + report.closureTransferId : '') : '';
         const quote = report?.closure;
-        if (!deletionPending() && report?.canDelete && quote?.tier === 'WITHDRAW_FIRST' && quote.amountMicro !== '0' &&
+        if (!deletionPending() && report?.canDelete === true && quote?.tier === 'WITHDRAW_FIRST' && quote.amountMicro !== '0' &&
             report.account?.uid === uid() && Number.isInteger(report.account.rank) &&
             report.account.rank >= 1 && report.account.rank <= 6 && !report.closureTransferUsed) {
             offer = {report,owner:session()};
@@ -11495,9 +11706,12 @@ window.closureTransfers = (() => {
             caption.textContent = label; amount.textContent = value; amount.style.color = color;
             cell.append(caption, amount); grid.append(cell);
         }
-        node.append(title);
-        if (earn && hasSnapshot) earnBreakdown(node, row, time, delta);
-        else node.append(time);
+        if (row.Type === 'Closure transfer accepted') node.innerHTML = window.closureReceiptHTML(row, delta);
+        else {
+            node.append(title);
+            if (earn && hasSnapshot) earnBreakdown(node, row, time, delta);
+            else node.append(time);
+        }
         node.append(grid);
         let note = '';
         if (row.Type === 'Closure transfer') note = 'No Main Balance movement for this event.';
@@ -12710,12 +12924,42 @@ window.scheduleDashboardSocketReconnect = () => {
      }
  };
 
- // 🔥 FIX: 100% Bug-Free NFT Scanner Closer (No Ghost Popups)
+ // The modal controller invalidates this presentation on close or navigation.
  window.closeNftScannerModal = () => {
      if (window.nftScanErrorTimeout) clearTimeout(window.nftScanErrorTimeout);
-     const modal = document.getElementById('nftScanModal');
      window.closeModal('nftScanModal');
  };
+
+ // Only a committed response supplies check results. Timers never assert verification.
+ function renderReservationChecks(reserved) {
+     const chain = reserved?.Blockchain, wallet = reserved?.walletCheck;
+     const verified = window.tcmNFTUI.isChain(chain) &&
+         chain.Verification_Status === 'Verified_Mainnet_Snapshot' &&
+         Number.isFinite(Date.parse(chain.Verified_At)) && /^0x[0-9a-f]{40}$/i.test(chain.Custody_Address || '');
+     const eligible = Number.isInteger(wallet?.tradingLevel) && wallet.tradingLevel >= reserved.level && wallet.tradingLevel <= 6;
+     const el = id => document.getElementById(id);
+     const status = (id, pass, label) => {
+         el(id).textContent = !reserved ? 'Checking…' : pass ? label : 'Not recorded';
+         el(id).classList.toggle('scan-neutral', !pass);
+     };
+     status('scanChainStatus', verified, 'Custody verified');
+     status('scanWalletStatus', eligible, 'Funds locked');
+     el('scanCustody').hidden = !verified;
+     el('scanChainInfo').textContent = reserved ? '' : 'Token & platform custody';
+     el('scanWalletInfo').textContent = !reserved ? 'Trading access & balance' :
+         !eligible ? '' : wallet.verifiedFunding === true ? 'Verified funding' : 'Trading access checked';
+     const address = el('scanAddress');
+     address.removeAttribute('href');
+     address.textContent = '';
+     if (verified) {
+         const block = String(chain.Verification_Block ?? '');
+         el('scanChainInfo').textContent = 'Token #' + chain.Token_ID +
+             (/^[1-9]\d{0,14}$/.test(block) ? ' · Block ' + block : '');
+         address.href = 'https://bscscan.com/address/' + chain.Custody_Address;
+         address.textContent = chain.Custody_Address.slice(0,6) + '…' + chain.Custody_Address.slice(-4) + ' ↗';
+         address.setAttribute('aria-label', 'View platform wallet ' + chain.Custody_Address + ' on BscScan');
+     } else address.removeAttribute('aria-label');
+ }
 
  window.startNftReserveScan = async function() {
      const paused=window.economyDisplay?.current() && window.economyDisplay.reason('Reserve');
@@ -12731,204 +12975,104 @@ window.scheduleDashboardSocketReconnect = () => {
 
      clearTimeout(window.nftScanErrorTimeout);
      const modal = document.getElementById('nftScanModal');
-     if (modal) {
-         delete modal.dataset.scanError;
-         modal.classList.remove('dm-result');
-     }
-     window.openModal("nftScanModal");
-
-     document.getElementById("scanLine").style.display = 'block';
-     document.getElementById("scanIcon").className = 'fas fa-cube luxury-nft-core';
-     document.getElementById("scanIcon").style.color = '#f4dfb1';
-     document.getElementById("scanIcon").style.display = 'block';
-     document.getElementById("foundNftImg").style.display = 'none';
-     document.getElementById("nftResultInfo").style.display = 'none';
-     document.getElementById("scanText").style.display = 'block';
-     const presentationVersion = window.modalCloseVersions.get(modal);
-
-     const setAllocationStatus = message => {
-         if (
-             modal &&
-             modal.style.display !== 'none' &&
-             window.modalCloseVersions.get(modal) === presentationVersion
-         ) {
-             document.getElementById('scanText').textContent = message;
-         }
+     const scanTitle = document.getElementById('scanTitle');
+     const scanText = document.getElementById('scanText');
+     const artwork = document.getElementById('foundNftImg');
+     const details = document.getElementById('scanDetails');
+     const refresh = document.getElementById('scanRefresh');
+     const epoch = window.dashboardSession?.epoch;
+     const currentSession = () => uid === localStorage.getItem('uid') && epoch === window.dashboardSession?.epoch &&
+         !window.dashboardSession?.closed && !window.dashboardSession?.blocked;
+     const resetScroll = () => {
+         for (const node of modal.querySelectorAll('.scan-main, .scan-information, .scan-summary')) node.scrollTop = 0;
      };
-
-     setAllocationStatus('Checking reservation availability');
-
-     const contractStatusTimer = setTimeout(() => {
-         setAllocationStatus('Checking level and available balance');
-     }, 650);
-
-     const assetStatusTimer = setTimeout(() => {
-         setAllocationStatus('Securing Tier Asset · Level ' + lvl);
-     }, 1400);
+     details.open = false;
+     refresh.hidden = true;
+     modal.dataset.state = 'scanning';
+     delete modal.dataset.premium;
+     scanTitle.textContent = 'Scanning for an NFT';
+     scanText.textContent = 'Finding available Level ' + lvl + ' artwork…';
+     renderReservationChecks(null);
+     artwork.hidden = true;
+     artwork.removeAttribute('src');
+     window.openModal("nftScanModal");
+     resetScroll();
+     modal.focus({ preventScroll: true });
+     const presentationVersion = window.modalCloseVersions.get(modal);
+     const isCurrentScan = () => modal.style.display !== 'none' &&
+         window.modalCloseVersions.get(modal) === presentationVersion;
 
      let result;
      try {
          result = await window.fetchAPI('/nft/reserve', 'POST', { uid, level: lvl });
-     } finally {
-         clearTimeout(contractStatusTimer);
-         clearTimeout(assetStatusTimer);
+     } catch {
+         // A transport or wallet-refresh error cannot prove that the order failed.
+         result = null;
      }
-
-     if (!result.success) {
-         document.getElementById("scanLine").style.display = 'none';
-         document.getElementById("scanIcon").className = 'fas fa-exclamation-triangle';
-         document.getElementById("scanIcon").style.color = '#f43f5e';
-
-         if (modal) modal.dataset.scanError = 'true';
-
-         const scanText = document.getElementById('scanText');
-         scanText.innerHTML = `
-             <div style="display:grid;place-items:center;width:38px;height:38px;margin:0 auto 12px;border-radius:12px;background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.2);">
-                 <i class="fas fa-exclamation-circle"
-                    style="font-size:1.2rem;color:#fda4af;"
-                    aria-hidden="true"></i>
-             </div>
-
-             <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc;">
-                 Reservation Unavailable
-             </h3>
-
-             <p data-scan-error-message
-                role="status"
-                aria-live="polite"
-                style="margin:0 0 18px;color:#cbd5e1;font-size:.8rem;line-height:1.6;font-weight:400;overflow-wrap:anywhere;"></p>
-
-             <button type="button"
-                     class="act-btn btn-wd"
-                     style="width:100%;padding:12px;border-radius:12px;font-size:.8rem;color:#fff;background:linear-gradient(135deg,#9f1239,#881337);border:1px solid rgba(251,113,133,.35);pointer-events:auto;">
-                 Close Window
-             </button>
-         `;
-
-         scanText.querySelector('[data-scan-error-message]').textContent =
-             typeof result.message === 'string' && result.message.trim()
-                 ? result.message
-                 : 'The reservation could not be confirmed. Check your collection before retrying.';
-
-         scanText.querySelector('button').addEventListener('click', () => {
-             window.closeNftScannerModal();
-         });
-
-         // 🔥 FIX: Timeout আইডি সেভ করে রাখা হচ্ছে, যাতে ইউজার ক্লোজ করলে এটিকে থামিয়ে দেওয়া যায়
-         if (window.nftScanErrorTimeout) clearTimeout(window.nftScanErrorTimeout);
+     if (!currentSession()) return;
+     const reserved = result?.nftData;
+     if (!result?.success || !reserved?.orderId || !reserved.docId) {
+         if (!isCurrentScan()) return;
+         modal.dataset.state = 'error';
+         scanTitle.textContent = !result || result.outcomeUnknown || result.success
+             ? 'Check your collection' : 'Reservation Unavailable';
+         scanText.textContent = !result?.success && typeof result?.message === 'string' && result.message.trim()
+             ? result.message
+             : 'Refresh and check your collection before retrying.';
          window.nftScanErrorTimeout = setTimeout(() => {
-             window.closeNftScannerModal();
+             if (isCurrentScan()) window.closeNftScannerModal();
          }, 5000);
          return;
      }
 
-     window.tcmNFTUI.acceptReceipt(result.orderReceipt, uid, result.nftData?.orderId);
+     window.tcmNFTUI.acceptReceipt(result.orderReceipt, uid, reserved.orderId);
+     if (isCurrentScan()) {
+         renderReservationChecks(result.nftData);
+         scanTitle.textContent = 'NFT matched';
+         scanText.textContent = 'Preparing your Level ' + lvl + ' reservation details…';
+     }
+
+     // Publish the committed holding once, even when the user closes during the reveal.
+     // A history refresh may already have rendered the order or replaced the selected NFT.
+     reserved.timestamp = result.injectionData?.timestamp || Date.now();
+     if (!window.tcmNFTUI.record(reserved.orderId, 'sale')) {
+         window.activeNFTs = (window.activeNFTs || []).filter(n => n.orderId !== reserved.orderId);
+         window.activeNFTs.unshift(reserved);
+         if (isCurrentScan()) window.reservedNFT = reserved;
+         renderCommittedReservation(reserved);
+     }
 
      setTimeout(() => {
-             document.getElementById("scanLine").style.display = 'none';
-             document.getElementById("scanIcon").style.display = 'none';
-             document.getElementById("scanText").style.display = 'none';
-
-             window.reservedNFT = result.nftData;
-             window.reservedNFT.timestamp = result.injectionData.timestamp || Date.now(); // 🔥 Missing Timestamp Fix for Live Timer
-             window.reservedNFT.docId = result.nftData.docId;
-
-             if (!window.activeNFTs) window.activeNFTs = [];
-             // A fast history response may have rendered this order already.
-             window.activeNFTs = window.activeNFTs.filter(n => n.orderId !== window.reservedNFT.orderId);
-             window.activeNFTs.unshift(window.reservedNFT);
-
-             document.getElementById("foundNftImg").src = window.reservedNFT.img;
-             document.getElementById("foundNftImg").style.display = 'block';
-
-         // 🔥 Ultra-Luxury Minimalist UI with Sword Blade Button
-         document.getElementById("nftResultInfo").innerHTML = `
-             <style>
-                 @keyframes ultraBlade {
-                     0% { left: -60%; opacity: 0; }
-                     5% { opacity: 1; }
-                     25% { left: 150%; opacity: 0; }
-                     100% { left: 150%; opacity: 0; }
-                 }
-                 .btn-luxury-blade {
-                     position: relative;
-                     overflow: hidden;
-                     background: linear-gradient(135deg, #0f172a, #1e293b);
-                     border: 1px solid rgba(255, 255, 255, 0.08);
-                     color: #e2e8f0;
-                     padding: 16px;
-                     border-radius: 14px;
-                     font-size: 0.9rem;
-                     font-weight: 600;
-                     letter-spacing: 2px;
-                     cursor: pointer;
-                     width: 100%;
-                     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-                     transition: all 0.3s ease;
-                     text-transform: uppercase;
-                     display: flex;
-                     align-items: center;
-                     justify-content: center;
-                     gap: 10px;
-                 }
-                 .btn-luxury-blade:hover {
-                     background: linear-gradient(135deg, #1e293b, #334155);
-                     border-color: rgba(255, 255, 255, 0.15);
-                     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-                     color: #ffffff;
-                     transform: translateY(-2px);
-                 }
-                 /* The Sword Blade Effect */
-                 .btn-luxury-blade::after {
-                     content: '';
-                     position: absolute;
-                     top: 0;
-                     left: -60%;
-                     width: 25px;
-                     height: 100%;
-                     background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0) 100%);
-                     transform: skewX(-25deg); /* তলোয়ারের ব্লেডের মতো বাঁকানো */
-                     animation: ultraBlade 4s infinite cubic-bezier(0.19, 1, 0.22, 1);
-                 }
-             </style>
-
-             <div style="box-sizing:border-box;background:linear-gradient(145deg,#0f172a,#061b20);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(52,211,153,.28);box-shadow:0 18px 40px rgba(0,0,0,.45);border-radius:20px;padding:18px;width:100%;max-width:320px;margin:0 auto;">
-                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-                     <span style="display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(52,211,153,.12);box-shadow:0 0 14px rgba(52,211,153,.18);">
-                         <i class="fas fa-check" style="color:#6ee7b7;"></i>
-                     </span>
-                     <h3 style="margin:0;font-size:1rem;color:#f8fafc;">
-                         Reservation Confirmed
-                     </h3>
-                 </div>
-
-                 <div style="background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:12px;display:flex;align-items:center;gap:12px;margin-bottom:14px;text-align:left;">
-                     <img src="${window.escapeDashboardLedgerText(window.reservedNFT.img)}"
-                          alt="Reserved NFT"
-                          style="width:56px;height:56px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid rgba(255,255,255,.12);">
-
-                     <div style="min-width:0;flex:1;">
-                         <span style="font-size:.6rem;color:#94a3b8;letter-spacing:.12em;">
-                             SECURED ASSET
-                         </span>
-                         <strong style="display:block;margin:4px 0;color:#f8fafc;font-size:.95rem;overflow-wrap:anywhere;">
-                             ${window.escapeDashboardLedgerText(window.reservedNFT.id)}
-                         </strong>
-                         <span style="font-family:monospace;font-size:1rem;color:#6ee7b7;">
-                             ${parseFloat(window.reservedNFT.price).toFixed(2)} ₮
-                         </span>
-                     </div>
-                 </div>
-
-                 <button class="btn-luxury-blade"
-                         style="padding:12px;font-size:.8rem;letter-spacing:.06em;"
-                         onclick="window.closeScanAndGoToCollection()">
-                     View Collection
-                 </button>
-             </div>
-         `;
-         document.getElementById("nftResultInfo").style.display = 'flex';
-         modal.classList.add('dm-result');
+         if (!currentSession()) return;
+         // A late receipt still updates history, but must not replace a newer dialog.
+         if (isCurrentScan()) {
+             const source = window.tcmNFTUI.art(reserved.img);
+             if (source) {
+                 artwork.onerror = () => { artwork.hidden = true; };
+                 artwork.src = source;
+                 artwork.hidden = false;
+             }
+             const name = reserved.name || reserved.id || 'TCM NFT';
+             const bps = window.nftReservationRate(reserved);
+             const premium = !!(bps && reserved.Price_Policy.Premium);
+             modal.toggleAttribute('data-premium', premium);
+             document.getElementById('scanPremium').hidden = !premium;
+             document.getElementById('scanAssetName').textContent = name;
+             document.getElementById('scanAssetLevel').textContent = 'Level ' + reserved.level +
+                 (reserved.id && name !== reserved.id ? ' · ' + reserved.id : '');
+             document.getElementById('scanAssetPrice').textContent = window.tcmNFTUI.money(reserved.price);
+             document.getElementById('scanQuote').hidden = !bps;
+             if (bps) {
+                 document.getElementById('scanRate').textContent = (bps / 100) + '%';
+                 document.getElementById('scanNet').textContent = window.tcmNFTUI.money(window.nftPolicyNetEstimate(reserved));
+             }
+             scanText.textContent = '';
+             scanTitle.textContent = 'Reservation Confirmed';
+             modal.dataset.state = 'confirmed';
+             refresh.hidden = result.stateSyncPending !== true;
+             details.hidden = !bps && document.getElementById('scanCustody').hidden;
+             resetScroll();
+         }
 
          // Wallet balances were refreshed by fetchAPI after the committed reservation.
          if (window.initAssetsUI) window.initAssetsUI();
@@ -12939,14 +13083,14 @@ window.scheduleDashboardSocketReconnect = () => {
                  id: result.injectionData.id || ('local_res_' + Date.now()),
                  UID: uid,
                  Type: 'NFT Reserve',
-                 Amount: parseFloat(window.reservedNFT.price),
+                 Amount: parseFloat(reserved.price),
                  Status: 'Active Holding',
                  Date: result.injectionData.Date || new Date().toISOString(),
                  timestamp: result.injectionData.timestamp || Date.now(),
-                 Order_ID: window.reservedNFT.orderId,
-                 Image_URL: window.reservedNFT.img || '',
-                 NFT_ID: window.reservedNFT.id || 'TCM NFT',
-                 Blockchain: window.reservedNFT.Blockchain || null
+                 Order_ID: reserved.orderId,
+                 Image_URL: reserved.img || '',
+                 NFT_ID: reserved.id || 'TCM NFT',
+                 Blockchain: reserved.Blockchain || null
              });
          }
 
@@ -13104,7 +13248,7 @@ window.scheduleDashboardSocketReconnect = () => {
         <div class="tcm-chain-note">App reservation and settlement are off-chain. No on-chain transfer to the app user.</div><div class="tcm-chain-links">${chainLinks(raw)}</div><span class="tcm-copy-status" role="status"></span></div>`;
     };
     const active = (nft, estimated) => {
-        const info = {order:nft.orderId, nft:nft.id, image:nft.img, level:nft.level, principal:nft.price, reservedAt:nft.timestamp, blockchain:nft.Blockchain, active:true, estimated};
+        const info = {order:nft.orderId, nft:nft.id, image:nft.img, level:nft.level, policy:nft.Price_Policy, principal:nft.price, reservedAt:nft.timestamp, blockchain:nft.Blockchain, active:true, estimated};
         const key = register(info);
         return `<div class="nft-item-card tcm-nft-card" id="activeNft_${esc(nft.docId)}"><div class="tcm-card-top">${image(nft.img,nft.id,'nft-item-img tcm-card-art')}<div class="nft-item-info tcm-card-identity"><h4>${esc(nft.id)}</h4><div class="tcm-card-meta"><span class="tcm-level">Level ${esc(nft.level || 1)}</span><span class="nft-holding-badge tcm-status">Active Holding</span></div><span class="tcm-card-date">${esc(stamp(nft.timestamp))}</span></div></div>
         <div class="tcm-metrics"><div class="tcm-metric"><small>Reservation principal</small><strong>${esc(money(nft.price))}</strong></div><div class="tcm-metric"><small>Est. net profit · after 21% fee</small><strong class="tcm-profit">+${esc(money(estimated))}</strong></div></div>
@@ -13157,7 +13301,10 @@ window.scheduleDashboardSocketReconnect = () => {
                 row('Level','Level '+growth.Level_Before+' → Level '+growth.Level_After) +
                 '<p class="tcm-detail-note">This changes the next off-chain reservation quote. It is not an on-chain sale, market appraisal or an extra credit to your wallet.</p>');
         }
-        if (snapshot?.Price_Policy?.Version === 2 || sale?.Price_Policy?.Version === 2) {
+        const pricing = snapshot?.Price_Policy || sale?.Price_Policy || reserve?.Price_Policy || info.policy;
+        if (pricing?.Version === 2) {
+            const rate = window.nftReservationRate({level,Price_Policy:pricing});
+            if (pricing.Premium && rate) html += section('Premium reservation',row('Gross rate', (rate / 100) + '%'));
             html += section('Saved fee allocation',row('Of gross profit','A 9% · B 6% · C 3% · Price growth 3%') +
                 '<p class="tcm-detail-note">Total fee 21%. Exact amounts are stored in micro-units. Missing team shares are recorded in the system allocation ledger.</p>');
         }
@@ -13212,10 +13359,19 @@ window.scheduleDashboardSocketReconnect = () => {
         } catch (_) {if(status) status.textContent='Copy unavailable. Select the full value in Order details and copy it manually.';}
     });
     window.addEventListener('storage',event=>{if(event.key==='uid' || event.key===null) session();});
-    window.tcmNFTUI=Object.freeze({active,history,chain,capture,acceptReceipt,record,saleAmounts});
+    window.tcmNFTUI=Object.freeze({active,history,chain,capture,acceptReceipt,record,saleAmounts,art,isChain,money});
 })();
 /* NFT PRESENTATION END */
 
+ window.nftReservationRate = function(nft) {
+    if (nft?.Price_Policy?.Version !== 2) return null;
+    const level = nft.level, base = [0,130,180,230,280,330,380][level];
+    if (!Number.isInteger(level) || !base) return null;
+    const premium = nft.Price_Policy.Premium;
+    if (premium === undefined) return base;
+    return premium?.Version === 1 && premium.Level === level && Number.isInteger(premium.Rate_BPS) &&
+        premium.Rate_BPS >= base && premium.Rate_BPS <= 500 ? premium.Rate_BPS : null;
+ };
  window.nftPolicyNetEstimate = function(nft) {
     if (nft?.Price_Policy?.Version !== 2) {
         const gross=nft.price*(window.LEVEL_PROFIT_RATES[nft.level||1]||0);return (gross*.79).toFixed(2);
@@ -13223,41 +13379,32 @@ window.scheduleDashboardSocketReconnect = () => {
     try {
         const text=String(nft.price);if(!/^\d+(?:\.\d{1,6})?$/.test(text))return '—';
         const [w,f='']=text.split('.'), p=BigInt(w)*1000000n+BigInt(f.padEnd(6,'0'));
-        const rates=[0n,130n,180n,230n,280n,330n,380n], rate=rates[nft.level];
+        const rate=BigInt(window.nftReservationRate(nft) || 0);
         if(!rate)return '—';const gross=((p*rate+50000000n)/100000000n)*10000n;
         return (Number(gross*79n/100n)/1e6).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:6,useGrouping:false});
     }catch{return '—';}
 };
-window.closeScanAndGoToCollection = () => {
-    window.closeModal("nftScanModal");
-    if(!window.reservedNFT) return;
-
+function renderCommittedReservation(nftObj) {
     const cTab = document.getElementById('tab-collection');
-    if(cTab && !document.getElementById('activeNft_' + window.reservedNFT.docId)) {
+    if(cTab && !document.getElementById('activeNft_' + nftObj.docId)) {
         const emptyState = cTab.querySelector('.empty-state');
         if(emptyState) emptyState.remove();
 
-        let nftObj = window.reservedNFT;
-        let estGross = nftObj.price * (window.LEVEL_PROFIT_RATES[nftObj.level || 1] || 0);
-        let estNet = window.nftPolicyNetEstimate(nftObj);
-        let docDateObj = new Date(nftObj.timestamp);
-        let dateBadgeStr = `<div style="margin-top: 6px;"><span style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 6px; padding: 2px 6px; font-size: 0.55rem; color: #f59e0b;">Date: ${docDateObj.getFullYear()}-${String(docDateObj.getMonth()+1).padStart(2,'0')}-${String(docDateObj.getDate()).padStart(2,'0')}</span></div>`;
-
-        let newCardHTML = window.tcmNFTUI.active(nftObj, estNet);
+        const newCardHTML = window.tcmNFTUI.active(nftObj, window.nftPolicyNetEstimate(nftObj));
         cTab.insertAdjacentHTML('afterbegin', newCardHTML);
     }
 
     const tTabContainer = document.getElementById('resListContainer');
-    if((tTabContainer || document.getElementById('tab-today')) && !document.getElementById('today_res_' + window.reservedNFT.docId)) {
+    if((tTabContainer || document.getElementById('tab-today')) && !document.getElementById('today_res_' + nftObj.docId)) {
         const tTab = document.getElementById('tab-today');
         const emptyState = tTab ? tTab.querySelector('.empty-state') : null;
         if(emptyState) emptyState.remove();
 
-        let timeStr = new Date(window.reservedNFT.timestamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
-        let newHtml = window.tcmNFTUI.history({kind:'reserve', id:'today_res_' + window.reservedNFT.docId,
-            order:window.reservedNFT.orderId, nft:window.reservedNFT.id, image:window.reservedNFT.img,
-            time:timeStr, amount:window.reservedNFT.price,
-            raw:window.tcmNFTUI.record(window.reservedNFT.orderId, 'reserve') || {Date:window.reservedNFT.timestamp, NFT_Level:window.reservedNFT.level, Blockchain:window.reservedNFT.Blockchain}});
+        let timeStr = new Date(nftObj.timestamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
+        let newHtml = window.tcmNFTUI.history({kind:'reserve', id:'today_res_' + nftObj.docId,
+            order:nftObj.orderId, nft:nftObj.id, image:nftObj.img,
+            time:timeStr, amount:nftObj.price,
+            raw:window.tcmNFTUI.record(nftObj.orderId, 'reserve') || {Date:nftObj.timestamp, NFT_Level:nftObj.level, Blockchain:nftObj.Blockchain}});
 
         if(tTabContainer) {
             tTabContainer.insertAdjacentHTML('afterbegin', newHtml);
@@ -13267,6 +13414,9 @@ window.closeScanAndGoToCollection = () => {
     }
 
     if (typeof window.updateNFTStats === 'function') window.updateNFTStats();
+}
+window.closeScanAndGoToCollection = () => {
+    window.closeModal("nftScanModal");
     window.switchTab('collection');
     window.showToast("NFT Successfully Reserved!");
 
@@ -18644,7 +18794,7 @@ window.withdrawalLimits = createWithdrawalLimits();
     /* JS 18 | CAMERA SCANNER & QR GENERATOR | END */
 /* JS 19 | TEAM NETWORK & BONUS LOGIC | START */
     window.teamNetworkData = { A: [], B: [], C: [] };
-    window.teamNetworkLimits = { A: 5, B: 5, C: 5 };
+    window.teamHandPages = {};
     window.teamBonusData = [];
     window.teamBonusLimit = 5;
 
@@ -18793,13 +18943,19 @@ window.withdrawalLimits = createWithdrawalLimits();
         const whole = (cents / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         return whole + '.' + (cents % 100n).toString().padStart(2, '0') + ' ₮';
     };
-    window.readTeamNetwork = response => {
+    window.readTeamNetwork = (response, expectedVersion = '') => {
         const data = response?.data;
         if (response?.success !== true || data?.version !== 2) throw new Error('Team data unavailable');
-        const hands = {};
+        const teamVersion = String(response.teamVersion ?? '');
+        if (expectedVersion && teamVersion !== expectedVersion) throw new Error('Refresh your team.');
+        const hands = {}, counts = {}, cursors = {};
+        const cursor = value => typeof value === 'string' && /^[ABC]\.[a-zA-Z0-9_-]{0,80}$/.test(value) ? value : '';
         for (const hand of ['A', 'B', 'C']) {
             const members = data['hand' + hand]?.users;
             if (!Array.isArray(members)) throw new Error('Incomplete team data');
+            const info = data['hand' + hand];
+            counts[hand] = Number.isSafeInteger(info.count) && info.count >= 0 ? info.count : members.length;
+            cursors[hand] = cursor(info.next);
             hands[hand] = members.map(m => {
                 if (typeof m?.uid !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(m.uid)) throw new Error('Invalid member');
                 return { hand, uid: m.uid, name: typeof m.name === 'string' && m.name ? m.name : 'TCM User',
@@ -18807,11 +18963,40 @@ window.withdrawalLimits = createWithdrawalLimits();
                     qualified: typeof m.qualified === 'boolean' ? m.qualified : null };
             });
         }
-        return { hands, businessMicro: typeof data.businessMicro === 'string' ? data.businessMicro : null };
+        const membershipState = data.membershipReady === true ? 'READY' :
+            ['NOT_STARTED', 'BUILDING', 'REVIEW'].includes(data.membershipState) ? data.membershipState : 'UNKNOWN';
+        return { hands, counts, cursors, teamVersion, membershipState, next: cursor(data.next), businessMicro: typeof data.businessMicro === 'string' ? data.businessMicro : null };
     };
 
-    // Main balances are private to this open page. Never take them from the cached network response.
-    window.loadTeamMain = async (root) => {
+    // Keep only the cursor trail, never pages of private balances or member records.
+    window.teamPageNav = (container, pages, show) => {
+        if (!pages || (!pages.next && pages.trail.length === 1)) return;
+        const bar = document.createElement('div');
+        bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0';
+        const label = document.createElement('small');
+        label.textContent = 'Page ' + pages.trail.length;
+        function control(text, forward) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.style.cssText = 'min-height:42px;padding:6px 12px;border:1px solid currentColor;border-radius:12px;background:transparent;color:var(--primary);font-weight:700';
+            button.textContent = text;
+            button.disabled = forward ? !pages.next : pages.trail.length === 1;
+            if (button.disabled) button.style.opacity = '.45';
+            button.onclick = async () => {
+                if (pages.busy || button.disabled) return;
+                pages.busy = true;
+                bar.setAttribute('aria-busy','true');
+                try { await show(forward ? [...pages.trail,pages.next] : pages.trail.slice(0,-1)); }
+                finally { pages.busy = false; bar.removeAttribute('aria-busy'); }
+            };
+            return button;
+        }
+        bar.append(control('Previous',false),label,control('Next',true));
+        container.append(bar);
+    };
+
+    // Main balances are private to this open page.
+    window.loadTeamMain = async (root, teamVersion = '') => {
         const targets = [...root.querySelectorAll('.team-main-value[data-member]')];
         if (!targets.length) return;
         const uid = localStorage.getItem('uid'), token = localStorage.getItem('token');
@@ -18824,9 +19009,11 @@ window.withdrawalLimits = createWithdrawalLimits();
         const ids = [...new Set(targets.map(node => node.dataset.uid))];
         const current = () => uid === localStorage.getItem('uid') && token === localStorage.getItem('token');
         try {
-            const response = await window.fetchAPI('/team/main-balances?members=' + encodeURIComponent(ids.join(',')));
+            const response = await window.fetchAPI('/team/main-balances?members=' + encodeURIComponent(ids.join(',')) +
+                (teamVersion ? '&teamVersion=' + encodeURIComponent(teamVersion) : ''));
             if (!current()) return;
-            if (!response?.success || !Array.isArray(response.rows)) throw new Error('Team balance read failed');
+            if (!response?.success || !Array.isArray(response.rows) || (teamVersion && String(response.teamVersion) !== teamVersion))
+                throw new Error('Team balance read failed');
             const balances = new Map(response.rows.map(row => [row.uid, row.mainMicro]));
             for (const node of targets) {
                 if (!root.contains(node)) continue;
@@ -18839,20 +19026,13 @@ window.withdrawalLimits = createWithdrawalLimits();
         }
     };
 
-    window.renderHandChunk = (hand, boxId, append = false) => {
+    window.renderHandChunk = (hand, boxId) => {
         const box = document.getElementById(boxId);
         if (!box) return;
-
-        const users = window.teamNetworkData[hand] || [];
-        const limit = window.teamNetworkLimits[hand];
-        const currentUsers = users.slice(append ? limit - 5 : 0, limit);
-
-        if (users.length === 0) {
-            box.innerHTML = `<div style="text-align:center; padding:15px; font-size:0.8rem; color:var(--text-sub);">No active members found in this hand</div>`;
-            return;
-        }
-
-        let html = '';
+        const currentUsers = window.teamNetworkData[hand] || [];
+        const pages = window.teamHandPages[hand];
+        let html = currentUsers.length ? '' :
+            '<div style="text-align:center;padding:15px;font-size:.8rem;color:var(--text-sub)">No members on this page</div>';
         currentUsers.forEach(u => {
             html += `
             <div class="team-user-row" style="background:var(--bg-card); padding:10px 12px; border-radius:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; border: 1px solid rgba(255,255,255,0.02);">
@@ -18870,25 +19050,24 @@ window.withdrawalLimits = createWithdrawalLimits();
             </div>`;
         });
 
-        if (limit < users.length) {
-            const remaining = users.length - limit;
-            const nextLoad = remaining >= 5 ? 5 : remaining;
-            html += `<button style="width:100%; margin-top:10px; padding:10px; border-radius:10px; border:1px dashed var(--primary); background:transparent; color:var(--primary); font-weight:700; cursor:pointer;" onclick="window.loadMoreTeamHand('${hand}', '${boxId}')">Load More (+${nextLoad})</button>`;
-        }
-
-        if (append) {
-            box.lastElementChild?.remove();
-            box.insertAdjacentHTML('beforeend', html);
-        } else box.innerHTML = html;
-        void window.loadTeamMain(box);
-    };
-
-    window.loadMoreTeamHand = (hand, boxId) => {
-        window.teamNetworkLimits[hand] += 5;
-        window.renderHandChunk(hand, boxId, true);
+        box.innerHTML = html;
+        window.teamPageNav(box,pages,async trail => {
+            const uid = localStorage.getItem('uid'), token = localStorage.getItem('token');
+            try {
+                const query = new URLSearchParams({uid,view:'hands',hand,cursor:trail[trail.length - 1]});
+                if (pages.teamVersion) query.set('teamVersion',pages.teamVersion);
+                const team = window.readTeamNetwork(await window.fetchAPI('/team/network?' + query),pages.teamVersion);
+                if (pages !== window.teamHandPages[hand] || uid !== localStorage.getItem('uid') || token !== localStorage.getItem('token')) return;
+                window.teamHandPages[hand] = { trail, teamVersion:team.teamVersion, next:team.cursors[hand] };
+                window.teamNetworkData[hand] = team.hands[hand];
+                if (box.style.display === 'block') window.renderHandChunk(hand, boxId);
+            } catch { window.showToast('Could not load this page. Refresh your team.'); }
+        });
+        void window.loadTeamMain(box,pages?.teamVersion);
     };
 
     window.openTeamModal = async (forceSync = false) => {
+        const pages = window.teamHandPages = {};
         try {
             window.openModal('teamModal');
             const loader = document.getElementById('teamLoader');
@@ -18908,15 +19087,16 @@ window.withdrawalLimits = createWithdrawalLimits();
             }
 
             const myUid = localStorage.getItem('uid'), token = localStorage.getItem('token');
-            const response = await window.fetchAPI('/team/network?uid=' + encodeURIComponent(myUid));
+            const response = await window.fetchAPI('/team/network?view=hands&uid=' + encodeURIComponent(myUid));
+            if (pages !== window.teamHandPages) return;
             if (myUid !== localStorage.getItem('uid') || token !== localStorage.getItem('token')) return;
             const team = window.readTeamNetwork(response);
-            window.teamNetworkLimits = { A: 5, B: 5, C: 5 };
             window.teamNetworkData = team.hands;
             document.getElementById('teamDepositVolume').textContent = 'Team deposits · ' + window.teamBusinessText(team.businessMicro);
             for (const hand of ['A', 'B', 'C']) {
-                const members = team.hands[hand];
-                document.getElementById('t' + hand + 'Mem').textContent = members.length + (members.length === 1 ? ' User' : ' Users');
+                pages[hand] = { trail:[''], teamVersion:team.teamVersion, next:team.cursors[hand] };
+                const count = team.counts[hand];
+                document.getElementById('t' + hand + 'Mem').textContent = count + (count === 1 ? ' User' : ' Users');
                 const box = document.getElementById('list' + hand + 'Box');
                 box.replaceChildren();
                 if (box.style.display === 'block') window.renderHandChunk(hand, box.id);
@@ -18941,7 +19121,6 @@ window.withdrawalLimits = createWithdrawalLimits();
        const open = box.style.display !== 'block';
        box.style.display = open ? 'block' : 'none';
        document.querySelector('[aria-controls="' + box.id + '"]')?.setAttribute('aria-expanded', String(open));
-       window.teamNetworkLimits[hand] = 5;
        if (open) window.renderHandChunk(hand, box.id);
        else box.replaceChildren();
     };
@@ -19033,7 +19212,7 @@ window.withdrawalLimits = createWithdrawalLimits();
     const job = 'liveFeedInterval';
     const fallback = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwZjVmZiIgb3BhY2l0eT0iMC40IiBkPSJNMTIgMkM5LjI0MyAyIDcgNC4yNDMgNyA3czIuMjQzIDUgNSA1IDUtMi4yNDMgNS01LTIuMjQzLTUtNS01eiIvPjxwYXRoIGZpbGw9IiMwMGY1ZmYiIGQ9Ik0xMiAxNGMtNC40MTggMC04IDMuMTM0LTggN3YxaDE2di0xYzAtMy44NjYtMy41ODItNy04LTd6Ii8+PC9zdmc+";
     let owner = '', epoch = 0, flight = null, lastFetch = 0, socket = null, refs = null;
-    let timer = null, frame = 0, signature = '', expiry = null;
+    let timer = null, frame = 0, signature = null, expiry = null;
     // Identifying fields are opt-in HTTP projections only, never cached in global/socket rows.
     const details = new Map();
     window.globalLiveTransactions = [];window.currentLiveTxIndex = 0;window.liveFeedInterval = null;
@@ -19046,25 +19225,34 @@ window.withdrawalLimits = createWithdrawalLimits();
         if (refs) { refs.track.style.transform = 'translateY(0)';refs.track.style.opacity = '1'; }
     }
     function stop() { cancelTransition();window.MasterClockDispatcher.unregister(job);window.liveFeedInterval = null; }
-    function forgetDetails() {
-        clearTimeout(expiry);expiry = null;details.clear();
-        cancelTransition();signature = '';
-        if (refs) {
-            refs.uid.textContent = 'Member ••••';refs.amount.textContent = '';
-            refs.avatar.src = fallback;
-            clearReceipt(refs);
-        }
-    }
-    function lockFeed() {
+    function showFeedState(state) {
         const container = document.getElementById('liveFeedContainer');
-        if (!container) return;
-        refs=null;
-        container.classList.add('member-locked');
-        container.innerHTML='<div class="member-lock" role="status"><span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg>Live feed locked</span></div>';
+        if (!container || container.querySelector('[data-feed-state="'+state+'"]')) return;
+        container.classList.toggle('member-locked',state === 'locked');
+        if (state !== 'locked') {
+            const status = document.createElement('div');
+            status.dataset.feedState = state;
+            status.setAttribute('role','status');
+            status.textContent = state === 'empty' ? 'No recent global transactions.' :
+                state === 'error' ? 'Live feed temporarily unavailable.' : 'Checking live feed…';
+            container.replaceChildren(status);
+            return;
+        }
+        container.innerHTML=`<div data-feed-state="locked" class="feed-lock" role="status">
+            <svg class="feed-lock-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>
+            </svg>
+            <strong>Live feed locked</strong>
+            <span class="feed-lock-badge"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6 10V7a6 6 0 1 1 12 0v3a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3Zm3 0h6V7a3 3 0 0 0-6 0Zm2 4h2v4h-2Z"/></svg>RESTRICTED</span>
+            <span class="feed-lock-sub">Access restricted by administrator</span>
+        </div>`;
     }
-    function reset() {
-        ++epoch;flight = null;lastFetch = 0;holdUntil = 0;stop();forgetDetails();
-        lockFeed();
+    function reset(state = 'checking') {
+        ++epoch;flight = null;lastFetch = 0;holdUntil = 0;stop();
+        clearTimeout(expiry);expiry = null;details.clear();refs = null;signature = null;
+        // Keep a confirmed lock in place while rechecking the same session.
+        if (state === 'checking' && owner === identity() && document.querySelector('#liveFeedContainer.member-locked')) state = 'locked';
+        showFeedState(state);
         window.globalLiveTransactions = [];window.currentLiveTxIndex = 0;
     }
     window.clearLiveGlobalFeed = () => { reset();owner = ''; };
@@ -19092,7 +19280,7 @@ window.withdrawalLimits = createWithdrawalLimits();
     }
     const stamp = row => Number.isSafeInteger(row.timestampMs) && row.timestampMs > 0 && row.timestampMs <= 8640000000000000 ? row.timestampMs : 0;
     function projectDetails(result) {
-        forgetDetails();
+        clearTimeout(expiry);details.clear();
         if (result.show_full_live_feed !== true) return [];
         const rows = result.data.slice(0,20).filter(Boolean).sort((a,b)=>stamp(b)-stamp(a));
         for (const row of rows) {
@@ -19177,9 +19365,9 @@ window.withdrawalLimits = createWithdrawalLimits();
         </div></div>`;
         refs = { track: container.querySelector('#feedTrack') };
         for (const el of container.querySelectorAll('[data-feed]')) refs[el.dataset.feed] = el;
-        refs.avatar.onerror = () => { if (refs && refs.avatar.getAttribute('src') !== fallback) refs.avatar.src = fallback; };
+        refs.avatar.onerror = event => { if (event.target.getAttribute('src') !== fallback) event.target.src = fallback; };
         refs.track.addEventListener('pointerdown', () => { holdUntil = Date.now()+6000; },{passive:true});
-        signature = '';return refs;
+        signature = null;return refs;
     }
     function merge(items) {
         const result = [], seen = new Set();
@@ -19194,6 +19382,12 @@ window.withdrawalLimits = createWithdrawalLimits();
         }
         return result;
     }
+    function matchesVisible(tx) {
+        // IDs rotate between projections. Compare the displayed fields, including receipt links.
+        if (!signature || signature.type !== tx.type || signature.band !== tx.band) return false;
+        const d = details.get(tx.activityId);
+        return ['uid','avatar','amount','time','network','hash','net','order'].every(key => signature.detail?.[key] === d?.[key]);
+    }
     function next(immediate = false) {
         if (!allowed() || !window.globalLiveTransactions.length) return;
         const r = ensure();if (!r) return;
@@ -19204,8 +19398,8 @@ window.withdrawalLimits = createWithdrawalLimits();
         const uid = detail?.uid ?? 'Member ••••', type = tx.type, status = tx.status;
         const amount = (detail?.net ? 'Net '+feedAmount(detail.net) : detail ? feedAmount(detail.amount) : tx.band) + ' ₮';
         const color = type === 'Deposit' ? '#6ee7b7' : type === 'Withdraw' ? '#fda4af' : '#93c5fd';
-        const avatar = detail?.avatar ?? fallback, sig = tx.activityId;
-        if (signature === sig) return;
+        const avatar = detail?.avatar ?? fallback;
+        if (matchesVisible(tx)) return;
         cancelTransition();const generation = epoch,identityAtStart = owner;
         const paint = () => {
             if (!allowed() || generation !== epoch || identityAtStart !== identity() || !r.track.isConnected) return;
@@ -19213,7 +19407,7 @@ window.withdrawalLimits = createWithdrawalLimits();
             r.type.style.color = color;r.status.style.color = '#6ee7b7';
             receipt(r,detail);
             if (r.avatar.getAttribute('src') !== avatar) r.avatar.src = avatar;
-            signature = sig;
+            signature = { type, band:tx.band, detail };
             if (immediate) return;
             r.track.style.transform = 'translateY(10px)';
             frame = requestAnimationFrame(() => { frame = 0;timer = setTimeout(() => {timer=null;if(allowed()&&generation===epoch&&identityAtStart===identity()){r.track.style.transform='translateY(0)';r.track.style.opacity='1';}},50); });
@@ -19257,18 +19451,22 @@ window.withdrawalLimits = createWithdrawalLimits();
                 const result = await Promise.resolve().then(() => window.fetchAPI('/feed/global?view=policy'));
                 if (!allowed() || ctx !== identity() || generation !== epoch) return;
                 if (result.success && result.show_full_live_feed === true && Array.isArray(result.data)) {
-                    stop();
-                    const rows = projectDetails(result);
-                    document.getElementById('liveFeedContainer').classList.remove('member-locked');
-                    window.globalLiveTransactions = merge(rows);
-                    window.currentLiveTxIndex = 0;lastFetch = Date.now();start();
-                    if (!window.globalLiveTransactions.length) {
-                        stop();const container=document.getElementById('liveFeedContainer');
-                        if(container&&!container.querySelector('[data-feed-empty]'))container.innerHTML='<div data-feed-empty style="padding:0 15px;color:var(--text-sub);font-size:.8rem;text-align:center;display:flex;align-items:center;justify-content:center;height:100%">No recent global transactions.</div>';
-                        refs=null;signature='';
-                    }
-                } else { reset();lastFetch=Date.now(); }
-            } catch (_) { if (generation === epoch) reset(); }
+                    const rows = merge(projectDetails(result));
+                    const container = document.getElementById('liveFeedContainer');
+                    if (container.classList.contains('member-locked')) container.classList.remove('member-locked');
+                    if (timer !== null || frame) cancelTransition();
+                    const current = rows.findIndex(matchesVisible);
+                    window.globalLiveTransactions = rows;
+                    window.currentLiveTxIndex = current + 1;lastFetch = Date.now();
+                    if (current < 0) signature = null;
+                    if (rows.length < 2 && window.liveFeedInterval) stop();
+                    if (rows.length) start();
+                    else {refs = null;showFeedState('empty');}
+                } else {
+                    reset(result?.success && result.show_full_live_feed === false ? 'locked' : 'error');
+                    lastFetch = Date.now();
+                }
+            } catch (_) { if (generation === epoch) reset('error'); }
             finally { if (flight === pending) flight = null; }
         })();
         flight = pending;return pending;
@@ -22173,7 +22371,7 @@ window.TCMSupportPending = function(validate) {
             const elTotal = document.getElementById('assetTotalValue');
             if(elTotal) elTotal.innerHTML = `${trueTotal === null ? 'Unavailable' : window.formatMagicNumber(trueTotal)} <span style="font-size:1.4rem; color:var(--primary);">₮</span>`;
 
-            let balances = window.RAM_STATE && window.RAM_STATE.balances ? window.RAM_STATE.balances : {};
+            const balances = balancesRef;
             let lifetimeWithdraw = parseFloat(balances.Total_Withdrawal || balances.Total_Withdraw || 0);
 
             let tE = parseFloat(balances.Total_Earn || 0);
@@ -22182,11 +22380,13 @@ window.TCMSupportPending = function(validate) {
             let tA = parseFloat(balances.Total_Airdrop || 0);
             let tTeam = parseFloat(balances.Total_Team || 0);
 
-            let lifetimeIncome = tE + tR + tS + tA + tTeam;
+            const tDividend = Number(balances.Total_Dividend || 0);
+            const tReferral = Number(balances.Total_Referral || 0);
+            const lifetimeIncome = tE + tR + tS + tA + tTeam + tDividend + tReferral;
 
             const elInc = document.getElementById('assetTotalIncome');
             const elWd = document.getElementById('assetTotalWithdraw');
-            if(elInc) elInc.innerText = `${window.formatMagicNumber(lifetimeIncome)} ₮`;
+            if(elInc) elInc.innerText = balances.Total_Referral === null ? '—' : `${window.formatMagicNumber(lifetimeIncome)} ₮`;
             if(elWd) elWd.innerText = `${window.formatMagicNumber(lifetimeWithdraw)} ₮`;
 
             // Let renderMyAnalyticsChart handle the true 7-Day Growth Rate
@@ -22520,7 +22720,7 @@ window.TCMSupportPending = function(validate) {
 
     // MEMO: TCM-TEAM-CORE-R1 | 2026-10-10 | Asia/Kolkata
     window.teamLedgerData = [];
-    window.teamLedgerLimit = 20;
+    window.teamLedgerPages = null;
     window.teamLedgerState = 'unloaded';
     window.teamLedgerSyncSequence = 0;
 
@@ -22530,11 +22730,12 @@ window.TCMSupportPending = function(validate) {
 
     window.teamBusinessMicro = null;
 
-    window.renderLedgerChunk = (append = false) => {
+    window.renderLedgerChunk = () => {
         const tbody = document.getElementById('teamLedgerBody');
         if (!tbody) return;
 
-        if (window.teamLedgerData.length === 0) {
+        const pages = window.teamLedgerPages;
+        if (!window.teamLedgerData.length && window.teamLedgerState !== 'ready') {
             const message = window.teamLedgerState === 'empty'
                 ? 'No team members yet'
                 : window.teamLedgerState === 'loading'
@@ -22546,8 +22747,8 @@ window.TCMSupportPending = function(validate) {
             return;
         }
 
-        const currentUsers = window.teamLedgerData.slice(append ? window.teamLedgerLimit - 20 : 0, window.teamLedgerLimit);
-        let html = '';
+        const currentUsers = window.teamLedgerData;
+        let html = currentUsers.length ? '' : '<tr><td colspan="3">No members on this page</td></tr>';
 
         currentUsers.forEach(m => {
             html += `<tr>
@@ -22560,33 +22761,23 @@ window.TCMSupportPending = function(validate) {
             </tr>`;
         });
 
-        if (window.teamLedgerLimit < window.teamLedgerData.length) {
-            const remaining = window.teamLedgerData.length - window.teamLedgerLimit;
-            html += `<tr><td colspan="3" style="text-align:center; padding:15px; border-top: 1px dashed rgba(255,255,255,0.1);">
-                <button style="width:100%; max-width:300px; margin: 0 auto; background:transparent; color:var(--primary); border:1px dashed var(--primary); padding: 10px; border-radius: 12px; font-weight: 700; cursor: pointer;" onclick="window.loadMoreLedger()">Load More (+${Math.min(20, remaining)})</button>
-            </td></tr>`;
+        tbody.innerHTML = html;
+        if (pages && (pages.next || pages.trail.length > 1)) {
+            const cell = tbody.insertRow().insertCell();
+            cell.colSpan = 3;
+            window.teamPageNav(cell,pages,trail => window.syncTeamLedger(false,trail,pages.teamVersion));
         }
-
-        if (append) {
-            tbody.lastElementChild?.remove();
-            tbody.insertAdjacentHTML('beforeend', html);
-        } else tbody.innerHTML = html;
-        void window.loadTeamMain(tbody);
+        void window.loadTeamMain(tbody,pages?.teamVersion);
     };
 
-    window.loadMoreLedger = () => {
-        window.teamLedgerLimit += 20;
-        window.renderLedgerChunk(true);
-    };
-
-    // 🔥 ALGORITHM FIXED: Server Sync for Team Ledger using existing /team/network API
-    window.syncTeamLedger = async (forceAlert = true) => {
+    window.syncTeamLedger = async (forceAlert = true, trail = [''], teamVersion = '') => {
         const tbody = document.getElementById('teamLedgerBody');
         if (!tbody) return;
         const uid = localStorage.getItem('uid'), token = localStorage.getItem('token');
         const sequence = ++window.teamLedgerSyncSequence;
         const isCurrent = () => sequence === window.teamLedgerSyncSequence && uid === localStorage.getItem('uid') && token === localStorage.getItem('token');
         if (window.teamLedgerLoadedUid !== uid || !['ready', 'empty'].includes(window.teamLedgerState)) {
+            window.teamLedgerPages = null;
             window.teamLedgerState = 'loading';
             window.teamLedgerData = [];
             window.teamBusinessMicro = null;
@@ -22596,21 +22787,26 @@ window.TCMSupportPending = function(validate) {
 
         try {
             if (!uid) throw new Error('Authentication is required.');
-            const response = await window.fetchAPI('/team/network?uid=' + encodeURIComponent(uid));
+            const query = new URLSearchParams({uid,view:'ledger',cursor:trail[trail.length - 1]});
+            if (teamVersion) query.set('teamVersion',teamVersion);
+            const response = await window.fetchAPI('/team/network?' + query);
             if (!isCurrent()) return;
-            const team = window.readTeamNetwork(response);
+            const team = window.readTeamNetwork(response,teamVersion);
             const allTeamMembers = Object.values(team.hands).flat();
             window.teamBusinessMicro = team.businessMicro;
             window.teamLedgerData = allTeamMembers;
             window.teamLedgerLoadedUid = uid;
-            window.teamLedgerState = allTeamMembers.length === 0 ? 'empty' : 'ready';
-            window.teamLedgerLimit = 20;
+            const counts = trail.length === 1 ? team.counts : window.teamLedgerPages?.counts || team.counts;
+            window.teamLedgerPages = {trail,counts,teamVersion:team.teamVersion,next:team.next};
+            window.teamLedgerState = allTeamMembers.length || team.next || trail.length > 1 ? 'ready' : 'empty';
             window.renderLedgerChunk();
             window.renderTeamRadarChart();
             if (forceAlert) window.showToast('Team Ledger Synced Successfully!');
         } catch (error) {
             if (!isCurrent()) return;
             console.error('Team Ledger Sync Error:', error);
+            if (trail.length > 1 && window.teamLedgerPages) return window.showToast('Could not load this page. Tap Sync Data.');
+            window.teamLedgerPages = null;
             window.teamLedgerState = 'error';
             window.teamLedgerData = [];
             window.teamBusinessMicro = null;
@@ -22626,7 +22822,8 @@ window.TCMSupportPending = function(validate) {
             const dark = document.documentElement.getAttribute('data-theme') === 'dark';
             const webColor = dark ? 'rgba(139,92,246,0.3)' : 'rgba(100,116,139,0.3)';
             const labelColor = dark ? '#c4b5fd' : '#334155';
-            const members = [...new Map(window.teamLedgerData.map(m => [m.uid, m])).values()];
+            const perHand = ['A','B','C'].map(hand => window.teamLedgerPages?.counts[hand] || 0);
+            const teamSize = perHand.reduce((total,count) => total + count,0);
             const ready = ['ready', 'empty'].includes(window.teamLedgerState);
             const message = window.teamLedgerState === 'empty' ? 'No team members yet'
                 : window.teamLedgerState === 'error' ? 'Could not load team data'
@@ -22638,10 +22835,9 @@ window.TCMSupportPending = function(validate) {
                 business.textContent = 'Team deposits · ' + (ready ? window.teamBusinessText(window.teamBusinessMicro) : '—');
                 business.title = 'Cumulative team deposits attributed to your account.';
             }
-            if (network) network.textContent = 'Team size · ' + (ready ? members.length : '—');
+            if (network) network.textContent = 'Team size · ' + (ready ? teamSize : '—');
             if (typeof Chart === 'undefined') return;
-            const perHand = ['A', 'B', 'C'].map(letter => members.filter(m => m.hand === letter).length);
-            const datasets = ready && members.length ? [{
+            const datasets = ready && teamSize ? [{
                 label: 'Team members',
                 data: perHand,
                 backgroundColor: 'rgba(139,92,246,0.14)', borderColor: '#8b5cf6', borderWidth: 3,
@@ -22651,7 +22847,7 @@ window.TCMSupportPending = function(validate) {
             }] : [];
             const state = { message, labelColor };
             const key = JSON.stringify([localStorage.getItem('uid'), dark, window.balFormatIndex,
-                message, datasets.map(dataset => dataset.data), members.length]);
+                message, datasets.map(dataset => dataset.data), teamSize]);
             const radialOptions = {
                 beginAtZero: true,
                 angleLines: { color: webColor, lineWidth: 2 },
@@ -23948,7 +24144,7 @@ window.TCMSupportPending = function(validate) {
         const valid = report?.version === 1 && validRows && ownAccount &&
             (!report.canDelete || hasDeletionQuote(report));
         const ready = valid && report.canDelete === true;
-        window.closureTransfers?.resetSender(ready ? report : null);
+        window.closureTransfers?.resetSender(valid ? report : null);
         document.getElementById('deleteClearanceDetails').hidden = !valid;
         document.getElementById('deleteVerificationPanel').hidden = !ready;
         document.getElementById('btnGetDeleteOTP').disabled = !ready;
@@ -26215,6 +26411,8 @@ window.TCMSupportPending = function(validate) {
     // Keep the exact chosen color on filled controls. For small text, darken or
     // lighten it only as much as each theme needs against the recessed surface.
     function paintVault(host,v) {
+        const intensity=v.appearance?.glowIntensity;
+        host.style.setProperty('--ev-glow',String(Number.isInteger(intensity) && intensity>=0 && intensity<=100 ? intensity/50 : 1));
         const hex=v.appearance?.color;
         const valid=typeof hex==='string' && /^#[0-9a-f]{6}$/i.test(hex);
         host.classList.toggle('ev-painted',valid);
@@ -26302,9 +26500,10 @@ window.TCMSupportPending = function(validate) {
         paintVault(card,v);
         badge.prepend(icon('vault')); art.append(badge);
         const level=v.accessMode.slice(-1);
-        const access=el('span','ev-pill'+(v.locked?' ev-dim':''),v.accessMode==='OPEN_NO_LEVEL'
+        const manual=v.exploreLocked===true, locked=manual || !!v.locked;
+        const access=el('span','ev-pill'+(locked?' ev-dim':''),manual?'Temporarily locked':v.accessMode==='OPEN_NO_LEVEL'
             ?'OPEN TO ALL':v.locked?'Unlocks at Level '+level:'Level '+level+' Unlocked');
-        if (v.locked) access.prepend(icon('lock'));
+        if (v.locked && !manual) access.prepend(icon('lock'));
         const body=el('div','ev-copy'), fields=el('div','ev-metrics');
         const plans=v.items?.length ? v.items.flatMap(n=>plansFor(v,n)) : v.plans;
         fields.append(value('Duration',range(plans.map(p=>p.days))+' Days'),
@@ -26313,12 +26512,16 @@ window.TCMSupportPending = function(validate) {
         stock.append(el('b','',v.availableCount+' Available'),' · '+v.soldOutCount+' Sold Out / Locked');
         const feed=el('div','ev-strip'); feed.dataset.evFeed=v.id; feed.tabIndex=0;
         feed.setAttribute('aria-label','Recent activity in '+v.name);
-        const locked=v.locked, hold=paused || v.status!=='ACTIVE';
-        const go=button(locked?'Locked':hold?'Paused':'Explore Vault →',()=>{
+        const hold=paused || v.status!=='ACTIVE';
+        const go=button(locked?'Explore Vault':hold?'Paused':'Explore Vault →',()=>{
+            if (locked || hold) return;
             inside=v.id; render(); window.scrollTo(0,0);
         });
         go.disabled=locked || hold;
-        if (locked) go.prepend(icon('lock'));
+        if (locked) {
+            go.prepend(icon('lock'));
+            go.setAttribute('aria-label','Explore Vault, locked');
+        }
         body.append(line(el('h3','',v.name),access),chain(),fields,stock,feed,go);
         card.append(art,body);
         return card;
@@ -26524,7 +26727,7 @@ window.TCMSupportPending = function(validate) {
             const panel=el('div','ev-history');
             area.append(panel);records(panel);activityBars();return;
         }
-        const selected=!mine && vaults.find(v=>v.id===inside && !v.locked && v.status==='ACTIVE' && !paused);
+        const selected=!mine && vaults.find(v=>v.id===inside && !v.exploreLocked && !v.locked && v.status==='ACTIVE' && !paused);
         const grid=el('div','ev-grid');
         if (selected) {
             const head=el('div','ev-inside');
@@ -26651,7 +26854,7 @@ window.TCMSupportPending = function(validate) {
         return {key,body};
     }
     async function stake(ctx) {
-        if (busy || editing!==ctx || !live()) return;
+        if (busy || editing!==ctx || ctx.v.exploreLocked || ctx.v.locked || !live()) return;
         const {v,item,plan,action,note,terms}=ctx;
         let req;
         try { req=request(v,item,plan.days); }
@@ -26668,10 +26871,11 @@ window.TCMSupportPending = function(validate) {
         }
         if (!open || window.dashboardSession?.closed) return;
         if (!result?.success) {
-            if (['NFT_EARN_REFRESH','NFT_EARN_PLAN','NFT_EARN_QUOTE','NFT_EARN_RATE'].includes(result?.code)) {
+            if (['NFT_EARN_REFRESH','NFT_EARN_PLAN','NFT_EARN_QUOTE','NFT_EARN_RATE','NFT_EARN_LOCKED'].includes(result?.code)) {
                 if (editing===ctx) { window.closeModal(modal.id); editing=null; }
                 await reload();
-                message('Vault terms changed. Review the latest price and rate before staking.');
+                message(result.code==='NFT_EARN_LOCKED' || vaults.find(row=>row.id===v.id)?.exploreLocked
+                    ? 'This vault is temporarily locked.' : 'Vault terms changed. Review the latest price and rate before staking.');
                 return;
             }
             if (!stakePage || !vaultPage) await reload();
@@ -26702,7 +26906,7 @@ window.TCMSupportPending = function(validate) {
         loading=false; await reload();
     }
     function detail(v,item) {
-        if (busy || !v.canStake || item.status!=='Available' || !live()) return;
+        if (busy || v.exploreLocked || v.locked || !v.canStake || item.status!=='Available' || !live()) return;
         const plans=plansFor(v,item);
         if(!plans.length) return;
         const body=$('detail'), header=el('div','ev-detail-top'), name=el('div');

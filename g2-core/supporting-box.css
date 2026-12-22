@@ -364,22 +364,26 @@
 .team-switch small,.team-switch label {font-size:13px;color:var(--ts-muted)}
 .team-switch .team-button {
     color:var(--ts-action);background:var(--ts-soft);border:1px solid var(--ts-edge);font-size:14px;
-    padding:10px 12px;min-height:42px;font-weight:700;border-radius:10px;cursor:pointer;white-space:normal;
+    padding:10px 12px;min-height:44px;font-family:inherit;font-weight:700;border-radius:10px;cursor:pointer;white-space:normal;
 }
-.team-switch .team-button[type="submit"],.team-switch .team-fee button:last-child {background:#006598;color:white}
-.team-switch textarea {
+.team-switch .team-button[type="submit"] {background:#006598;color:white}
+.team-switch .team-button:disabled {cursor:not-allowed;background:var(--ts-bg);color:var(--ts-muted)}
+.team-switch :is(textarea,select,input:not([type=checkbox])) {
     display:block;resize:vertical;width:100%;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--ts-edge);
     font-size:16px;font-family:inherit;background:var(--ar-card,var(--bg-card));color:var(--ts-text);
 }
 .team-switch .team-consent {display:flex;align-items:start;gap:10px;cursor:pointer}
-#userSupportModal #ariaArticle .team-consent input {width:18px;height:18px;flex:0 0 auto;margin:2px 0;padding:0;appearance:auto}
-.team-switch .team-fee {
-    margin:auto;inset:0;width:min(90vw,390px);background:var(--ar-card,var(--bg-main));color:var(--ts-text);
-    padding:20px;border:1px solid var(--ts-edge);border-radius:18px;max-height:90vh;overflow:auto;
+#teamAccount .team-consent input,#userSupportModal #ariaArticle .team-consent input {width:18px;height:18px;flex:0 0 auto;margin:2px 0;padding:0;appearance:auto}
+.team-switch .team-card.team-payment {
+    background:linear-gradient(125deg,var(--ts-soft),var(--ts-bg) 88%);
+    border-color:var(--ts-edge);padding:16px;gap:7px;
 }
-.team-switch .team-fee::backdrop {background:#071321a6}
-.team-switch .team-fee p {margin:12px 0}
-.team-switch .team-fee button {width:100%;margin-top:8px}
+.team-switch .team-label {background:var(--ar-card,var(--bg-card));color:var(--ts-action);font-size:12px;font-weight:700;padding:5px 10px;justify-self:start;border-radius:20px}
+.team-switch .team-counter {font-size:24px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;color:var(--ts-action)}
+.team-switch .team-payment code {user-select:all;overflow-wrap:anywhere;font-size:13px}
+.team-switch .team-entry summary {color:var(--ts-action);padding:8px 0}
+.team-switch .team-entry .team-proof {display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+
 
 /* Shared private Support Inbox and Supporting Box attachments. */
 #userSupportModal .s5-input-line.sm-line{grid-template-columns:minmax(0,1fr) 44px}

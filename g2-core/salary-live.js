@@ -140,6 +140,8 @@
             text(prefix + 'Count', label);
             const bar = byId(prefix + 'Bar');
             if (bar) {
+                // Keep a single eligible member visible even before a target is assigned.
+                bar.style.minWidth = countValid && count > 0 ? 'min(100%, 14px)' : '0px';
                 bar.style.width = (valid ? Math.min(100, count / target * 100) : 0) + '%';
                 bar.parentElement.setAttribute('role', 'progressbar');
                 bar.parentElement.setAttribute('aria-label',
@@ -427,7 +429,7 @@
             revision = -1;
             resetClaims();
         }
-        if (manpowerView.visible && !manpowerView.checkedAt) void readManpower();
+        if (manpowerView.visible) void readManpower();
         if (teamVisible && !teamLoaded && !teamBusy) void teamPage('eligible',[null]);
         task = {
             context: owner,
@@ -450,6 +452,7 @@
     }
     function visibility() {
         if (!visible()) {
+            clearTimeout(manpowerView.timer);
             cancelTask();
             clearTimeout(expiryTimer);
             clearTimeout(wakeTimer);
@@ -610,8 +613,16 @@
         return item;
     }
     // Current team qualification is independent of monthly salary assessments and payouts.
-    const manpowerView={visible:false, busy:false, checkedAt:0, seq:0};
-    function manpowerGroup(group,rows,session) {
+    const manpowerView={visible:false, busy:false, checkedAt:0, seq:0, timer:null,
+        trail:[''], teamVersion:'', delay:60000, pending:false, pageKey:''};
+    // Recheck only the visible page. Back off while the index or a member is pending.
+    function scheduleManpower() {
+        clearTimeout(manpowerView.timer);
+        if (!manpowerView.pending || !manpowerView.visible || !visible() || !same(owner,context())) return;
+        const wait=Math.max(0,manpowerView.checkedAt+manpowerView.delay-Date.now());
+        manpowerView.timer=setTimeout(()=>readManpower(false,manpowerView.trail,manpowerView.teamVersion,true),wait);
+    }
+    function manpowerGroup(group,rows,session,waitingLabel) {
         const key='salaryManpower'+group, list=byId(key+'List'), more=byId(key+'More');
         if (!list || !more) return;
         list.replaceChildren();
@@ -621,7 +632,7 @@
         if (!rows) return;
         if (!rows.length) {
             const empty=node('li','');
-            empty.append(node('small',group==='Qualified'?'No confirmed wallets yet.':'No pending members.'));
+            empty.append(node('small',group==='Qualified'?'No confirmed wallets on this page.':'No pending members on this page.'));
             list.append(empty);
             return;
         }
@@ -633,7 +644,7 @@
                 details.append(node('strong',row.name),node('small',row.uid+' · LV '+row.rank));
                 const status=node('div','');
                 status.append(node('small',row.hand+'-Hand'));
-                if (row.qualified!==true) status.append(node('b',row.qualified===false?'Not qualified':'No result yet'));
+                if (row.qualified!==true) status.append(node('b',row.qualified===false?'Not qualified':waitingLabel));
                 li.append(details,status);
                 list.append(li);
                 shown++;
@@ -645,53 +656,91 @@
         next();
     }
     function resetManpower() {
+        clearTimeout(manpowerView.timer);
         manpowerView.seq++;
-        manpowerView.checkedAt=0;
-        manpowerView.busy=false;
+        Object.assign(manpowerView,{checkedAt:0,busy:false,pending:false,trail:[''],teamVersion:'',delay:60000,pageKey:''});
         const button=byId('salaryManpowerRefresh');
         if (!button) return;
         button.disabled=false;
         byId('salaryManpower')?.setAttribute('aria-busy','false');
         manpowerGroup('Qualified',null);
         manpowerGroup('Pending',null);
+        byId('salaryManpowerPages')?.remove();
         text('salaryManpowerNotice','Current team qualification');
     }
-    async function readManpower(manual=false) {
+    async function readManpower(manual=false,trail=manpowerView.trail,teamVersion=manpowerView.teamVersion,automatic=false) {
         const session=context(), panel=byId('salaryManpower'), refresh=byId('salaryManpowerRefresh');
         if (!panel || !refresh || !same(owner,session) || !visible() || manpowerView.busy) return;
-        if (!manual && (!manpowerView.visible || (manpowerView.checkedAt && Date.now()-manpowerView.checkedAt<60000))) return;
+        if (!manual && !manpowerView.visible) return;
+        if (!manual && manpowerView.checkedAt && Date.now()-manpowerView.checkedAt<manpowerView.delay) {
+            scheduleManpower();
+            return;
+        }
+        clearTimeout(manpowerView.timer);
         const seq=++manpowerView.seq;
         manpowerView.checkedAt=0;
         refresh.disabled=manpowerView.busy=true;
         panel.setAttribute('aria-busy','true');
-        text('salaryManpowerNotice','Checking current team qualification…');
+        if (!automatic) text('salaryManpowerNotice','Checking current team qualification…');
         try {
-            const response=await window.fetchAPI('/team/network?uid='+encodeURIComponent(session.uid));
+            const query=new URLSearchParams({uid:session.uid,view:'salary',cursor:trail[trail.length-1]});
+            if (teamVersion) query.set('teamVersion',teamVersion);
+            const response=await window.fetchAPI('/team/network?'+query);
             if (seq!==manpowerView.seq || !same(session,context()) || !visible()) return;
-            const {hands}=window.readTeamNetwork(response);
+            const {hands,next,teamVersion:version,membershipState}=window.readTeamNetwork(response,teamVersion);
+            // Leave expanded rows and keyboard focus intact on unchanged background checks.
+            const pageKey=JSON.stringify([hands,next,version,membershipState]);
+            if (automatic && pageKey===manpowerView.pageKey) {
+                manpowerView.checkedAt=Date.now();
+                return;
+            }
+            manpowerView.pageKey=pageKey;
+            manpowerView.trail=trail;
+            manpowerView.teamVersion=version;
+            byId('salaryManpowerPages')?.remove();
+            const paged=next || trail.length>1;
+            if (paged) {
+                const nav=node('nav','');
+                nav.id='salaryManpowerPages';
+                nav.setAttribute('aria-label','Member qualification pages');
+                window.teamPageNav(nav,{trail,next},path=>readManpower(true,path,version));
+                panel.append(nav);
+            }
             // Only a positive proof counts. A missing proof is distinct from a negative result.
             const people=new Map();
             for (const row of [...hands.A,...hands.B,...hands.C]) {
                 if (!people.has(row.uid) || row.qualified===true) people.set(row.uid,row);
             }
             const members=[...people.values()];
+            const pending=members.filter(m=>m.qualified!==true);
+            const missing=pending.filter(m=>m.qualified===null).length;
+            const waitingLabel=({NOT_STARTED:'Awaiting sync',BUILDING:'Syncing',REVIEW:'Sync unavailable',
+                READY:'Result pending'})[membershipState] || 'Awaiting sync';
             manpowerGroup('Qualified',members.filter(m=>m.qualified===true),session);
-            manpowerGroup('Pending',members.filter(m=>m.qualified!==true),session);
-            const missing=members.filter(m=>m.qualified===null).length;
-            text('salaryManpowerNotice',missing
-                ? missing+(missing===1?' member has':' members have')+' no current result.'
-                : 'Current team eligibility. Salary payments use the assessed month.');
+            manpowerGroup('Pending',pending,session,waitingLabel);
+            if (missing && missing===members.length) text('salaryManpowerQualifiedCount','\u2014');
+            text('salaryManpowerNotice',(paged?'Counts on this page. ':'')+(missing
+                ? 'Live eligibility is checked separately. Wallet results update automatically after sync.'
+                : 'Current team eligibility. Salary payments use the assessed month.'));
+            manpowerView.pending=pending.length>0;
             manpowerView.checkedAt=Date.now();
         } catch {
             if (seq!==manpowerView.seq || !same(session,context())) return;
             manpowerGroup('Qualified',null);
             manpowerGroup('Pending',null);
+            byId('salaryManpowerPages')?.remove();
+            manpowerView.pageKey='';
+            manpowerView.trail=[''];
+            manpowerView.teamVersion='';
+            manpowerView.pending=true;
             text('salaryManpowerNotice','Could not load qualification results. Tap refresh to retry.');
             manpowerView.checkedAt=Date.now();
         } finally {
             if (seq===manpowerView.seq) {
                 refresh.disabled=manpowerView.busy=false;
                 panel.setAttribute('aria-busy','false');
+                manpowerView.delay=automatic && manpowerView.pending ? Math.min(300000,manpowerView.delay*2) : 60000;
+                if (manpowerView.checkedAt) scheduleManpower();
             }
         }
     }
@@ -703,6 +752,7 @@
         new IntersectionObserver(([entry])=>{
             manpowerView.visible=entry.isIntersecting;
             if (manpowerView.visible) void readManpower();
+            else clearTimeout(manpowerView.timer);
         }).observe(panel);
     }
     function teamControls() {
@@ -951,6 +1001,7 @@
         }
         document.addEventListener('visibilitychange', visibility);
         window.addEventListener('pagehide', () => {
+            clearTimeout(manpowerView.timer);
             cancelTask();
             clearTimeout(expiryTimer);
             clearTimeout(wakeTimer);

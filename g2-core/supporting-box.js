@@ -705,7 +705,7 @@
  };
  closeButton.onpointerleave=()=>{closeButton.style.translate='';};
  modal.addEventListener('keydown',e=>{
-    if(!active()||ticketBar.open||document.querySelector('.s5-image-dialog[open],.team-fee[open]'))return;
+    if(!active()||ticketBar.open||document.querySelector('.s5-image-dialog[open]'))return;
     if(e.key==='Escape'){e.preventDefault();if(navigation.depth())navigation.back();else window.closeSupportChat();return;}
     if(e.key!=='Tab')return;
     const list=Array.from(modal.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled)')).filter(el=>el.getClientRects().length);
@@ -830,7 +830,7 @@
  function teamView(root,account=false){
     const owner=context(),body=node('div',{class:'team-body'}),notice=node('small',{role:'status'});
     const current=()=>!closed&&same(owner,context());
-    let data,lastLanguage,closed=false,busy=false,received=0,dialog;
+    let data,lastLanguage,closed=false,busy=false,received=0,clock;
     const inbox=node('section',{class:'team-body team-inbox'});
     const labels=()=>account?languages[0].words:words;
     const now=()=>data.serverNow+performance.now()-received;
@@ -838,7 +838,7 @@
     const refresh=action(labels().refresh,()=>load());
     root.replaceChildren(body,notice,refresh);
     function close(){
-        closed=true;dialog?.close();root.replaceChildren();
+        closed=true;clearTimeout(clock);root.replaceChildren();
     }
     async function load(command=null,before='',afterOffer=''){
         if(!current()||busy)return;
@@ -849,7 +849,7 @@
                 if(!current())return;
                 if(!result.success){
                     notice.textContent=result.message||labels().unavailable;
-                    if(result.outcomeUnknown){data=null;body.replaceChildren();}
+                    if(result.outcomeUnknown){clearTimeout(clock);data=null;body.replaceChildren();}
                     return;
                 }
                 if(command.action==='note'){
@@ -858,8 +858,8 @@
                     notice.textContent=labels().teamSaved;
                     return;
                 }
-                if(command.action==='unlock')void window.fetchWalletData?.(true);
-                data=null;body.replaceChildren();
+                if(command.action==='payDue')void window.fetchWalletData?.(true);
+                clearTimeout(clock);data=null;body.replaceChildren();
                 window.showToast?.(labels().teamSaved);
             }
             const query=afterOffer?'?afterOffer='+encodeURIComponent(afterOffer):before?'?before='+encodeURIComponent(before):'';
@@ -890,40 +890,110 @@
             busy=false;body.inert=false;refresh.disabled=false;
         }
     }
-    function feePopup(w){
-        if(!current()||dialog?.open||!data.enabled||!data.fastTrackEnabled||!data.canPay)return;
-        const lockUntil=data.lockUntil;
-        if(lockUntil<=now())return load();
-        dialog=node('dialog',{class:'team-fee','aria-label':'Team Switch Fast-Track Unlock'});
-        dialog.append(text('strong','Team Switch Fast-Track Unlock'),text('p',w.teamFee),
-            text('p',w.teamUnlock+' · '+when(lockUntil)),
-            action(w.close,()=>dialog.close()),action(w.teamPay,()=>{
-                dialog.close();
-                if(lockUntil<=now())return load();
-                void load({action:'unlock',lockUntil,consent:true});
-            }));
-        dialog.addEventListener('close',e=>e.target.remove(),{once:true});
-        root.append(dialog);dialog.showModal();
+    function feePanel(w,locked){
+        const fee=data.fee,card=node('section',{class:'team-card team-payment'});
+        const signal=text('span',w.teamExternal+' · '+(data.enabled?'ON':'OFF'),'team-label');
+        if(locked){
+            const counter=text('strong','','team-counter');
+            if(fee)card.append(signal);
+            card.append(counter,text('small',w.teamUnlock+' · '+when(data.lockUntil)),text('small',w.teamLock));
+            function tick(){
+                if(!current()||!data)return;
+                const seconds=Math.max(0,Math.ceil((data.lockUntil-now())/1000));
+                const hours=Math.floor(seconds/3600),minutes=Math.floor(seconds/60)%60;
+                counter.textContent=[hours,minutes,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+                if(!seconds&&!busy){void load();return;}
+                clock=setTimeout(tick,1000);
+            }
+            tick();
+        }
+        // Legacy locks carry no charge. Only an explicit fee record can authorize payment.
+        if(!fee)return card;
+        const external=fee.status==='EXTERNAL_PAID',settled=external||fee.status==='AUTO_DEDUCTED';
+        if(settled){
+            card.append(text('span',external?w.teamInstant:w.status_PAID,'team-label'),
+                text('strong',external?w.teamReceipt:w.teamFeeDebit),text('div','10 USDT','team-counter'),
+                text('small',w.teamPaid),text('small',when(fee.paidAt)));
+        }else if(fee.status==='PENDING_FEE_DUE'){
+            card.append(text('strong',w.teamIneligible+' · 10 USDT'),text('small',w.teamDueInfo),text('small',w.teamLate));
+            const confirm=action(w.teamDuePay,()=>{
+                if(current()&&window.confirm(w.teamDuePay+'?'))return load({action:'payDue',id:fee.id,consent:true});
+            });
+            card.append(confirm);
+        }else if(fee.status==='PENDING_VERIFICATION'){
+            card.append(text('strong',w.teamVerification),text('small',when(fee.submittedAt)));
+        }else if(locked&&fee.status==='LOCKED'){
+            card.append(text('strong',w.teamFee));
+            if(fee.reason)card.append(text('small',fee.reason));
+            if(data.enabled){
+                const info=node('details',{class:'team-entry'});
+                const form=node('form',{class:'team-proof',autocomplete:'off'});
+                const network=node('select',{'aria-label':w.network});
+                for(const net of ['BEP20','TRC20'])network.append(node('option',{value:net},net));
+                const hash=node('input',{required:'',maxlength:66,spellcheck:'false',autocapitalize:'off','aria-label':w.blockchainHash});
+                const consent=node('input',{type:'checkbox',required:''}),label=node('label',{class:'team-consent'});
+                label.append(consent,text('span',w.teamPaidConsent));
+                form.append(text('small',w.teamAddress),text('small',w.network),network,text('small',w.blockchainHash),hash,label,
+                    node('button',{class:'team-button',type:'submit'},w.teamPay));
+                form.addEventListener('submit',e=>{
+                    e.preventDefault();
+                    if(!current()||busy||!consent.checked)return;
+                    if(now()>=data.lockUntil)return load();
+                    const reference=hash.value.trim();
+                    if(!(network.value==='BEP20'?/^0x[a-f0-9]{64}$/i:/^[a-f0-9]{64}$/i).test(reference)){
+                        notice.textContent=w.teamInvalid;hash.focus();return;
+                    }
+                    void load({action:'fee',id:fee.id,reference,network:network.value,consent:true});
+                });
+                info.append(text('summary',w.teamInstant+' · 10 USDT'),form);
+                card.append(text('small',w.teamEarly),info);
+            }
+            card.append(text('small',w.teamLate));
+        }else card.append(text('small',w.status_PROCESSING));
+        if(external||fee.status==='PENDING_VERIFICATION'){
+            card.append(text('small',w.blockchainHash+' · '+fee.network),text('code',fee.reference));
+        }
+        card.append(text('small',fee.orderId?w.orderId:w.recordId),text('code',fee.orderId||fee.id));
+        return card;
     }
+    const feePending=()=>['PENDING_VERIFICATION','PENDING_FEE_DUE','LOCKED'].includes(data.fee?.status);
     function decision(r,w){
         const card=node('section',{class:'team-card'}),pending=r.status==='PENDING';
-        card.append(text('strong',r.sourceUid+' → '+r.targetUid),text('small',stateLabel(r.status,w)+' · '+when(r.createdAt)));
+        card.append(text('strong',r.sourceUid+' → '+r.targetUid),text('small',stateLabel(r.status==='DECLINED'?'REJECTED':r.status,w)+' · '+when(r.createdAt)));
         if(!pending)return card;
         const respond=(name,label)=>card.append(action(label,()=>load({action:name,id:r.id})));
         if(r.role==='downline'){
             card.append(text('small',w.teamBy+' · '+when(r.choiceDeadline)),
                 text('small',w.teamChoice),text('small',w.teamLock));
-            if(r.choice||now()>=r.choiceDeadline||data.lockUntil>now()||!data.remaining)card.append(text('strong',r.choice==='FOLLOW'?w.teamFollow:w.teamStay));
+            if(r.choice||now()>=r.choiceDeadline||data.lockUntil>now()||!data.remaining||feePending())card.append(text('strong',r.choice==='FOLLOW'?w.teamFollow:w.teamStay));
             if(now()<r.choiceDeadline){
                 if(r.choice!=='STAY')respond('stay',w.teamStay);
-                if(r.choice!=='FOLLOW'&&data.lockUntil<=now()&&data.remaining>0)respond('follow',w.teamFollow);
+                if(r.choice!=='FOLLOW'&&data.lockUntil<=now()&&data.remaining>0&&!feePending()){
+                    const consent=node('input',{type:'checkbox'}),label=node('label',{class:'team-consent'});
+                    const follow=action(w.teamFollow,()=>{
+                        if(!consent.checked||now()>=r.choiceDeadline)return;
+                        return load({action:'follow',id:r.id,consent:true,feeVersion:1});
+                    });
+                    label.append(consent,text('span',w.teamFollowFee));
+                    follow.disabled=true;
+                    consent.addEventListener('change',()=>{follow.disabled=!consent.checked;});
+                    card.append(text('small',w.teamFee));
+                    if(data.enabled)card.append(text('small',w.teamEarly));
+                    card.append(label,follow);
+                }
             }
         }else{
             card.append(text('small',r.leaderAccepted?w.teamApproved:w.teamBy+' · '+when(r.leaderDeadline)));
             if(r.role==='leader'&&!r.leaderAccepted&&now()<r.leaderDeadline){
                 respond('accept',w.teamAccept);respond('decline',w.teamDecline);
             }
-            if(r.role==='source')respond('cancel',w.teamCancel);
+            if(r.role==='source'){
+                if(r.committing)card.append(text('small',w.status_PROCESSING+(r.processed!=null?' · '+r.processed+' / '+r.affectedCount:'')));
+                else {
+                    if(r.ownerDeadline)card.append(text('small',w.teamOwnerDeadline+' · '+when(r.ownerDeadline)));
+                    respond('cancel',w.teamCancel);
+                }
+            }
         }
         return card;
     }
@@ -939,13 +1009,14 @@
         const evidence=node('textarea',{rows:3,required:'',minlength:10,maxlength:500,spellcheck:'false','aria-label':w.teamReason});
         const consent=node('input',{type:'checkbox',required:''}),label=node('label',{class:'team-consent'});
         label.append(consent,text('span',w.teamConsent));
-        form.append(text('strong',w.teamTarget),target,text('small',w.teamReason),evidence,label,
+        form.append(text('strong',w.teamTarget),target,text('small',w.teamReason),evidence,text('small',w.teamLock),
+            text('small',w.teamFee),text('small',w.teamEarly),label,
             node('button',{class:'team-button',type:'submit'},w.teamApply));
         form.addEventListener('submit',e=>{
             e.preventDefault();
             if(!consent.checked||!target.value.trim()){target.focus();return;}
             if(Array.from(evidence.value.trim()).length<10){notice.textContent=w.teamReason;evidence.focus();return;}
-            void load({action:'request',targetUid:target.value.trim(),evidence:evidence.value.trim(),consent:true});
+            void load({action:'request',targetUid:target.value.trim(),evidence:evidence.value.trim(),consent:true,feeVersion:1});
         });
         return form;
     }
@@ -965,23 +1036,22 @@
     }
     function render(){
         if(!current()||!data)return;
+        clearTimeout(clock);
         const w=labels(),locked=data.lockUntil>now();
         lastLanguage=w;
         refresh.textContent=w.refresh;
         body.replaceChildren(text('h3',w.idTransfer));
-        if(!account)body.append(text('p',w.teamRule),text('small',w.teamClock),text('small',w.teamLock));
-        if(!data.enabled)body.append(text('small',data.nextOffer||data.requests.some(r=>r.status==='PENDING')?w.teamPaused:w.paused));
-        else if(!account)body.append(text('strong',w.teamLeft+' · '+data.remaining+' / 2'));
-        if(locked){
-            const card=node('div',{class:'team-card'});
-            if(account)card.append(text('small',w.teamLock));
-            card.append(text('strong',w.teamUnlock+' · '+when(data.lockUntil)));
-            if(data.enabled&&data.fastTrackEnabled){
-                if(data.canPay)card.append(action('Team Switch Fast-Track Unlock · 10 USDT',()=>feePopup(w)));
-                else card.append(text('small',w.teamIneligible));
-            }
-            body.append(card);
+        if(!account){
+            body.append(text('strong',w.teamLeft+' · '+data.remaining+' / 2'));
+            if(!locked)body.append(text('span',w.teamExternal+' · '+(data.enabled?'ON':'OFF'),'team-label'));
         }
+        if(!data.enabled){
+            if(data.nextOffer||data.requests.some(r=>r.status==='PENDING'))body.append(text('small',w.teamPaused));
+            else if(!locked&&!data.fee)body.append(text('small',w.paused));
+        }
+        if(locked||data.fee)body.append(feePanel(w,locked));
+        if(!account)body.append(text('p',w.teamRule),text('small',w.teamClock));
+        if(data.requests.some(r=>r.role==='downline'))body.append(text('strong',w.teamDecisions));
         for(const r of data.requests){
             if(r.role!=='leader'&&(!account||r.status==='PENDING'))body.append(decision(r,w));
         }
@@ -992,7 +1062,7 @@
         if(account){
             if(data.departed.length)body.append(text('small','Latest departure · '+data.departed[0].uid+' · '+when(data.departed[0].at)));
             body.append(departures());
-        }else if(data.enabled&&!locked&&data.remaining>0&&!data.requests.some(r=>r.role==='source'&&r.status==='PENDING')){
+        }else if(data.enabled&&!locked&&!feePending()&&data.remaining>0&&!data.requests.some(r=>r.role==='source'&&['PENDING','QUEUED','PROCESSING'].includes(r.status))){
             body.append(requestForm(w));
         }
     }
