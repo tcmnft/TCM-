@@ -10236,7 +10236,7 @@ const referralStakingTracker = (() => {
     const bonus = byId('referralBonusPanel'), invite = byId('referralInvitePanel');
     const inviteTab = byId('salaryReferralInvite'), bonusTab = byId('referralBonusTab');
     const profit = byId('referralProfitModal'), actions = byId('profitActions');
-    let tick, detail;
+    let tick, detail, selectedOrder = null, changing = false;
     const status = byId('referralStakingState'), receipt = byId('referralClaimResult');
     const staked = byId('referralStakedTotal'), yieldTotal = byId('referralEstimatedYield');
     const additionRate = byId('referralAdditionRate');
@@ -10270,11 +10270,22 @@ const referralStakingTracker = (() => {
         busy = value;
         for (const control of [refresh, older, newer, ...list.querySelectorAll('button')]) control.disabled = value;
     }
+    function scheduleRefresh() {
+        clearTimeout(timer);
+        if (!changing || busy || !visible() || !valid(owner)) return;
+        timer = setTimeout(() => {
+            // Do not interrupt a claim confirmation. A restored card focus must not stop refresh.
+            if (document.activeElement?.closest?.('#profitActions .rx-referral-controls, #referralStakingContracts .rx-referral-controls'))
+                return scheduleRefresh();
+            void load(pages);
+        }, 300000);
+    }
     function clear() {
         clearTimeout(timer);
         ++seq;
         clearTimeout(tick);
-        detail = null;
+        detail = selectedOrder = null;
+        changing = false;
         if (profit.open) profit.close();
         owner = next = null;
         pages = [null];
@@ -10301,7 +10312,8 @@ const referralStakingTracker = (() => {
             b.addEventListener('click', fn);
             return b;
         };
-        const ready = () => valid(s) && seq === generation && !busy && visible() && s.session.verified;
+        const ready = () => valid(s) && seq === generation && !busy && visible() && s.session.verified &&
+            (card !== actions || (profit.open && selectedOrder === row.order));
         const submit = async () => {
             if (!ready()) return;
             lock(true);
@@ -10317,7 +10329,10 @@ const referralStakingTracker = (() => {
                     { order: row.order, expectedRevision: row.revision, requestKey });
             } catch { /* A missing reply never proves that the transaction failed. */ }
             if (!valid(s) || seq !== generation) return;
-            if (profit.open) DashboardMotion.closeDialog(profit);
+            if (profit.open) {
+                selectedOrder = null;
+                DashboardMotion.closeDialog(profit);
+            }
             const confirmed = result?.success === true && result.order === row.order && micros(result.netMicro);
             const recovered = recovery(result);
             report(confirmed ? 'Claim complete · Net credit ' + money(BigInt(result.netMicro)) +
@@ -10362,10 +10377,17 @@ const referralStakingTracker = (() => {
         }
         if (v.running) tick=setTimeout(animate, window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 1000 : 120);
     }
-    function showProfit(row, s, generation, term, at, ready, title, state) {
-        if (busy || !visible() || !valid(s) || seq !== generation || profit.open) return;
-        clearTimeout(timer);
-        detail = {row, term, at, s};
+    function profitMessage(message) {
+        clearTimeout(tick);
+        detail = null;
+        actions.replaceChildren();
+        byId('profitDetails').replaceChildren();
+        byId('profitMember').textContent = '';
+        for (const field of ['Usdt','Cents','Micro','Time']) byId('profit'+field).textContent = '—';
+        byId('profitNote').textContent = message;
+    }
+    function showProfit(row, s, generation, term, ready, title, state) {
+        detail = {row, term, at:Date.now(), s};
         byId('profitMember').textContent = title+' · '+state;
         const details = byId('profitDetails');
         details.replaceChildren();
@@ -10393,16 +10415,19 @@ const referralStakingTracker = (() => {
         else if (!['PAID','PURGED','CLAWED_BACK'].includes(row.state)) {
             const check=document.createElement('button');
             check.type='button'; check.className='rx-referral-button'; check.textContent='Check status';
-            check.onclick=()=>{ DashboardMotion.closeDialog(profit); void load(pages); };
+            check.onclick=()=>{
+                if (profit.open && selectedOrder === row.order && seq === generation) void load(pages);
+            };
             actions.append(check);
         }
-        DashboardMotion.openDialog(profit);
         animate();
     }
     profit.addEventListener('close',()=>{
-        detail=null;
+        if (profit.open) return;
+        selectedOrder = detail = null;
         clearTimeout(tick);
         actions.replaceChildren();
+        scheduleRefresh();
     });
     function contract(row, data, s, generation, term) {
         const card = document.createElement('li');
@@ -10418,7 +10443,6 @@ const referralStakingTracker = (() => {
         const state=held ? 'Under review' : Object.hasOwn(states,row.state) ? states[row.state] : 'Checking';
         const welcome=row.type==='WELCOME_BONUS', uid=row.downlineUid || s.uid;
         const title=welcome?'My Welcome Bonus':row.member?.name || uid;
-        const at=Date.now();
         if(welcome) card.className='rx-welcome';
         const view=line('button','');
         view.className='rx-member-card'; view.type='button';
@@ -10442,7 +10466,14 @@ const referralStakingTracker = (() => {
         if(row.displayOrderId)label('small',row.displayOrderId);
         view.append(face,info,'›');
         view.setAttribute('aria-label','View '+title+' · '+state);
-        const open=()=>showProfit(row,s,generation,term,at,ready,title,state);
+        const open=()=>{
+            if (busy || !visible() || !valid(s) || seq !== generation || profit.open) return;
+            // Keep only the selected ID. Prices and claim permissions must come from a fresh read.
+            selectedOrder = row.order;
+            profitMessage('Checking bonus status…');
+            DashboardMotion.openDialog(profit);
+            void load(pages);
+        };
         view.addEventListener('click',open);
         card.addEventListener('click',e=>{ if(!e.target.closest('button'))open(); });
         const hours = Math.floor(row.activeSeconds / 3600), minutes = Math.floor(row.activeSeconds / 60) % 60;
@@ -10460,7 +10491,7 @@ const referralStakingTracker = (() => {
         if (micros(row.netMicro) && (row.state === 'PAID' || row.state === 'CLAWED_BACK'))
             line('span', (row.state === 'CLAWED_BACK' ? 'Original credit ' : 'Net credited ') + money(BigInt(row.netMicro)));
         if (ready) claimControls(card, row, s, generation);
-        return card;
+        return {card, show:()=>showProfit(row,s,generation,term,ready,title,state)};
     }
     async function load(target) {
         const s = owner;
@@ -10468,6 +10499,10 @@ const referralStakingTracker = (() => {
         const generation = ++seq, cursor = target[target.length - 1];
         clearTimeout(timer);
         lock(true);
+        if (profit.open && selectedOrder) {
+            actions.replaceChildren();
+            byId('profitNote').textContent = 'Checking bonus status…';
+        }
         status.setAttribute('aria-busy',String(list.hidden));
         status.textContent = 'Checking referral history…';
         try {
@@ -10476,6 +10511,7 @@ const referralStakingTracker = (() => {
             if (!data.success || data.uid !== s.uid || !Array.isArray(data.items) ||
                 !['LIVE', 'SHADOW', 'OFF'].includes(data.mode)) throw Error();
             const ids = new Set(), cards = [], rates = new Set();
+            let renderSelected;
             let principal = 0n, interest = 0n;
             for (const row of [...data.items].sort((a,b)=>Number(b.type==='WELCOME_BONUS')-Number(a.type==='WELCOME_BONUS'))) {
                 if (row.state === 'DISABLED') continue;
@@ -10486,7 +10522,9 @@ const referralStakingTracker = (() => {
                     !Number.isSafeInteger(row.activeSeconds) || row.activeSeconds < 0 || row.activeSeconds > term ||
                     !Number.isSafeInteger(row.proofDays) || row.proofDays < 0 || row.proofDays > 3) throw Error();
                 ids.add(row.order);
-                cards.push(contract(row, data, s, generation, term));
+                const item = contract(row, data, s, generation, term);
+                cards.push(item.card);
+                if (row.order === selectedOrder) renderSelected = item.show;
                 if (['ACTIVE', 'SUSPENDED_HOLDING', 'MATURED'].includes(row.state)) {
                     rates.add(additionLabel(row));
                     principal += BigInt(row.principalMicro);
@@ -10506,12 +10544,14 @@ const referralStakingTracker = (() => {
                 ? (data.mode === 'LIVE' && data.disabled === false ? 'Tap a member to view bonus progress.' : 'Claims are paused.')
                 : (next || pages.length > 1 ? 'No bonuses on this page.' : 'No bonuses yet.');
             // A historical page of final contracts needs no idle rereads. Explicit Refresh always works.
-            const changing = data.items.some(row => !['PAID', 'PURGED', 'CLAWED_BACK', 'DISABLED'].includes(row.state));
-            if (changing && visible()) timer = setTimeout(() => {
-                if (seq === generation && !list.contains(document.activeElement)) void load(pages);
-            }, 300000);
+            changing = data.items.some(row => !['PAID', 'PURGED', 'CLAWED_BACK', 'DISABLED'].includes(row.state));
+            if (profit.open && selectedOrder) {
+                if (renderSelected) renderSelected();
+                else profitMessage('This bonus is no longer on this page. Close and refresh the list.');
+            }
         } catch {
             if (!valid(s) || seq !== generation) return;
+            if (profit.open && selectedOrder) profitMessage('Could not check this bonus. Close and refresh the list.');
             list.replaceChildren();
             list.hidden = older.hidden = true;
             newer.hidden = pages.length === 1;
@@ -10519,7 +10559,10 @@ const referralStakingTracker = (() => {
             status.textContent = 'Referral history is unavailable. Refresh to try again.';
         } finally {
             if (seq === generation) status.setAttribute('aria-busy','false');
-            if (valid(s) && seq === generation) lock(false);
+            if (valid(s) && seq === generation) {
+                lock(false);
+                scheduleRefresh();
+            }
         }
     }
     function tab(showBonus) {
@@ -10542,8 +10585,7 @@ const referralStakingTracker = (() => {
             owner = { uid, token, session: window.dashboardSession, epoch: window.dashboardSession.epoch };
             lock(false);
         }
-        if (profit.open) animate();
-        else void load(pages);
+        void load(pages);
     }
     refresh.addEventListener('click', () => { report(''); void load([null]); });
     older.addEventListener('click', () => { if (next) void load([...pages, next]); });

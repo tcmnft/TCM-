@@ -7996,6 +7996,11 @@ function needsApproval(path) {
         !/^\/admin\/(?:login|activity|reauth|maintenance\/reviews\/seen|support\/[^/]+|ai\/assist|announcements\/(?:preview|manage)|broadcast|order-note|order-search|bulk\/preview|dividend-preview|nft-mainnet\/candidate\/preview|nft\/(?:reset-batch-preview|reset-diagnose|reset-batch)|nft\/earn\/rate-preview)$/.test(path));
 }
 
+const referralFundingSources = Object.freeze({
+    Withdrawal_Fee_Wallet:'Withdrawal fees', P2P_Fee_Wallet:'P2P fees',
+    Total_Breakage_Profit:'Promotional / Seed Allocation · Breakage Fund',
+    OWNER_CAPITAL:'Promotional / Seed Allocation · Owner capital'
+});
 let confirmingAdminAction = false;
 function askForAdminFactors(target, payload, signal) {
     return new Promise((resolve, reject) => {
@@ -8030,6 +8035,11 @@ function askForAdminFactors(target, payload, signal) {
             payload.autoDelete?'Enable automatic expiry for unprotected chat files?':'Disable automatic chat cleanup?';
         if (target === '/admin/chat-storage/pin') dialog.querySelector('strong').textContent =
             payload.pinned?'Protect this chat file from deletion?':'Remove protection and allow this file to expire?';
+        if (target === '/admin/referral-fund') dialog.querySelector('strong').textContent =
+            'Allocate ' + payload.amount + ' USDT from ' + referralFundingSources[payload.source] +
+            ' to the referral reserve?' + (payload.source === 'OWNER_CAPITAL' ?
+                ' Capital receipt ' + payload.reference + '. This records your confirmation of funds already received.' : '') +
+            ' This request can only be applied once.';
         if (target === '/admin/live-feed') dialog.querySelector('strong').textContent = payload.show_full_live_feed === true
             ? 'Enable detailed Global Live Feed? All signed-in members will see partially masked IDs, avatars, exact amounts, times and available payment references. Public blockchain links can reveal wallet activity.'
             : 'Lock the Global Live Feed for all members except individually unlocked UIDs?';
@@ -8113,6 +8123,7 @@ async function _nativeFetch(input, options = {}) {
         if (target==='/admin/bulk/execute' && !options.tcmSelectionCurrent?.())
             throw adminAuthError('Selection changed. Review the list again.');
         headers.set('X-TCM-Approval',proof.approval);
+        if (target === '/admin/referral-fund') options.tcmBeforeFunding();
         return await _rawAdminFetch(input,{...options,headers,redirect:'error'});
     } finally { confirmingAdminAction = false; }
 }
@@ -20261,7 +20272,7 @@ window.triggerAdminRecovery = async function () {
     const current = () => consoleViewCurrent(epoch) && generation === adminAuthState.generation &&
         consoleCurrentPage === 'referrals' && root.contains(panel);
     const notice = text => node('p', {class:'r3-notice', role:'status'}, text);
-    const panel = node('section', {class:'r3-card'}), summary = node('div');
+    const panel = node('section', {class:'r3-card'}), summary = node('div'), funding = node('div');
     const log = node('section', {class:'r3-card'}), results = node('div');
     const status = notice('Loading saved settings…'), info = notice(''), message = notice('');
     const mode = select([['OFF','OFF · Disabled'], ['SHADOW','SHADOW · Simulate'], ['LIVE','LIVE · Fund and claim']]);
@@ -20273,7 +20284,7 @@ window.triggerAdminRecovery = async function () {
     panel.append(node('h3', {}, 'Referral mode'), status, actions, message,
         node('p', {class:'r3-notice'}, 'To stop new bonuses while keeping existing claims open, keep LIVE mode and turn Master Referral Bonuses off below.'),
         node('h3', {}, 'TCM_TREASURY · Referral reserve'), summary,
-        node('p', {class:'r3-notice'}, 'Only this dedicated reserve backs rewards. A funding retry cannot add money to the reserve.'));
+        node('p', {class:'r3-notice'}, 'Only this dedicated reserve backs rewards. A funding retry cannot add money to the reserve.'), funding);
     const filters = node('form', {class:'r3-filters'});
     const feed = select([['contracts','Contracts'], ['shadow','Shadow simulations']]);
     feed.setAttribute('aria-label', 'Referral records');
@@ -20322,6 +20333,146 @@ window.triggerAdminRecovery = async function () {
         ]));
         policy = data;
     }
+    const fundingKey = 'tcm_referral_fund_' + adminAuthState.actorUid;
+    const sources = referralFundingSources;
+    function clearFunding(id) {
+        if (JSON.parse(localStorage.getItem(fundingKey) || 'null')?.requestId === id) localStorage.removeItem(fundingKey);
+    }
+    function renderFundingForm({availableMicro:available, ownerCapitalEnabled, seedBlocked}) {
+        if (policy.reserve.reason === 'RESERVE_REVIEW_REQUIRED') {
+            funding.append(notice('Reserve records need review. Funding is blocked until they reconcile.'));
+            return;
+        }
+        const pending = localStorage.getItem(fundingKey), saved = pending && JSON.parse(pending);
+        const choices = Object.entries(sources).filter(([key]) =>
+            key === 'OWNER_CAPITAL' ? ownerCapitalEnabled === true : money(available[key]) !== 'Unavailable');
+        if (saved && !choices.some(([key]) => saved.source === key)) {
+            funding.append(notice('The original source for request ' + saved.requestId + ' is unavailable. Check history and refresh before retrying.'));
+            return;
+        }
+        const form = node('form'), row = node('div', {class:'r3-filters'}), details = node('div');
+        const source = select(choices.filter(([key]) => !saved || saved.source === key));
+        source.setAttribute('aria-label', 'Funding source');
+        source.setAttribute('style','flex:2 1 380px');
+        const amount = input('text', 'Amount in USDT');
+        amount.inputMode = 'decimal';
+        amount.required = true;
+        amount.maxLength = 23;
+        if (saved) {
+            amount.value = saved.amount;
+            amount.readOnly = true;
+            funding.append(notice('Unconfirmed request · ' + saved.requestId + '. Retry this exact transfer to complete it or recover its receipt.'));
+        }
+        const feedback = notice('');
+        const submit = node('button', {class:'r3-button',type:'submit'}, saved ? 'Recover funding receipt' : 'Fund Referral Reserve');
+        let reference, confirmation;
+        function showSource() {
+            details.replaceChildren();
+            feedback.textContent = '';
+            const key = saved ? saved.source : source.value;
+            submit.hidden = !saved && key === 'Total_Breakage_Profit' && seedBlocked === true;
+            if (key === 'Total_Breakage_Profit') {
+                details.append(notice(submit.hidden ? 'Breakage allocation is blocked. Check pending withdrawal fees first.' :
+                    'Use available Breakage Fund profit for referral rewards only.'));
+            } else if (key === 'OWNER_CAPITAL') {
+                reference = input('text', 'Capital receipt reference');
+                reference.required = true;
+                reference.maxLength = 80;
+                reference.autocomplete = 'off';
+                if (saved) { reference.value = saved.reference; reference.readOnly = true; }
+                confirmation = node('input', {type:'checkbox','aria-label':'Confirm external capital receipt'});
+                confirmation.required = true;
+                const consent = node('label', {class:'r3-notice',style:'display:flex;align-items:flex-start;gap:8px'});
+                consent.append(confirmation, node('span', {}, 'I confirm this amount was already received outside the platform and set aside exclusively for referral rewards. It contains no payout or member funds.'));
+                const fields = node('div', {class:'r3-filters'});
+                fields.append(reference);
+                details.append(notice('The app records your declaration only. It does not verify or transfer this payment. Enter a unique documented capital receipt reference, never a blockchain transaction hash.'),
+                    fields, consent);
+            }
+        }
+        source.addEventListener('change', showSource);
+        showSource();
+        row.append(source, amount);
+        form.append(row, details, submit);
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            if (!current() || busy || !adminAuthState.isOwner || !policy?.canManage || policy.reserve.reason === 'RESERVE_REVIEW_REQUIRED') return;
+            const key = saved ? saved.source : source.value, value = saved ? saved.amount : amount.value.trim();
+            const match = /^(0|[1-9]\d{0,15})(?:\.(\d{1,6}))?$/.exec(value);
+            const micro = match && BigInt(match[1] + (match[2] || '').padEnd(6, '0'));
+            if (!micro || !choices.some(([id]) => id === key)) {
+                feedback.textContent = 'Enter a positive USDT amount with up to six decimal places.';
+                return;
+            }
+            const capital = key === 'OWNER_CAPITAL';
+            if (!saved && key === 'Total_Breakage_Profit' && seedBlocked === true) return;
+            if (!saved && !capital && micro > BigInt(available[key])) {
+                feedback.textContent = 'Amount exceeds the available balance of ' + money(available[key]) + '.';
+                return;
+            }
+            try {
+                if (localStorage.getItem(fundingKey) !== pending) {
+                    feedback.textContent = 'Another request changed. Refresh before funding.';
+                    return;
+                }
+                const body = {source:key, amount:value, requestId:saved ? saved.requestId : crypto.randomUUID()};
+                if (capital) {
+                    const ref = saved ? saved.reference : reference?.value.trim();
+                    if (typeof ref !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/.test(ref) || /^[A-Fa-f0-9]{64}$/.test(ref)) {
+                        feedback.textContent = 'Use 6–64 letters, digits, hyphens or underscores, starting with a letter or digit. Transaction hashes are not accepted.';
+                        return;
+                    }
+                    if (!confirmation?.checked || (saved && saved.confirmed !== true)) {
+                        feedback.textContent = 'Confirm receipt of the dedicated capital before continuing.';
+                        return;
+                    }
+                    body.reference = ref.toUpperCase();
+                    body.confirmed = true;
+                }
+                void post('fund', body, () => {
+                    if (!current() || localStorage.getItem(fundingKey) !== pending) throw Error('Refresh before funding.');
+                    if (!saved) localStorage.setItem(fundingKey, JSON.stringify(body));
+                });
+            } catch { feedback.textContent = 'Cannot save the request safely. Check browser storage.'; }
+        });
+        funding.append(form, feedback);
+    }
+    async function loadFunding(after = '') {
+        if (!current() || !adminAuthState.isOwner || !policy?.canManage) return;
+        const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 20000);
+        lock(true);
+        funding.replaceChildren(notice('Checking funding sources and receipts…'));
+        try {
+            const data = await read('/api/admin/referral-funding' + (after ? '?cursor=' + encodeURIComponent(after) : ''), controller.signal);
+            if (!current() || !adminAuthState.isOwner || !policy?.canManage) return;
+            const {availableMicro, items, nextCursor} = data;
+            if (!Array.isArray(items) || ['Withdrawal_Fee_Wallet','P2P_Fee_Wallet'].some(k => money(availableMicro[k]) === 'Unavailable')) throw Error();
+            const balances = Object.entries(sources).filter(([key]) => key !== 'OWNER_CAPITAL' && money(availableMicro[key]) !== 'Unavailable');
+            funding.replaceChildren(node('h4', {}, 'Fund Referral Reserve'),
+                notice('Owner only · Pending withdrawal fees stay protected. No payout wallet transfer.'),
+                grid(balances.map(([key, label]) => [label, money(availableMicro[key])])));
+            try { renderFundingForm(data); }
+            catch { funding.append(notice('Check browser storage and funding history before submitting another request.')); }
+            const history = node('details', {class:'r3-detail-section'});
+            history.open = after !== '';
+            history.append(node('summary', {}, 'Funding history · ' + items.length + ' receipts on this page'));
+            if (!items.length) history.append(notice('No funding receipts yet.'));
+            for (const item of items) history.append(grid([
+                ['Funded', money(item.amountMicro)], ['From', sources[item.source]], ['Time', when(item.at)],
+                ['Owner', item.actor], ['Revision', item.revision], ['Receipt ID', item.requestId],
+                ...(item.auditLabel ? [['Allocation', item.auditLabel]] : []),
+                ...(item.reference ? [['Capital receipt reference', item.reference]] : [])
+            ]));
+            if (nextCursor) history.append(button('Older receipts', () => { if (!busy) void loadFunding(nextCursor); }));
+            if (after) history.append(button('Latest receipts', () => { if (!busy) void loadFunding(null); }));
+            funding.append(history);
+        } catch {
+            if (current()) funding.replaceChildren(notice('Funding details unavailable. Refresh to try again.'));
+        } finally {
+            clearTimeout(timer);
+            if (current()) lock(false);
+        }
+    }
     function renderLogs() {
         results.replaceChildren();
         info.textContent = (query.shadow ? 'Simulations only · ' : 'Contracts · ') +
@@ -20369,6 +20520,7 @@ window.triggerAdminRecovery = async function () {
         policy = null;
         lock(true);
         summary.replaceChildren();
+        funding.replaceChildren();
         status.textContent = 'Loading saved settings…';
         message.textContent = acknowledgment;
         info.textContent = 'Loading records…';
@@ -20397,26 +20549,45 @@ window.triggerAdminRecovery = async function () {
             }
         } finally {
             clearTimeout(timer);
-            if (current()) lock(false);
+            if (current()) {
+                lock(false);
+                if (policy?.canManage) await loadFunding();
+            }
         }
     }
-    async function post(endpoint, payload) {
+    async function post(endpoint, payload, prepareFunding) {
         if (busy || !current() || !policy?.canManage) return;
         const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 115000);
         lock(true);
         message.textContent = 'Waiting for confirmation…';
-        let acknowledgment;
+        let acknowledgment, dispatched = false;
         try {
             requireAdminSession();
             const response = await adminApiFetch('/api/admin/referral-' + endpoint, {method:'POST',
+                tcmBeforeFunding: () => { prepareFunding(); dispatched = true; },
                 signal:controller.signal, cache:'no-store', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
             const result = await response.json();
-            if (!response.ok || result.success !== true) throw Error();
-            if (endpoint === 'mode' && result.mode === payload.mode) acknowledgment = result.mode + ' saved.';
+            if (endpoint === 'fund') {
+                if (response.ok && result.success === true && result.requestId === payload.requestId) {
+                    clearFunding(payload.requestId);
+                    acknowledgment = 'Funding confirmed · ' + payload.amount + ' USDT · ' + payload.requestId +
+                        '. Use Retry funding on pending contracts in LIVE mode.';
+                } else if (result.success === false && [400, 409].includes(response.status) &&
+                    ['REFERRAL_FUND_INPUT','REFERRAL_FUNDS_LOW','REFERRAL_RESERVE_REVIEW','REFERRAL_FUND_CONFLICT',
+                        'REFERRAL_SEED_LOW','REFERRAL_SEED_USED','REFERRAL_SEED_INPUT','REFERRAL_SEED_BLOCKED'].includes(result.code)) {
+                    clearFunding(payload.requestId);
+                    acknowledgment = result.message || 'Funding declined. Check the funding history and available fees.';
+                } else throw Error();
+            } else if (!response.ok || result.success !== true) throw Error();
+            else if (endpoint === 'mode' && result.mode === payload.mode) acknowledgment = result.mode + ' saved.';
             else if (endpoint === 'retry' && result.state) acknowledgment = 'Funding result · ' + result.state;
             else throw Error();
         } catch {
             acknowledgment = 'Update unconfirmed. Check the saved mode and logs before retrying.';
+            if (endpoint === 'fund') {
+                acknowledgment = dispatched ? 'Funding unconfirmed · ' + payload.requestId + '. Check history and recover the same request.'
+                    : 'No funding request sent. Check confirmation and browser storage before trying again.';
+            }
         } finally {
             clearTimeout(timer);
             if (current()) {
