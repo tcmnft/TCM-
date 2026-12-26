@@ -5704,6 +5704,128 @@ window.DashboardMotion = (() => {
     }
 </style>
     <link rel="stylesheet" href="g2-core/responsive.css">
+<style id="dashboard-profile-preferences">
+/* Keep the member name and ID together. Place badges on their own track on phones. */
+#view-my .profile-card {display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:8px 16px}
+#view-my .profile-card > div:first-child {grid-row:1/3;grid-column:1;align-self:center}
+#view-my .profile-card :is(.u-data,.name-weather-row){display:contents}
+#view-my .profile-card .name-weather-row > div:first-child {grid-row:1;grid-column:2;overflow:visible!important}
+#view-my .profile-card .dp-box{padding:0}
+#view-my .profile-card .profile-badges{grid-column:3;grid-row:1/3;min-width:0;align-self:center}
+#view-my .profile-card .uid{font-size:.8rem;gap:5px;flex-wrap:wrap;line-height:1.4}
+#view-my .profile-card #uName{font-size:1.08rem;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+#view-my .profile-card #profileNameText{width:auto;max-width:100%;animation:none}
+#view-my .profile-card .level-points-capsule{grid-row:2;grid-column:2;justify-self:start;margin:0;flex-wrap:wrap;max-width:100%}
+#view-my .profile-card .partner-emblem{font-size:.68rem;white-space:nowrap}
+#view-my .profile-card .profile-badges .weather-box{padding:0}
+#profileWeather{font:inherit;color:inherit;cursor:pointer;min-height:44px;width:100%;border:none;background:none;position:relative;display:grid;gap:1px;align-content:center;justify-items:end;padding:4px 9px}
+#profileWeather #wLoc{max-width:100%}
+#profileWeather[aria-busy=true] .w-temp{visibility:hidden}
+#profileWeather[aria-busy=true]::before{content:"";position:absolute;top:5px;right:10px;width:13px;height:13px;border:2px solid var(--text-sub);border-top-color:transparent;border-radius:50%;animation:p4-spin .8s linear infinite}
+@keyframes p4-spin{to{transform:rotate(360deg)}}
+@media(max-width:620px){
+ #view-my .profile-card{grid-template-columns:max-content 1fr auto;gap:10px 12px}
+ #view-my .profile-card > div:first-child{grid-row:1}
+ #view-my .profile-card .name-weather-row > div:first-child{grid-column:2/-1}
+ #view-my .profile-card .level-points-capsule{grid-column:1/3;align-self:start;gap:7px}
+ #view-my .profile-card .profile-badges{grid-column:3;grid-row:2}
+ #view-my .profile-card .weather-box{width:102px!important}
+ #view-my .profile-card .w-temp{font-size:.9rem}
+ #view-my .profile-card .w-loc{font-size:.625rem}
+}
+#levelProgressCard,#accountSettingsModal{--p4-accent:#08766e;color:var(--text-main)}
+[data-theme="dark"] :is(#levelProgressCard,#accountSettingsModal){--p4-accent:#5eead4}
+#levelProgressCard [hidden],#normalProfileBack [hidden]{display:none!important}
+#levelProgressCard .lv4-row,.p4-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#levelProgressCard h3,#normalProfileBack h3{margin:0;font-size:.94rem;color:var(--text-main);font-weight:750}
+#levelProgressTitle,#levelProgressMax{color:var(--p4-accent);font-size:.85rem}
+#levelProgressMax{display:inline-block;margin-top:12px;background:rgba(16,185,129,.11);padding:5px 10px;border-radius:20px;font-weight:750}
+#levelProgressRows{margin:14px 0 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#levelProgressRows>div{display:grid;gap:5px}
+#levelProgressRows span,#levelProgressNote,#normalProfileBack small{color:var(--text-sub);font-size:.76rem;line-height:1.5}
+#levelProgressRows progress{appearance:none;-webkit-appearance:none;background:var(--border);width:100%;height:6px;overflow:hidden;border:none;border-radius:8px;accent-color:var(--p4-accent)}
+#levelProgressRows progress::-webkit-progress-bar{background:var(--border)}
+#levelProgressRows progress::-webkit-progress-value{background:var(--p4-accent);border-radius:8px}
+#levelBar-assets{grid-column:1/-1}
+#accountSettingsModal .modal-box{max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
+#normalProfileBack>:is(section,.name-editor){border-radius:16px;border:1px solid var(--border);background:var(--bg-main);padding:14px;min-width:0;font-size:.84rem;overflow-wrap:anywhere}
+#normalProfileBack .p4-row{padding:9px 0;line-height:1.4}
+#normalProfileBack .p4-row:last-child{padding-bottom:0}
+#normalProfileBack .p4-row strong,#normalProfileBack small{display:block;color:var(--text-main)}
+#normalProfileBack .p4-row>strong{text-align:right;min-width:0;max-width:72%}
+#normalProfileBack .p4-row span,#normalProfileBack small{color:var(--text-sub)}
+#normalProfileBack #myAbdarCapsule{display:none}
+#accountSettingsModal .modal-box>div:first-child h2{font-size:1.04rem!important;line-height:1.3}
+#accountSettingsModal .modal-box{border-color:var(--border)!important}
+#privacyControls input:disabled{opacity:.5}
+#normalProfileBack .p4-row+.p4-row,#dashboardPreviewAccountSettings{border-top:1px solid var(--border)}
+#normalProfileBack small:empty,#teamAccount:empty{display:none}
+#normalProfileBack #changeDisplayName,#privacyRefresh,#teamAccount>button{border:1px solid var(--border);background:var(--bg-card);color:var(--p4-accent);border-radius:12px;font-weight:700;cursor:pointer;padding:8px 10px;min-height:38px;white-space:nowrap}
+#changeDisplayName[aria-expanded=true] span{display:inline-block;transform:rotate(180deg)}
+#nameChangePanel{display:grid;gap:8px}
+#nameChangePanel input{font-size:1rem;width:100%}
+#normalProfileBack #profileNameStatus,#normalProfileBack #privacyNotice{color:var(--p4-accent);font-weight:650}
+#normalProfileBack #dashboardPreviewAccountSettings{margin:0;padding:12px 0 0;border-radius:0;border-width:1px 0 0;background:none}
+#privacyControls button[role=switch]{border:none;cursor:pointer;padding:0;background:var(--text-sub);border-radius:24px;height:26px;width:46px;flex-shrink:0;position:relative}
+#privacyControls button[role=switch]::after{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s}
+#privacyControls button[aria-checked=true]{background:#08766e}
+#privacyControls button[aria-checked=true]::after{transform:translateX(20px)}
+#privacyControls button[role=switch]:disabled{opacity:.48;cursor:default}
+#teamAccount>small:not(:empty){display:block;margin:8px 0}
+#teamAccount>button{margin-top:6px}
+#normalProfileBack>button:last-child{margin-top:2px!important;box-shadow:none!important}
+#preferenceDialog{box-sizing:border-box;width:min(360px,calc(100vw - 32px));max-height:90dvh;margin:auto;color-scheme:light;color:#1e293b;background:radial-gradient(ellipse at 50% 0%,#def9f5,transparent 60%),#fff;padding:22px;border:1px solid #fff;border-radius:24px;box-shadow:0 20px 60px #0f172a38;overflow-y:auto}
+#preferenceDialog::backdrop{background:rgba(15,23,42,.48);backdrop-filter:blur(5px)}
+#preferenceDialog svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.p4-shield{width:42px;height:42px;display:grid;place-items:center;margin:0 auto 12px;border-radius:15px;background:white;color:#08766e;box-shadow:0 6px 20px #08766e1c}
+#preferenceDialog h3,#preferenceDialog p{text-align:center;color:#1e293b}
+#preferenceDialog p{color:#475569;font-size:.85rem;line-height:1.5;margin:8px 0 16px}
+#preferenceDialog label{font-size:.81rem;font-weight:650}
+.p4-password,.p4-actions{display:flex;align-items:center}
+.p4-password{border:1px solid #cbd5e1;background:#fff;border-radius:12px;margin:6px 0}
+.p4-password:focus-within{outline:2px solid #08766e}
+#preferenceDialog input{flex:1;width:0;min-width:0;box-shadow:none;border:0;color:#1e293b;padding:12px;outline:none;background:none;font-size:16px;margin:0}
+#preferenceDialog button{min-height:44px;cursor:pointer;color:#475569;background:transparent;border:none;font-weight:700;font-family:inherit;border-radius:12px;padding:8px 12px}
+#preferenceEye[aria-pressed=false] .p4-slash{display:none}
+#preferenceError{color:#b91c1c}
+.p4-actions{gap:10px;margin-top:14px}
+#preferenceDialog #preferenceCancel{background:#eff4f8;flex:1}
+#preferenceDialog #preferenceSave{background:#08766e;color:white;flex:2}
+#preferenceDialog button:disabled{opacity:.65}
+@media(prefers-reduced-motion:reduce){#profileWeather[aria-busy=true]::before{animation:none}#privacyControls button[role=switch]::after{transition:none}}
+</style>
+<style id="profile-level-alignment">
+/* Keep the badge column anchored to the two rows regardless of name length. */
+#view-my .profile-card{row-gap:12px}
+#view-my .profile-card .profile-badges{
+    grid-column:3;grid-row:1/3;align-self:stretch;display:flex;flex-direction:column;
+    align-items:flex-end;justify-content:space-between;gap:16px
+}
+#view-my .profile-card .partner-emblem{order:2;margin-top:auto}
+#view-my .profile-card .level-points-capsule{grid-column:2;align-self:center;min-width:0}
+#view-my .profile-card .name-weather-row>div:first-child{grid-column:2;align-self:start}
+#view-my .profile-card .capsule-level-section{min-width:0}
+#view-my .profile-card .uid{flex-wrap:nowrap}
+#view-my .profile-card .capsule-pts-text{overflow-wrap:anywhere}
+#view-my .profile-card .capsule-points-section{min-width:0}
+#view-my .profile-card #rankSyncStatus{overflow-wrap:anywhere}
+@media(max-width:620px){
+    #view-my .profile-card{grid-template-columns:max-content minmax(0,1fr) max-content;column-gap:9px}
+    #view-my .profile-card .uid{gap:3px}
+    #view-my .profile-card .level-points-capsule{gap:6px;padding-inline:8px}
+}
+@media(max-width:395px){
+    #view-my .profile-card{column-gap:7px;padding-inline:12px}
+    #view-my .profile-card .profile-badges .weather-box{width:94px!important}
+    #view-my .profile-card .uid{gap:1px}
+    #view-my .profile-card #uidCopyIcon{min-width:28px;padding-inline:4px}
+    #view-my .profile-card .level-points-capsule{grid-column:1/3;justify-self:end}
+}
+#levelProgressRows .level-combined{grid-column:1/-1;gap:7px}
+#levelProgressRows .level-combined strong{color:var(--p4-accent);font-variant-numeric:tabular-nums}
+#levelProgressRows .level-combined small{color:var(--text-sub);font-size:.76rem;line-height:1.5}
+#levelProgressSummary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
+</style>
 <style id="earn-vault-style">
 /* Shared NFT palette for Earn and the Reservation dialog. */
 :is(#ev,#earnVaultModal,.ev-help,#nftScanModal) {
@@ -6203,6 +6325,93 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
     #btnConfirmCancelDelete {margin-top:15px}
 }
 </style>
+<style id="app-alert-style">
+#update48{position:fixed;inset:0;margin:auto;width:min(398px,calc(100vw - 32px));max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg-card);color:var(--text-main);border:1px solid var(--border);border-radius:24px;box-shadow:0 20px 65px #06173036;padding:24px;text-align:left}
+#update48::backdrop{background:rgba(6,15,34,.50);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#update48:not([open]),#featureNotice48[hidden],#update48 [hidden]{display:none!important}
+#update48 header{display:flex;align-items:center;gap:12px}
+#update48 header{margin-bottom:16px}
+#update48 svg{width:44px;height:44px;padding:10px;border-radius:14px;background:#0aa9941b;flex:none}
+#update48 header,#featureNotice48 b{color:#077568}
+[data-theme="dark"] #update48 header,[data-theme="dark"] #featureNotice48 b{color:#55eade}
+#update48 strong{font-size:.86rem;font-weight:700}
+#update48 h2{font-size:1.32rem;letter-spacing:-.025em;line-height:1.25;color:var(--text-main);margin-bottom:8px}
+#update48 p,#featureNotice48{font-size:.88rem;line-height:1.55;overflow-wrap:anywhere}
+#update48 p{white-space:pre-line}
+#update48 small{display:block;font-size:.8rem;margin-top:9px;line-height:1.5;color:var(--text-sub)}
+#update48 a,#update48 button{display:block;text-align:center;width:100%;padding:13px;min-height:46px;border:0;border-radius:14px;font:inherit;font-weight:700;cursor:pointer;font-size:.93rem}
+#update48 a{color:white;background:#077568;text-decoration:none;margin-top:21px}
+#update48 button{color:var(--text-main);background:var(--bg-main);margin-top:9px}
+#featureNotice48{display:block;background:var(--bg-card);color:var(--text-main);border:1px solid var(--border);border-radius:16px;margin-bottom:14px;padding:12px 16px}
+#featureNotice48 b{display:block;font-size:.81rem}
+</style>
+<style id="member-insights">
+/* Member analytics, reservation follow-up and salary navigation only. */
+.flow47,.pending47{font-variant-numeric:tabular-nums;color:var(--text-main);text-align:left;min-width:0}
+.flow47 [hidden],.pending47 [hidden],#pendingBadge[hidden],#pendingBanner[hidden]{display:none!important}
+.flow47 .f-row,.pending47 .f-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.flow47 h3,.pending47 h3{font-size:1rem;font-weight:750;margin:0;line-height:1.4}
+.flow47 h4{font-size:.85rem;margin:16px 0 8px}
+.flow47 small,.pending47 small,.flow47 .f-note,.pending47 .f-note{font-size:.75rem;line-height:1.5;color:var(--text-sub);overflow-wrap:anywhere}
+.flow47 .f-note,.pending47 .f-note{margin:8px 0 0}
+.flow47 button,.pending47 :is(button,a),#pendingBanner,.salary47link{appearance:none;cursor:pointer;font:inherit;font-size:.78rem;font-weight:700;line-height:1.3;min-height:38px;border-radius:11px;padding:8px 12px;background:var(--bg-main);color:var(--text-main);border:1px solid var(--border);text-decoration:none}
+.flow47 button:disabled,.pending47 :is(button:disabled,a[aria-disabled="true"]){opacity:.55;cursor:default}
+.flow47 .f-switch,.pending47 .f-switch{display:flex;background:var(--bg-main);padding:4px;margin:14px 0;border-radius:13px;gap:3px}
+.flow47 .f-switch button,.pending47 .f-switch button{flex:1;padding:5px 3px;border:0;background:transparent;color:var(--text-sub);white-space:nowrap}
+.flow47 button[aria-pressed="true"],.pending47 button[aria-pressed="true"]{color:var(--primary);background:var(--bg-card);box-shadow:0 2px 7px rgba(20,45,80,.12)}
+.flow47 .f-switch[data-period]{max-width:285px;margin:0 0 14px}
+.flow47 .f-switch[data-period] button{font-size:.74rem;min-height:33px}
+.flow47 .f-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0 13px}
+.flow47 .f-tile{background:var(--bg-main);padding:12px;border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;gap:6px}
+.flow47 .f-tile b{font-size:.96rem;overflow-wrap:anywhere;letter-spacing:-.02em}
+.flow47 .f-tile small{display:block;font-size:.72rem;font-weight:600}
+.flow47 #flowLines{--line-in:#0eb67c;--line-out:#f25768;--line-teal:#068eac}
+[data-theme="dark"] .flow47 #flowLines{--line-in:#31d49b;--line-out:#ff7181;--line-teal:#54c9f5}
+.flow47 .f-plot{position:relative;touch-action:pan-y;cursor:crosshair;outline-offset:4px}
+.flow47 .f-plot svg{display:block;width:100%;height:232px}
+.flow47 .f-plot text{fill:var(--text-sub);font-size:11px;font-weight:500}
+.flow47 .f-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:5px clamp(9px,3.5vw,20px);margin:9px 0 10px;color:var(--text-sub);font-size:.74rem;font-weight:600}
+.flow47 .f-legend span{display:inline-flex;align-items:center;gap:5px}
+.flow47 .f-legend span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--series)}
+.flow47{scroll-margin-block:86px 110px}
+.flow47 #flowIncome{font-size:.8rem;line-height:1.8;margin-top:6px}
+.flow47 #flowIncome summary{cursor:pointer;font-weight:650}
+.flow47 .f-tip{position:absolute;top:6px;z-index:1;width:max-content;min-width:min(165px,var(--tip-room));max-width:var(--tip-room);box-sizing:border-box;background:linear-gradient(140deg,#202f44,#131f33);color:#f8fafc;border:1px solid #415269;border-radius:12px;box-shadow:0 6px 17px rgba(4,15,32,.2);font-size:.75rem;line-height:1.45;padding:9px 11px;pointer-events:none}
+.flow47 .f-tip div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:3px}
+.flow47 .f-tip b{text-align:right;min-width:0;overflow-wrap:anywhere}
+.flow47 .f-tip time{display:block;font-size:.69rem;color:#c7d4e7;font-weight:500;margin-bottom:5px}
+.flow47 .f-tip .f-plus{color:#62e9b0}
+.flow47 .f-tip .f-alt{color:#70e5db}
+.flow47 .f-tip .f-minus{color:#ff8792}
+.flow47 .f-tip .f-net{font-weight:750;border-top:1px solid #45536a;padding-top:5px;margin-top:5px}
+.flow47 .f-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.flow47 .f-ring{border-radius:50%;width:135px;aspect-ratio:1;display:grid;place-items:center;flex-shrink:0}
+.flow47 .f-ring div{display:grid;place-content:center;text-align:center;width:79%;height:79%;border-radius:50%;background:var(--bg-card);overflow-wrap:anywhere;padding:5px}
+.flow47 .f-split,.flow47 .f-meter{background:var(--border);height:8px;overflow:hidden;border-radius:12px;margin:9px 0}
+.flow47 .f-meter i,.flow47 .f-split i{display:block;height:100%;background:var(--success);border-radius:12px}
+.flow47 .f-line{border-top:1px solid var(--border);margin:16px 0 0;padding-top:12px}
+.flow47 .f-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.76rem;line-height:1.45}
+.flow47 .f-table :is(td,th){padding:9px 1px;border-bottom:1px solid var(--border);text-align:right;overflow-wrap:anywhere}
+.flow47 .f-table th{font-size:.7rem;color:var(--text-sub)}
+.flow47 .f-table :first-child:is(td,th){text-align:left}
+.flow47 .f-link,.salary47link{color:var(--primary);background:transparent;border:0;padding-inline:0}
+#view-rewards #salaryVolumeBar47{background:linear-gradient(90deg,#0d9488,#34d399)}
+#view-rewards .salary47link{color:inherit;text-decoration:underline;text-underline-offset:4px}
+#pendingBadge{position:absolute;top:-6px;right:-8px;min-width:21px;border-radius:14px;padding:3px 5px;line-height:1.15;font-size:11px;font-weight:800;background:#be123c;color:white;box-shadow:0 0 0 2px var(--bg-card)}
+#pendingBanner{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:14px 10px;text-align:left;color:var(--primary);margin-bottom:13px}
+#pendingBanner b{white-space:nowrap;font-size:.71rem}
+#pendingReservations47 .modal-box{width:min(94vw,530px);max-width:530px;padding:19px;position:relative;max-height:90vh;max-height:90dvh;overflow:auto}
+[data-theme="light"] .pending47{--primary:#076377}
+.pending47 input{border:1px solid var(--border);border-radius:12px;background:var(--bg-main);padding:11px;width:100%;font:inherit;font-size:16px;color:var(--text-main);margin-top:16px}
+.pending47 .f-switch{flex-wrap:wrap;margin:9px 0}
+.pending47 .f-switch button{min-width:49px;font-size:.71rem}
+.pending47 .p-member{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:7px;padding:13px 0;border-bottom:1px solid var(--border)}
+.pending47 .p-member strong,.pending47 .p-member small{display:block;overflow-wrap:anywhere;font-size:.84rem}
+.pending47 .p-member small{font-size:.71rem;margin-top:3px}
+.pending47 .p-member :is(button,a){padding:10px;display:grid;place-items:center;color:var(--primary)}
+.pending47 .p-member button{background:var(--primary);color:var(--bg-card)}
+@media(max-width:710px){.flow47 .f-grid{grid-template-columns:1fr}.flow47 .f-tile{padding:10px 7px}.flow47 .f-tile b{font-size:.86rem}.flow47 .f-ring{width:118px}.flow47 .f-switch button{font-size:.73rem}.flow47 .f-tiles{gap:5px}.flow47 .f-table{font-size:.7rem}}
+</style>
 </head>
 <body class="tcm-dashboard" data-wallet-view="loading">
 <!-- HTML 01 | GLOBAL OVERLAYS & TOASTS | START -->
@@ -6631,6 +6840,25 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
 <!-- HTML 03 | SECURITY & AUTHENTICATION MODALS | END
 
      HTML 04 | ACCOUNT SETTINGS MODAL | START -->
+<dialog id="preferenceDialog" aria-labelledby="preferenceTitle" aria-describedby="preferenceDescription">
+    <form id="preferenceForm">
+        <div class="p4-shield" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 3.5 5v6q0 7 8.5 11 8.5-4 8.5-11V5Z"/><path d="m8 12 3 3 5-6"/></svg></div>
+        <h3 id="preferenceTitle"></h3>
+        <p id="preferenceDescription">Confirm with your account password. This applies to your account on all devices.</p>
+        <label for="preferencePassword">Account password</label>
+        <div class="p4-password">
+            <input id="preferencePassword" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="1024" required>
+            <button type="button" id="preferenceEye" aria-label="Show password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="p4-slash" d="M3 3 21 21"/></svg>
+            </button>
+        </div>
+        <small role="alert" id="preferenceError"></small>
+        <div class="p4-actions">
+            <button type="button" id="preferenceCancel">Cancel</button>
+            <button type="submit" id="preferenceSave">Save / Confirm</button>
+        </div>
+    </form>
+</dialog>
 <div id="accountSettingsModal" class="modal">
     <div class="modal-box" style="text-align: left; padding: 25px 20px; border-color: var(--primary);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">
@@ -6644,27 +6872,40 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
         </div>
 
         <div id="normalProfileBack" style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
-            <div class="name-editor">
-                <span>Full Name</span>
-                <strong id="profileFullName"></strong>
-                <label for="displayNameInput">Display Name</label>
-                <input type="text" id="displayNameInput" autocomplete="nickname" maxlength="40" placeholder="Use full name" aria-describedby="nameHelp">
-                <small id="nameHelp">Up to 20 characters. Leave blank to show your full name.</small>
-                <button type="button" id="saveProfileName">Save Profile</button>
+            <section class="name-editor">
+                <h3>Profile</h3>
+                <div class="p4-row">
+                    <div><span>Full Name</span><strong id="profileFullName"></strong></div>
+                    <button type="button" id="changeDisplayName" aria-expanded="false" aria-controls="nameChangePanel">Change <span aria-hidden="true">⌄</span></button>
+                </div>
+                <small id="currentDisplayName"></small>
+                <div id="nameChangePanel" hidden>
+                    <label for="displayNameInput">Display Name</label>
+                    <input type="text" id="displayNameInput" autocomplete="nickname" maxlength="40" placeholder="Use full name" aria-describedby="nameHelp">
+                    <small id="nameHelp">Up to 20 characters. Leave blank to show your full name.</small>
+                    <button type="button" id="saveProfileName">Save Profile</button>
+                </div>
                 <small id="profileNameStatus" role="status"></small>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-main); padding:12px 15px; border-radius:12px; border:1px solid var(--border);">
-                <span style="color:var(--text-sub); font-size:0.85rem; font-weight:600;"><i class="fas fa-envelope" style="margin-right:6px; opacity:0.7;"></i> Email</span>
-                <span id="bEmail" style="color:var(--text-main); font-size:0.85rem; font-weight:800;">Loading...</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-main); padding:12px 15px; border-radius:12px; border:1px solid var(--border);">
-                <span style="color:var(--text-sub); font-size:0.85rem; font-weight:600;"><i class="fas fa-phone-alt" style="margin-right:6px; opacity:0.7;"></i> Phone</span>
-                <span id="bPhone" style="color:var(--text-main); font-size:0.85rem; font-weight:800; font-family:monospace;">Loading...</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-main); padding:12px 15px; border-radius:12px; border:1px solid var(--border);">
-                <span style="color:var(--text-sub); font-size:0.85rem; font-weight:600;"><i class="fas fa-globe" style="margin-right:6px; opacity:0.7;"></i> Country</span>
-                <span id="bCountry" style="color:var(--text-main); font-size:0.85rem; font-weight:800;">Loading...</span>
-            </div>
+            </section>
+            <section class="p4-group">
+                <h3>Contact info</h3>
+                <div class="p4-row"><span>Email</span><strong id="bEmail"></strong></div>
+                <div class="p4-row"><span>Phone</span><strong id="bPhone"></strong></div>
+                <div class="p4-row"><span>Country</span><strong id="bCountry"></strong></div>
+            </section>
+            <section class="p4-group" id="privacyControls">
+                <h3>Privacy &amp; preferences</h3>
+                <div class="p4-row">
+                    <div><strong id="feedChoiceLabel">Global Live Feed</strong><small id="feedChoiceState">Checking…</small></div>
+                    <button type="button" id="feedChoice" role="switch" aria-checked="false" aria-labelledby="feedChoiceLabel" aria-describedby="feedChoiceState" disabled></button>
+                </div>
+                <div class="p4-row">
+                    <div><strong id="chatChoiceLabel">Chat Module 15</strong><small id="chatChoiceState">Checking…</small></div>
+                    <button type="button" id="chatChoice" role="switch" aria-checked="false" aria-labelledby="chatChoiceLabel" aria-describedby="chatChoiceState" disabled></button>
+                </div>
+                <small role="status" id="privacyNotice"></small>
+                <button id="privacyRefresh" type="button" hidden>Check access again</button>
+            </section>
             <section id="teamAccount" class="team-switch" aria-label="ID transfer requests and departed members"></section>
             <button style="width: 100%; margin-top: 15px; padding: 14px; font-size: 0.95rem; font-weight:800; letter-spacing:0.5px; background:linear-gradient(135deg, #ef4444, #b91c1c); color:#ffffff; border:1px solid #f87171; border-radius:12px; cursor:pointer; box-shadow:0 8px 25px rgba(239,68,68,0.4); transition:transform 0.2s;" onclick="window.openDeleteModal()">
                 <i class="fas fa-trash-alt" style="margin-right:8px;"></i> Delete Account
@@ -6688,6 +6929,25 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
 <!-- HTML 04 | ACCOUNT SETTINGS MODAL | END
 
      HTML 05 | TEAM NETWORK MODAL | START -->
+<dialog id="update48" aria-labelledby="updateTitle48" aria-describedby="updateNotes48">
+    <header><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><strong id="updateVersion48"></strong></header>
+    <h2 id="updateTitle48">Update available</h2>
+    <p id="updateNotes48"></p>
+    <small id="updateHint48" role="status" hidden></small>
+    <a id="updateLink48" referrerpolicy="no-referrer">Download update</a>
+    <button id="updateLater48" type="button">Later</button>
+</dialog>
+<div class="modal" id="pendingReservations47" role="dialog" aria-modal="true" aria-labelledby="pendingTitle">
+    <section class="modal-box pending47">
+        <div class="f-row"><h3 id="pendingTitle">Daily Pending Reservations</h3><button type="button" id="pendingClose" aria-label="Back to Network Tree">×</button></div>
+        <small>New cycle at 05:30 AM IST</small>
+        <input id="pendingSearch" type="search" autocomplete="off" maxlength="120" placeholder="Search UID or Name..." aria-label="Search UID or Name">
+        <div class="f-switch" id="pendingLevels" role="group" aria-label="Member level"></div>
+        <p id="pendingInfo" class="f-note" role="status"></p>
+        <div id="pendingPeople"></div>
+        <div class="f-row" style="margin-top:14px"><button id="pendingPrev" type="button" hidden>← Previous</button><button type="button" id="pendingUpdate">↻ Refresh</button><button id="pendingNext" type="button" hidden>Next →</button></div>
+    </section>
+</div>
 <div id="teamModal" class="modal">
     <div class="modal-box" style="max-width: 400px; padding: 20px; position: relative;">
         <div class="univ-close-btn" onclick="window.closeModal('teamModal')"><i class="fas fa-times"></i></div>
@@ -6697,6 +6957,7 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
             <p style="font-size:0.8rem; color:var(--text-sub); margin-bottom:20px;">Choose a hand to see members and their Main Balance.</p>
         </div>
 
+        <button type="button" id="pendingBanner" hidden><span>Pending Today’s Reserve</span><b id="pendingCount"></b></button>
         <div id="teamLoader" class="loading-list" role="status" style="display:none; margin-bottom:20px;"></div>
 
         <div id="teamDataBox" style="display:none; flex-direction: column; gap: 8px;">
@@ -7621,6 +7882,7 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
             <button type="button" onclick="window.openCancelDeleteModal()">Cancel Deletion</button>
         </div>
     </section>
+    <aside id="featureNotice48" role="status" hidden><b>Temporarily paused</b><span></span></aside>
     <aside id="appUpdateBanner" class="app-update" aria-label="App update" hidden>
         <strong><span id="appOfferTitle">Update Available</span> <span id="appNextVersion"></span></strong>
         <a data-app-update referrerpolicy="no-referrer">Update Now</a>
@@ -7636,9 +7898,9 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
                     <div style="position: relative; display: inline-block;">
                         <div class="dp-crater-wrapper">
                             <input type="file" id="dpInput" style="display:none" accept="image/png, image/jpeg, image/webp" onchange="window.uploadDP(event)">
-                            <div class="dp-box" onclick="window.handleDpClick()">
+                            <button type="button" class="dp-box" aria-label="Manage profile picture" onclick="window.handleDpClick()">
                                 <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwZjVmZiIgb3BhY2l0eT0iMC40IiBkPSJNMTIgMkM5LjI0MyAyIDcgNC4yNDMgNyA3czIuMjQzIDUgNSA1IDUtMi4yNDMgNS01LTIuMjQzLTUtNS01eiIvPjxwYXRoIGZpbGw9IiMwMGY1ZmYiIGQ9Ik0xMiAxNGMtNC40MTggMC04IDMuMTM0LTggN3YxaDE2di0xYzAtMy44NjYtMy41ODItNy04LTd6Ii8+PC9zdmc+" id="uAvatar" alt="Profile">
-                            </div>
+                            </button>
                         </div>
                         <button type="button" id="statusDot" class="status-dot online" aria-controls="servicePopover" aria-label="Service status" aria-expanded="false"></button>
                     </div>
@@ -7654,8 +7916,10 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
                             </div>
                             <div class="profile-badges">
                                 <div class="weather-box">
-                                    <div class="w-temp" id="wTemp"><i class="fas fa-spinner fa-spin"></i></div>
-                                    <div class="w-loc" id="wLoc">Scanning...</div>
+                                <button type="button" id="profileWeather" aria-label="Update local weather" onclick="window.loadLiveWeather(true)">
+                                    <span class="w-temp" id="wTemp">--°C ☁</span>
+                                    <span class="w-loc" id="wLoc">Local weather</span>
+                                </button>
                                 </div>
                                 <span class="profile-role" id="profileRole" hidden>Admin</span>
                             </div>
@@ -7664,7 +7928,7 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
                             <div class="capsule-level-section">
                                 <span id="uLevelText">Level 0</span><small id="rankSyncStatus" role="status" hidden></small>
                                 <div class="capsule-progress-track">
-                                    <div id="uLevelBarFill" style="width: 15%;"></div>
+                                    <div id="uLevelBarFill" role="progressbar" aria-label="Level progress" style="width:0"></div>
                                 </div>
                             </div>
                             <div class="capsule-divider"></div>
@@ -7760,7 +8024,7 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
                     <div class="grid-box">
                         <div class="f-item" role="button" tabindex="0" onclick="openSupportChat()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"><div class="f-icon"><i class="fas fa-headset" aria-hidden="true"></i><b id="helpCenterUnread" class="reply-count" hidden></b></div><span>Help Center</span></div>
                         <div class="f-item" role="button" tabindex="0" onclick="switchPageView('rewards')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchPageView('rewards');}"><div class="f-icon" style="color:#facc15;"><i class="fas fa-gift"></i></div><span>Salary</span></div>
-                        <div class="f-item" onclick="openTeamModal()"><div class="f-icon"><i class="fas fa-users"></i></div><span>Team</span></div>
+                        <div class="f-item" role="button" tabindex="0" onclick="openTeamModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="f-icon" style="position:relative"><i class="fas fa-users"></i><b id="pendingBadge" hidden></b></div><span>Team</span></div>
 
                         <div class="f-item" onclick="openReferralModal()">
                             <div class="f-icon"><i class="fas fa-share-nodes"></i></div><span>Referral</span>
@@ -8145,11 +8409,12 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
                     <h2 class="rx-summary-value" id="userSalaryLevel">Unavailable</h2>
                 </div>
                 <div class="rx-summary-cell">
-                    <span class="rx-label">Monthly salary</span>
+                    <span class="rx-label">Estimated Monthly Salary</span>
                     <h2 class="rx-summary-value" id="userSalaryAmount">Unavailable</h2>
                 </div>
             </div>
 
+            <h3 class="rx-title" style="margin:16px 0 6px">Manpower &amp; Verification</h3>
             <div class="rx-progress rx-progress--direct">
                 <div class="rx-progress-heading">
                     <span><i class="fas fa-user-check" aria-hidden="true"></i> Eligible direct members (A)</span>
@@ -8170,6 +8435,12 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
                 </div>
             </div>
 
+            <div class="rx-progress">
+                <div class="rx-progress-heading"><span>Salary Net Team Volume</span><span id="salaryVolume47">—</span></div>
+                <div class="rx-track" role="progressbar" aria-label="Salary volume minimum" aria-valuetext="Checking"><div class="rx-fill" id="salaryVolumeBar47" style="width:0%"></div></div>
+                <button class="salary47link" id="viewBreakdown47" type="button">View Breakdown →</button>
+            </div>
+
             <p class="rx-note">Claim last month’s salary from the 1st to the 5th (IST). Choose Main Balance or a direct withdrawal, usually processed within 24 hours.</p>
 
             <div id="salaryEscrows"></div>
@@ -8185,7 +8456,7 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
                 <h2 id="salaryManpowerTitle" class="rx-title">Manpower &amp; Verification</h2>
                 <button id="salaryManpowerRefresh" type="button" aria-label="Refresh team qualification" title="Refresh team qualification"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
             </div>
-            <p id="salaryManpowerNotice" class="rx-reward-note" role="status">Current team qualification</p>
+            <p id="salaryManpowerNotice" class="rx-reward-note" role="status">Team qualification updates automatically after sync.</p>
             <div class="mp-group" id="salaryManpowerQualified">
                 <h3><span>Qualified Manpower Wallets</span><b id="salaryManpowerQualifiedCount">—</b></h3>
                 <ul id="salaryManpowerQualifiedList" aria-label="Qualified manpower wallets"></ul>
@@ -8236,7 +8507,7 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
             <div class="portfolio-hero">
                 <p class="ph-title">Total Portfolio Value<span class="wallet-progress" role="status"></span></p>
                 <h1 class="ph-value" id="assetTotalValue">—</h1>
-                <div class="ph-badge" id="myGrowthBadge"><i class="fas fa-arrow-trend-up"></i> +0.0% Growth</div>
+                <div class="ph-badge" id="myGrowthBadge"><i class="fas fa-arrow-trend-up"></i> Weekly income · —</div>
 
                 <div class="ph-bottom-row">
                     <div class="ph-stat-box left">
@@ -8250,23 +8521,69 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
                 </div>
             </div>
 
-            <div class="chart-glass-wrapper">
-                <div class="chart-header" style="margin-bottom: 15px; display: flex; flex-direction: column; gap: 12px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                        <span style="font-size: 0.95rem;"><i class="fas fa-chart-line" style="color:var(--primary); margin-right:5px;"></i> Asset Flow Analytics</span>
-                        <span style="font-size: 0.65rem; color: var(--success); font-weight: 700; background: rgba(16, 185, 129, 0.1); padding: 2px 8px; border-radius: 10px; border: 1px solid rgba(16, 185, 129, 0.3);"><i class="fas fa-circle fa-fade" style="font-size: 0.4rem; margin-right: 3px;"></i> LIVE</span>
+            <section id="flow47" class="chart-glass-wrapper flow47" aria-label="Asset Flow Analytics">
+                <div class="f-row"><h3>Asset Flow Analytics</h3><button type="button" id="flowRefresh">↻ Refresh</button></div>
+                <div class="f-switch" id="flowModes" role="group" aria-label="Flow view">
+                    <button type="button" data-mode="my" aria-pressed="true">My Flow</button>
+                    <button type="button" data-mode="team" aria-pressed="false">Team Flow</button>
+                    <button type="button" data-mode="breakdown" aria-pressed="false">Breakdown</button>
+                </div>
+                <div class="f-switch" data-period role="group" aria-label="Date range">
+                    <button type="button" data-range="1D" aria-pressed="false">1D</button>
+                    <button type="button" data-range="1W" aria-pressed="true">1W</button>
+                    <button type="button" data-range="1M" aria-pressed="false">1M</button>
+                    <button type="button" data-range="ALL" aria-pressed="false">ALL</button>
+                </div>
+                <div id="flowFigures" hidden>
+                    <div id="flowTotals" class="f-tiles"></div>
+                    <div id="flowLines">
+                        <div class="f-plot" id="flowPlot" tabindex="0" role="slider" aria-label="Explore cumulative amounts" aria-valuemin="1">
+                            <svg id="myAnalyticsChart" aria-hidden="true"></svg><div class="f-tip" id="flowTip" hidden></div>
+                        </div>
+                        <div id="flowLegend" class="f-legend"></div>
+                        <small>Cumulative · USDT · IST</small>
+                        <details id="flowIncome"><summary>Income by category</summary><div id="flowCategories"></div></details>
                     </div>
-                    <div class="chart-time-filters">
-                        <button class="c-filter" onclick="window.updateChartTimeframe('1D', this)">1D</button>
-                        <button class="c-filter active" onclick="window.updateChartTimeframe('1W', this)">1W</button>
-                        <button class="c-filter" onclick="window.updateChartTimeframe('1M', this)">1M</button>
-                        <button class="c-filter" onclick="window.updateChartTimeframe('ALL', this)">ALL</button>
+                    <div id="flowBreakdown" hidden>
+                        <div class="f-grid">
+                            <div>
+                                <h4>Team deposits vs. withdrawals</h4>
+                                <div class="f-row" style="justify-content:space-evenly">
+                                    <div class="f-ring" id="flowRing"><div><small>Net Team Vol</small><strong id="flowNet"></strong></div></div>
+                                    <div style="font-size:.78rem;line-height:2">
+                                        <div style="color:var(--success)">● Deposits <b id="flowInPct"></b></div>
+                                        <div style="color:var(--error)">● Withdrawals <b id="flowOutPct"></b></div>
+                                        <div>Retention <b id="flowRetention"></b></div>
+                                    </div>
+                                </div>
+                                <h4>Net volume by hand</h4>
+                                <div class="f-row"><small id="flowA"></small><small id="flowBC"></small></div>
+                                <div class="f-split" id="flowHands"><i></i></div>
+                                <small>Share of positive net volume · USDT</small>
+                            </div>
+                            <div>
+                                <h4>Transaction tiers · USDT</h4>
+                                <table class="f-table"><thead><tr><th>Tier</th><th>Deposits</th><th>Withdrawn</th><th>Net</th></tr></thead><tbody id="flowTiers"></tbody></table>
+                                <p class="f-note">Large starts at 100 USDT per transaction. Smaller amounts are grouped as Small.</p>
+                            </div>
+                        </div>
+                        <div class="f-line">
+                            <div class="f-row"><h3>Salary Volume Status</h3><button type="button" class="f-link" id="viewSalary47">View Salary →</button></div>
+                            <small id="flowPeriod"></small><div id="flowSalary"></div>
+                            <p class="f-note" id="flowAssessment"></p>
+                        </div>
                     </div>
                 </div>
-                <div style="position: relative; height: 240px; width: 100%;">
-                    <canvas id="myAnalyticsChart"></canvas>
+                <p role="status" id="flowNotice" class="f-note">Loading activity…</p>
+            </section>
+            <section class="chart-glass-wrapper flow47" id="vault47" aria-label="P2P Vault status">
+                <div class="f-row"><h3>P2P Vault Status</h3><small>Monthly · USDT</small></div>
+                <div id="vaultLimits"></div>
+                <div class="f-line"><div class="f-row"><b style="font-size:.85rem">Team retention</b><small id="vaultPct"></small></div>
+                    <div class="f-meter"><i id="vaultHealth" style="width:0"></i></div>
+                    <small>Net team volume ÷ team deposits for the selected period. This does not change your sending limit.</small>
                 </div>
-            </div>
+            </section>
 
             <div class="wallet-verifier-box">
                 <h3 class="wv-title"><i class="fas fa-shield-check" style="color:var(--success); margin-right:5px;"></i> Smart Wallet Verifier</h3>
@@ -8307,6 +8624,21 @@ body:has(#earnVaultModal.show) #ev [data-ev-effect].ev-in-view::after {animation
                     <canvas id="teamRadarChart"></canvas>
                 </div>
             </div>
+
+            <section id="levelProgressCard" class="ledger-wrapper" aria-label="Level upgrade">
+                <div class="lv4-row"><h3>Level upgrade</h3><strong id="levelProgressTitle">Level progress</strong></div>
+                <span id="levelProgressMax" hidden>Max Level Reached</span>
+                <div id="levelProgressRows" hidden>
+                    <div><span>A-Hand · Active</span><b id="levelCount-a"></b><progress id="levelBar-a" aria-label="A-Hand progress"></progress></div>
+                    <div><span>B + C Hand · Active</span><b id="levelCount-bc"></b><progress id="levelBar-bc" aria-label="B and C progress"></progress></div>
+                    <div class="level-combined" id="levelCombined" hidden>
+                        <div class="lv4-row"><span>Overall progress</span><strong id="levelPercent"></strong></div>
+                        <progress id="levelBar-assets" max="100" aria-label="Combined level progress"></progress>
+                        <small id="levelProgressSummary"><span id="levelPoints"></span><span id="levelPrincipal"></span></small>
+                    </div>
+                </div>
+                <small id="levelProgressNote" role="status">Loading your team…</small>
+            </section>
 
             <div class="ledger-wrapper">
                 <div class="chart-header" style="margin-bottom:15px;">
@@ -8694,6 +9026,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
 
         if(document.getElementById('uPoints')) {
             document.getElementById('uPoints').innerText = window.balFormatIndex === 3 ? "****" : (w.Points || 0);
+            window.renderLevelProgress?.();
         }
 
         // The combined wallet total includes Referral once. Reserve stays reservation-only.
@@ -8998,6 +9331,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
             n.classList.remove('active');
         });
 
+        if (targetId === 'today') window.reservationNotice?.render();
         if (['reserve', 'today', 'collection'].includes(targetId)) {
             let parentView = document.getElementById('view-reserve');
             if (parentView) {
@@ -9025,6 +9359,8 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
             let autoBtn = document.querySelector(`[onclick*="('${targetId}'"]`);
             if(autoBtn) autoBtn.classList.add('active');
         }
+        if (targetId === 'my') void window.levelOverview?.refresh();
+        if (targetId === 'reserve') window.nftMarket?.resume();
         window.earnVaults?.sync(targetId === 'earn');
         window.syncLiveFeedView?.();
         // View switch scroll fix: Always start from top when changing views
@@ -9098,6 +9434,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
     };
     window.closeModal = id => {
         window.quotaView?.close(id);
+        if (id === 'pendingReservations47') window.memberInsights?.closeSheet();
         if (id === 'txModal') window.invalidateHealthPreview?.();
         if (id === 'setup2FAModal') window.clearTwoFASetup?.();
         if (id === 'walletBindModal') window.clearGeneralOTP?.('bind-wallet');
@@ -9109,6 +9446,7 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
         // Stop incoming updates immediately, retain the article until the fade ends.
         if (id === 'userSupportModal') window.supportChatOpen = false;
         if (id === 'accountSettingsModal') window.teamAccount?.close();
+        if (id === 'accountSettingsModal') window.dashboardPrivacy?.close();
         if (id === 'sendMoneyModal' && window.cancelP2PScanHandshake) {
             window.cancelP2PScanHandshake();
         }
@@ -9421,54 +9759,51 @@ const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostnam
 
     /* JS 06 | THEME ENGINE (DARK / LIGHT) & SETTINGS | END */
 /* JS 07 | SMART WEATHER & LOCATION API | START */
-    window.loadLiveWeather = async () => {
-        const tempEl = document.getElementById('wTemp');
-        const locEl = document.getElementById('wLoc');
-        if (!tempEl || !locEl) return;
-
-        /* 30-Minute Cache Check (Zero API Drain) */
-        const cachedWeather = JSON.parse(localStorage.getItem('tcm_weather') || '{"time":0}');
-        if (Date.now() - cachedWeather.time < 30 * 60 * 1000 && cachedWeather.temp) {
-            tempEl.innerHTML = cachedWeather.temp;
-            locEl.innerHTML = cachedWeather.loc;
-            return;
+    window.loadLiveWeather = async (force=false) => {
+        const badge=document.getElementById('profileWeather'),temp=document.getElementById('wTemp'),place=document.getElementById('wLoc');
+        if (!badge || badge.getAttribute('aria-busy')==='true') return;
+        function paint({degrees,city,code}) {
+            let icon='sun';
+            if ([1,2,3].includes(code)) icon='cloud-sun';
+            if ([45,48].includes(code)) icon='smog';
+            if (code>=51) icon='cloud-rain';
+            if ([71,73,75,77,85,86].includes(code)) icon='snowflake';
+            if (code>=95) icon='bolt';
+            const symbol=document.createElement('i');
+            symbol.className='fas fa-'+icon;
+            symbol.style.color=({sun:'#facc15','cloud-sun':'#fcd34d',smog:'#94a3b8','cloud-rain':'#60a5fa',snowflake:'#bae6fd',bolt:'#fbbf24'})[icon];
+            temp.replaceChildren(degrees+'°C ',symbol);
+            place.textContent=city;
+            badge.title=city+' · Update weather';
         }
-
+        let cache;
+        try {cache=JSON.parse(localStorage.getItem('tcm_weather'));} catch {}
+        const usable=Number.isFinite(cache?.degrees) && typeof cache.city==='string' && cache.city.length<=80;
+        if (usable) {
+            paint(cache);
+            if (force!==true && Date.now()-cache.time<1800000) return;
+        }
+        badge.setAttribute('aria-busy','true');
+        const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+        const get=async url=>{
+            const r=await fetch(url,{signal:controller.signal,cache:'no-store'});
+            if(!r.ok)throw Error();
+            return r.json();
+        };
         try {
-            const geoRes = await fetch('https://get.geojs.io/v1/ip/geo.json');
-            const geoData = await geoRes.json();
-            const lat = geoData.latitude, lon = geoData.longitude;
-            let city = geoData.city || geoData.region || 'Unknown';
-            if (city.length > 11) {
-                locEl.innerHTML = `<span class="w-loc-text sliding-name" style="--slide-dist: -${(city.length-11)*5}px;">${city}</span>`;
-            } else {
-                locEl.innerText = city;
-            }
-
-            const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
-            const wData = await wRes.json();
-            const temp = Math.round(wData.current_weather.temperature);
-            const code = wData.current_weather.weathercode;
-
-            let icon = '<i class="fas fa-sun" style="color: #facc15; margin-left:4px;"></i>';
-            if ([1, 2, 3].includes(code)) icon = '<i class="fas fa-cloud-sun" style="color: #fcd34d; margin-left:4px;"></i>';
-            if ([45, 48].includes(code)) icon = '<i class="fas fa-smog" style="color: #94a3b8; margin-left:4px;"></i>';
-            if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) icon = '<i class="fas fa-cloud-rain" style="color: #60a5fa; margin-left:4px;"></i>';
-            if ([71, 73, 75, 77, 85, 86].includes(code)) icon = '<i class="fas fa-snowflake" style="color: #bae6fd; margin-left:4px;"></i>';
-            if ([95, 96, 99].includes(code)) icon = '<i class="fas fa-bolt" style="color: #fbbf24; margin-left:4px;"></i>';
-
-            let finalTemp = `${temp}°C ${icon}`;
-            let finalLoc = city.length > 11 ? `<span class="w-loc-text sliding-name" style="--slide-dist: -${(city.length-11)*5}px;">${city}</span>` : city;
-
-            localStorage.setItem('tcm_weather', JSON.stringify({ time: Date.now(), temp: finalTemp, loc: finalLoc }));
-
-            tempEl.innerHTML = finalTemp;
-            locEl.innerHTML = finalLoc;
-        } catch (e) {
-            console.warn("Weather Sync Failed:", e);
-            tempEl.innerHTML = `--°C <i class="fas fa-cloud" style="color: #64748b; margin-left:4px;"></i>`;
-            locEl.innerText = "Offline";
-        }
+            const geo=await get('https://get.geojs.io/v1/ip/geo.json');
+            const lat=Number.parseFloat(geo.latitude),lon=Number.parseFloat(geo.longitude);
+            if(!(Math.abs(lat)<=90 && Math.abs(lon)<=180))throw Error();
+            const data=await get('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current_weather=true');
+            if(!Number.isFinite(data.current_weather?.temperature))throw Error();
+            const next={degrees:Math.round(data.current_weather.temperature),code:data.current_weather.weathercode,
+                city:String(geo.city||geo.region||'Unknown').slice(0,80),time:Date.now()};
+            paint(next);
+            try {localStorage.setItem('tcm_weather',JSON.stringify(next));} catch {}
+        } catch {
+            if (!usable) {temp.textContent='--°C ☁';place.textContent='Offline';}
+            badge.title='Weather unavailable · Tap to update';
+        } finally {clearTimeout(timer);badge.setAttribute('aria-busy','false');}
     };
     setTimeout(window.loadLiveWeather, 2000);
  /* JS 07 | SMART WEATHER & LOCATION API | END */
@@ -10619,6 +10954,7 @@ window.clearDashboardSession = () => {
     if (window.stakingDeadlineState) { clearTimeout(window.stakingDeadlineState.timer); window.stakingDeadlineState.timer = null; window.stakingDeadlineState.signature = null; window.stakingDeadlineState.deferred = false; }
     if (!logoutStarted) clearDashboardCredentials();
     window.partnerDisplay?.clear();
+    window.memberInsights?.clear();
     window.dashboardSession.closed = true;
     window.dashboardSession.verified = false;
     window.dashboardSession.epoch += 1;
@@ -10695,6 +11031,8 @@ window.dashboardRequest = async (endpoint, method = 'GET', body = null) => {
         else if (response.status === 401 || response.status === 403) {
             window.handleDashboardAccess(response.status, result.message, result.code);
         }
+        if (typeof result?.message==='string' && /failed to fetch|networkerror|load failed/i.test(result.message) &&
+            /^\/(team-switch|user\/(display-name|abdar))/.test(endpoint)) result.message='Connection interrupted. Please try again.';
         return { ...result, status: response.status, success: response.ok && result.success === true };
     } catch (error) {
         return {
@@ -10703,6 +11041,7 @@ window.dashboardRequest = async (endpoint, method = 'GET', body = null) => {
             outcomeUnknown: method !== 'GET',
             message: method !== 'GET'
                 ? 'Request outcome is unconfirmed. Refresh and check history before retrying.'
+                : endpoint.startsWith('/team-switch') ? 'Team updates are unavailable. Check your connection and refresh.'
                 : (error.name === 'AbortError' ? 'Connection timed out.' : error.message)
         };
     } finally {
@@ -12571,6 +12910,7 @@ window.applyDashboardSnapshot = data => {
         if (element) element.textContent = value;
     };
     window.paintProfileName(user);
+    window.renderLevelProgress?.();
 
     window.renderDashboardRoleBadge(user.Role);
     text('uUID', uid);
@@ -12593,14 +12933,11 @@ window.applyDashboardSnapshot = data => {
         }
     }
     const levelText = document.getElementById('uLevelText');
-    const levelBarFill = document.getElementById('uLevelBarFill');
+
     if (levelText) {
         levelText.textContent = rank >= 6 ? 'VIP Level 6' : `Level ${rank}`;
     }
-    if (levelBarFill) {
-        const fillPcts = [15, 25, 42, 62, 78, 88, 100];
-        levelBarFill.style.width = (fillPcts[Math.min(rank, 6)] || 15) + '%';
-    }
+
     const select = document.getElementById('levelSelect');
     if (select) {
         const trading = window.walletSource.current()?.tradingLevel ?? rank;
@@ -12628,7 +12965,8 @@ window.applyDashboardSnapshot = data => {
     }
     window.dashboardSession.verified = true;
     window.closureTransfers?.snapshot();
-    void window.economyDisplay?.refresh();
+    void window.economyDisplay?.refresh()?.then(()=>window.renderLevelProgress?.());
+    void window.levelOverview?.refresh();
     referralStakingTracker.draw(data);
     window.dispatchEvent(new Event('tcm:dashboard-ready'));
     window.renderWalletData(wallet);
@@ -12890,6 +13228,8 @@ window.fetchAPI = async (endpoint, method = 'GET', body = null) => {
             for (const resolve of state.waiters.splice(0)) resolve();
         }
     }
+    if (path === '/nft/reserve' && result?.status === 409 && result.code === 'RESERVATION_UNAVAILABLE' &&
+        result.success === false && !result.outcomeUnknown) return result;
     // Refresh even when a transport timeout leaves the commit outcome uncertain.
     state.freshVersion = (state.freshVersion || 0) + 1;
     const refresh = await window.syncDashboardState();
@@ -12914,6 +13254,7 @@ window.addEventListener('storage', event => {
     if (event.key === 'token' || event.key === 'uid' || event.key === null) {
         // Do not remove credentials belonging to a newly logged-in account in another tab.
         window.partnerDisplay?.clear();
+    window.memberInsights?.clear();
     window.dashboardSession.closed = true;
         window.dashboardSession.epoch += 1;
         if (window.socket) window.socket.disconnect();
@@ -13003,7 +13344,83 @@ window.scheduleDashboardSocketReconnect = () => {
      } else address.removeAttribute('aria-label');
  }
 
+ // Reservation failure presentation. Only a definitive, uncommitted response may use this message.
+ window.reservationNotice = (() => {
+     let pending, timer, toast;
+     function removeStatus() {
+         document.getElementById('todayReservationFailure')?.remove();
+         const empty = document.querySelector('#tab-today [data-failure-placeholder]');
+         if (empty) {
+             empty.style.display = empty.dataset.failurePlaceholder;
+             delete empty.dataset.failurePlaceholder;
+         }
+     }
+     const key = uid => 'tcm:reservation-failure:' + uid;
+     function render() {
+         const uid = localStorage.getItem('uid');
+         let day = pending?.uid === uid ? pending.day : null;
+         try { day ||= sessionStorage.getItem(key(uid)); } catch {}
+         const slot = document.getElementById('tab-today');
+         const prior = document.getElementById('todayReservationFailure');
+         if (!uid || !slot || day !== new Date().toISOString().slice(0,10)) {
+             removeStatus();
+             return;
+         }
+         if (prior) return;
+         const empty = slot.querySelector('.empty-state .fa-file-invoice-dollar')?.closest('.empty-state');
+         if (empty && empty.dataset.failurePlaceholder === undefined) {
+             empty.dataset.failurePlaceholder = empty.style.display;
+             empty.style.display = 'none';
+         }
+         const state = document.createElement('div');
+         state.id = 'todayReservationFailure';
+         state.setAttribute('role','status');
+         state.style.cssText = 'background:var(--bg-card);color:var(--text-main);border-inline-start:3px solid var(--warning);padding:12px 14px;margin:0 0 12px;border-radius:12px;font-weight:600';
+         state.textContent = "Today's Reservation Failed";
+         slot.prepend(state);
+     }
+     function dismiss() {
+         clearTimeout(timer);
+         toast?.remove();
+         toast = null;
+     }
+     function clear(uid) {
+         dismiss();
+         pending = null;
+         try { sessionStorage.removeItem(key(uid)); } catch {}
+         removeStatus();
+     }
+     function show(uid,day,current) {
+         dismiss();
+         pending = {uid,day};
+         try { sessionStorage.setItem(key(uid),day); } catch {}
+         window.closeNftScannerModal();
+         const bar = toast = document.createElement('div');
+         bar.id = 'reservationFailureToast';
+         bar.setAttribute('role','status');
+         bar.style.cssText = 'position:fixed;top:calc(12px + env(safe-area-inset-top,0px));inset-inline:12px;margin:auto;max-width:680px;box-sizing:border-box;z-index:calc(var(--z-max) + 1);background:var(--bg-card);color:var(--text-main);box-shadow:0 6px 24px var(--shadow);border:1px solid var(--border);border-inline-start:3px solid var(--warning);border-radius:14px;padding:11px 15px;font-size:.875rem;line-height:1.45;pointer-events:none';
+         const title = document.createElement('strong');
+         title.textContent = 'Reservation Failed';
+         bar.append(title," — Today's NFT reservation could not be completed due to high market demand. No balance was deducted.");
+         document.body.append(bar);
+         const motion = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+         const frames = [{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'translateY(0)'}];
+         if (motion) bar.animate?.(frames,{duration:180,easing:'ease-out'});
+         timer = setTimeout(() => {
+             if (motion) bar.animate?.(frames,{direction:'reverse',duration:180,fill:'forwards'});
+             timer = setTimeout(() => {
+                 dismiss();
+                 if (!current()) return;
+                 window.switchTab('today');
+                 render();
+             },motion ? 180 : 0);
+         },motion ? 1820 : 2000);
+     }
+     return {show,clear,render,dismiss};
+ })();
+
  window.startNftReserveScan = async function() {
+     window.reservationNotice.dismiss();
      const paused=window.economyDisplay?.current() && window.economyDisplay.reason('Reserve');
      if(paused) {
          const policy=await window.economyDisplay.refresh();
@@ -13055,6 +13472,11 @@ window.scheduleDashboardSocketReconnect = () => {
      const reserved = result?.nftData;
      if (!result?.success || !reserved?.orderId || !reserved.docId) {
          if (!isCurrentScan()) return;
+         if (result?.status === 409 && result.code === 'RESERVATION_UNAVAILABLE' &&
+             result.success === false && !result.outcomeUnknown) {
+             return window.reservationNotice.show(uid,result.cycle,currentSession);
+         }
+         if (result?.success === false && !result.outcomeUnknown) window.nftMarket?.recover();
          modal.dataset.state = 'error';
          scanTitle.textContent = !result || result.outcomeUnknown || result.success
              ? 'Check your collection' : 'Reservation Unavailable';
@@ -13067,6 +13489,7 @@ window.scheduleDashboardSocketReconnect = () => {
          return;
      }
 
+     window.reservationNotice.clear(uid);
      window.tcmNFTUI.acceptReceipt(result.orderReceipt, uid, reserved.orderId);
      if (isCurrentScan()) {
          renderReservationChecks(result.nftData);
@@ -13693,20 +14116,49 @@ window.renderNFTBlockchainReference = raw => {
 };
 // NFT BLOCKCHAIN REFERENCE END
 
+ // NFT MARKET RESET START
  window.globalNFTMarketList = [];
-
- window.loadGlobalNFTMarketFromAPI = async () => {
-     try {
-         const result = await window.fetchAPI('/nft/market');
-         if (result.success) {
-             window.globalNFTMarketList = result.data;
-             console.log("Global Market Loaded from:", result.source);
-             // If you have a UI container for market, render it here
-         }
-     } catch (e) {
-         console.error("Market Load Error:", e);
+ window.nftMarket = (() => {
+     let generation = 0, dirty = false, inFlight = null, timer;
+     const active = () => !document.hidden && window.dashboardSession?.verified &&
+         !window.dashboardSession.closed && !window.dashboardSession.blocked;
+     async function load() {
+         if (!active()) return;
+         if (inFlight) return inFlight;
+         const version = generation, epoch = window.dashboardSession.epoch;
+         dirty = true;
+         inFlight = window.fetchAPI('/nft/market').then(result => {
+             if (version !== generation || !active() || epoch !== window.dashboardSession.epoch) return;
+             if (result?.success && Array.isArray(result.data)) {
+                 window.globalNFTMarketList = result.data;
+                 dirty = false;
+             }
+         }).catch(() => { /* Retry on the next visible visit. Never retry a reservation POST. */ })
+           .finally(() => { if (version === generation) inFlight = null; });
+         return inFlight;
      }
- };
+     function resume() {
+         if (dirty && active() && document.getElementById('tab-reserve')?.getClientRects().length) void load();
+     }
+     function invalidate() {
+         ++generation;
+         window.globalNFTMarketList = [];
+         inFlight = null;
+         dirty = true;
+         clearTimeout(timer);
+         timer = setTimeout(resume, 100);
+     }
+     function recover() {
+         // A suspended page can miss the socket event. Only re-read a previously loaded market.
+         if (inFlight || window.globalNFTMarketList.length) invalidate();
+         else resume();
+     }
+     document.addEventListener('visibilitychange', () => { if (!document.hidden) recover(); });
+     window.addEventListener('pageshow', event => { if (event.persisted) recover(); });
+     window.loadGlobalNFTMarketFromAPI = load;
+     return { invalidate, recover, resume };
+ })();
+ // NFT MARKET RESET END
 
  window.currentReservationCursor = 'first';
  window.hasMoreReservations = true;
@@ -13895,6 +14347,7 @@ window.renderNFTBlockchainReference = raw => {
          if(!isLoadMore) todayTab.innerHTML = `<div class="empty-state" style="color:var(--error);"><i class="fas fa-exclamation-triangle"></i><p>Failed to load data.</p></div>`;
      } finally {
          window.isLoadingReservations = false;
+         window.reservationNotice?.render();
      }
  };
  // =================================================================================
@@ -13919,6 +14372,7 @@ window.renderNFTBlockchainReference = raw => {
      if (window.reserveCycleDay === undefined) window.reserveCycleDay = cycle;
      if (cycle > window.reserveCycleDay) {
          window.reserveCycleDay = cycle;
+         window.reservationNotice?.render();
          window.hasMoreReservations = true;
          if (typeof window.fetchInitialDataFromAPI === 'function') {
              return window.fetchInitialDataFromAPI();
@@ -17134,6 +17588,7 @@ window.TCM2FAQR=Object.freeze({render(canvas,uri){
 
  window.openTxModal = async (type) => {
      if (type === 'Withdraw') await window.recoverFinancialRequest('withdraw');
+     if (type === 'Withdraw' && window.TCMAppControl?.block('withdrawals')) return;
      if (type === 'Deposit' && window.RAM_STATE?.user?.Status === 'Pending_Deletion') {
          window.showDepositDeletionWarning();
          return;
@@ -17780,6 +18235,7 @@ window.withdrawalLimits = createWithdrawalLimits();
 
     window.openSendModal = async () => {
         await window.recoverFinancialRequest('p2p');
+        if (window.TCMAppControl?.block('p2p')) return;
         if (!window.is2FABound) {
             window.showToast("Please Bind Google 2FA First!", true);
             window.openSecurityCenter();
@@ -19112,6 +19568,7 @@ window.withdrawalLimits = createWithdrawalLimits();
         const pages = window.teamHandPages = {};
         try {
             window.openModal('teamModal');
+            void window.memberInsights?.team();
             const loader = document.getElementById('teamLoader');
             const dataBox = document.getElementById('teamDataBox');
 
@@ -19170,9 +19627,10 @@ window.withdrawalLimits = createWithdrawalLimits();
 /* JS 20 | SMART AVATAR UPLOAD & COMPRESSION | START */
     window.handleDpClick = () => {
         const dpInput = document.getElementById('dpInput');
-        let hasCustomImage = localStorage.getItem('tcm_user_dp');
-
-        if (hasCustomImage && hasCustomImage.length > 500) {
+        const user=window.RAM_STATE?.user;
+        const src=user?.Avatar || user?.avatar || localStorage.getItem('tcm_user_dp') ||
+            document.getElementById('uAvatar')?.getAttribute('src');
+        if (src && !src.startsWith('data:image/svg+xml')) {
             window.openModal('dpActionModal');
         } else {
             if(dpInput) dpInput.click();
@@ -19199,6 +19657,7 @@ window.withdrawalLimits = createWithdrawalLimits();
             const image = await TCMedia.compressAvatar(file);
             const avatar = await TCMedia.setAvatar(image);
             localStorage.setItem('tcm_user_dp',avatar);
+            if (window.RAM_STATE?.user) window.RAM_STATE.user.Avatar=avatar;
             for(const id of ['uAvatar','sbAvatar']) {
                 const img=document.getElementById(id);
                 if(img)img.src=avatar;
@@ -19223,13 +19682,23 @@ window.withdrawalLimits = createWithdrawalLimits();
         }
 
         try {
-            const uid = localStorage.getItem('uid');
+            const uid = localStorage.getItem('uid'),scope=window.dashboardSession?.epoch;
             const defaultAvatar = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwZjVmZiIgb3BhY2l0eT0iMC40IiBkPSJNMTIgMkM5LjI0MyAyIDcgNC4yNDMgNyA3czIuMjQzIDUgNSA1IDUtMi4yNDMgNS01LTIuMjQzLTUtNS01eiIvPjxwYXRoIGZpbGw9IiMwMGY1ZmYiIGQ9Ik0xMiAxNGMtNC40MTggMC04IDMuMTM0LTggN3YxaDE2di0xYzAtMy44NjYtMy41ODItNy04LTd6Ii8+PC9zdmc+";
 
             const result = await window.fetchAPI('/user/remove-avatar', 'POST', { uid });
+            if (localStorage.getItem('uid')!==uid || scope!==window.dashboardSession?.epoch) return;
 
             if (result.success) {
+                window.dashboardSync.invalidationVersion=(window.dashboardSync.invalidationVersion||0)+1;
                 localStorage.removeItem('tcm_user_dp');
+                if(window.RAM_STATE?.user) {
+                    window.RAM_STATE.user.Avatar='';
+                    delete window.RAM_STATE.user.avatar;
+                }
+                try {
+                    const cached=JSON.parse(localStorage.getItem('tcm_static_user')||'null');
+                    if(cached?.UID===uid)localStorage.setItem('tcm_static_user',JSON.stringify({...cached,Avatar:''}));
+                } catch {}
                 document.getElementById('uAvatar').src = defaultAvatar;
                 const sbAvatar = document.getElementById('sbAvatar');
                 if (sbAvatar) sbAvatar.src = defaultAvatar;
@@ -19270,8 +19739,9 @@ window.withdrawalLimits = createWithdrawalLimits();
     function showFeedState(state) {
         const container = document.getElementById('liveFeedContainer');
         if (!container || container.querySelector('[data-feed-state="'+state+'"]')) return;
-        container.classList.toggle('member-locked',state === 'locked');
-        if (state !== 'locked') {
+        const locked=state==='locked' || state==='personal';
+        container.classList.toggle('member-locked',locked);
+        if (!locked) {
             const status = document.createElement('div');
             status.dataset.feedState = state;
             status.setAttribute('role','status');
@@ -19280,7 +19750,7 @@ window.withdrawalLimits = createWithdrawalLimits();
             container.replaceChildren(status);
             return;
         }
-        container.innerHTML=`<div data-feed-state="locked" class="feed-lock" role="status">
+        container.innerHTML=`<div data-feed-state="${state}" class="feed-lock" role="status">
             <svg class="feed-lock-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>
             </svg>
@@ -19288,12 +19758,17 @@ window.withdrawalLimits = createWithdrawalLimits();
             <span class="feed-lock-badge"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6 10V7a6 6 0 1 1 12 0v3a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3Zm3 0h6V7a3 3 0 0 0-6 0Zm2 4h2v4h-2Z"/></svg>RESTRICTED</span>
             <span class="feed-lock-sub">Access restricted by administrator</span>
         </div>`;
+        if (state==='personal') {
+            container.querySelector('strong').textContent='Live feed off';
+            container.querySelector('.feed-lock-sub').textContent='Manage in Account Information';
+        }
     }
     function reset(state = 'checking') {
         ++epoch;flight = null;lastFetch = 0;holdUntil = 0;stop();
         clearTimeout(expiry);expiry = null;details.clear();refs = null;signature = null;
         // Keep a confirmed lock in place while rechecking the same session.
-        if (state === 'checking' && owner === identity() && document.querySelector('#liveFeedContainer.member-locked')) state = 'locked';
+        if (state === 'checking' && owner === identity() && document.querySelector('#liveFeedContainer.member-locked'))
+            state=document.getElementById('liveFeedContainer')?.querySelector('[data-feed-state="personal"]')?'personal':'locked';
         showFeedState(state);
         window.globalLiveTransactions = [];window.currentLiveTxIndex = 0;
     }
@@ -19311,6 +19786,7 @@ window.withdrawalLimits = createWithdrawalLimits();
         reset();
         if (allowed()) void window.initLiveGlobalFeed();
     }
+    window.refreshMemberFeed = refreshPolicy;
     const timeFormat = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',
         hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
     const amountOK = value => typeof value === 'string' && /^\d{1,10}\.\d{6}$/.test(value);
@@ -19505,7 +19981,7 @@ window.withdrawalLimits = createWithdrawalLimits();
                     if (rows.length) start();
                     else {refs = null;showFeedState('empty');}
                 } else {
-                    reset(result?.success && result.show_full_live_feed === false ? 'locked' : 'error');
+                    reset(result?.success && result.show_full_live_feed === false ? (result.personalOff?'personal':'locked') : 'error');
                     lastFetch = Date.now();
                 }
             } catch (_) { if (generation === epoch) reset('error'); }
@@ -20023,6 +20499,105 @@ window.withdrawalLimits = createWithdrawalLimits();
         autoConnect: false
     }) : null;
 
+    // Account privacy uses the existing authenticated controls request and socket.
+    window.dashboardPrivacy = (() => {
+        const by=id=>document.getElementById(id);
+        const dialog=by('preferenceDialog'),input=by('preferencePassword'),eye=by('preferenceEye');
+        const notice=by('privacyNotice'),confirm=by('preferenceSave'),cancel=by('preferenceCancel');
+        const features=['feed','chat'];
+        let state=null,selection=null,busy=false;
+        const identity=()=>[localStorage.getItem('uid'),localStorage.getItem('token'),window.dashboardSession?.epoch];
+        const same=s=>s.every((v,i)=>v===identity()[i]);
+        function displayPassword(show) {
+            input.type=show?'text':'password';
+            eye.setAttribute('aria-label',show?'Hide password':'Show password');
+            eye.setAttribute('aria-pressed',String(show));
+        }
+        function waiting(value) {
+            busy=value;
+            confirm.disabled=cancel.disabled=eye.disabled=input.disabled=value;
+            confirm.textContent=value?'Saving…':'Save / Confirm';
+        }
+        function close() {
+            selection=null;
+            if(dialog.open)dialog.close();
+            input.value='';
+            displayPassword(false);
+            by('preferenceError').textContent='';
+            waiting(false);
+        }
+        function render(next,failed=false) {
+            state=next && Number.isSafeInteger(next.revision) && features.every(key=>
+                typeof next[key+'Allowed']==='boolean' && typeof next[key+'Enabled']==='boolean') ? next : null;
+            if(selection && (!state?.[selection.key+'Allowed'] || state.revision!==selection.revision)) close();
+            for(const key of features) {
+                const button=by(key+'Choice'),allowed=!!state?.[key+'Allowed'];
+                button.disabled=!allowed;
+                button.setAttribute('aria-checked',String(allowed && state[key+'Enabled']));
+                by(key+'ChoiceState').textContent=!state?(failed?'Unavailable':'Checking…'):
+                    !allowed?'Locked by administrator':state[key+'Enabled']?'On':'Off';
+            }
+            by('privacyRefresh').hidden=!failed;
+        }
+        function open() {
+            notice.textContent='';
+            render(null);
+            void window.memberChatAccess?.refresh();
+        }
+        for(const key of features) by(key+'Choice').onclick=()=>{
+            if(!state?.[key+'Allowed'] || busy || dialog.open) return;
+            const enabled=!state[key+'Enabled'];
+            selection={key,enabled,revision:state.revision,session:identity()};
+            notice.textContent='';
+            by('preferenceTitle').textContent='Turn '+(enabled?'on ':'off ')+by(key+'ChoiceLabel').textContent+'?';
+            dialog.showModal();
+            input.focus();
+        };
+        by('privacyRefresh').onclick=open;
+        eye.onclick=()=>displayPassword(input.type==='password');
+        cancel.onclick=close;
+        dialog.oncancel=e=>{e.preventDefault();if(!busy)close();};
+        function sync() {
+            render(null);
+            window.memberChatAccess?.recheck();
+            window.refreshMemberFeed?.();
+        }
+        by('preferenceForm').onsubmit=async e=>{
+            e.preventDefault();
+            const s=selection;
+            if(!s || !same(s.session) || !state?.[s.key+'Allowed'] || busy || !input.value) return;
+            waiting(true);
+            by('preferenceError').textContent='';
+            const pending=window.fetchAPI('/user/dashboard-preferences','POST',{
+                feature:s.key,enabled:s.enabled,revision:s.revision,password:input.value
+            });
+            input.value='';displayPassword(false);
+            let response;
+            try {response=await pending;} catch {response={};}
+            if(s!==selection) return;
+            if(!same(s.session)) return close();
+            waiting(false);
+            if(response.success || response.status===409 || response.outcomeUnknown){
+                close();
+                notice.textContent=response.success?'Saved Changes':response.code==='FEATURE_LOCKED'?
+                    'Access changed. This feature is locked.':'Checking your latest settings…';
+                sync();
+                return;
+            }
+            by('preferenceError').textContent=response.code==='WRONG_PASSWORD'?'Incorrect password. Please try again.':
+                response.status===429?'Too many attempts. Try again in '+Math.max(1,Math.ceil((response.retryAfter||300)/60))+' min.':
+                'Could not confirm your password. Please try again.';
+            input.focus();
+        };
+        window.socket?.on('dashboard_preferences_changed',event=>{
+            if(state && event?.revision===state.revision)return;
+            sync();
+        });
+        window.socket?.on('global_feed_policy_changed',()=>{render(null);void window.memberChatAccess?.recheck();});
+        window.addEventListener('pagehide',close);
+        return {open,close,render};
+    })();
+
     window.memberChatAccess = (() => {
         const popup = document.getElementById('chat-window');
         let enabled = false, epoch = 0, flight = null, opening = false;
@@ -20051,6 +20626,7 @@ window.withdrawalLimits = createWithdrawalLimits();
             if (allow && (opening || changed) && popup.style.display === 'flex' && !popup.classList.contains('closing')) {
                 window.showChatList?.();
             }
+            if (changed) window.DashboardPreview?.syncControls?.();
             if (allow && changed) void window.DashboardPreview?.loadSettings?.();
             if (allow && (opening || changed)) void window.syncChatInitialData?.();
             opening = false;
@@ -20058,6 +20634,7 @@ window.withdrawalLimits = createWithdrawalLimits();
         // A response belongs only to the access check or chat session that started it.
         function lock(reason = 'Checking chat access…') {
             epoch++; flight = null; apply(false, reason);
+            window.dashboardPrivacy?.render(null,reason==='Chat access unavailable');
         }
         function denied(generation, unavailable) {
             if (generation !== epoch || flight) return;
@@ -20070,13 +20647,14 @@ window.withdrawalLimits = createWithdrawalLimits();
             if (flight) return flight;
             if (!enabled) renderStatus('Checking chat access…');
             const generation = ++epoch;
-            flight = Promise.resolve().then(() => window.fetchAPI('/member-controls'))
+            flight = Promise.resolve().then(() => window.fetchAPI('/member-controls?preferences=1'))
                 .then(r => {
                     if (generation !== epoch) return;
                     if (r?.success !== true || typeof r.chatEnabled !== 'boolean') return lock('Chat access unavailable');
                     // Expire earlier guarded replies before starting the newly authorized reads.
                     epoch++; flight = null;
-                    apply(r.chatEnabled, 'Chat locked');
+                    window.dashboardPrivacy?.render(r.preferences,!r.preferences);
+                    apply(r.chatEnabled, r.preferences?.chatAllowed ? 'Chat is off in Account Information' : 'Chat locked');
                 })
                 .catch(() => { if (generation === epoch) lock('Chat access unavailable'); });
             return flight;
@@ -20094,7 +20672,11 @@ window.withdrawalLimits = createWithdrawalLimits();
         window.addEventListener('pagehide', () => lock());
         window.addEventListener('pageshow', e => { if (e.persisted) void refresh(); });
         window.addEventListener('storage', e => { if (e.key === null || ['token','uid'].includes(e.key)) lock(); });
-        return {lock,refresh,denied,generation:() => epoch,locked:() => !enabled};
+        function recheck() {
+            ++epoch;flight=null;
+            return refresh();
+        }
+        return {lock,refresh,recheck,denied,generation:() => epoch,locked:() => !enabled};
     })();
 
     if (window.socket) {
@@ -20148,6 +20730,8 @@ window.withdrawalLimits = createWithdrawalLimits();
             }, 250);
         };
         window.socket.on('dashboard_invalidated', queueDashboardInvalidation);
+        window.socket.on('nft:market:reset', window.nftMarket.invalidate);
+        window.socket.on('connect', window.nftMarket.recover);
         window.socket.on('deposit_detected', event => {
             if (event?.status === 'CREDITED') {
                 queueDashboardInvalidation({ uid: event.userUid });
@@ -21181,6 +21765,7 @@ window.withdrawalLimits = createWithdrawalLimits();
     window.showChatList=()=>{window.ChatHistory?.invalidate();roomVersion++;stopLive();releaseFiles();window.exitSelectMode();origShow();};
     window.toggleChatWindow=()=>{const closing=DashboardMotion.chatOpen();if(closing){window.ChatHistory?.invalidate();roomVersion++;stopLive();window.exitSelectMode();releaseFiles();}origToggle();};
     window.openChatRoom=async(mode,name,avatar='',target='',options={})=>{
+        if(mode==='private'&&window.TCMAppControl?.block('privateChat'))return;
         if(!['global','private'].includes(mode)||(mode==='private'&&!valid(target)))return;
         const version=++roomVersion,s=current();stopLive();releaseFiles();window.exitSelectMode();presence={online:false,lastActive:0};
         if(mode==='private'){
@@ -21923,6 +22508,7 @@ window.withdrawalLimits = createWithdrawalLimits();
     };
     let asking=false;
     window.askTeamMember=async({uid,name,avatar})=>{
+        if(window.TCMAppControl?.block('privateChat'))return;
         const s=current();
         if(asking||!valid(uid)||uid===s.uid||!live(s))return;
         asking=true;
@@ -21960,6 +22546,7 @@ window.withdrawalLimits = createWithdrawalLimits();
     const finish=window.chatFinishDelivery;window.chatFinishDelivery=(id,error,committed)=>{const state=window.chatDeliveries.get(id);finish(id,error,committed);if(state&&state.mode!=='support'&&live({uid:state.uid,token:state.token})&&window.currentChatMode===state.mode&&(state.mode==='global'||window.activePrivateUid===state.target))window.renderChatMessages(rows(current()));};
     window.chat15RenderFriends=data=>{
         const el=$('friends-list-container');if(!el)return;const list=Array.isArray(data)?data:[];
+        if(window.TCMAppControl?.paused('privateChat')){el.textContent='Private chat is temporarily paused.';return;}
         window.unreadChatCount=list.reduce((sum,m)=>sum+Math.max(0,Math.trunc(Number(m.unreadCount)||0)),0);
         let html='<h5 style="color:var(--text-sub);margin:15px 0 10px 5px;font-size:0.75rem;font-weight:600;text-transform:uppercase">Direct Messages</h5>';
         for(const f of list){if(!valid(f.uid))continue;const unread=Math.max(0,Math.trunc(Number(f.unreadCount)||0));
@@ -22191,6 +22778,104 @@ window.TCMSupportPending = function(validate) {
     document.getElementById('apkDownload').addEventListener('click', () => window.closeModal('appDownloadModal'));
 
 
+    // Member display only. The server enforces each feature independently.
+    (() => {
+        const by=id=>document.getElementById(id),dialog=by('update48'),later=by('updateLater48'),hint=by('updateHint48');
+        const native=(location.protocol==='file:'||location.origin==='https://appassets.androidplatform.net') &&
+            /\bTCMNFT\/(\d+\.\d+(?:\.\d+)?) \(versionCode=([1-9]\d*)\)/.exec(navigator.userAgent);
+        const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+        const labels={pendingCalls:'Pending reservation calls',privateChat:'Private chat',p2p:'P2P transfers',withdrawals:'Withdrawals'};
+        let state,offer,required=false,skipped,loading,last=0,loadedVersion=-1;
+        function paused(key){
+            return state?.features?.[key]===false || state?.[key]===false || (key==='privateChat' && state?.chatPaused===true);
+        }
+        function block(key){
+            if(!paused(key))return false;
+            window.showToast?.(labels[key]+' paused. Please try again later.',true);
+            return true;
+        }
+        function display(manual=false){
+            const u=offer;
+            const active=!ios&&u&&['OPTIONAL','FORCE'].includes(u.mode)&&Number.isSafeInteger(u.versionCode)&&u.versionCode>0&&
+                (!native||u.versionCode>Number(native[2]))&&/^\d+\.\d+\.\d+$/.test(u.versionName)&&
+                typeof u.downloadUrl==='string'&&u.downloadUrl.length<=300&&
+                /^https:\/\/(?:tcmnft\.in|www\.tcmnft\.in|tcm-bakend\.onrender\.com)\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.apk$/.test(u.downloadUrl);
+            // A browser has no installed APK version. Only an older Android app can require installation.
+            required=!!(active&&native&&u.mode==='FORCE');
+            if(!active||state?.full||window.RAM_STATE?.user?.Status==='Pending_Deletion'||window.deletionVerification?.scheduling||
+                !window.dashboardSession?.verified||(!manual&&!required&&u.versionCode===skipped)){
+                if(dialog.open)dialog.close();
+                return false;
+            }
+            by('appUpdateBanner').hidden=true;
+            by('updateTitle48').textContent=required?'Update required':native?'Update available':'New Android release';
+            by('updateVersion48').textContent='TCM NFT · Android v'+u.versionName;
+            by('updateNotes48').textContent=u.releaseNotes||'Download the latest version of the Android app.';
+            by('updateLink48').href=u.downloadUrl;
+            by('updateLink48').textContent=native?'Download update':'Download Android APK';
+            hint.hidden=!required;
+            hint.textContent=required?'Install the update, then reopen the app to continue.':'';
+            later.textContent=required?'Check again':native?'Later':'Continue on web';
+            if(!dialog.open)dialog.showModal();
+            return true;
+        }
+        function sync(m){
+            if(!m||!Number.isSafeInteger(m.version)||!Number.isSafeInteger(m.economyVersion)||
+                (state&&(m.version<state.version||m.economyVersion<state.economyVersion)))return false;
+            const keys=Object.keys(labels),prior=keys.map(paused);
+            state=m;
+            const changed=keys.filter((k,i)=>prior[i]!==paused(k));
+            const list=keys.filter(paused).map(k=>labels[k]);
+            const note=by('featureNotice48'),text=list.join(' · '),hidden=!!m.full||!list.length;
+            if(note.hidden!==hidden)note.hidden=hidden;
+            if(note.lastElementChild.textContent!==text)note.lastElementChild.textContent=text;
+            if(changed.length)window.dispatchEvent(new CustomEvent('tcm-app-control',{detail:{changed}}));
+            return true;
+        }
+        function refresh(){
+            if(loading)return loading;
+            const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+            loading=(async()=>{
+                try{
+                    const r=await fetch('https://tcm-bakend.onrender.com/api/app/config',{
+                        cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal});
+                    if(!r.ok)return false;
+                    const data=await r.json();
+                    if(!data.success||!sync(data.maintenance))return false;
+                    loadedVersion=state.version;
+                    last=Date.now();
+                    offer=data.update;
+                    window.TCMMaintenance?.apply(state);
+                    display();
+                    return true;
+                }catch{return false;}
+                finally{clearTimeout(timer);loading=null;}
+            })();
+            return loading;
+        }
+        function dismiss(){if(!required){skipped=offer?.versionCode;dialog.close();}}
+        dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
+        dialog.addEventListener('keydown',e=>e.stopPropagation());
+        later.onclick=async()=>{
+            if(!required)return dismiss();
+            later.disabled=true;
+            const ok=await refresh();
+            later.disabled=false;
+            if(dialog.open&&required)hint.textContent=ok?'This version still needs an update.':'Could not check just now. Please try again.';
+        };
+        window.TCMAppControl=Object.freeze({paused,block,refresh,manual:async()=>{await refresh();return display(true);}});
+        window.addEventListener('tcm-maintenance',e=>{
+            if(!sync(e.detail))return;
+            if(state.full||loadedVersion===state.version)display();
+            if(loadedVersion!==state.version&&!document.hidden)void refresh();
+        });
+        const wake=()=>{if(!document.hidden&&(Date.now()-last>=60000||loadedVersion!==state?.version))void refresh();};
+        window.addEventListener('tcm:dashboard-ready',()=>{display();wake();});
+        document.addEventListener('DOMContentLoaded',wake,{once:true});
+        document.addEventListener('visibilitychange',wake);
+        setInterval(wake,60000);
+    })();
+
     // One public version check per page load. A download always requires a real tap.
     (() => {
         const origin = 'https://tcm-bakend.onrender.com';
@@ -22279,8 +22964,10 @@ window.TCMSupportPending = function(validate) {
                 globalThis.TCMAnnouncements?.releaseChanged();
             }
         }
-        button.addEventListener('click', () => check(true));
-        document.addEventListener('DOMContentLoaded', () => check(false), {once:true});
+        button.addEventListener('click', async () => {
+            if(!await globalThis.TCMAppControl?.manual())await check(true);
+        });
+        if(!globalThis.TCMAppControl)document.addEventListener('DOMContentLoaded', () => check(false), {once:true});
     })();
 
     /* JS 26 | APP DOWNLOAD & REFERRAL SYSTEM | END */
@@ -22454,311 +23141,415 @@ window.TCMSupportPending = function(validate) {
         window.showSection = window.switchTab;
     }
 
-    window.currentChartTimeframe = '1W';
-
-    window.updateChartTimeframe = (timeframe, btn) => {
-        document.querySelectorAll('.c-filter').forEach(b => b.classList.remove('active'));
-        if(btn) btn.classList.add('active');
-        window.currentChartTimeframe = timeframe;
-        window.renderMyAnalyticsChart(null, true);
-    };
-
-    // MEMO: TCM-ANALYTICS-CORE-R1 | 2026-10-10 | Asia/Kolkata
-    window.buildAssetFlowModel = (transactions, timeframe, now = Date.now()) => {
-        const dayMs = 86400000;
-        const istOffsetMs = 19800000;
-        const todayStart = Math.floor((now + istOffsetMs) / dayMs) * dayMs - istOffsetMs;
-        const incomeTypes = new Set([
-            'Staking Reward', 'NFT Profit', 'Company Profit Share', 'Airdrop',
-            'Team Bonus (A-Hand)', 'Team Bonus (B-Hand)', 'Team Bonus (C-Hand)'
-        ]);
-        const source = Array.isArray(transactions) ? transactions : [];
-        const rows = [];
-        let invalidRecords = 0;
-        for (const tx of source) {
-            if (!tx || tx.Status !== 'Success') continue;
-            const category = tx.Type === 'Deposit' ? 'deposit'
-                : tx.Type === 'Withdraw' ? 'withdraw'
-                : incomeTypes.has(tx.Type) ? 'income' : null;
-            if (!category) continue;
-            const timestamp = window.parseSafeTimestamp(tx.timestamp ?? tx.Date);
-            if (!Number.isSafeInteger(timestamp) || timestamp <= 0 || timestamp > now) {
-                invalidRecords++;
-                continue;
-            }
-            const micro = window.parseDashboardMoneyMicro(tx.Amount);
-            if (micro === null) {
-                invalidRecords++;
-                continue;
-            }
-            rows.push({ timestamp, micro, category });
+    // Phase 4.7 · authenticated read-only member views.
+    (() => {
+        const $=id=>document.getElementById(id);
+        const put=(id,v)=>{$(id).textContent=v;};
+        const make=(tag,label,cls)=>{
+            const n=document.createElement(tag);
+            if(label!=null)n.textContent=label;
+            if(cls)n.className=cls;
+            return n;
+        };
+        const session=()=>{
+            const s=window.dashboardSession,uid=localStorage.getItem('uid');
+            return uid&&s?.verified&&!s.closed&&!s.blocked&&window.RAM_STATE?.user?.UID===uid&&
+                window.RAM_STATE.user.Status!=='Pending_Deletion' ? uid+'/'+s.epoch : '';
+        };
+        const visible=id=>!document.hidden&&$(id)?.getClientRects().length>0;
+        const hidden=()=>window.balFormatIndex===3;
+        const usd=n=>window.formatMagicNumber(Number(n)/1e6);
+        const pct=n=>hidden()?'****':n==null?'—':n+'%';
+        const time=t=>new Date(t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
+        const palette=['var(--primary)','var(--success)','var(--error)'];
+        function tiles(root,titles,values,colors=[]){
+            root.className='f-tiles';
+            root.replaceChildren(...titles.map((title,i)=>{
+                const tile=make('div',null,'f-tile'),b=make('b',values[i]);
+                b.style.color=colors[i]||'var(--text-main)';
+                tile.append(make('small',title),b);
+                return tile;
+            }));
         }
-        const formatDate = timestamp => window.formatDisplayDate(timestamp, {timeZone:'Asia/Kolkata',dateOnly:true});
-        const buckets = [];
-        const addBucket = (start, end, label) => buckets.push({
-            start, end, label, income: 0n, deposit: 0n, withdraw: 0n,
-            count: 0, invalid: false
-        });
-        if (timeframe === '1D') {
-            for (let hour = 0; hour < 24; hour += 4) {
-                const start = todayStart + hour * 3600000;
-                addBucket(start, start + 4 * 3600000,
-                    `${String(hour).padStart(2, '0')}:00–${String(hour + 4).padStart(2, '0')}:00 IST`);
-            }
-        } else if (timeframe === 'ALL') {
-            const earliest = rows.reduce((minimum, row) => Math.min(minimum, row.timestamp), now);
-            const first = new Date(earliest + istOffsetMs);
-            const last = new Date(now + istOffsetMs);
-            let month = first.getUTCFullYear() * 12 + first.getUTCMonth();
-            const lastMonth = last.getUTCFullYear() * 12 + last.getUTCMonth();
-            // Bound display work; complete history requires a server summary.
-            month = Math.max(month, lastMonth - 59);
-            for (; month <= lastMonth; month++) {
-                const year = Math.floor(month / 12);
-                const index = month % 12;
-                const start = Date.UTC(year, index, 1) - istOffsetMs;
-                const end = Date.UTC(year, index + 1, 1) - istOffsetMs;
-                const label = new Intl.DateTimeFormat('en-GB', {
-                    timeZone: 'Asia/Kolkata', month: 'short', year: 'numeric'
-                }).format(start);
-                addBucket(start, end, label);
-            }
-        } else {
-            const days = timeframe === '1M' ? 30 : 7;
-            for (let index = days - 1; index >= 0; index--) {
-                const start = todayStart - index * dayMs;
-                addBucket(start, start + dayMs, formatDate(start));
+        async function read(url,live){
+            while(live()){
+                const r=await window.fetchAPI(url);
+                if(!live())return;
+                if(!r?.success)throw Error();
+                if(!r.processing)return r.data;
+                await new Promise(resolve=>setTimeout(resolve,900));
             }
         }
-        for (const row of rows) {
-            const bucket = buckets.find(item => row.timestamp >= item.start && row.timestamp < item.end);
-            if (!bucket) continue;
-            bucket[row.category] += row.micro;
-            bucket.count++;
-            if (bucket[row.category] > BigInt(Number.MAX_SAFE_INTEGER)) bucket.invalid = true;
+        let range='1W',mode='my',owner='',data=null,sequence=0,total=null,fetched=0,inFlight='';
+        const plot=$('flowPlot'),svg=$('myAnalyticsChart'),tip=$('flowTip');
+        // Monotone cubic interpolation keeps each segment between its two recorded values.
+        function flowCurve(values,x,step){
+            const delta=values.slice(1).map((v,i)=>v-values[i]);
+            const slope=values.map((_,i)=>{
+                const a=delta[i-1],b=delta[i];
+                if(!i)return b;
+                if(i===delta.length)return a;
+                return a*b>0?2*a*b/(a+b):0;
+            });
+            let d='M'+x(0)+' '+values[0];
+            for(let i=1;i<values.length;i++){
+                d+=' C'+(x(i-1)+step/3)+' '+(values[i-1]+slope[i-1]/3)+' '+
+                    (x(i)-step/3)+' '+(values[i]-slope[i]/3)+' '+x(i)+' '+values[i];
+            }
+            return d;
         }
-        return { buckets, invalidRecords, formatDate };
-    };
-
-    window.renderMyAnalyticsChart = (trueTotal = null, isUpdate = false) => {
-        try {
-            if (typeof Chart === 'undefined') return;
-            const canvas = document.getElementById('myAnalyticsChart');
-            if (!canvas) return;
-            const model = window.buildAssetFlowModel(window.allTransactions, window.currentChartTimeframe);
-            const buckets = model.buckets;
-            const series = category => buckets.map(bucket =>
-                bucket.invalid ? null : Number(bucket[category]) / 1000000
-            );
-            if (window.myChartInstance && window.myChartInstance.canvas !== canvas) {
-                window.myChartInstance.destroy();
-                window.myChartInstance = null;
-            }
-
-            // MEMO: TCM-ANALYTICS-REFINED-R1 | 2026-10-10 | Asia/Kolkata
-            document.getElementById('assetFlowCoverageNotice')?.remove();
-            canvas.setAttribute('aria-label', 'Asset flow from loaded successful transactions. Zero means no loaded activity; history may be incomplete.');
-            const uid = localStorage.getItem('uid');
-            if (trueTotal !== null) {
-                window.assetFlowGrowthBase = { uid, micro: window.parseDashboardMoneyMicro(trueTotal) };
-            }
-            const baseMicro = window.assetFlowGrowthBase?.uid === uid
-                ? window.assetFlowGrowthBase.micro : null;
-            const weeklyModel = window.buildAssetFlowModel(window.allTransactions, '1W');
-            const loadedWeeklyIncome = weeklyModel.buckets.reduce((sum, bucket) => sum + bucket.income, 0n);
-            const growthTenths = baseMicro !== null && baseMicro > 0n
-                ? (loadedWeeklyIncome * 1000n) / baseMicro : 0n;
-            const growthText = `${growthTenths / 10n}.${growthTenths % 10n}`;
-            const badge = document.getElementById('myGrowthBadge');
-            const growthKey = JSON.stringify([uid, growthText, window.balFormatIndex,
-                baseMicro === null ? null : baseMicro.toString(), weeklyModel.invalidRecords]);
-            if (badge && badge.dataset.growthKey !== growthKey) {
-                badge.dataset.growthKey = growthKey;
-                const hidden = window.balFormatIndex === 3;
-                badge.replaceChildren();
-                const icon = document.createElement('i');
-                icon.className = 'fas fa-arrow-trend-up';
-                badge.appendChild(icon);
-                badge.appendChild(document.createTextNode(hidden ? ' ****' :
-                    baseMicro !== null && baseMicro > 0n ? ` +${growthText}% This Week` : ' +0.0% Growth'));
-                badge.title = 'Loaded successful income over the last 7 IST calendar days ÷ displayed portfolio value. Partial-history activity ratio, not investment return.';
-                if (baseMicro === null || baseMicro <= 0n) badge.title += ' A valid portfolio value is not available yet.';
-                if (weeklyModel.invalidRecords) badge.title += ' Invalid records were excluded.';
-                badge.style.background = 'rgba(16,185,129,0.12)';
-                badge.style.color = 'var(--success)';
-                badge.style.border = '1px solid rgba(16,185,129,0.3)';
-            }
-
-            const chartView = { model, buckets, timeframe: window.currentChartTimeframe };
-            const darkChart = document.documentElement.getAttribute('data-theme') === 'dark';
-            const chartInk = darkChart ? '#cbd5e1' : '#334155';
-            const traces = darkChart ? ['#34d399','#00f5ff','#fb7185'] : ['#047857','#0369a1','#be123c'];
-            const chartKey = JSON.stringify([
-                uid, chartView.timeframe, window.balFormatIndex,
-                document.documentElement.getAttribute('data-theme'),
-                buckets.map(bucket => [bucket.label, bucket.income.toString(), bucket.deposit.toString(),
-                    bucket.withdraw.toString(), bucket.count, bucket.invalid])
-            ]);
-            if (window.myChartInstance) {
-                const chart = window.myChartInstance;
-                chart.$assetFlowView = chartView;
-                if (chart.$assetFlowKey !== chartKey) {
-                    if (chart.$assetFlowTimeframe !== chartView.timeframe && window.hideAssetFlowTooltip) {
-                        window.hideAssetFlowTooltip();
-                    }
-                    chart.data.labels = buckets.map(bucket => bucket.label);
-                    for (const [index, category] of ['income', 'deposit', 'withdraw'].entries()) {
-                        const trace = chart.data.datasets[index];
-                        trace.data = series(category);
-                        trace.borderColor = trace.pointBackgroundColor = traces[index];
-                    }
-                    chart.options.plugins.legend.labels.color = chartInk;
-                    chart.options.scales.x.ticks.color = chart.options.scales.y.ticks.color = chartInk;
-                    chart.options.scales.x.ticks.maxTicksLimit = chartView.timeframe === '1D' ? 6 : 7;
-                    chart.$assetFlowKey = chartKey;
-                    chart.$assetFlowTimeframe = chartView.timeframe;
-                    chart.update('none');
-                }
-                return;
-            }
-
-            const tooltipCard = document.createElement('div');
-            tooltipCard.setAttribute('role', 'status');
-            // MEMO: TCM-ANALYTICS-POLISH-R1 | 2026-10-10 | Asia/Kolkata
-            tooltipCard.style.cssText = 'position:fixed;display:none;z-index:10000;pointer-events:none;box-sizing:border-box;width:136px;max-width:calc(100vw - 16px);padding:8px;border-radius:12px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--text-main);font:600 10px Inter,sans-serif;';
-            document.body.appendChild(tooltipCard);
-            const hideTooltip = () => { tooltipCard.style.display = 'none'; };
-            const outsidePointer = event => { if (event.target !== canvas) hideTooltip(); };
-            canvas.addEventListener('mouseleave', hideTooltip);
-            document.addEventListener('pointerdown', outsidePointer);
-            window.addEventListener('scroll', hideTooltip, true);
-            window.addEventListener('resize', hideTooltip);
-            window.hideAssetFlowTooltip = hideTooltip;
-            const externalTooltip = ({ chart, tooltip }) => {
-                const view = chart.$assetFlowView;
-                if (!view) return;
-                const buckets = view.buckets;
-                const active = tooltip.dataPoints?.[0];
-                const bucket = buckets[active?.dataIndex];
-                const metrics = [
-                    { category: 'income', label: 'Income', color: '#10b981', light: '#047857', sign: '+' },
-                    { category: 'deposit', label: 'Deposit', color: '#00f5ff', light: '#0e7490', sign: '+' },
-                    { category: 'withdraw', label: 'Withdraw', color: '#f43f5e', light: '#be123c', sign: '−' }
-                ];
-                const metric = metrics[active?.datasetIndex];
-                if (!tooltip.opacity || !bucket || bucket.invalid || !metric) {
-                    hideTooltip();
-                    return;
-                }
-                const micro = bucket[metric.category];
-                const amount = window.balFormatIndex === 3 ? '****' :
-                    (micro > 0n ? metric.sign : '') + window.formatDashboardMoneyMicro(micro);
-                let dateLabel = window.formatDisplayDate(bucket.start, {timeZone:'Asia/Kolkata',dateOnly:true});
-                if (view.timeframe === '1D') {
-                    const hour = new Intl.DateTimeFormat('en-GB', {
-                        timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false
-                    }).format(bucket.start);
-                    dateLabel += ` • ${hour}`;
-                } else if (view.timeframe === 'ALL') {
-                    dateLabel = bucket.label;
-                }
-                const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-                tooltipCard.replaceChildren();
-                const metricLine = document.createElement('div');
-                metricLine.textContent = `● ${metric.label}: ${amount} ₮`;
-                metricLine.style.cssText = 'font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5;';
-                const dateLine = document.createElement('div');
-                dateLine.textContent = `${dateLabel} IST`;
-                dateLine.style.cssText = 'margin-top:3px;color:var(--text-sub);font:9px ui-monospace,SFMono-Regular,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;';
-                tooltipCard.appendChild(metricLine);
-                tooltipCard.appendChild(dateLine);
-                tooltipCard.title = 'Loaded successful records only. Date identifies the bucket, not an individual transaction. Deposit is gross; withdrawal is recorded amount.';
-                tooltipCard.style.color = dark ? metric.color : metric.light;
-                tooltipCard.style.background = dark ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.95)';
-                tooltipCard.style.border = `1px solid ${metric.color}88`;
-                tooltipCard.style.boxShadow = `inset 0 1px 0 rgba(255,255,255,0.4), 0 0 12px ${metric.color}55, 0 8px 20px rgba(0,0,0,0.24)`;
-                tooltipCard.style.display = 'block';
-                const rect = chart.canvas.getBoundingClientRect();
-                const point = chart.getDatasetMeta(active.datasetIndex).data[active.dataIndex];
-                const position = point?.tooltipPosition?.() ?? { x: tooltip.caretX, y: tooltip.caretY };
-                const maxLeft = Math.max(8, window.innerWidth - tooltipCard.offsetWidth - 8);
-                const maxTop = Math.max(8, window.innerHeight - tooltipCard.offsetHeight - 8);
-                const above = rect.top + position.y - tooltipCard.offsetHeight - 10;
-                const top = above >= 8 ? above : rect.top + position.y + 10;
-                tooltipCard.style.left = Math.max(8, Math.min(maxLeft,
-                    rect.left + position.x - tooltipCard.offsetWidth / 2)) + 'px';
-                tooltipCard.style.top = Math.max(8, Math.min(maxTop, top)) + 'px';
+        function draw(points,key,titles){
+            const team=key==='team',last=points.length-1;
+            const rows=points.map(p=>p[key].map(x=>Number(x)/1e6));
+            const green='var(--line-in)',red='var(--line-out)',teal='var(--line-teal)';
+            const ink=team?[green,red,teal]:[teal,green,red];
+            const labels=team?['Deposits','Withdrawals','Net volume']:titles;
+            const tones=team?['f-plus','f-minus','f-net']:['f-alt','f-plus','f-minus'];
+            const width=Math.max(200,plot.clientWidth),top=14,bottom=180,barBase=203;
+            const add=(tag,attrs,t,parent=svg)=>{
+                const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+                for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+                if(t!=null)el.textContent=t;
+                parent.append(el);
+                return el;
             };
-            const dataset = (label, category, color, dash, pointStyle) => ({
-                label, data: series(category), borderColor: color, borderWidth: 2,
-                borderDash: dash, pointStyle, pointRadius: 3, pointHoverRadius: 6,
-                pointBackgroundColor: color, tension: 0.35, capBezierPoints: true,
-                backgroundColor: ({ chart, dataset }) => {
-                    const color = dataset.borderColor;
-                    const area = chart.chartArea;
-                    if (!area) return color + '00';
-                    const gradient = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
-                    gradient.addColorStop(0, color + '17');
-                    gradient.addColorStop(1, color + '02');
-                    return gradient;
-                },
-                fill: 'origin', spanGaps: false
+            tip.hidden=true;
+            svg.replaceChildren();
+            svg.setAttribute('viewBox','0 0 '+width+' 232');
+            $('flowLegend').replaceChildren(...labels.map((name,i)=>{
+                const entry=make('span',name);
+                entry.style.setProperty('--series',ink[i]);
+                return entry;
+            }));
+
+            // Right-hand scale with space reserved for labels and the endpoint rings.
+            let low=0,high=0;
+            for(const row of rows){low=Math.min(low,...row);high=Math.max(high,...row);}
+            const rough=(high-low||1)/5,unit=10**Math.floor(Math.log10(rough));
+            const tick=unit*[1,1.25,1.5,2,2.5,3,4,5,6,8,10].find(n=>n*unit>=rough);
+            const min=Math.floor(low/tick),max=Math.ceil((high===low?1:high)/tick);
+            const compact=new Intl.NumberFormat('en-US',{notation:Math.max(high,-low)>=10000?'compact':'standard',maximumSignificantDigits:4});
+            const ticks=Array.from({length:max-min+1},(_,i)=>compact.format((i+min)*tick));
+            const left=10,right=width-18-Math.max(26,...ticks.map(t=>t.length*6.5)),span=right-left;
+            const step=span/Math.max(1,last),x=i=>last?left+i*step:left+span/2;
+            const y=v=>top+(bottom-top)*(max-v/tick)/(max-min);
+            const dates=points.map(p=>new Date(p.at+19800000).toISOString());
+            const date=i=>{
+                const d=dates[i];
+                return range==='1D'?d.slice(11,16):range==='ALL'?d.slice(0,7):d.slice(5,10).split('-').reverse().join('/');
+            };
+            ticks.forEach((label,i)=>{
+                const at=y((min+i)*tick);
+                add('line',{x1:1,x2:right+5,y1:at,y2:at,stroke:'var(--border)'});
+                add('text',{x:width-1,y:at+4,'text-anchor':'end'},label);
             });
-            window.myChartInstance = new Chart(canvas.getContext('2d'), {
-                type: 'line',
-                data: {
-                    labels: buckets.map(bucket => bucket.label),
-                    datasets: [
-                        dataset('Income — solid', 'income', traces[0], [], 'circle'),
-                        dataset('Deposit — dashed', 'deposit', traces[1], [7, 4], 'rect'),
-                        dataset('Withdraw — dotted', 'withdraw', traces[2], [2, 4], 'triangle')
-                    ]
-                },
-                plugins: [{
-                    id: 'assetFlowTooltipCleanup',
-                    afterDestroy() {
-                        canvas.removeEventListener('mouseleave', hideTooltip);
-                        document.removeEventListener('pointerdown', outsidePointer);
-                        window.removeEventListener('scroll', hideTooltip, true);
-                        window.removeEventListener('resize', hideTooltip);
-                        tooltipCard.remove();
-                        if (window.hideAssetFlowTooltip === hideTooltip) window.hideAssetFlowTooltip = null;
-                    }
-                }],
-                options: {
-                    responsive: true, maintainAspectRatio: false, animation: false,
-                    events: ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'],
-                    interaction: { mode: 'nearest', axis: 'xy', intersect: false },
-                    plugins: {
-                        legend: { display: true, labels: { color: chartInk, usePointStyle: true, font: { size: 10 } } },
-                        tooltip: {
-                            enabled: false, mode: 'nearest', axis: 'xy', intersect: false,
-                            filter: (item, index) => index === 0,
-                            external: externalTooltip
-                        }
-                    },
-                    scales: {
-                        x: {
-                            grid: { display: false },
-                            ticks: {
-                                color: chartInk, autoSkip: true,
-                                maxRotation: 0, minRotation: 0,
-                                maxTicksLimit: window.currentChartTimeframe === '1D' ? 6 : 7,
-                                font: { size: 10 }
-                            }
-                        },
-                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' },
-                            ticks: { color: chartInk, maxTicksLimit: 5, callback: value => window.balFormatIndex === 3 ? '****' : value } }
-                    }
-                }
+            let steps=Math.min(Math.max(1,Math.floor(span/(range==='ALL'?78:61))),last);
+            while(steps>1&&Math.floor(last/steps)*step<(range==='ALL'?66:52))steps--;
+            for(let i=0;i<=steps;i++){
+                const j=steps?Math.round(i*last/steps):0;
+                add('text',{x:!steps?x(j):!i?1:i===steps?right+6:x(j),y:223,
+                    'text-anchor':!steps?'middle':!i?'start':i===steps?'end':'middle'},date(j));
+            }
+
+            // Per-bucket deposit and withdrawal activity, derived from the cumulative series.
+            const activity=rows.map((row,i)=>[0,team?1:2].map(j=>row[j]-(rows[i-1]?.[j]||0)));
+            let peak=0;
+            for(const pair of activity)peak=Math.max(peak,...pair);
+            const bar=Math.min(8,step*.34);
+            if(peak)activity.forEach((pair,i)=>pair.forEach((v,j)=>{
+                if(v<=0)return;
+                const h=Math.max(1.5,16*v/peak);
+                add('rect',{x:x(i)+(j ? .12 : -1.12)*bar,y:barBase-h,width:bar,height:h,rx:Math.min(1.6,bar/3),
+                    fill:j?red:green,opacity:.44});
+            }));
+            add('line',{x1:1,x2:right+6,y1:barBase,y2:barBase,stroke:'var(--border)'});
+            const defs=add('defs',{}),curves=[];
+            if(last)ink.forEach((color,j)=>{
+                const id='flowArea'+j;
+                const gradient=add('linearGradient',{id,x1:0,y1:0,x2:0,y2:1},null,defs);
+                for(const [offset,opacity] of [[0,.26],[.58,.09],[1,.015]])
+                    add('stop',{offset,'stop-color':color,'stop-opacity':opacity},null,gradient);
+                const d=flowCurve(rows.map(row=>y(row[j])),x,step);
+                curves.push(d);
+                add('path',{d:d+' L'+x(last)+' '+y(0)+' L'+x(0)+' '+y(0)+' Z',fill:'url(#'+id+')'});
             });
-            window.myChartInstance.$assetFlowView = chartView;
-            window.myChartInstance.$assetFlowKey = chartKey;
-            window.myChartInstance.$assetFlowTimeframe = chartView.timeframe;
-        } catch (error) {
-            console.error('Asset Flow Analytics error:', error);
+            add('line',{x1:x(last),x2:x(last),y1:top,y2:barBase,stroke:'var(--text-sub)',opacity:.36,'stroke-width':1.3});
+            curves.forEach((d,j)=>add('path',{d,fill:'none',stroke:ink[j],'stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'}));
+            ink.forEach((color,j)=>{
+                const g=add('g',{transform:'translate('+x(last)+' '+y(rows[last][j])+')'});
+                add('circle',{r:9,fill:color,opacity:.21},null,g);
+                add('circle',{r:4.8,fill:color,stroke:'#fff','stroke-width':1.8},null,g);
+            });
+            const cursor=add('g',{visibility:'hidden'});
+            add('line',{y1:top,y2:barBase,stroke:'var(--text-sub)',opacity:.45},null,cursor);
+            const markers=ink.map(color=>add('circle',{r:3.5,fill:color,stroke:'#fff','stroke-width':1.4},null,cursor));
+            let selected=last;
+            const pick=(i,show=true)=>{
+                selected=Math.max(0,Math.min(last,i));
+                const pos=x(selected),point=points[selected][key];
+                const values=point.map(usd);
+                const dateText=range==='1D'||range==='ALL'?date(selected):dates[selected].slice(0,10).split('-').reverse().join('/');
+                plot.setAttribute('aria-valuenow',selected+1);
+                plot.setAttribute('aria-valuetext',dateText+' · IST · '+titles.map((t,j)=>t+' '+values[j]+' USDT').join(', '));
+                cursor.setAttribute('visibility',show&&selected!==last?'visible':'hidden');
+                cursor.setAttribute('transform','translate('+pos+' 0)');
+                markers.forEach((c,j)=>c.setAttribute('cy',y(rows[selected][j])));
+                tip.hidden=!show;
+                if(!show)return;
+                tip.replaceChildren(make('time',dateText+' · IST'),...labels.map((name,j)=>{
+                    const row=make('div',null,tones[j]);
+                    row.append(make('span',name),make('b',values[j]+' ₮'));
+                    return row;
+                }));
+                tip.style.setProperty('--tip-room',(right-14)+'px');
+                const onLeft=pos>left+span/2;
+                tip.style.left=onLeft?'2px':'auto';
+                tip.style.right=onLeft?'auto':(width-right+12)+'px';
+            };
+            plot.setAttribute('aria-valuemax',rows.length);
+            pick(last,false);
+            const point=e=>{
+                const box=plot.getBoundingClientRect();
+                const i=Math.round(((e.clientX-box.left)*width/box.width-left)/step);
+                if(i!==selected||tip.hidden)pick(i);
+            };
+            plot.onpointerdown=plot.onpointermove=point;
+            plot.onblur=plot.onpointercancel=window.hideAssetFlowTooltip=()=>pick(last,false);
+            plot.onpointerleave=e=>{if(e.pointerType!=='touch')window.hideAssetFlowTooltip();};
+            plot.onkeydown=e=>{
+                if(e.key==='Escape')return window.hideAssetFlowTooltip();
+                if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();pick(selected+(e.key==='ArrowLeft'?-1:1));}
+            };
         }
-    };
+        document.addEventListener('pointerdown',e=>{
+            if(!tip.hidden&&!plot.contains(e.target))window.hideAssetFlowTooltip();
+        },{passive:true});
+        function breakdown(d,team){
+            put('flowNet',usd(team[2]));
+            put('flowRetention',pct(d.retention));
+            put('flowInPct',pct(d.depositPct));put('flowOutPct',pct(d.withdrawalPct));
+            $('flowRing').style.background=d.depositPct===null?'var(--border)':
+                'conic-gradient(var(--success) '+d.depositPct+'%,var(--error) 0)';
+            put('flowA','A-Hand · '+usd(d.a.net));put('flowBC','B+C · '+usd(d.bc.net));
+            const a=Math.max(0,Number(d.a.net)),bc=Math.max(0,Number(d.bc.net));
+            $('flowHands').style.background=a+bc?'var(--primary)':'var(--border)';
+            $('flowHands').firstElementChild.style.width=(a+bc?100*a/(a+bc):0)+'%';
+            $('flowTiers').replaceChildren(...['large','small'].map(k=>{
+                const tr=make('tr'),s=d[k];
+                tr.append(...[k==='large'?'Large':'Small',usd(s.deposit),usd(s.withdraw),usd(s.net)].map(t=>make('td',t)));
+                return tr;
+            }));
+            const s=d.salary;
+            put('flowPeriod','Salary month · '+s.period+' · independent of the chart dates');
+            tiles($('flowSalary'),['Deposits','Withdrawn','Net volume'],[s.deposit,s.withdraw,s.volume].map(v=>v==null?'—':usd(v)));
+            const status={QUALIFIED:'Team goals met',VOLUME_NOT_SEALED:'Monthly assessment in progress',
+                SALARY_MANPOWER_REQUIRED:'More qualified members needed',NO_VERIFIED_VOLUME:'No verified team volume',
+                MEMBERSHIP_LEVEL_INELIGIBLE:'Level requirement not met',VOLUME_BELOW_1500:'Volume below 1,500 USDT',
+                UPGRADE_REQUIRED:'Level upgrade needed'};
+            put('flowAssessment',(status[s.status]||'Under review')+(s.gross!=null?' · Estimated salary '+usd(s.gross)+' USDT':''));
+        }
+        function paint(){
+            if(!data||owner!==session()||data.range!==range)return;
+            const key=mode==='my'?'my':'team',last=data.points.at(-1),mask=hidden();
+            const labels=key==='my'?['Deposits','Income','Withdrawals']:['Team deposits','Team withdrawals','Net team vol.'];
+            const colors=key==='my'?palette:[palette[1],palette[2],palette[0]];
+            $('flowFigures').hidden=mask;
+            put('flowNotice',mask?'Amounts hidden':(data.excluded?'Some entries have missing or invalid dates. ':'')+
+                'Updated '+time(data.asOf)+' IST');
+            put('vaultPct',pct(data.retention));
+            $('vaultHealth').style.width=(mask?0:data.retention||0)+'%';
+            const weekly=total>0?Number(data.weekIncome)/1e6/total*100:null;
+            put('myGrowthBadge',mask?'****':weekly==null?'Weekly income · —':weekly.toFixed(1)+'% this week');
+            $('myGrowthBadge').title='Seven days of income divided by the current portfolio value';
+            if(mask){tip.hidden=true;return;}
+            tiles($('flowTotals'),labels,last[key].map(usd),colors);
+            $('flowLines').hidden=mode==='breakdown';
+            $('flowBreakdown').hidden=mode!=='breakdown';
+            $('flowIncome').hidden=key!=='my';
+            if(mode==='breakdown')breakdown(data,last.team);
+            else {
+                draw(data.points,key,labels);
+                if(key==='my')$('flowCategories').replaceChildren(...Object.entries(data.categories).map(([k,v])=>{
+                    const row=make('div',null,'f-row');
+                    row.append(make('small',k==='stake'?'Staking':k[0].toUpperCase()+k.slice(1)),make('small',usd(v)+' USDT'));
+                    return row;
+                }));
+            }
+        }
+        function vault(q,partner){
+            const root=$('vaultLimits');root.replaceChildren();
+            for(const [name,s] of [['Ordinary P2P',q],['Leader Vault',partner?.vault]]){
+                if(!s)continue;
+                const values=[s.grossLimit,s.grossUsed,s.grossRemaining],grid=make('div');
+                tiles(grid,['Limit','Used','Available'],values.map(window.formatMagicNumber));
+                const count=s.countRemaining+' of '+s.countLimit+' transfers left';
+                const reset=new Date(s.resetAt).toLocaleString('en-GB',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
+                root.append(make('h4',name),grid,make('small',count+' · Resets '+reset+' IST'));
+            }
+            root.append(make('p',!q?'Could not load P2P limits. Tap Refresh.':
+                !q.enabled?'P2P transfers are paused.':q.reviewRequired?'Wallet review required.':
+                'Available shows unused quota. Sending also requires eligible funds and the minimum retained balance.','f-note'));
+        }
+        let vaultAt=0,vaultSeq=0;
+        async function readVault(force){
+            if(!force&&Date.now()-vaultAt<60000)return;
+            const key=session(),seq=++vaultSeq;
+            vaultAt=Date.now();
+            const [q,p]=await Promise.all(['/p2p/quota','/partner/status'].map(url=>window.fetchAPI(url).catch(()=>null)));
+            if(seq!==vaultSeq||!key||session()!==key)return;
+            vault(q?.success?q.quota:null,p?.success?p.partner:null);
+            if(!p?.success)$('vaultLimits').append(make('p','Leader Vault status could not be checked.','f-note'));
+        }
+        async function refresh(force=false){
+            const key=session();
+            if(!key||!visible('flow47'))return;
+            void readVault(force);
+            const request=key+'/'+range;
+            if(!force&&inFlight===request)return;
+            if(inFlight&&inFlight!==request){++sequence;inFlight='';$('flowRefresh').disabled=false;}
+            if(!force&&data?.range===range&&owner===key&&Date.now()-fetched<60000){paint();return;}
+            const seq=++sequence,live=()=>seq===sequence&&session()===key&&visible('flow47');
+            inFlight=request;
+            $('flowRefresh').disabled=true;
+            if(!data||data.range!==range||key!==owner){
+                $('flowFigures').hidden=true;put('vaultPct','—');$('vaultHealth').style.width='0';
+            }
+            put('flowNotice','Checking activity…');
+            try{
+                const result=await read('/team/asset-flow?range='+range,live);
+                if(!live())return;
+                if(result?.range!==range||!result.points?.length)throw Error();
+                data=result;owner=key;fetched=Date.now();paint();
+            }catch{
+                if(live()){data=null;$('flowFigures').hidden=true;put('flowNotice','Activity unavailable. Tap Refresh.');put('myGrowthBadge','Weekly income · —');}
+            }finally{
+                if(seq===sequence){inFlight='';$('flowRefresh').disabled=false;}
+            }
+        }
+        const controls=(kind,value)=>$('flow47').querySelectorAll('[data-'+kind+']').forEach(b=>
+            b.setAttribute('aria-pressed',String(b.dataset[kind]===value)));
+        function select(value){mode=value;controls('mode',value);void refresh();}
+        $('flow47').querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>select(b.dataset.mode));
+        $('flow47').querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{
+            range=b.dataset.range;controls('range',range);void refresh();
+        });
+        $('flowRefresh').onclick=()=>refresh(true);
+        $('viewSalary47').onclick=()=>window.switchPageView('rewards');
+        $('viewBreakdown47').onclick=()=>{
+            window.switchPageView('assets',document.querySelector('.bottom-nav [onclick*="assets"]'));
+            window.switchAssetMode('my');select('breakdown');
+            requestAnimationFrame(()=>$('flow47').scrollIntoView({block:'start'}));
+        };
+        window.renderMyAnalyticsChart=value=>{
+            if(value!==undefined)total=value;
+            if(!visible('flow47'))return;
+            if(!total)total=Number(window.buildStakingAssetProjection(window.lastWalletData||{}).total)/1e6;
+            void refresh();
+        };
+        window.myChartInstance={update(){vaultAt=0;paint();if(visible('flow47'))void readVault(false);}};
+        if(window.ResizeObserver)new ResizeObserver(()=>{if(visible('flowPlot'))paint();}).observe(plot);
+
+        const sheet='pendingReservations47',people=$('pendingPeople'),search=$('pendingSearch');
+        let last=0,requestId=0,level='',offset=0,next=null,debounce,scope='',resetAt=0;
+        function clear(){
+            ++requestId;++sequence;++vaultSeq;clearTimeout(debounce);
+            last=fetched=vaultAt=resetAt=offset=0;owner=inFlight=scope='';total=data=null;
+            people.replaceChildren();search.value='';$('vaultLimits').replaceChildren();
+            $('flowFigures').hidden=$('pendingBadge').hidden=$('pendingBanner').hidden=true;
+            $('flowRefresh').disabled=false;
+            put('myGrowthBadge','Weekly income · —');put('vaultPct','—');$('vaultHealth').style.width='0';
+        }
+        function person(row,allowCalls){
+            const card=make('div',null,'p-member'),details=make('div');
+            details.append(make('strong',row.name||'Member'),make('small',row.uid+' · LV '+row.level+' · '+row.hand+'-Hand'));
+            const chat=make('button','Chat'),call=make('a','Call');
+            chat.type='button';
+            chat.onclick=()=>{
+                if(!scope||session()!==scope||window.TCMAppControl?.block('privateChat'))return;
+                window.closeModal(sheet);
+                void window.askTeamMember({uid:row.uid,name:row.name});
+            };
+            const callsPaused=allowCalls===false||window.TCMAppControl?.paused('pendingCalls');
+            if(!callsPaused&&/^\+?\d{7,15}$/.test(row.phone||''))call.href='tel:'+row.phone;
+            else {call.setAttribute('aria-disabled','true');call.title=callsPaused?'Calls are paused':'No phone number available';}
+            call.onclick=e=>{if(window.TCMAppControl?.block('pendingCalls'))e.preventDefault();};
+            card.append(details,chat,call);
+            return card;
+        }
+        async function update(list,force=false){
+            const key=session();
+            if(!key||scope&&scope!==key)clear();
+            if(!key||document.hidden)return;
+            scope=key;
+            if(!force&&last&&Date.now()-last<60000&&Date.now()<resetAt)return;
+            if(list&&!force&&(document.activeElement===search||$(sheet).querySelector('.modal-box').scrollTop>5)&&Date.now()<resetAt)return;
+            const id=++requestId,live=()=>id===requestId&&key===session()&&(!list||visible(sheet));
+            const query=list?new URLSearchParams({level,q:search.value.trim(),offset:String(offset)}):'summary=1';
+            last=Date.now();
+            if(list){
+                people.replaceChildren();
+                put('pendingInfo','Checking this cycle…');
+                $('pendingNext').hidden=$('pendingPrev').hidden=true;
+            }
+            try{
+                const page=await read('/team/pending-reservations?'+query,live);
+                if(!live())return;
+                resetAt=page.resetAt;
+                $('pendingBadge').hidden=page.count===0;
+                put('pendingBadge',page.count.toLocaleString('en-US'));
+                $('pendingBanner').hidden=false;
+                put('pendingCount',page.count.toLocaleString('en-US')+' USERS →');
+                if(!list)return;
+                next=page.next;
+                $('pendingNext').hidden=next===null;
+                $('pendingPrev').hidden=!offset;
+                people.replaceChildren(...page.items.map(row=>person(row,page.calls)));
+                put('pendingInfo',(page.calls===false?'Calls paused · ':'')+(page.matched?page.matched+' matching':'No matches')+' · '+page.count+' pending · '+page.ineligible+' ineligible · '+time(page.asOf)+' IST');
+                $(sheet).querySelector('.modal-box').scrollTop=0;
+            }catch{
+                if(!live())return;
+                $('pendingBadge').hidden=true;
+                $('pendingBanner').hidden=false;
+                put('pendingCount','Check again →');
+                if(list)put('pendingInfo','Could not check this cycle. Tap Refresh.');
+            }
+        }
+        function page(n){offset=n;clearTimeout(debounce);void update(true,true);}
+        function pills(){
+            $('pendingLevels').replaceChildren(...['','0','1','2','3','4','5','6'].map(v=>{
+                const b=make('button',v?'LV '+v:'All');
+                b.type='button';b.setAttribute('aria-pressed',String(v===level));
+                b.onclick=()=>{level=v;pills();page(0);};return b;
+            }));
+        }
+        $('pendingBanner').onclick=()=>{
+            window.closeModal('teamModal');
+            window.openModal(sheet);
+            level=search.value='';pills();page(0);
+        };
+        $('pendingClose').onclick=()=>{window.closeModal(sheet);window.openTeamModal();};
+        $('pendingPrev').onclick=()=>page(Math.max(0,offset-20));
+        $('pendingNext').onclick=()=>{if(next!==null)page(next);};
+        $('pendingUpdate').onclick=()=>page(0);
+        search.oninput=()=>{++requestId;clearTimeout(debounce);debounce=setTimeout(()=>page(0),240);};
+        function wake(){
+            if(!session()||scope&&scope!==session())clear();
+            if(!session()||document.hidden)return;
+            if(visible(sheet)||visible('teamModal')||visible('view-my'))void update(visible(sheet));
+            if(visible('flow47'))void refresh();
+        }
+        window.memberInsights={clear,team:()=>update(false,true),closeSheet:()=>{
+            ++requestId;clearTimeout(debounce);people.replaceChildren();search.value='';
+        }};
+        window.addEventListener('tcm-app-control',e=>{
+            if(!e.detail.changed.includes('pendingCalls'))return;
+            people.replaceChildren();
+            if(visible(sheet))void update(true,true);
+        });
+        window.addEventListener('tcm:dashboard-ready',wake);
+        document.addEventListener('visibilitychange',wake);
+        setInterval(wake,60000);
+    })();
 
     // MEMO: TCM-TEAM-CORE-R1 | 2026-10-10 | Asia/Kolkata
     window.teamLedgerData = [];
@@ -22772,7 +23563,108 @@ window.TCMSupportPending = function(validate) {
 
     window.teamBusinessMicro = null;
 
+    // The profile and Team Radar share one summary. Never preload the balance table.
+    window.levelOverview = (() => {
+        let snapshot=null, serial=0, pending=null;
+        const session=()=>[localStorage.getItem('uid'),window.dashboardSession?.epoch].join('/');
+        const version=()=>window.dashboardSync?.invalidationVersion || 0;
+        const current=()=>snapshot?.session===session() ? snapshot : null;
+        function receive(counts,progress) {
+            ++serial;
+            pending=null;
+            snapshot=progress ? {session:session(),version:version(),at:Date.now(),counts,progress} : null;
+            window.renderLevelProgress();
+        }
+        async function refresh() {
+            const user=window.RAM_STATE?.user, uid=localStorage.getItem('uid'), key=session();
+            if (!uid || user?.UID!==uid || !window.dashboardSession?.verified ||
+                window.dashboardSession.closed || window.dashboardSession.blocked || document.hidden) return;
+            const last=current();
+            if (Number(user.Rank)===6 || pending===key ||
+                (last && last.version===version() && Date.now()-last.at<60000)) return;
+            if (!document.getElementById('view-my')?.getClientRects().length &&
+                !document.getElementById('levelProgressCard')?.getClientRects().length) return;
+            const request=++serial, revision=version();
+            pending=key;
+            try {
+                const query=new URLSearchParams({uid,view:'ledger',cursor:'',progress:'1'});
+                const response=await window.fetchAPI('/team/network?'+query);
+                if(request!==serial || key!==session()) return;
+                if(revision!==version()) {pending=null;return refresh();}
+                receive(window.readTeamNetwork(response).counts,response.data.levelProgress);
+            } catch {
+                if(request===serial && key===session()) receive(null,null);
+            } finally {if(request===serial)pending=null;}
+        }
+        return {current,receive,refresh};
+    })();
+
+    // Display only. Equal weight per applicable target, with no surplus carry-over.
+    function combinedLevelProgress(goal,active,points,principal,threshold) {
+        const valid=n=>Number.isSafeInteger(n) && n>=0;
+        if(!goal || !['a','bc','points','assets'].every(k=>valid(goal[k])) || !goal.assets) return null;
+        const assets=Math.max(goal.assets,threshold);
+        const inputs=[[active.A,goal.a],[active.B+active.C,goal.bc],[points,goal.points],[principal,assets]];
+        const parts=inputs.filter(([,target])=>target>0);
+        if(!Number.isFinite(assets) || parts.some(([n])=>!Number.isFinite(n)||n<0)) return null;
+        const ratio=parts.reduce((sum,[n,target])=>sum+Math.min(1,n/target),0)/parts.length;
+        const percent=parts.every(([n,target])=>n>=target) ? 100 : Math.min(99.9,Math.round(ratio*1000)/10);
+        return {assets,percent};
+    }
+
+    window.renderLevelProgress = () => {
+        const get=id=>document.getElementById(id);
+        if(!get('levelProgressCard')) return;
+        const user=window.RAM_STATE?.user,rank=Number(user?.Rank);
+        const own=user?.UID===localStorage.getItem('uid') && /^[0-6]$/.test(String(user?.Rank));
+        const page=window.levelOverview.current(),progress=page?.progress,active=progress?.active;
+        const available=own && ['A','B','C'].every(k=>Number.isSafeInteger(active?.[k]) &&
+            active[k]>=0 && active[k]<=page.counts?.[k]);
+        const max=own && rank===6,goal=available && progress.targets?.[rank+1];
+        const wallet=window.walletSource?.current?.();
+        const principal=wallet?.reviewRequired===true ? 0 : Number(wallet?.verifiedPrincipal ??
+            (progress?.principalMicro==null ? NaN : Number(progress.principalMicro)/1e6));
+        const points=Number(window.RAM_STATE?.balances?.Points ?? progress?.points ?? NaN);
+        const policy=window.economyDisplay?.current?.();
+        const target=Number(policy?.version ? policy.activationThresholdUsdt ?? 0 : 0);
+        const total=goal && combinedLevelProgress(goal,active,points,principal,target);
+        const percent=max ? 100 : total?.percent;
+        const fill=get('uLevelBarFill');
+        fill.style.width=(percent ?? 0)+'%';
+        if(percent==null) fill.removeAttribute('aria-valuenow');
+        else fill.setAttribute('aria-valuenow',String(percent));
+        fill.setAttribute('aria-valuetext',max?'Max Level Reached':percent==null?'Progress unavailable':percent+'%');
+        fill.parentElement.title=fill.getAttribute('aria-valuetext');
+        get('levelProgressTitle').textContent=max?'LV 6':!available?'Level progress':'LV '+rank+' → LV '+(rank+1);
+        get('levelProgressMax').hidden=!max;
+        get('levelProgressRows').hidden=!available || max;
+        get('levelCombined').hidden=!total;
+        const note=get('levelProgressNote');
+        if(max){note.textContent='Your highest level is active.';return;}
+        if(!available){
+            note.textContent=['loading','unloaded'].includes(window.teamLedgerState)?'Loading your team…':'Sync Data to refresh level progress.';
+            return;
+        }
+        const number=n=>n.toLocaleString('en-US',{maximumFractionDigits:6});
+        for(const [key,n] of [['a',active.A],['bc',active.B+active.C]]) {
+            const target=goal?.[key];
+            get('levelCount-'+key).textContent=number(n)+(target?' / '+number(target):'');
+            const bar=get('levelBar-'+key);
+            bar.hidden=!target;
+            if(target){bar.max=target;bar.value=Math.min(n,target);}
+        }
+        if(!total){note.textContent='Sync Data to refresh level progress.';return;}
+        get('levelPercent').textContent=percent+'%';
+        get('levelBar-assets').value=percent;
+        const amount=n=>window.balFormatIndex===3?'****':number(n);
+        get('levelPoints').hidden=!goal.points;
+        get('levelPoints').textContent=goal.points ? amount(points)+' / '+number(goal.points)+' pts' : '';
+        get('levelPrincipal').textContent=amount(principal)+' / '+number(total.assets)+' USDT verified';
+        note.textContent=goal.a?'Only qualified members count toward promotion.':'No team requirement.';
+    };
+
     window.renderLedgerChunk = () => {
+        window.renderLevelProgress();
         const tbody = document.getElementById('teamLedgerBody');
         if (!tbody) return;
 
@@ -22830,6 +23722,7 @@ window.TCMSupportPending = function(validate) {
         try {
             if (!uid) throw new Error('Authentication is required.');
             const query = new URLSearchParams({uid,view:'ledger',cursor:trail[trail.length - 1]});
+            if (trail.length===1) query.set('progress','1');
             if (teamVersion) query.set('teamVersion',teamVersion);
             const response = await window.fetchAPI('/team/network?' + query);
             if (!isCurrent()) return;
@@ -22839,8 +23732,10 @@ window.TCMSupportPending = function(validate) {
             window.teamLedgerData = allTeamMembers;
             window.teamLedgerLoadedUid = uid;
             const counts = trail.length === 1 ? team.counts : window.teamLedgerPages?.counts || team.counts;
-            window.teamLedgerPages = {trail,counts,teamVersion:team.teamVersion,next:team.next};
+            const levelProgress=trail.length===1 ? response.data.levelProgress : window.teamLedgerPages?.levelProgress;
+            window.teamLedgerPages = {trail,counts,teamVersion:team.teamVersion,next:team.next,levelProgress};
             window.teamLedgerState = allTeamMembers.length || team.next || trail.length > 1 ? 'ready' : 'empty';
+            if(trail.length===1) window.levelOverview.receive(counts,levelProgress);
             window.renderLedgerChunk();
             window.renderTeamRadarChart();
             if (forceAlert) window.showToast('Team Ledger Synced Successfully!');
@@ -22850,6 +23745,7 @@ window.TCMSupportPending = function(validate) {
             if (trail.length > 1 && window.teamLedgerPages) return window.showToast('Could not load this page. Tap Sync Data.');
             window.teamLedgerPages = null;
             window.teamLedgerState = 'error';
+            window.levelOverview.receive(null,null);
             window.teamLedgerData = [];
             window.teamBusinessMicro = null;
             window.renderLedgerChunk();
@@ -23800,6 +24696,22 @@ window.TCMSupportPending = function(validate) {
    window.accountDeleteTime = null;
     window.accDeleteInterval = null;
 
+    function showNameEditor(open) {
+        const toggle=document.getElementById('changeDisplayName'),input=document.getElementById('displayNameInput');
+        if (!toggle) return;
+        toggle.setAttribute('aria-expanded',String(open));
+        document.getElementById('nameChangePanel').hidden=!open;
+        const user=window.RAM_STATE?.user;
+        document.getElementById('currentDisplayName').textContent=user?.Display_Name?'Display name · '+user.Display_Name:'';
+        if (open) {
+            document.getElementById('profileNameStatus').textContent='';
+            input.value=user?.Display_Name || '';
+            input.focus();
+        }
+    }
+    document.getElementById('changeDisplayName')?.addEventListener('click',event=>{
+        showNameEditor(event.currentTarget.getAttribute('aria-expanded')!=='true');
+    });
     document.getElementById('saveProfileName').addEventListener('click', async event => {
         const save = event.currentTarget, input = document.getElementById('displayNameInput');
         const notice = document.getElementById('profileNameStatus');
@@ -23826,7 +24738,8 @@ window.TCMSupportPending = function(validate) {
             window.dashboardSync.invalidationVersion = (window.dashboardSync.invalidationVersion || 0) + 1;
             user.Display_Name = input.value = result.data.displayName;
             window.paintProfileName(user);
-            notice.textContent = 'Profile saved.';
+            showNameEditor(false);
+            notice.textContent = 'Saved Changes';
         } catch {
             notice.textContent = 'Could not save your display name. Please try again.';
         } finally {
@@ -23859,6 +24772,8 @@ window.TCMSupportPending = function(validate) {
         window.openModal('accountSettingsModal');
         window.loadAccountSettingsData();
         window.teamAccount?.open();
+        showNameEditor(false);
+        window.dashboardPrivacy?.open();
     };
 
     window.loadAccountSettingsData = () => {
@@ -24574,7 +25489,7 @@ window.TCMSupportPending = function(validate) {
     const settings=$('normalProfileBack');
     if(settings){
         const box=document.createElement('section');box.className='luxury-profile-editor';box.innerHTML='<label for="profileAbdarInput">Abdar · Status / Wish</label><textarea id="profileAbdarInput" maxlength="240" rows="2" placeholder="Share a short wish or status"></textarea><span id="myAbdarCapsule" class="abdar-capsule abdar-capsule-empty" hidden></span><div><button type="button" id="saveProfileAbdar">Save Abdar</button><button type="button" id="deleteProfileAbdar">Clear</button></div><small id="profileAbdarFeedback" role="status"></small>';
-        settings.insertBefore(box,settings.lastElementChild);
+        settings.insertBefore(box,$('privacyControls') || settings.lastElementChild);
         const save=async value=>{
             if(profileBusy)return;const s=context();profileBusy=true;$('saveProfileAbdar').disabled=true;$('deleteProfileAbdar').disabled=true;
             try{const result=await window.fetchAPI('/user/abdar','POST',{abdar:value});if(!live(s))return;if(!result.success)throw Error(result.message||'Profile update failed.');dispatch(result.data);$('profileAbdarInput').value=result.data.abdar;$('profileAbdarFeedback').textContent=result.data.abdar?'Abdar updated.':'Abdar cleared.';}
@@ -24736,7 +25651,10 @@ window.TCMSupportPending = function(validate) {
         window.socket.on('chat_v15_typing',notice=>{if(notice?.uid!==context().target)return;paintStatus({...notice,typing:notice.typing===true});clearTimeout(statusStop);statusStop=setTimeout(()=>{const previous=$('h-status-svg-container')?.dataset.lastOnline;paintStatus({uid:notice.uid,online:previous==='true'});},3500);});
     }
     const profileSettings=window.openAccountSettingsModal;
-    window.openAccountSettingsModal=()=>{profileSettings();void fetchProfile(context().uid).catch(()=>{});};
+    window.openAccountSettingsModal=()=>{profileSettings();
+        const abdar=$('profileAbdarInput');
+        if(abdar)abdar.value=window.RAM_STATE?.user?.abdar || '';
+        if(!window.memberChatAccess?.locked())void fetchProfile(context().uid).catch(()=>{});};
     function dispose(){profileEpoch++;clearTimeout(statusStop);cancelSheet();for(const id of [...pending.keys()])restore(id);for(const finish of [...cleanupAnimations])finish();store.clear();signatures.clear();deletedMessages.clear();for(const el of document.querySelectorAll('.abdar-capsule'))setCapsule(el,'');if($('profileAbdarInput'))$('profileAbdarInput').value='';}
     const clearSession=window.clearDashboardSession;
     window.clearDashboardSession=()=>{dispose();window.MasterClockDispatcher.clear();return clearSession();};
@@ -25055,7 +25973,7 @@ window.TCMSupportPending = function(validate) {
     function syncSystemSettings(){const open=settingsExpanded();settingsCard?.classList.toggle('system-settings-open',open);if(banner){banner.inert=open;if(open)banner.setAttribute('aria-hidden','true');else banner.removeAttribute('aria-hidden');}if(open)stopClock();}
     function homeVisible(){return live(identity())&&!document.hidden&&$('view-my')?.classList.contains('active')&&getComputedStyle($('view-my')).display!=='none'&&(!$('chat-window')||getComputedStyle($('chat-window')).display==='none')&&!sheet?.matches('.is-open:not(.closing)');}
     function allowed(id){return ready&&prefs.peers.includes(id)&&roster.has(id)&&!(pendingChoice?.kind==='peer'&&!pendingChoice.enabled&&pendingChoice.target===id);}
-    function showAllowed(){return homeVisible();}
+    function showAllowed(){return homeVisible()&&!window.TCMAppControl?.paused('privateChat');}
     function stopClock(){if(clockActive){window.MasterClockDispatcher.unregister('dashboardPreviewCarousel');clockActive=false;}}
     function hide(){stopClock();clearTimeout(animationTimer);animationEpoch++;if(banner){banner.hidden=true;banner.replaceChildren();}currentKey='';}
     function storedQueue(){const out=[];for(const [peer,map]of messages){if(!allowed(peer)||!(Number(roster.get(peer)?.unreadCount)>0))continue;const cached=new Map((window.localChatCache?.private?.[peer]||[]).map(m=>[m.id,m]));for(const m of map.values())if(cached.get(m.id)?.status!=='read'&&!(cached.get(m.id)?.deletedFor||[]).includes(identity().uid))out.push({...m,peer,key:peer+':'+m.id});}return out.sort((a,b)=>window.chatTimestamp(a.timestamp)-window.chatTimestamp(b.timestamp)||a.key.localeCompare(b.key)).slice(-200);}
@@ -25290,7 +26208,7 @@ window.TCMSupportPending = function(validate) {
         render();
     }
     function syncControls(){
-        for(const input of document.querySelectorAll('[data-preview-global]')){input.checked=pendingChoice?.kind==='global'?pendingChoice.enabled:prefs.enabled;input.disabled=!ready||busy;}
+        for(const input of document.querySelectorAll('[data-preview-global]')){input.checked=pendingChoice?.kind==='global'?pendingChoice.enabled:prefs.enabled;input.disabled=!ready||busy||!!window.memberChatAccess?.locked();}
         for(const input of document.querySelectorAll('[data-preview-peer]')){input.checked=pendingChoice?.kind==='peer'&&pendingChoice.target===sheetPeer?pendingChoice.enabled:prefs.peers.includes(sheetPeer);input.disabled=!ready||busy||!valid(sheetPeer);}
         const help=$('dashboardPreviewSheetHelp');if(help)help.textContent=settingsError||(!ready?'Loading preferences…':prefs.enabled?'Selected contacts only.':'Dashboard preview is off.');
         const menu=$('dashboardPreviewMenuButton');if(menu)menu.hidden=window.currentChatMode!=='private'||!valid(window.activePrivateUid);
@@ -25315,7 +26233,7 @@ window.TCMSupportPending = function(validate) {
         catch(error){if(live(s)&&generation===epoch){settingsError=error.message;window.showToast(error.message,true);}}finally{if(generation===epoch){busy=false;pendingChoice=null;syncControls();render();}}
     }
     function checkbox(label,attr,callback){const row=document.createElement('label');row.className='dashboard-preview-toggle';const text=document.createElement('span');text.textContent=label;const input=document.createElement('input');input.type='checkbox';input.setAttribute('role','switch');input.setAttribute(attr,'');input.disabled=true;input.onchange=()=>callback(input.checked);row.append(text,input);return row;}
-    const profile=$('normalProfileBack');if(profile){const area=document.createElement('section');area.id='dashboardPreviewAccountSettings';area.className='luxury-profile-editor';area.appendChild(checkbox('Dashboard message preview','data-preview-global',value=>void save('global',value)));const help=document.createElement('small');help.className='dashboard-preview-help';help.textContent='Off by default. Choose contacts from their direct-chat menu.';area.appendChild(help);profile.insertBefore(area,profile.lastElementChild);}
+    const profile=$('normalProfileBack');if(profile){const area=document.createElement('section');area.id='dashboardPreviewAccountSettings';area.className='luxury-profile-editor';area.appendChild(checkbox('Dashboard message preview','data-preview-global',value=>void save('global',value)));const help=document.createElement('small');help.className='dashboard-preview-help';help.textContent='Off by default. Choose contacts from their direct-chat menu.';area.appendChild(help);if($('privacyControls'))$('privacyControls').insertBefore(area,$('privacyNotice'));else profile.insertBefore(area,profile.lastElementChild);}
     function closeSheet(){if(!sheet)return;DashboardMotion.hideLayer(sheet, 'is-open');sheet.setAttribute('aria-hidden','true');sheet.inert=true;window.releaseModalScroll?.('dashboard-preview-settings');if(sheetFocus?.isConnected)sheetFocus.focus();render();if(wanted.size&&!fetchTimer&&showAllowed())fetchTimer=setTimeout(drain,80);}
     function ensureSheet(){if(sheet)return;sheet=document.createElement('div');sheet.id='dashboardPreviewSheet';sheet.inert=true;sheet.setAttribute('aria-hidden','true');sheet.innerHTML='<section class="preview-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="dashboardPreviewSheetTitle"><h3 id="dashboardPreviewSheetTitle">Chat options</h3><p id="dashboardPreviewSheetPeer" class="dashboard-preview-help"></p><div id="dashboardPreviewSheetControls"></div><small id="dashboardPreviewSheetHelp" class="dashboard-preview-help" role="status"></small><button type="button" data-preview-close>Done</button></section>';document.body.appendChild(sheet);
         DashboardMotion.prepare(sheet, sheet.firstElementChild);
@@ -25490,7 +26408,15 @@ window.TCMSupportPending = function(validate) {
     function dispose(){livePreviews.clear();seenPreviews.clear();removedPreviews.clear();clearedPeers.clear();refreshPeers.clear();epoch++;ready=false;prefs={enabled:false,peers:[],revision:-1};settingsFlight=null;busy=false;pendingChoice=null;clearTimeout(fetchTimer);fetchTimer=null;wanted.clear();roster.clear();messages.clear();signatures.clear();versions.clear();flights.clear();hide();closeSheet();sheetPeer='';settingsError='';syncControls();}
     const clearSession=window.clearDashboardSession;window.clearDashboardSession=()=>{dispose();return clearSession();};
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&settingsDeferred)void loadSettings();resume();});window.addEventListener('pagehide',dispose);window.addEventListener('pageshow',event=>{if(event.persisted){void loadSettings();resume();}});window.addEventListener('storage',e=>{if(e.key==='uid'||e.key==='token')dispose();});
-    window.DashboardPreview=Object.freeze({syncFriends,applyRead:applyPreviewRead,loadSettings});syncFriends(window.chat15Friends||[]);syncControls();if(live(identity()))void loadSettings();
+    window.addEventListener('tcm-app-control',e=>{
+        if(!e.detail.changed.includes('privateChat'))return;
+        if(window.TCMAppControl.paused('privateChat')){
+            hide();
+            if(window.currentChatMode==='private')window.showChatList?.();
+        }
+        window.chat15RenderFriends?.(window.chat15Friends||[]);
+    });
+    window.DashboardPreview=Object.freeze({syncFriends,applyRead:applyPreviewRead,loadSettings,syncControls});syncFriends(window.chat15Friends||[]);syncControls();if(live(identity()))void loadSettings();
 })();
 /* LUXURY R5 END */
 /* CHAT BACK STACK START */
@@ -27015,6 +27941,7 @@ window.TCMSupportPending = function(validate) {
     }
     if(window.socket) {
         window.socket.on('nft:earn:changed',invalidateVaults);
+        window.socket.on('nft:market:reset',invalidateVaults);
         window.socket.on('disconnect',()=>{disconnected=true;invalidateVaults();});
         window.socket.on('connect',()=>{
             if(disconnected)invalidateVaults();

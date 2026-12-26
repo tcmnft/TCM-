@@ -104,10 +104,11 @@
         container.append(form);
     }
     function paintSignal(){
-        const level=state.full?'maintenance':!state.deposits||!state.withdrawals?'paused':'online';
+        const featurePause=state.features?.privateChat===false||state.features?.pendingCalls===false;
+        const level=state.full?'maintenance':!state.deposits||!state.withdrawals||featurePause||!state.p2p?'paused':'online';
         const label=state.full?'Maintenance':!state.deposits&&!state.withdrawals?'Deposits and withdrawals paused':
             !state.deposits?'Deposits paused':!state.withdrawals?'Withdrawals paused':
-            state.chatPaused||state.salaryPaused||!state.p2p||!state.nft?'Some services are paused':'All services available';
+            featurePause||state.chatPaused||state.salaryPaused||!state.p2p||!state.nft?'Some services are paused':'All services available';
         signal.dataset.level=level;
         signal.setAttribute('aria-label',label);
         popover.textContent=label+(state.note&&!/^We['’]ll be back soon\.$/.test(state.note)?' · '+state.note:'');

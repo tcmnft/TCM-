@@ -438,3 +438,65 @@ dialog.sm-viewer .sm-exit{position:absolute;right:12px;top:calc(8px + env(safe-a
     .sm-preview .sm-visual,.sm-preview video.sm-visual{height:38px;width:52px}
     #userSupportModal .sm-compose{max-height:84px;overflow-y:auto;overscroll-behavior:contain}
 }
+
+/* Shared Help Center, guide and keyboard navigation. */
+#userSupportModal #ariaGuide{overflow-x:hidden;scroll-padding-block:12px 30px}
+#userSupportModal :is(#ariaManual,#helpLibrary,#ariaDetail){min-width:0;overflow-wrap:anywhere}
+#userSupportModal #helpLibrary{margin-bottom:22px}
+#userSupportModal #helpSearch{
+    display:block;width:100%;min-height:48px;padding:11px 15px;border-radius:14px;border:1px solid var(--ar-line);
+    box-shadow:var(--ar-shadow);font:inherit;font-size:16px;color:var(--ar-text);background:var(--ar-card);
+    outline-offset:2px;user-select:text;-webkit-user-select:text
+}
+#userSupportModal #helpSearch::placeholder{color:var(--ar-sub);opacity:1}
+#userSupportModal #helpFilters{
+    display:flex;gap:7px;margin:10px -3px 9px;overflow-x:auto;padding:4px 3px 8px;
+    overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:var(--ar-line) transparent
+}
+#userSupportModal #helpFilters button{flex:none;padding:7px 14px;min-height:39px;font-size:13px;white-space:nowrap}
+#userSupportModal .help-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#userSupportModal .help-actions button{
+    padding:11px 7px;font-size:14px;line-height:1.4;min-height:44px;border-radius:12px;overflow-wrap:anywhere;white-space:normal
+}
+#userSupportModal #helpTickets{color:white;background:var(--ar-action)}
+#userSupportModal .help-count{margin:19px 0 10px;font-size:14px;font-weight:650;color:var(--ar-sub)}
+#userSupportModal :is(#helpAnswers,#ariaManual)>details{
+    background:var(--ar-card);border:1px solid var(--ar-line);border-radius:15px;
+    margin:0 0 10px;padding:0 15px;box-shadow:var(--ar-shadow);min-width:0
+}
+#userSupportModal :is(#helpAnswers,#ariaManual)>details[open]{padding-bottom:15px}
+#userSupportModal :is(#helpAnswers,#ariaManual)>details>summary{
+    cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 0;list-style:none;line-height:1.5;min-height:49px;white-space:normal;
+    font-size:15px;color:var(--ar-text);font-weight:650;overflow-wrap:anywhere
+}
+#userSupportModal :is(#helpAnswers,#ariaManual)>details>summary::-webkit-details-marker{display:none}
+#userSupportModal :is(#helpAnswers,#ariaManual)>details>summary::after{
+    content:'+';font-weight:500;flex:none;font-size:18px;display:grid;place-content:center;
+    border-radius:50%;width:25px;height:25px;color:var(--ar-ink);background:var(--ar-soft)
+}
+#userSupportModal :is(#helpAnswers,#ariaManual)>details[open]>summary::after{content:'−'}
+#userSupportModal .help-copy,#userSupportModal #ariaManual :is(li,ol){font-size:14px;line-height:1.65;color:var(--ar-text);text-align:start}
+#userSupportModal .help-copy{margin:0 0 12px}
+#userSupportModal #ariaManual ol{margin:0 0 10px}
+#userSupportModal #helpAnswers>.aria-link{font-size:13px;min-height:40px}
+#userSupportModal :is(#ariaManual,#ariaArticle,#helpAnswers) :is(summary,input,a,button):focus-visible{
+    outline:2px solid var(--ar-ink)!important;outline-offset:2px
+}
+#userSupportModal #ariaManual .ar-tiers{padding:9px 11px;background:var(--ar-page)}
+#userSupportModal :is(#ariaManual,#ariaArticle,#helpAnswers) :is(dt,dd){min-width:0;overflow-wrap:anywhere;white-space:normal}
+#userSupportModal #helpAnswers dl{display:grid;gap:8px 12px;font-size:13px;margin:12px 0}
+#userSupportModal #helpAnswers dd{margin:0;text-align:end;font-weight:650}
+#userSupportModal :is(#ariaManual,#ariaArticle,#helpAnswers) dl,
+#userSupportModal #ariaManual .ar-tiers dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#userSupportModal :is(#ariaManual,#helpAnswers) .aria-link{max-width:100%;height:auto;white-space:normal;line-height:1.45}
+#userSupportModal :is(#ariaLanguages,.aria-tabs) .aria-lang{max-width:100%;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:780px){
+    #userSupportModal #ariaLanguages{margin-bottom:12px}
+    #userSupportModal .aria-tabs{margin:0 0 16px}
+    #userSupportModal .aria-main h3{font-size:21px;letter-spacing:-.2px;margin-bottom:12px}
+    #userSupportModal #helpLibrary{margin-bottom:18px}
+    #userSupportModal :is(#helpAnswers,#ariaManual)>details{padding-inline:12px}
+    #userSupportModal :is(#helpAnswers,#ariaManual)>details>summary{font-size:14px;padding-block:12px}
+    #userSupportModal #ariaManual .ar-tiers{padding:8px}
+}

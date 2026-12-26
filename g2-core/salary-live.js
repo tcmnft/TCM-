@@ -217,6 +217,19 @@
                 settlement.volumeUSDT != null && 'Team activity '+settlement.volumeUSDT+' USDT',
                 settlement.windowOpen ? 'Claims are open' : 'Claim from the 1st to the 5th (IST)'].filter(Boolean).join(' · ');
         }
+        const volumeBar = byId('salaryVolumeBar47');
+        if (volumeBar) {
+            const assessed = previewLive && settlement?.period === data?.period &&
+                settlement?.status !== 'VOLUME_NOT_SEALED' && settlement?.volumeUSDT != null;
+            const volume = assessed ? Number(settlement.volumeUSDT) : NaN;
+            const validVolume = Number.isFinite(volume) && volume >= 0;
+            const label = validVolume ? volume.toLocaleString('en-US',{maximumFractionDigits:6}) + ' / 1,500 USDT' : 'Awaiting assessment';
+            text('salaryVolume47',label);
+            volumeBar.style.width = (validVolume ? Math.min(100,100*volume/1500) : 0) + '%';
+            volumeBar.parentElement.setAttribute('aria-valuetext',label);
+            if(validVolume)volumeBar.parentElement.setAttribute('aria-valuenow',String(Math.min(100,Math.floor(volume/15))));
+            else volumeBar.parentElement.removeAttribute?.('aria-valuenow');
+        }
         const receipt = byId('salaryReceiptButton');
         if (receipt) {
             receipt.disabled = false;
@@ -666,7 +679,7 @@
         manpowerGroup('Qualified',null);
         manpowerGroup('Pending',null);
         byId('salaryManpowerPages')?.remove();
-        text('salaryManpowerNotice','Current team qualification');
+        text('salaryManpowerNotice','Team qualification updates automatically after sync.');
     }
     async function readManpower(manual=false,trail=manpowerView.trail,teamVersion=manpowerView.teamVersion,automatic=false) {
         const session=context(), panel=byId('salaryManpower'), refresh=byId('salaryManpowerRefresh');
@@ -714,13 +727,13 @@
             const members=[...people.values()];
             const pending=members.filter(m=>m.qualified!==true);
             const missing=pending.filter(m=>m.qualified===null).length;
-            const waitingLabel=({NOT_STARTED:'Awaiting sync',BUILDING:'Syncing',REVIEW:'Sync unavailable',
-                READY:'Result pending'})[membershipState] || 'Awaiting sync';
+            const waitingLabel=({NOT_STARTED:'Qualification sync pending',BUILDING:'Syncing qualification…',REVIEW:'Sync delayed',
+                READY:'Result pending'})[membershipState] || 'Qualification sync pending';
             manpowerGroup('Qualified',members.filter(m=>m.qualified===true),session);
             manpowerGroup('Pending',pending,session,waitingLabel);
             if (missing && missing===members.length) text('salaryManpowerQualifiedCount','\u2014');
             text('salaryManpowerNotice',(paged?'Counts on this page. ':'')+(missing
-                ? 'Live eligibility is checked separately. Wallet results update automatically after sync.'
+                ? 'Your deposits and reservations stay recorded. Team qualification updates automatically after sync.'
                 : 'Current team eligibility. Salary payments use the assessed month.'));
             manpowerView.pending=pending.length>0;
             manpowerView.checkedAt=Date.now();

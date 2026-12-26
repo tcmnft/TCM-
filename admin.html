@@ -5874,7 +5874,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
         }
     </style>
     <style id="nft-earn-admin-style">
-        #reservationPremiumLink[hidden],#nftEarnLink[hidden],.ne [hidden]{display:none!important}
+        #nftMintLink[hidden],#reservationPremiumLink[hidden],#nftEarnLink[hidden],.ne [hidden]{display:none!important}
         .ne,.ne-stack{display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
         .ne .o-notice{margin:0}
         .ne .o-notice:empty{display:none}
@@ -6143,6 +6143,142 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 :root[data-theme=dark] #section-support .s6-badge-active{color:#68efcd}
 :root[data-theme=dark] #section-support .s5-compose textarea::placeholder{color:#a6bcd2}
 </style>
+<style id="owner-mint-workspace">
+#section-minting .mx{display:grid;gap:18px;min-width:0;container-type:inline-size}
+.mx :is(.o-card,details[open]){display:flex;flex-direction:column;gap:14px;min-width:0}
+.mx :is(.mx-row,.mx-grid,.mx-item){display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.mx .mx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.mx .mx-panels{gap:18px}
+.mx h3{margin-right:auto}
+.mx .mx-row label,.mx .mx-row select,.mx .mx-item button{flex:1 1 110px;min-width:0}
+.mx label,.mx summary{font-weight:600;font-size:13px;color:var(--o-ink);min-width:0;cursor:pointer}
+.mx summary{color:var(--o-ocean);padding:6px 0}
+.mx :is(input:not([type=checkbox]),select){display:block;width:100%;max-width:100%;font:inherit;font-weight:500;color:var(--o-ink);background:transparent;border:1px solid var(--o-line);border-radius:9px;min-height:43px;padding:9px 10px;margin-top:4px}
+.mx input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:var(--o-ocean)}
+.mx :is(.mx-item select,.mx-item input:not([type=checkbox])){width:125px;flex:0 1 auto}
+.mx .mx-item{padding:12px 0;border-top:1px solid var(--o-line)}
+.mx [data-part=review]{white-space:pre-line;font-variant-numeric:tabular-nums}
+.mx [data-part=selected]{font-weight:600;overflow-wrap:anywhere;line-height:1.65}
+.mx [hidden],.mx [data-part]:empty{display:none!important}
+.mx .o-btn{white-space:normal;min-height:44px;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
+.mx [data-cue=locked]{opacity:.55}
+#section-minting .o-btn[data-cue=done]:disabled{color:var(--o-green,#047857);background:#d7f8ec;border-color:transparent;opacity:1}
+#section-minting .o-btn.o-primary:enabled{background:var(--o-ocean);color:white;transition:none}
+.mx .o-btn[data-cue=active]:enabled{color:var(--o-ocean);border-color:currentColor}
+.mx [data-cue=busy]::before{content:'';width:1em;height:1em;display:inline-block;border:2px solid currentColor;border-right-color:transparent;border-radius:50%}
+.mx [data-part=notice].o-error{color:var(--o-red,#b91c1c)}
+@media(prefers-reduced-motion:no-preference){
+.mx [data-cue=busy]::before{animation:mx-spin .8s linear infinite}
+.mx [data-cue=active]:enabled{animation:mx-cue 2.8s ease-in-out infinite}
+}
+@keyframes mx-spin{to{transform:rotate(1turn)}}
+@keyframes mx-cue{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--o-ocean) 13%,transparent)}}
+@container(max-width:850px){.mx .mx-panels{grid-template-columns:minmax(0,1fr)}}
+@container(max-width:460px){.mx .mx-row :is(label,select){flex-basis:100%}.mx .mx-grid{grid-template-columns:minmax(0,1fr)}.mx .o-btn{flex:1 1 135px}.mx :is(input:not([type=checkbox]),select){font-size:16px}}
+</style>
+<style id="mint-price-split">
+#mx-split{--mx-cols: minmax(68px,.65fr) minmax(90px,1fr) minmax(126px,1.25fr) 144px;min-width:0}
+#mx-split .mx-tally{position:sticky;top:var(--mx-top,0px);z-index:4;display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:9px;padding:14px 16px;background:#f1f6fb;border:1px solid var(--o-line);border-radius:12px;font-variant-numeric:tabular-nums;box-shadow:var(--o-shadow)}
+#mx-split .mx-tally span,#mx-split .mx-split-head,#mx-split label span{display:block;color:var(--o-muted);font-size:12px;font-weight:600}
+#mx-split .mx-tally strong{font-size:clamp(17px,2cqi,22px);letter-spacing:-.03em;color:var(--o-ink)}
+#mx-split .mx-tally small{color:var(--o-ocean);font-weight:650}
+#mx-split .mx-tally>div:last-of-type{text-align:right}
+#mx-split progress{--bar:var(--o-ocean);display:block;grid-column:1/-1;background:var(--o-line);border:0;width:100%;height:7px;border-radius:8px;overflow:hidden;appearance:none;accent-color:var(--bar)}
+#mx-split progress::-webkit-progress-bar{background:var(--o-line)}
+#mx-split progress::-webkit-progress-value{background:var(--bar)}
+#mx-split progress::-moz-progress-bar{background:var(--bar)}
+#mx-split .mx-tally[data-state=full] progress{--bar:#047857}
+#mx-split .mx-tally[data-state=full] :is(small,[data-part=splitRemaining]){color:#047857}
+#mx-split .mx-tally[data-state=over] progress{--bar:#be123c}
+#mx-split .mx-tally[data-state=over] :is(small,[data-part=splitRemaining]),#mx-split label small,#mx-split [data-error=true]{color:#be123c}
+#mx-split :is(.mx-split-head,.mx-split-row){display:grid;grid-template-columns:var(--mx-cols);gap:12px;align-items:start;padding:10px 0}
+#mx-split .mx-split-head{padding:18px 0 6px}
+#mx-split .mx-split-row{border-top:1px solid var(--o-line)}
+#mx-split .mx-split-row strong{line-height:44px;font-size:14px;white-space:nowrap}
+#mx-split .mx-split-row input{margin:0;font-variant-numeric:tabular-nums}
+#mx-split input[aria-invalid=true]{border-color:#be123c}
+#mx-split label small{display:block;line-height:1.4;margin-top:5px}
+#mx-split .mx-split-row input:disabled{background:#f8fafc;color:var(--o-muted)}
+#mx-split .mx-split-row[data-locked=true] strong{color:var(--o-muted);font-weight:500}
+#mx-split label span{display:none}
+#mx-split .mx-split-tip,#mx-split .mx-split-submit{padding-top:12px;border-top:1px solid var(--o-line)}
+#mx-split .mx-split-submit{margin-top:12px}
+#mx-split .mx-row small{margin-right:auto;flex:1 1 190px}
+#mx-reviewPanel{display:grid;gap:12px;min-width:0}
+#mx-reviewPanel [data-part=review]{line-height:1.8;overflow-wrap:anywhere}
+#mx-split :is(input,button){scroll-margin-block-start:calc(var(--mx-top,0px) + 115px)}
+@container(max-width:620px){
+    #mx-split .mx-split-head{display:none}
+    #mx-split .mx-split-row{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:6px 10px;padding:12px 0}
+    #mx-split .mx-split-row button{grid-area:1/2;justify-self:end;min-height:40px;font-size:12px;padding:7px 9px}
+    #mx-split label span{display:block;margin-bottom:4px}
+    #mx-split .mx-tally{padding:10px;gap:6px}
+    #mx-split .mx-tally span,#mx-split .mx-tally small{font-size:11px}
+    #mx-split .mx-tally strong{font-size:16px}
+    #mx-split .mx-row small{flex-basis:100%}
+    #mx-split .mx-row button{flex:1 1 auto}
+    #mx-split .mx-split-row input{font-size:16px;padding:9px 7px}
+    #mx-split .mx-split-row input::placeholder{font-size:13px}
+}
+</style>
+<style id="app-control-style">
+#appControlLink[hidden],#oAppControl [hidden]{display:none!important}
+#oAppControl{container-type:inline-size;--ac-card:#fff;--ac-field:#fafcfe;--ac-edge:#c7d7e4;--ac-action:#076993;--ac-on:#067d64;--ac-tint:#e5f7f1;--ac-warn:#8c4703;--ac-alert:#fff2db;color:var(--o-ink)}
+#oAppControl fieldset{padding:0;margin:0;border:0;min-width:0}
+#oAppControl .o-card{background:var(--ac-card);padding:clamp(15px,2cqi,22px);margin:0;border-color:var(--o-line)}
+#acFields{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+#acFields .ac-release{grid-row:span 2;display:flex;flex-direction:column;gap:17px}
+#oAppControl .ac-head,#oAppControl .ac-toggle,#oAppControl .ac-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#oAppControl .ac-head{justify-content:space-between;gap:8px}
+#oAppControl .ac-head .ac-pill{padding:4px 10px;border-radius:20px;font-size:12px;color:var(--ac-on);background:var(--ac-tint)}
+#oAppControl :is(.ac-pill,#acDraft,#acReply)[data-warn="true"],#acEconomy{color:var(--ac-warn)}
+#oAppControl .ac-head .ac-pill[data-warn="true"]{background:var(--ac-alert)}
+#oAppControl .ac-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#oAppControl :is(.ac-field,legend){display:block;min-width:0;font-size:13px;font-weight:600;color:var(--o-ink);line-height:1.4}
+#oAppControl .ac-field :is(input,textarea){box-sizing:border-box;display:block;min-height:44px;width:100%;padding:10px 12px;margin:7px 0 0;font:400 14px/1.5 var(--font-sans);color:var(--o-ink);border-radius:9px;border:1px solid var(--ac-edge);background:var(--ac-field)}
+#oAppControl textarea{resize:vertical}
+#oAppControl .ac-modes div{display:flex;gap:4px;padding:4px;background:var(--ac-field);border:1px solid var(--o-line);border-radius:12px;margin-top:7px}
+#oAppControl .ac-modes label{position:relative;flex:auto;cursor:pointer}
+#oAppControl .ac-modes span{display:grid;place-items:center;text-align:center;line-height:1.25;padding:6px;min-height:42px;height:100%;border-radius:8px;color:var(--o-muted);font-weight:600;font-size:13px}
+#oAppControl .ac-modes input{position:absolute;width:100%;height:100%;opacity:0;cursor:pointer}
+#oAppControl .ac-modes input:checked+span{color:white;background:#036993}
+#oAppControl .ac-modes input:focus-visible+span,#oAppControl :is(.ac-field input,textarea,button,.ac-switch input):focus-visible{outline:2px solid var(--ac-action);outline-offset:2px}
+#oAppControl .ac-access p{margin:8px 0 14px}
+#oAppControl .ac-switch{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:9px;border-top:1px solid var(--o-line);padding:12px 0;cursor:pointer;font-size:14px;font-weight:600}
+#oAppControl .ac-switch:last-child{padding-bottom:0}
+#oAppControl .ac-switch small{display:block;font-weight:400;font-size:12px}
+#oAppControl .ac-switch input{order:1;appearance:none;-webkit-appearance:none;border:0;padding:3px;cursor:pointer;background:#76889c;border-radius:20px;width:44px;height:25px}
+#oAppControl .ac-switch input::after{content:"";display:block;width:19px;height:19px;border-radius:100%;background:white;box-shadow:0 1px 4px #15375147}
+#oAppControl .ac-switch input:checked{background:#078369}
+#oAppControl .ac-switch input:checked::after{transform:translateX(19px)}
+#oAppControl .ac-switch b::after{content:"OFF";font-size:11px;color:var(--o-muted)}
+#oAppControl .ac-switch input:checked+b::after{content:"ON";color:var(--ac-on)}
+#oAppControl .ac-maint :is(.ac-field,p,.ac-toggle){margin-top:12px}
+#oAppControl .ac-toggle small{flex:1 1 130px;font-size:12px}
+#oAppControl .ac-footer{margin:16px 0;font-size:14px}
+#oAppControl .ac-footer>div{flex:1 1 210px}
+#oAppControl p{line-height:1.45}
+#oAppControl .o-btn:enabled:not(.o-primary){color:var(--ac-action);background:var(--ac-field);border-color:var(--ac-edge);white-space:normal}
+#oAppControl #acMaintenance[data-start="true"]:enabled{background:var(--ac-alert);color:var(--ac-warn);border-color:transparent}
+@container(max-width:800px){
+    #acFields{grid-template-columns:minmax(0,1fr);gap:12px}
+    #oAppControl .ac-field :is(input,textarea){font-size:16px}
+    #oAppControl .ac-release{gap:14px}
+    #oAppControl .ac-footer{gap:8px}
+    #oAppControl .ac-footer>div{flex-basis:100%}
+    #oAppControl .ac-footer button{flex:1 1 100px;white-space:normal;padding-inline:7px}
+}
+@media(prefers-color-scheme:dark){
+    #consoleMain:has(#section-app-control:not(.hidden)){background:#0c1827}
+    #consoleMain:has(#section-app-control:not(.hidden))>header.o-header{background:#132337;border-color:#2d455d}
+    #consoleMain:has(#section-app-control:not(.hidden)) :is(#section-title,.o-time,.console-menu-button){color:#edf6ff}
+    #consoleMain:has(#section-app-control:not(.hidden)) #consoleBreadcrumb{color:#80d7ff}
+    #consoleMain:has(#section-app-control:not(.hidden)) :is(#oFind,#oFind kbd,.console-menu-button,#adminAiToggleBtn){background:#1d354d;border-color:#395775;color:#daecff}
+    #consoleMain:has(#section-app-control:not(.hidden)) .o-header .tcm-brand{--brand-ink:#fff;--brand-note:#bfd3e4}
+    #oAppControl{color-scheme:dark;--ac-card:#14263b;--ac-field:#112034;--ac-edge:#4c6882;--ac-action:#94ddff;--ac-on:#87efcf;--ac-tint:#113f3d;--ac-warn:#ffcf8d;--ac-alert:#473725;--o-ink:#edf6ff;--o-muted:#b9cfe1;--o-line:#314a64}
+    #oAppControl .o-btn:disabled{color:#b7cbdc;background:#223b52;border-color:#34536c}
+}
+</style>
 </head>
 
 <body class="flex h-screen w-full relative">
@@ -6188,6 +6324,9 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
             <a href="#account" data-console-route="account" class="nav-item o-direct-route" onclick="event.preventDefault();switchTab('account',this)">
                 <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 20v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 11l2 2 4-5"/></svg><span>Access Control &amp; Staff</span>
             </a>
+            <a id="appControlLink" href="#maintenance/app" class="nav-item o-direct-route" hidden onclick="event.preventDefault();switchTab('maintenance/app',this)">
+                <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="13" height="20" rx="3"/><path d="M8 18h3M12 9h7m-3-3 3 3-3 3"/></svg><span>App Version &amp; Feature Control</span>
+            </a>
             <a href="#maintenance" data-console-route="maintenance" class="nav-item o-direct-route" onclick="event.preventDefault();switchTab('maintenance',this)">
                 <svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5a6 6 0 0 1-7.4 7.4L6 20a2 2 0 1 1-3-3l7.6-7.6A6 6 0 0 1 18 2l-3.5 3.5 3 3Z"/></svg><span>Maintenance</span>
                 <span id="maintenance-unread-badge" class="communication-unread-badge" aria-live="polite" hidden></span>
@@ -6222,6 +6361,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                     <a href="#mainnet" data-console-route="mainnet" class="nav-item" onclick="event.preventDefault();switchTab('mainnet',this)"><span>Gallery &amp; price reset</span></a>
                     <a id="nftResetLink" href="#mainnet/reset" class="nav-item" hidden onclick="event.preventDefault();switchTab('mainnet/reset',this)"><span>NFT Reset</span></a>
                     <a href="#import" data-console-route="import" class="nav-item" onclick="event.preventDefault();switchTab('import',this)"><span>Import &amp; Publish</span></a>
+                    <a id="nftMintLink" href="#minting" data-console-route="minting" class="nav-item" hidden onclick="event.preventDefault();switchTab('minting',this)"><span>NFT Minting</span></a>
                     <a id="reservationPremiumLink" href="#reservations/premium" class="nav-item" hidden onclick="event.preventDefault();switchTab('reservations/premium',this)"><span>Premium Reservations</span></a>
                     <a id="nftEarnLink" href="#reservations/earn" class="nav-item" hidden onclick="event.preventDefault();switchTab('reservations/earn',this)"><span>Earn Vaults &amp; Plans</span></a>
                     <a href="#reservations" data-console-route="reservations" class="nav-item" onclick="event.preventDefault();switchTab('reservations',this)"><span>Reservations</span></a>
@@ -6304,6 +6444,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
         <div id="as-preview" role="status" hidden><strong>READ-ONLY PREVIEW MODE — VIEW ONLY</strong><span></span></div>
         <div id="section-dashboard" class="admin-section fade-in">
+            <div id="reservationOverview" hidden></div>
             <div class="o-metrics">
                 <article class="o-card"><div><span class="o-tile"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M16 4a3.5 3.5 0 0 1 0 7m1 3a5 5 0 0 1 5 5v1"/></svg></span>Wallet records</div><h3 id="statMembers">—</h3><p>All wallet documents</p></article>
                 <article class="o-card"><div><span class="o-tile mint"><svg class="o-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></span>Total deposits</div><h3 id="statDeposits">—</h3><p>Successful deposits</p></article>
@@ -6551,6 +6692,49 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
 
         <div id="section-storage" class="admin-section hidden fade-in">
             <div id="oChatStorage"></div>
+        </div>
+        <div id="section-app-control" class="admin-section hidden fade-in">
+            <form id="oAppControl" autocomplete="off">
+                <fieldset id="acFields" disabled>
+                    <section class="o-card ac-release">
+                        <div class="ac-head"><h3>App version &amp; update alert</h3><strong id="acLive" class="ac-pill">Loading</strong></div>
+                        <div class="ac-pair">
+                            <label class="ac-field">Latest version<input name="versionName" required pattern="(0|[1-9][0-9]{0,4})([.](0|[1-9][0-9]{0,4})){2}" placeholder="1.1.0" title="Enter a version number such as 1.1.0"></label>
+                            <label class="ac-field">Android version code<input name="versionCode" required type="number" inputmode="numeric" min="1" max="2100000000" step="1"></label>
+                        </div>
+                        <label class="ac-field">APK download URL<input name="downloadUrl" required maxlength="300" type="url" spellcheck="false" autocapitalize="none"></label>
+                        <label class="ac-field">Release notes<textarea name="releaseNotes" rows="4" maxlength="500" placeholder="What changed in this release?"></textarea></label>
+                        <fieldset class="ac-modes"><legend>Update alert</legend>
+                            <div>
+                                <label><input type="radio" name="mode" value="OFF"><span>Off</span></label>
+                                <label><input type="radio" name="mode" value="OPTIONAL"><span>Optional update</span></label>
+                                <label><input type="radio" name="mode" value="FORCE"><span>Force update</span></label>
+                            </div>
+                        </fieldset>
+                        <p id="acHint"></p>
+                    </section>
+                    <section class="o-card ac-access">
+                        <div class="ac-head"><h3>Feature switches</h3><strong id="acCount" class="ac-pill"></strong></div>
+                        <p>Pausing one feature leaves the others available. Existing account and security rules still apply.</p>
+                        <label class="ac-switch"><span>Pending reservations call<small>Call from the daily team list</small></span><input type="checkbox" role="switch" name="pendingCalls" aria-label="Pending reservations call"><b aria-hidden="true"></b></label>
+                        <label class="ac-switch"><span>Private chat<small>Direct messages between members</small></span><input type="checkbox" role="switch" name="privateChat" aria-label="Private chat"><b aria-hidden="true"></b></label>
+                        <label class="ac-switch"><span>P2P transfers<small>Ordinary P2P and Leader Vault sends</small></span><input type="checkbox" role="switch" name="p2p" aria-label="P2P transfers"><b aria-hidden="true"></b></label>
+                        <label class="ac-switch"><span>Withdrawals<small>New withdrawal requests</small></span><input type="checkbox" role="switch" name="withdrawals" aria-label="Withdrawals"><b aria-hidden="true"></b></label>
+                    </section>
+                    <section class="o-card ac-maint">
+                        <div class="ac-head"><h3>Maintenance mode</h3><strong id="acStatus" class="ac-pill"></strong></div>
+                        <label class="ac-field">Message for members<input name="message" required maxlength="240"></label>
+                        <p id="acEconomy" hidden>Economy maintenance is active. Members will stay blocked until that setting is also turned off.</p>
+                        <div class="ac-toggle"><button type="button" id="acMaintenance" class="o-btn"></button><small>Confirms only this mode and message.</small></div>
+                    </section>
+                </fieldset>
+                <div class="o-card ac-footer">
+                    <div><strong id="acDraft" role="status">Loading current settings…</strong>
+                        <p id="acReply" role="status"></p></div>
+                    <button type="button" id="acRefresh" class="o-btn">Refresh</button>
+                    <button type="submit" id="acSave" class="o-btn o-primary" disabled>Save changes</button>
+                </div>
+            </form>
         </div>
         <div id="section-maintenance" class="admin-section hidden fade-in">
             <p class="o-note">Owner controls for service availability, the maintenance screen and member reviews.</p>
@@ -6872,7 +7056,8 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                     </div>
                     <div class="as-row">
                         <button type="button" id="as-refresh">Refresh staff</button>
-                        <button type="button" id="as-create" class="as-primary">Create staff</button>
+                        <button type="button" id="as-create">Create staff</button>
+                        <button type="button" id="as-create-mint" class="as-primary">Create Minting Sub-Admin</button>
                     </div>
                 </div>
                 <p id="as-staff-status" role="status"></p>
@@ -6887,7 +7072,20 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                         <label>Password<input id="as-staff-password" type="password" autocomplete="new-password" minlength="12" maxlength="128"></label>
                         <label>Role Level<input id="as-staff-level" required maxlength="40" placeholder="e.g. Support lead"></label>
                     </div>
-                    <fieldset>
+                    <fieldset id="as-mint" hidden disabled>
+                        <legend>NFT Minting · Restricted access</legend>
+                        <div class="as-grid">
+                            <label>Assign Collection<select id="as-contract" class="o-input" required></select></label>
+                            <label>Identity tag<input id="as-tag" required maxlength="40" pattern="[a-zA-Z0-9]{1,40}" placeholder="MAIN, F or LISA"></label>
+                        </div>
+                        <label>Bind Worker Wallet<input id="as-wallet" required maxlength="42" spellcheck="false" placeholder="0x…"></label>
+                        <p class="as-hint">Only the registered minter can sign. Each transaction needs wallet confirmation.</p>
+                        <div class="as-grid">
+                            <label class="as-check"><input type="checkbox" id="as-publish">Allow Gallery Publishing</label>
+                            <label class="as-check"><input type="checkbox" id="as-pin">Allow Auto-Pinning</label>
+                        </div>
+                    </fieldset>
+                    <fieldset id="as-modules">
                         <legend>Module permissions</legend>
                         <p class="as-hint">Role level is a label. Only selected permissions grant access. Unchecked modules open in preview mode.</p>
                         <div class="as-grid">
@@ -6920,6 +7118,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                     <div class="o-links">
                         <button id="as-prev-logs" type="button" disabled>Previous</button>
                         <button id="as-next-logs" type="button" disabled>Next</button>
+                        <button id="as-all-logs" type="button" hidden>All activity</button>
                         <button id="as-refresh-logs" type="button">Refresh logs</button>
                     </div>
                 </div>
@@ -7262,7 +7461,8 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
                 </div>
                 <p role="status" aria-live="polite" aria-atomic="true"></p>
                 <div data-list></div>
-            </section></div><div id="section-import" class="admin-section hidden fade-in"><section id="tcmNFTImport" class="glass-card p-5 mt-6 border border-sky-500/30">
+            </section></div><div id="section-minting" class="admin-section hidden fade-in"></div>
+    <div id="section-import" class="admin-section hidden fade-in"><section id="tcmNFTImport" class="glass-card p-5 mt-6 border border-sky-500/30">
 
                 <div class="flex flex-wrap justify-between items-center gap-3 mb-3">
 
@@ -7966,6 +8166,7 @@ input::placeholder,textarea::placeholder{color:#64788d;opacity:1}
     </dialog>
     <script src="g2-core/admin-qr.js"></script>
     <script src="g2-core/admin-security.js"></script>
+    <script src="g2-core/nft-mint.js"></script>
     <script src="g2-core/media.js"></script>
     <script>
 
@@ -7993,7 +8194,7 @@ const BACKEND_URL = new URL(API_BASE_URL).origin;
 const _rawAdminFetch = window.fetch.bind(window);
 function needsApproval(path) {
     return path === '/finance/reverse-withdrawal' || (path.startsWith('/admin/') &&
-        !/^\/admin\/(?:login|activity|reauth|maintenance\/reviews\/seen|support\/[^/]+|ai\/assist|announcements\/(?:preview|manage)|broadcast|order-note|order-search|bulk\/preview|dividend-preview|nft-mainnet\/candidate\/preview|nft\/(?:reset-batch-preview|reset-diagnose|reset-batch)|nft\/earn\/rate-preview)$/.test(path));
+        !/^\/admin\/(?:login|activity|reauth|maintenance\/reviews\/seen|support\/[^/]+|ai\/assist|announcements\/(?:preview|manage)|broadcast|order-note|order-search|bulk\/preview|nft-mint\/(?:inspect|stage|quote|intent|record|sync|preview|control|folder|estimate|pinplan|pinbytes|pincontinue|pincancel|backup|backupretry)|dividend-preview|nft-mainnet\/candidate\/preview|nft\/(?:reset-batch-preview|reset-diagnose|reset-batch)|nft\/earn\/rate-preview)$/.test(path));
 }
 
 const referralFundingSources = Object.freeze({
@@ -8021,6 +8222,17 @@ function askForAdminFactors(target, payload, signal) {
             <button type="submit" style="background:#0369a1;color:white;border-radius:9px;padding:10px 16px">Confirm once</button></div>
         </form>`;
         dialog.querySelector('strong').textContent = target.split('/').slice(2).join(' / ').replaceAll('-', ' ');
+        if (target === '/admin/app-control') {
+            const paused=['pendingCalls','privateChat','p2p','withdrawals'].filter(k=>!payload[k])
+                .map(k=>({pendingCalls:'team calls',privateChat:'private chat',p2p:'P2P',withdrawals:'withdrawals'})[k]);
+            dialog.querySelector('strong').textContent='Apply app settings for v'+payload.versionName+
+                ' (build '+payload.versionCode+')? Update alert '+payload.mode.toLowerCase()+
+                '. Maintenance '+(payload.maintenance?'on':'off')+'. '+(paused.length?'Paused features include '+paused.join(', ')+'.':'All four switches on.');
+        }
+        if (target === '/admin/staff/operator') dialog.querySelector('strong').textContent =
+            ({pause:'Pause operator',resume:'Resume operator',revoke:'Permanently revoke access for'})[payload.action]+' '+payload.uid+'?';
+        if (target === '/admin/nft-mint/publish' && Number.isSafeInteger(payload.confirmedCount)) dialog.querySelector('strong').textContent =
+            'Publish '+payload.confirmedCount+' verified NFT'+(payload.confirmedCount===1?'':'s')+' with the reviewed levels, base prices and collection tags?';
         if (target === '/admin/nft/reset-authorize') dialog.querySelector('strong').textContent =
             'Restore base prices for '+payload.confirmedCount+(payload.confirmedCount===1?' NFT':' NFTs')+' in the reviewed selection?';
         if (target === '/admin/nft/reset-repair') dialog.querySelector('strong').textContent =
@@ -8035,6 +8247,10 @@ function askForAdminFactors(target, payload, signal) {
             payload.autoDelete?'Enable automatic expiry for unprotected chat files?':'Disable automatic chat cleanup?';
         if (target === '/admin/chat-storage/pin') dialog.querySelector('strong').textContent =
             payload.pinned?'Protect this chat file from deletion?':'Remove protection and allow this file to expire?';
+        if (target === '/admin/salary-manpower') dialog.querySelector('strong').textContent =
+            ({initialize:'Initialize the manpower index?',resume:'Resume the paused manpower check?',
+              rebuild:'Rebuild the manpower index? Salary qualification and claims wait until it is ready.'})[payload.operation] +
+            ' Confirm this database and that all active servers use the reviewed source below. Balances stay unchanged.';
         if (target === '/admin/referral-fund') dialog.querySelector('strong').textContent =
             'Allocate ' + payload.amount + ' USDT from ' + referralFundingSources[payload.source] +
             ' to the referral reserve?' + (payload.source === 'OWNER_CAPITAL' ?
@@ -8307,6 +8523,8 @@ async function resumeAdminSession(session) {
         return;
     }
     adminSecurityUI.apply(session);
+    document.getElementById('appControlLink').hidden = session.isOwner!==true;
+    document.getElementById('nftMintLink').hidden = !adminSecurityUI.allows('minting');
     document.getElementById('reservationPremiumLink').hidden = session.isOwner!==true || !adminSecurityUI.allows('reservations');
     document.getElementById('nftEarnLink').hidden = !adminSecurityUI.allows('reservations');
     document.getElementById('nftResetLink').hidden = !adminSecurityUI.allows('mainnet');
@@ -8357,7 +8575,10 @@ async function resumeAdminSession(session) {
 
     m1StartReadStream();
 
-    consoleEnterPage();
+    if(!session.isOwner && adminSecurityUI.allows('minting') && consoleCurrentPage!=='minting')
+        switchTab('minting',document.getElementById('nftMintLink'));
+    else if (session.isOwner===true && location.hash==='#maintenance/app' && !consoleAppView) openConsoleHash();
+    else consoleEnterPage();
 
     consoleSetMenu(false);
 
@@ -9213,9 +9434,9 @@ window.triggerAdminRecovery = async function () {
 
         // 🧭 UI TAB ROUTING
 
-        const consolePages = {"verification":["Wallet & Verification","Member safety"],"storage":["Firebase Storage","Chat media"],"maintenance":["Maintenance","Privacy & System Controls"],"dashboard":["Overview","Overview & Treasury"],"tracking":["Track an Order","Deposits & Withdrawals"],"deposits":["Deposits","Deposits & Withdrawals"],"withdrawals":["Withdrawals","Deposits & Withdrawals"],"p2p":["P2P Transfers","Deposits & Withdrawals"],"rejected":["Rejected & locked","Deposits & Withdrawals"],"mainnet":["Gallery & price reset","NFT Marketplace"],"import":["Import & Publish","NFT Marketplace"],"reservations":["Reservations","NFT Marketplace"],"settlements":["Settlement History","NFT Marketplace"],"salary":["Salary","Users & Ranks"],"members":["Users & partner tiers","Users & Ranks"],"vault":["Wallet & Vault","Users & Ranks"],"lifecycle":["Account Lifecycle","Users & Ranks"],"account":["Access Control & Staff","Administration"],"kyc":["Privacy & System Controls","Global Live Feed & KYC"],"treasury":["Treasury & transfers","Overview & Treasury"],"referrals":["Referral management","Referral & Bonuses"],"fees":["Fees & Tax Control","Deposits & Withdrawals"],"dividends":["Dividend distribution","Overview & Treasury"],"reconciliation":["Balance Reconciliation","Overview & Treasury"],"airdrop":["Airdrop Engine","Referral & Bonuses"],"broadcast":["Send Announcement","Support & Announcements"],"announcements":["Announcement History","Support & Announcements"],"support":["Support Inbox","Support & Announcements"],"email":["Email Delivery","Support & Announcements"],"recovery":["Settlement Recovery","Cron & Pipelines"],"jobs":["Pipeline health","Cron & Pipelines"],"audit":["Admin Audit Logs","Cron & Pipelines"],"testnet":["Testnet Preview","NFT Marketplace"]};
+        const consolePages = {"verification":["Wallet & Verification","Member safety"],"storage":["Firebase Storage","Chat media"],"maintenance":["Maintenance","Privacy & System Controls"],"dashboard":["Overview","Overview & Treasury"],"tracking":["Track an Order","Deposits & Withdrawals"],"deposits":["Deposits","Deposits & Withdrawals"],"withdrawals":["Withdrawals","Deposits & Withdrawals"],"p2p":["P2P Transfers","Deposits & Withdrawals"],"rejected":["Rejected & locked","Deposits & Withdrawals"],"mainnet":["Gallery & price reset","NFT Marketplace"],"import":["Import & Publish","NFT Marketplace"],"minting":["NFT Minting","NFT Marketplace"],"reservations":["Reservations","NFT Marketplace"],"settlements":["Settlement History","NFT Marketplace"],"salary":["Salary","Users & Ranks"],"members":["Users & partner tiers","Users & Ranks"],"vault":["Wallet & Vault","Users & Ranks"],"lifecycle":["Account Lifecycle","Users & Ranks"],"account":["Access Control & Staff","Administration"],"kyc":["Privacy & System Controls","Global Live Feed & KYC"],"treasury":["Treasury & transfers","Overview & Treasury"],"referrals":["Referral management","Referral & Bonuses"],"fees":["Fees & Tax Control","Deposits & Withdrawals"],"dividends":["Dividend distribution","Overview & Treasury"],"reconciliation":["Balance Reconciliation","Overview & Treasury"],"airdrop":["Airdrop Engine","Referral & Bonuses"],"broadcast":["Send Announcement","Support & Announcements"],"announcements":["Announcement History","Support & Announcements"],"support":["Support Inbox","Support & Announcements"],"email":["Email Delivery","Support & Announcements"],"recovery":["Settlement Recovery","Cron & Pipelines"],"jobs":["Pipeline health","Cron & Pipelines"],"audit":["Admin Audit Logs","Cron & Pipelines"],"testnet":["Testnet Preview","NFT Marketplace"]};
 
-        let consoleCurrentPage = 'dashboard', consoleEarnView = false, consoleResetView = false, consolePremiumView = false;
+        let consoleCurrentPage = 'dashboard', consoleEarnView = false, consoleResetView = false, consolePremiumView = false, consoleAppView = false;
 
 
 
@@ -9528,7 +9749,7 @@ window.triggerAdminRecovery = async function () {
             async function api(path, body) {
                 requireAdminSession();
                 const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), path === 'reconciliation/scan' ? 270000 : body ? 150000 : 20000);
+                const timer = setTimeout(() => controller.abort(), (path === 'reconciliation/scan' || path === 'nft-mint/publish') ? 270000 : body ? 150000 : 20000);
                 try {
                     const opts = {cache:'no-store',signal:controller.signal};
                     const response = body ? await adminApiFetch('/api/admin/' + path, {...opts,method:'POST',
@@ -9641,6 +9862,11 @@ window.triggerAdminRecovery = async function () {
                     link.append(el('small','',group));
                     matches.append(link);
                 }
+                if (adminAuthState.isOwner===true && 'app version & feature control maintenance'.includes(term)) {
+                    const link=button('App Version & Feature Control',()=>{dialog.close();switchTab('maintenance/app');},'o-match');
+                    link.append(el('small','','Maintenance'));
+                    matches.append(link);
+                }
                 if (byId('nftResetLink')?.hidden===false && 'nft marketplace nft reset'.includes(term)) {
                         const link=button('NFT Reset',()=>{dialog.close(); switchTab('mainnet/reset');},'o-match');
                         link.append(el('small','','NFT Marketplace'));
@@ -9683,8 +9909,166 @@ window.triggerAdminRecovery = async function () {
                 return (n / 1000000n).toLocaleString('en-US') + '.' +
                     String(n % 1000000n).padStart(6,'0').replace(/0{1,4}$/, '') + ' USDT';
             }
+            // Reservation Overview and NFT Reset history use independent, page-scoped reads.
+            function reservationOverview() {
+                const root=byId('reservationOverview'), current=page('dashboard',root);
+                root.replaceChildren();
+                root.hidden=!adminSecurityUI.allows('mainnet');
+                if(root.hidden) return;
+                const owner=adminAuthState.isOwner, metrics=el('div','o-metrics'), box=el('article','o-card o-form');
+                const values=['Total Registered Users','Active Eligible Users',"Today's Completed Reservations",'Remaining Daily Slots'].map(name=>{
+                    const card=el('article','o-card'), value=el('h3','','—');
+                    card.append(el('div','',name),value);metrics.append(card);
+                    return value;
+                });
+                const number=n=>n.toLocaleString('en-US'), stamp=ms=>new Date(ms).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'});
+                const mode=el('select'), modeLabel=el('label','o-field','Daily limit'), row=el('div','o-between');
+                for(const [value,name] of [['UNLIMITED','Unlimited'],['FIXED','Custom fixed number'],['PERCENT','Percentage of eligible members']])
+                    mode.add(new Option(name,value));
+                modeLabel.append(mode);
+                const amount=el('input'), label=el('label','o-field'), caption=el('span');
+                amount.type='number';amount.min='0';amount.step='1';amount.inputMode='numeric';
+                label.append(caption,amount);
+                const info=el('p'), preview=el('p'), note=status(), bar=el('progress');
+                bar.style.cssText='width:100%;height:12px;accent-color:var(--o-ocean)';
+                bar.setAttribute('aria-label','Daily reservations used');
+                const refresh=button('Refresh',()=>load(true)), save=button('Save / Update',apply,'o-btn o-primary');
+                box.append(heading('Daily Reservation Quota Control',refresh),info,bar);
+                if(owner) { row.append(modeLabel,label,save); box.append(row,preview); }
+                box.append(note);
+                box.style.marginBlock='18px';
+                for (const field of [modeLabel,label]) field.style.cssText='flex:1 1 200px;min-width:0';
+                row.style.alignItems='end';
+                root.append(metrics,box);
+                let data,dirty=false,saving=false,serial=0,revision,day,timer;
+                function draft(){
+                    const size=mode.value==='UNLIMITED'?null:amount.valueAsNumber;
+                    const pct=mode.value==='PERCENT', frozen=data?.eligibleSnapshot;
+                    const valid=size===null || Number.isSafeInteger(size)&&size>=0&&(!pct||size<=100&&frozen!=null);
+                    const limit=valid&&pct?Math.floor(frozen*size/100):size;
+                    caption.textContent=pct?'Eligible members (%)':'Slots per day';
+                    label.hidden=size===null;
+                    label.style.display=size===null?'none':'';
+                    if(pct)amount.max='100';else amount.removeAttribute('max');
+                    const stale=data&&(day!==data.key||revision!==data.revision);
+                    mode.disabled=amount.disabled=saving||!data;
+                    save.disabled=saving||!data||!dirty||!valid||!!stale;
+                    preview.textContent=!data?'':stale?'Settings changed. Refresh to load current values.':
+                        pct&&frozen==null?'No verified 05:30 IST count. Use a fixed number or unlimited until the next reset.':
+                        !valid?'Use a whole number'+(pct?' from 0 to 100.':' of 0 or more.'):
+                        (dirty?'Unsaved · ':'')+(pct?number(size)+'% of '+number(frozen)+' at 05:30 IST · ':'')+
+                        (limit===null?'No global cap':number(limit)+' slots')+
+                        (limit!==null&&limit<=data.used?' · New reservations will stop. Existing orders stay intact.':'');
+                    return {mode:mode.value,value:size,revision,key:day,limit};
+                }
+                mode.onchange=amount.oninput=()=>{dirty=true;draft();};
+                async function load(reset=false) {
+                    if(!current()||saving||document.hidden&&!reset) return;
+                    if(reset&&dirty&&!window.confirm('Discard unsaved reservation settings?')) return;
+                    const ticket=++serial, draftAtStart=JSON.stringify([mode.value,amount.value]);
+                    try {
+                        const next=await api('nft/daily-quota');
+                        if(!current()||ticket!==serial) return;
+                        data=next;
+                        const unlimited=data.mode==='UNLIMITED', missing=!unlimited&&data.limit===null;
+                        [number(data.registered),number(data.eligible),number(data.used),
+                            unlimited?'Unlimited':missing?'Unavailable':number(data.remaining)].forEach((text,i)=>values[i].textContent=text);
+                        bar.hidden=unlimited||missing;
+                        bar.max=Math.max(1,data.limit||0);
+                        bar.value=data.limit===0?1:Math.min(data.used,bar.max);
+                        info.textContent=number(data.used)+' completed · '+(unlimited?'Unlimited':missing?'Boundary count unavailable':
+                            number(data.limit)+' slots · '+number(data.remaining)+' remaining')+
+                            ' · Resets at 05:30 IST · Member counts as of '+stamp(data.at)+' IST';
+                        if(!dirty||reset && draftAtStart===JSON.stringify([mode.value,amount.value])) {
+                            dirty=false;mode.value=data.mode;amount.value=data.value??'';
+                            revision=data.revision;day=data.key;
+                        }
+                        draft();
+                        message(note,owner?'Personal and Premium limits still apply.':'Only the Owner can change these settings.');
+                    } catch(e) {
+                        if(current()&&ticket===serial) message(note,e.publicText||'Refresh failed. Values may be out of date.',true);
+                    }
+                }
+                async function apply(){
+                    const input=draft();
+                    if(!owner||save.disabled) return;
+                    const {limit,...body}=input;
+                    if(limit===0) {
+                        if(!window.confirm('The daily limit is 0. All new reservations will stop. Save this setting?')) return;
+                        body.confirmZero=true;
+                    }
+                    saving=true;++serial;draft();refresh.disabled=true;
+                    try {
+                        await api('nft/daily-quota',body);
+                        if(!current())return;
+                        dirty=false;data=null;saving=false;draft();
+                        await load();
+                    } catch(e) {
+                        if(current()) message(note,e.publicText||'Save could not be confirmed. Refresh before retrying.',true);
+                    } finally { saving=false;refresh.disabled=false;draft(); }
+                }
+                const signal=()=>{if(!timer)timer=setTimeout(()=>{timer=null;load();},600);};
+                document.addEventListener('tcm:reservation-changed',signal);
+                document.addEventListener('visibilitychange',signal);
+                const poll=setInterval(()=>load(),60000);
+                document.addEventListener('tcm:admin-page-leave',()=>{
+                    clearInterval(poll);clearTimeout(timer);root.hidden=true;root.replaceChildren();
+                    document.removeEventListener('tcm:reservation-changed',signal);
+                    document.removeEventListener('visibilitychange',signal);
+                },{once:true});
+                draft();load();
+            }
+
+            function resetAudit(root,current) {
+                const panel=el('section','o-card o-form'), entries=el('div','o-form'), note=status();
+                const previous=button('Previous',()=>load(number-1)), next=button('Next',()=>load(number+1));
+                const refresh=button('Refresh',()=>load(0)), filters=el('div','o-between');
+                const find=el('input'), date=el('input');
+                find.type='search';find.placeholder='NFT ID on this page';date.type='date';
+                find.setAttribute('aria-label','Filter this page by NFT ID');date.setAttribute('aria-label','Filter this page by IST date');
+                find.style.flex=date.style.flex='1 1 180px';
+                filters.append(find,date);
+                panel.append(heading('NFT Reset Audit Log',refresh),el('p','','Reset receipts in IST · Stale listing markers are shown separately. No wallet funds are released by price resets.'),
+                    filters,entries,note,heading('Receipt history',previous,next));
+                root.append(panel);
+                let pages=[null], number=0, items=[],busy=false;
+                const price=m=>/^\d+$/.test(String(m))?(Number(m)/1000000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:6}):'Unrecorded';
+                function paint(){
+                    entries.replaceChildren();
+                    for(const row of items) {
+                        const id=[row.asset,row.id].filter(Boolean).join(' · ');
+                        if(!id.toLowerCase().includes(find.value.trim().toLowerCase()) ||
+                            date.value && new Date(row.at+19800000).toISOString().slice(0,10)!==date.value)continue;
+                        const entry=el('article'),time=new Date(row.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
+                        entry.style.overflowWrap='anywhere';
+                        const amount=row.status==='Reset'?price(row.old)+' → '+price(row.base)+' USDT':row.reason||row.status;
+                        entry.append(heading(id||row.action,el('span','o-flag',amount)),el('p','',time+' IST · '+row.action+
+                            (row.status!=='Reset'?' · '+row.status:row.cleared==null?' · Hold details unrecorded':
+                            row.cleared?' · Stale listing cleared':' · No stale listing cleared')));
+                        entries.append(entry);
+                    }
+                    message(note,'Page '+(number+1)+' · '+entries.childElementCount+' of '+items.length+' entries shown');
+                }
+                find.oninput=date.onchange=paint;
+                async function load(index){
+                    if(busy||index<0||index>=pages.length)return;
+                    busy=previous.disabled=next.disabled=refresh.disabled=true;
+                    message(note,'Loading receipts…');
+                    try {
+                        const data=await api('nft/reset-audit'+(pages[index]?'?cursor='+encodeURIComponent(pages[index]):''));
+                        if(!current())return;
+                        items=data.items;number=index;pages.length=index+1;
+                        if(data.cursor)pages.push(data.cursor);
+                        paint();
+                    } catch(e) {if(current()) message(note,e.publicText||'Unable to load receipts. Refresh to retry.',true);}
+                    finally {busy=refresh.disabled=false;previous.disabled=number===0;next.disabled=number+1>=pages.length;}
+                }
+                load(0);
+                return ()=>load(0);
+            }
             let readingOverview = 0;
             async function overview() {
+                reservationOverview();
                 const current = page('dashboard',byId('oMode')), seq = ++readingOverview;
                 const note = byId('oReserveNote');
                 byId('oMode').className = 'o-flag';
@@ -9884,22 +10268,82 @@ window.triggerAdminRecovery = async function () {
                 teamLookup(root,'tree',page('members',root));
             }
             // Each request reads just one view for one leader. Salary flags stay in the Owner workspace.
-            function teamLookup(root, view, current, membershipReady) {
+            function manpowerIndex(root, initial, current, onReady) {
+                const owner=adminAuthState.isOwner===true;
+                const banner=el('div','o-between'), badge=el('span','o-flag'), progress=el('small');
+                banner.append(el('strong','','Manpower index'),badge,progress);
+                banner.setAttribute('role','status');
+                const controls=el('div','o-links'), help=el('p','o-note'), notice=status();
+                const run=button('Initialize / Re-Sync Manpower Index',start,'o-btn o-primary');
+                const refresh=button('Refresh status',check);
+                if (owner) controls.append(run,refresh);
+                root.append(banner,controls,help,notice);
+                let timer, busy=false, index=initial;
+                const active=()=>current() && banner.isConnected;
+                function draw(next) {
+                    clearTimeout(timer);
+                    const previous=index?.state;
+                    index=next;
+                    const key=index?.state, ready=key==='READY';
+                    badge.className='o-flag '+(ready?'is-live':'is-warn');
+                    badge.textContent=({READY:'Initialized & Ready',BUILDING:'Syncing',NOT_STARTED:'Not Initialized',
+                        PAUSED:'Needs Attention · Paused'})[key] || 'Needs Attention';
+                    progress.textContent=Number.isSafeInteger(index?.processed) ?
+                        index.processed.toLocaleString('en-US')+' members checked' : '';
+                    help.textContent=({
+                        READY:'Re-sync checks all members again. Salary qualification and claims wait until the check finishes.',
+                        NOT_STARTED:'Initialize once to check each member and count qualified wallets for their leaders.',
+                        PAUSED:'The last check stopped. Resume from the last saved member after reviewing the interruption.',
+                        BUILDING:'The server is checking team membership. You can leave this page while it runs.',
+                        REVIEW:index?.canRun?'The current index is out of date. Re-sync to replace it.':'The index needs a source or record review before it can run.'
+                    })[key] || 'Refresh to check index status.';
+                    help.textContent+=' Only qualification records are rebuilt. Balances, reservations and salary formulas stay unchanged.';
+                    run.textContent=key==='PAUSED'?'Resume Manpower Sync':'Initialize / Re-Sync Manpower Index';
+                    run.disabled=!index?.canRun || busy;
+                    refresh.disabled=busy;
+                    if (owner && !busy && index?.busy) timer=setTimeout(()=>{
+                        if (active()) document.hidden ? draw(index) : check();
+                    },8000);
+                    if (ready && previous && previous!=='READY') onReady();
+                }
+                async function check() {
+                    if (!active() || busy || !owner) return;
+                    busy=true; draw(index);
+                    try {
+                        const result=await api('salary-manpower');
+                        if (active()) {busy=false;draw(result.index);message(notice,'');}
+                    } catch {
+                        if (active()) {busy=false;draw(null);message(notice,'Status unavailable. Refresh before starting another check.',true);}
+                    }
+                }
+                async function start() {
+                    if (!active() || busy || !owner || !index?.canRun) return;
+                    busy=true;draw(index);
+                    message(notice,'Checking the index and a sample of member records…');
+                    try {
+                        const {approval}=await api('salary-manpower?preview=1');
+                        if (!active()) return;
+                        if (!approval || approval.operation!==index.operation) throw Error();
+                        message(notice,'Waiting for Owner confirmation…');
+                        await api('salary-manpower',approval);
+                        if (!active()) return;
+                        busy=false;draw({state:'BUILDING',busy:true});await check();
+                    } catch(e) {
+                        if (!active()) return;
+                        busy=false;await check();
+                        if (active()) message(notice,e.publicText || 'Sync could not be confirmed. Check database access and index status before retrying.',true);
+                    }
+                }
+                draw(index);
+            }
+            function teamLookup(root, view, current, initialIndex) {
                 if (!root) return;
                 const salary=view==='salary', report=el('div'), note=status(), summary=el('div','tl-summary');
-                const title=heading(salary?'Manpower & Verification':'Network Tree'), indexNote=el('p','tl-warning');
-                const badge=el('span','o-flag');
-                function readiness(ready) {
-                    badge.className='o-flag '+(ready?'is-live':'is-warn');
-                    badge.textContent=ready?'Membership index ready':'Index needs review';
-                    indexNote.hidden=ready;
-                    indexNote.textContent=ready?'':'Verified membership data needs review. Monthly qualification and salary claims require a current Ready membership index.';
-                }
-                root.replaceChildren(title);
+                root.replaceChildren(heading(salary?'Manpower & Verification':'Network Tree'));
                 if (salary) {
-                    title.append(badge);
-                    readiness(membershipReady===true);
-                    root.append(indexNote);
+                    manpowerIndex(root,initialIndex,current,()=>{
+                        if (report.childElementCount && uid.value.trim()) void load(1);
+                    });
                     if (!adminAuthState.isOwner) {
                         root.append(el('p','o-note','Only the Owner can look up individual wallet verification flags.'));
                         return;
@@ -9918,7 +10362,7 @@ window.triggerAdminRecovery = async function () {
                     const cents=(BigInt(value)+5000n)/10000n;
                     return (cents/100n).toLocaleString('en-US')+'.'+String(cents%100n).padStart(2,'0')+' ₮';
                 };
-                function teamRow(item) {
+                function teamRow(item,state) {
                     const entry=el('article','tl-row'), lead=el('div'), detail=el('div','tl-value');
                     const copy=button(item.uid,()=>live() && window.tcmCopyText(item.uid,'UID'),'tl-uid');
                     copy.title='Copy UID';
@@ -9926,12 +10370,26 @@ window.triggerAdminRecovery = async function () {
                     if (salary) {
                         lead.append(el('small','',item.hand+'-Hand · LV '+item.rank));
                         const flags={CLEAR:'No review flag',REVIEW:'Wallet review required',MISSING:'No activation record',UNKNOWN:'Wallet status unknown'};
-                        detail.append(el('small','',item.qualified===true?'Qualified':item.qualified===false?'Not qualified':'No current result'),
+                        detail.append(el('small','',item.qualified===true?'Qualified':item.qualified===false?'Not qualified':
+                            ({NOT_STARTED:'Awaiting sync',BUILDING:'Syncing',REVIEW:'Needs attention'})[state]||'Result pending'),
                             el('span','o-flag '+(item.walletStatus==='CLEAR'?'is-live':'is-warn'),flags[item.walletStatus]||flags.UNKNOWN));
                     } else {
                         detail.append(el('span','tl-level','LV '+item.rank),el('div','','Main: '+money(item.mainMicro)));
                     }
                     entry.append(lead,detail);
+                    if (salary && item.reasons?.length) {
+                        const block=el('div'), why=el('div','tl-warning');
+                        block.append(entry,why);
+                        for (const reason of item.reasons) {
+                            let label=reason;
+                            if (reason==='Team Switch promotional hold' && item.holdUntil) {
+                                const minutes=Math.ceil((item.holdUntil-Date.now())/60000);
+                                label+=minutes>0?' · '+Math.floor(minutes/1440)+'d '+Math.floor(minutes%1440/60)+'h '+minutes%60+'m remaining':' · Refresh to check';
+                            }
+                            why.append(el('div','',label));
+                        }
+                        return block;
+                    }
                     return entry;
                 }
                 let cursors=[''], totals, teamVersion='';
@@ -9945,14 +10403,13 @@ window.triggerAdminRecovery = async function () {
                         h.append(el('b','',count+(count===1?' user':' users')+(salary?' on page':'')));
                         group.append(h);
                         const rows=data.rows.filter(item=>salary?((item.qualified===true)===(key==='qualified')):item.hand===key);
-                        for (const item of rows) group.append(teamRow(item));
+                        for (const item of rows) group.append(teamRow(item,data.membershipState));
                         if (!rows.length) group.append(el('p','tl-empty',count?'No members on this page':'No members'));
                         groups.append(group);
                     }
                     report.replaceChildren(groups);
                     summary.replaceChildren(el('span','',salary?'Team members':'Team deposits'),
                         el('b','',salary?String(data.total):money(data.businessMicro)));
-                    if (salary) readiness(data.membershipReady===true);
                     if (data.next || data.page>1) {
                         const pager=el('nav','o-between tl-pages'), previous=button('Previous',()=>load(data.page-1)), next=button('Next',()=>load(data.page+1));
                         previous.disabled=data.page===1;next.disabled=!data.next;
@@ -12786,7 +13243,7 @@ window.triggerAdminRecovery = async function () {
                 manpowerView.id='oManpower';
                 manpowerView.setAttribute('aria-label','Manpower & Verification');
                 content.prepend(manpowerView);
-                teamLookup(manpowerView,'salary',current,snapshot.membershipReady);
+                teamLookup(manpowerView,'salary',current,snapshot.manpowerIndex);
                 if(snapshot.capsSealed)
                     config.append(el('p','o-note','This period uses its saved caps. Edits apply to the next calculation.'));
                 message(note,receipt || 'Claims open 1–5 IST for the previous month. Direct payments target 24 hours from the request.');
@@ -13069,6 +13526,99 @@ window.triggerAdminRecovery = async function () {
                 return {refresh,update,needsRead:seq=>seq>(seen||0)};
             })();
 
+            // Owner application controls share the Maintenance page's access and lifecycle.
+            async function appControl(){
+                const form=byId('oAppControl');
+                if(!form || adminAuthState.isOwner!==true || !consoleAppView)return;
+                const onPage=page('maintenance',form);
+                const active=()=>onPage() && consoleAppView && adminAuthState.isOwner===true;
+                const fields=byId('acFields'), refresh=byId('acRefresh'), save=byId('acSave');
+                const action=byId('acMaintenance'), draft=byId('acDraft'), reply=byId('acReply');
+                const field=name=>form.elements.namedItem(name);
+                const features=['pendingCalls','privateChat','p2p','withdrawals'];
+                const names=['versionName','versionCode','downloadUrl','releaseNotes','message','mode'];
+                const modes={OFF:'Off',OPTIONAL:'Optional update',FORCE:'Force update'};
+                const hint={
+                    OFF:'Members see no update prompt.',
+                    OPTIONAL:'Members can update now or dismiss the prompt.',
+                    FORCE:'Older Android builds must update. The web alert stays optional. iOS does not install APK files.'
+                };
+                let saved=null, busy=false;
+                const show=(node,text,warn=false)=>{node.textContent=text;node.dataset.warn=String(warn);};
+                function proposal(maintenanceOnly){
+                    const next={...saved,message:field('message').value.trim()};
+                    if(maintenanceOnly)return {...next,maintenance:!saved.maintenance};
+                    for(const name of names)next[name]=name==='versionCode'?Number(field(name).value):field(name).value.trim();
+                    for(const name of features)next[name]=field(name).checked;
+                    return next;
+                }
+                function sync(){
+                    fields.disabled=busy || !saved;
+                    refresh.disabled=busy;
+                    save.disabled=true;
+                    if(!saved)return;
+                    const next=proposal(false),dirty=Object.keys(next).some(k=>next[k]!==saved[k]);
+                    const paused=features.filter(k=>!next[k]).length;
+                    show(byId('acCount'),paused?paused+' paused':'All on',paused>0);
+                    show(byId('acHint'),hint[next.mode]);
+                    show(draft,dirty?'Unsaved changes':'Settings saved',dirty);
+                    refresh.textContent=dirty?'Discard changes':'Refresh';
+                    save.disabled=busy||!dirty;
+                }
+                function apply(result,maintenanceOnly){
+                    const state=result.state;
+                    if(!state||!Number.isSafeInteger(state.version)||!Number.isSafeInteger(state.versionCode)||
+                        !Object.hasOwn(modes,state.mode)||!names.every(k=>k==='versionCode'||typeof state[k]==='string')||
+                        ![...features,'maintenance'].every(k=>typeof state[k]==='boolean'))throw Error('Invalid response');
+                    saved=state;
+                    if(!maintenanceOnly){
+                        for(const name of names)field(name).value=String(state[name]);
+                        for(const name of features)field(name).checked=state[name];
+                    }else field('message').value=state.message;
+                    show(byId('acLive'),'Saved v'+state.versionName+' · '+modes[state.mode],state.mode==='FORCE');
+                    show(byId('acStatus'),state.maintenance?'On':'Off',state.maintenance);
+                    byId('acEconomy').hidden=result.economyLocked!==true;
+                    action.dataset.start=String(!state.maintenance);
+                    action.textContent=state.maintenance?'End maintenance':'Start maintenance';
+                }
+                async function execute(change=false,maintenanceOnly=false){
+                    if(busy||!active()||change&&!saved||change&&!maintenanceOnly&&save.disabled)return;
+                    const next=change?proposal(maintenanceOnly):undefined;
+                    if(change&&!next.message){
+                        show(reply,'Enter a maintenance message.',true);
+                        field('message').focus();return;
+                    }
+                    if(change&&!maintenanceOnly){
+                        if(!form.reportValidity())return;
+                        if(!/^https:\/\/(?:tcmnft\.in|www\.tcmnft\.in|tcm-bakend\.onrender\.com)\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.apk$/.test(next.downloadUrl)){
+                            show(reply,'Use a direct HTTPS link to an APK on a TCM download host.',true);
+                            field('downloadUrl').focus();return;
+                        }
+                    }
+                    busy=true;sync();
+                    show(reply,change?'Waiting for Owner confirmation…':'Checking the current settings…');
+                    try{
+                        const response=await api('app-control',next);
+                        if(!active())return;
+                        apply(response,maintenanceOnly);
+                        show(reply,change?'Change recorded in Admin Logs.':'Changes require your password and authenticator code.');
+                    }catch(error){
+                        if(!active())return;
+                        if(!saved)show(draft,'Settings unavailable',true);
+                        show(reply,error.publicText || (error.message?.includes('Confirmation cancelled')?'Confirmation cancelled.':
+                            'Refresh to check the saved settings before trying again.'),true);
+                    }finally{busy=false;if(active())sync();}
+                }
+                form.reset();
+                show(draft,'Loading settings…');
+                for(const id of ['acLive','acStatus','acCount','acHint','acMaintenance'])show(byId(id),'');
+                byId('acEconomy').hidden=true;
+                form.oninput=()=>{show(reply,'');sync();};
+                form.onsubmit=e=>{e.preventDefault();return execute(true);};
+                refresh.onclick=()=>execute();
+                action.onclick=()=>execute(true,true);
+                await execute();
+            }
             async function maintenance(){
                 const root=byId('oMaintenance');
                 if(!adminAuthState.isOwner||consoleCurrentPage!=='maintenance')return;
@@ -13323,6 +13873,7 @@ window.triggerAdminRecovery = async function () {
                 const root = byId('nrTemplate').content.firstElementChild.cloneNode(true);
                 byId('section-nft-reset').replaceChildren(root);
                 const current = page('mainnet',root), ui = key => root.querySelector('#nr'+key);
+                const refreshAudit=resetAudit(root,current);
                 document.addEventListener('tcm:admin-page-leave',()=>root.remove(),{once:true});
                 const labels = {BASE:'At base', INFLATED:'Inflated', REVIEW:'Needs review', ACTIVE:'In use'};
                 const selected = new Set(), pageSize=20, batchSize=20;
@@ -13682,6 +14233,7 @@ window.triggerAdminRecovery = async function () {
                         busy=false;
                         if (current()) {
                             if (attempted) {
+                                refreshAudit();
                                 report([...receipts,...logSkips(skips)]);
                                 if (cachePending) result+=' Display prices may take time to refresh.';
                                 await load(result,warning || cachePending);
@@ -14947,7 +15499,12 @@ window.triggerAdminRecovery = async function () {
                 }
                 return earn && lookup!==undefined ? section('history',lookup) : section();
             }
-            return {mediaLibrary,nftTools,openEarnLookup,networkTree,switchAlert,idSwitchBadge,idSwitchWorkspace,openIdSwitch,nftReset,reviewBadge,maintenance,overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,closureTransfers,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,dashboardTicker,airdropRepair,walletVerification,fees,economy,readEconomy,chatStorage};
+            function mintWorkspace(){
+                const root=byId('section-minting');
+                if(!adminSecurityUI.allows('minting')){root.replaceChildren();return;}
+                return window.tcmMint.mount(root,{api,restricted:!adminAuthState.isOwner,request:adminApiFetch,current:page('minting',root)});
+            }
+            return {mediaLibrary,nftTools,openEarnLookup,appControl,networkTree,mintWorkspace,switchAlert,idSwitchBadge,idSwitchWorkspace,openIdSwitch,nftReset,reviewBadge,maintenance,overview,inspector,rates,pipelines,access,kyc,reconciliation,deletionQueue,closureTransfers,p2pPolicy,salaries,vaultEditor,staffAuthority,liveFeed,memberControls,dashboardTicker,airdropRepair,walletVerification,fees,economy,readEconomy,chatStorage};
         })();
 
         /* NFT base price reset — every confirmation is bound to one server preview. */
@@ -15108,6 +15665,7 @@ window.triggerAdminRecovery = async function () {
                 (consoleCurrentPage==='dashboard' && Date.now()-m1Terminal.summarySeenAt>=60000)) m1QueueSummaryRefresh();
 
             const page = consoleCurrentPage;
+            if (page === 'minting') return oceanAdmin.mintWorkspace();
             if (page === 'mainnet' && consoleResetView) return oceanAdmin.nftReset();
             if (page === 'reservations' || page === 'settlements') return oceanAdmin.nftTools(page,consoleEarnView);
 
@@ -15120,6 +15678,7 @@ window.triggerAdminRecovery = async function () {
             }
             if (page === 'verification' && adminAuthState.isOwner === true) return oceanAdmin.walletVerification();
             if (page === 'storage' && adminAuthState.isOwner === true) return oceanAdmin.chatStorage();
+            if (page === 'maintenance' && adminAuthState.isOwner === true && consoleAppView) return oceanAdmin.appControl();
             if (page === 'maintenance' && adminAuthState.isOwner === true) return oceanAdmin.maintenance();
             if (page === 'fees') return oceanAdmin.fees();
             if (page === 'treasury') void oceanAdmin.economy();
@@ -15214,6 +15773,9 @@ window.triggerAdminRecovery = async function () {
         }
 
         function switchTab(sectionId, element) {
+            const appView = sectionId === 'maintenance/app';
+            if (appView && (!adminAuthState.ready || adminAuthState.isOwner!==true)) return;
+            if (appView) sectionId='maintenance';
             const earn = sectionId === 'reservations/earn';
             const premium = sectionId === 'reservations/premium';
             if (earn || premium) sectionId = 'reservations';
@@ -15222,22 +15784,23 @@ window.triggerAdminRecovery = async function () {
 
             if (!Object.prototype.hasOwnProperty.call(consolePages, sectionId)) return;
 
-            const target = document.getElementById(reset ? 'section-nft-reset' : 'section-' + sectionId);
+            const target = document.getElementById(appView ? 'section-app-control' : reset ? 'section-nft-reset' : 'section-' + sectionId);
 
             if (!target) return;
 
-            const changedPage = sectionId !== consoleCurrentPage || consoleEarnView !== earn || consoleResetView !== reset || consolePremiumView !== premium;
+            const changedPage = sectionId !== consoleCurrentPage || consoleEarnView !== earn || consoleResetView !== reset || consolePremiumView !== premium || consoleAppView !== appView;
 
             if (changedPage) consoleClosePageUI();
+            consoleAppView = appView;
             consolePremiumView = premium;
             consoleEarnView = earn;
             consoleResetView = reset;
 
             document.querySelectorAll('.admin-section').forEach(node => node.classList.toggle('hidden', node !== target));
 
-            document.querySelectorAll('[data-console-route], #nftEarnLink, #nftResetLink, #reservationPremiumLink').forEach(node => {
+            document.querySelectorAll('[data-console-route], #nftEarnLink, #nftResetLink, #reservationPremiumLink, #appControlLink').forEach(node => {
 
-                const active = premium ? node.id === 'reservationPremiumLink' : reset ? node.id === 'nftResetLink' : earn ? node.id === 'nftEarnLink' : node.dataset.consoleRoute === sectionId;
+                const active = appView ? node.id === 'appControlLink' : premium ? node.id === 'reservationPremiumLink' : reset ? node.id === 'nftResetLink' : earn ? node.id === 'nftEarnLink' : node.dataset.consoleRoute === sectionId;
 
                 node.classList.toggle('active', active);
 
@@ -15268,7 +15831,7 @@ window.triggerAdminRecovery = async function () {
                 window.tcmQueues?.watch(sectionId,document.getElementById('section-'+sectionId),
                     ()=>window.adminRecordsRefresh?.(true),()=>false);
 
-            const pageTitle = premium ? 'Premium Reservations' : reset ? 'NFT Reset' : earn ? 'Earn Vaults & Plans' : consolePages[sectionId][0];
+            const pageTitle = appView ? 'App Version & Feature Control' : premium ? 'Premium Reservations' : reset ? 'NFT Reset' : earn ? 'Earn Vaults & Plans' : consolePages[sectionId][0];
             document.getElementById('section-title').textContent = pageTitle;
 
             document.getElementById('section-subtitle').textContent = ({
@@ -15281,7 +15844,7 @@ window.triggerAdminRecovery = async function () {
 
             document.title = pageTitle + ' | TCM Admin';
 
-            const nextHash = '#' + sectionId + (premium ? '/premium' : reset ? '/reset' : earn ? '/earn' : '');
+            const nextHash = '#' + sectionId + (appView ? '/app' : premium ? '/premium' : reset ? '/reset' : earn ? '/earn' : '');
             if (location.hash !== nextHash) history.pushState(null, '', nextHash);
 
             document.getElementById('consoleMain').scrollTop = 0;
@@ -15298,7 +15861,7 @@ window.triggerAdminRecovery = async function () {
 
         function openConsoleHash() {
             const key = location.hash.slice(1);
-            switchTab(key === 'mainnet/reset' || key === 'reservations/earn' || key === 'reservations/premium' || Object.hasOwn(consolePages,key) ? key : 'dashboard');
+            switchTab(key === 'maintenance/app' || key === 'mainnet/reset' || key === 'reservations/earn' || key === 'reservations/premium' || Object.hasOwn(consolePages,key) ? key : 'dashboard');
         }
         window.addEventListener('hashchange', openConsoleHash);
         window.addEventListener('load', openConsoleHash);
@@ -17046,6 +17609,10 @@ window.triggerAdminRecovery = async function () {
 
                         if (event.kind === 'unavailable') throw new Error(event.message);
 
+                        if (event.kind === 'reservation-changed') {
+                            document.dispatchEvent(new Event('tcm:reservation-changed'));
+                            continue;
+                        }
                         if (event.kind === 'feedback-quota') {
                             document.dispatchEvent(new CustomEvent('tcm:feedback-quota', {detail:event}));
                             continue;
@@ -18968,7 +19535,7 @@ window.triggerAdminRecovery = async function () {
 
         const hash = text => typeof text === 'string' && /^0x[0-9a-fA-F]{64}$/.test(text);
 
-        const uri = text => typeof text === 'string' && /^ipfs:\/\/b[a-z2-7]{58}$/.test(text);
+        const uri = text => typeof text === 'string' && text.length<=160 && /^ipfs:\/\/b[a-z2-7]{58}(?:\/[A-Za-z0-9_-][A-Za-z0-9._-]*){0,8}$/.test(text);
 
         let candidate = null, approved = null, busy = false, generation = 0;
 
@@ -19168,7 +19735,7 @@ window.triggerAdminRecovery = async function () {
 
                     !Number.isSafeInteger(p.confirmations) || p.confirmations < 3 || !Number.isFinite(Date.parse(p.checkedAt)) ||
 
-                    data.metadata?.integrity !== 'Raw_CID_SHA256_Verified' || data.metadata.name !== a.name || data.metadata.imageURI !== a.imageURI ||
+                    !['Raw_CID_SHA256_Verified','IPFS_Content_Verified'].includes(data.metadata?.integrity) || data.metadata.name !== a.name || data.metadata.imageURI !== a.imageURI ||
 
                     typeof data.reviewId !== 'string' || !/^[a-f0-9-]{36}$/.test(data.reviewId) || !/^[a-f0-9]{64}$/.test(data.planSHA256) ||
 
@@ -19278,7 +19845,7 @@ window.triggerAdminRecovery = async function () {
 
         const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
 
-        const rawURI = value => typeof value === 'string' && /^ipfs:\/\/b[a-z2-7]{58}$/.test(value);
+        const rawURI = value => typeof value === 'string' && value.length<=160 && /^ipfs:\/\/b[a-z2-7]{58}(?:\/[A-Za-z0-9_-][A-Za-z0-9._-]*){0,8}$/.test(value);
 
         const hash = value => typeof value === 'string' && /^0x[0-9a-fA-F]{64}$/.test(value);
 

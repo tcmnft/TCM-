@@ -200,7 +200,7 @@ const adminSecurityUI = (() => {
     // Every unmapped page, including new pages, defaults to Owner. The server independently
     // enforces each endpoint. A preview never starts the protected module's readers.
     const routes = Object.freeze({
-        mainnet:'nft', import:'nft', reservations:'nft', settlements:'nft', testnet:'nft',
+        minting:'nft_mint', mainnet:'nft', import:'nft', reservations:'nft', settlements:'nft', testnet:'nft',
         support:'support', deposits:'finance', withdrawals:'finance', tracking:'finance', rejected:'finance',
         members:'users', lifecycle:'users', account:'users', kyc:'users', p2p:'p2p',
         salary:'rewards', referrals:'rewards', audit:'audit', reconciliation:'audit'
@@ -315,6 +315,9 @@ const adminSecurityUI = (() => {
 
     // The Owner-only controls share the Access Control route and its existing page lifetime.
     const staff = byId('as-staff');
+    const mintPanel=byId('as-mint'),general=byId('as-modules'),contract=byId('as-contract');
+    let contracts=[],logUid='';
+    contract.onchange=()=>{byId('as-wallet').value=contracts.find(c=>c.contract===contract.value)?.minter||'';};
     const editor = byId('as-editor');
     const directory = byId('as-directory');
     const rows = byId('as-log-rows');
@@ -330,7 +333,7 @@ const adminSecurityUI = (() => {
     const current = epoch => consoleViewCurrent(epoch) && consoleCurrentPage === 'account' && adminAuthState.isOwner;
     function portal(value) {
         locked = value;
-        byId('as-create').disabled = value;
+        byId('as-create').disabled = byId('as-create-mint').disabled = value;
         lockButton.textContent = value ? 'Unlock staff portal' : 'Revoke All Staff & Lock Portal';
         byId('as-portal-heading').textContent = value ? 'Staff portal locked' : 'Staff portal open';
         byId('as-portal-note').textContent = value ?
@@ -347,7 +350,7 @@ const adminSecurityUI = (() => {
         byId('as-editor-title').textContent = '';
         notice(editorStatus,'');
     }
-    function edit(person) {
+    function edit(person,mint=!!person?.mintAccess) {
         if (saving || !current(consolePageEpoch)) return;
         closeEditor();
         if (person && !person.version) return notice(directoryStatus,'Refresh before editing this staff profile.',true);
@@ -355,10 +358,26 @@ const adminSecurityUI = (() => {
         byId('as-editor-title').textContent = person ? 'Edit '+person.uid : 'New staff profile';
         for (const key of fields) if (key !== 'password') input(key).value = person?.[key] || '';
         input('uid').readOnly = !!person;
+        input('uid').placeholder=mint?'MINT_01':'SUPPORT_01';
         input('gmail').readOnly = person?.enrolled === true;
         input('password').required = !person;
         input('password').placeholder = person ? 'Leave blank to keep password' : '12 to 128 characters';
         for (const check of permissions) check.checked = person?.permissions?.includes(check.value) === true;
+        mintPanel.hidden=mintPanel.disabled=!mint;
+        general.hidden=general.disabled=mint;
+        if(mint){
+            if(!contracts.length)return notice(directoryStatus,'Refresh staff to load the available collections.',true);
+            const m=person?.mintAccess;
+            byId('as-editor-title').textContent=person?'Manage '+person.uid:'Create Minting Sub-Admin';
+            input('level').value=person?.level||'Minting Sub-Admin';
+            contract.replaceChildren(...contracts.map(c=>new Option(c.label+' · '+c.contract.slice(-6),c.contract)));
+            if(m)contract.value=m.contract;
+            contract.onchange();
+            if(m)byId('as-wallet').value=m.wallet;
+            byId('as-tag').value=m?.tag||'';
+            byId('as-publish').checked=person?.permissions?.includes('nft_publish')===true;
+            byId('as-pin').checked=m?.autoPin===true;
+        }
         suspended.checked = locked || !!person?.suspended;
         editor.hidden = false;
         byId('as-editor-title').focus();
@@ -376,7 +395,7 @@ const adminSecurityUI = (() => {
         line.className = 'as-row as-person';
         const info = document.createElement('div');
         const name = document.createElement('strong');
-        name.textContent = person.name+' · '+person.uid;
+        name.textContent = person.name?person.name+' · '+person.uid:person.uid;
         const state = document.createElement('small');
         state.textContent = [person.level,person.suspended ? 'Suspended' : person.enrolled ? 'Active' : 'Setup pending',
             person.permissions.length+' permissions'].join(' · ');
@@ -386,7 +405,26 @@ const adminSecurityUI = (() => {
         editButton.textContent = 'Edit permissions';
         editButton.setAttribute('aria-label','Edit '+person.uid);
         editButton.onclick = () => edit(person);
-        line.append(info,editButton);
+        line.append(info);
+        if(!person.mintAccess)line.append(editButton);
+        else{
+            const m=person.mintAccess;
+            state.textContent=[person.revoked?'Revoked':person.suspended?'Paused':person.enrolled?'Active':'Setup pending',
+                m.tag, 'Minting', 'Publishing '+(person.permissions.includes('nft_publish')?'ON':'OFF'),
+                'Auto-Pinning '+(m.autoPin?'ON':'OFF')].join(' · ');
+            const actions=document.createElement('div');actions.className='as-row';
+            const button=(text,run)=>{
+                const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=run;actions.append(b);
+            };
+            const change=action=>save('/operator',{uid:person.uid,expectedVersion:person.version,action},'Access updated for '+person.uid+'.');
+            if(!person.revoked){
+                editButton.textContent='Manage access';actions.append(editButton);
+                if(!locked)button(person.suspended?'Resume Operator':'Pause Operator',()=>change(person.suspended?'resume':'pause'));
+                button('Revoke Access',()=>change('revoke'));
+            }
+            button('View Activity',()=>{logUid=person.uid;void logs();byId('as-log-title').focus();});
+            line.append(actions);
+        }
         return line;
     }
     async function list(receipt = '') {
@@ -397,6 +435,7 @@ const adminSecurityUI = (() => {
         try {
             const data = await api('');
             if (!current(epoch) || version !== listVersion) return;
+            contracts=data.mintContracts||[];
             portal(data.portalLocked === true);
             directory.replaceChildren(...data.staff.map(profile));
             notice(directoryStatus,receipt || (data.staff.length ? 'Choose Edit permissions to change or suspend an account.' : 'No staff profiles yet.'));
@@ -420,7 +459,12 @@ const adminSecurityUI = (() => {
         previousLogPage.disabled=nextLogPage.disabled=byId('as-refresh-logs').disabled=true;
         notice(logStatus,'Checking recent staff activity…');
         try {
-            const result = await api('/logs'+(index?'?after='+encodeURIComponent(logCursors[index]):''));
+            byId('as-all-logs').hidden=!logUid;
+            byId('as-log-title').textContent=logUid?'Activity · '+logUid:'Staff Activity Logs';
+            const params=new URLSearchParams();
+            if(logUid)params.set('uid',logUid);
+            if(index)params.set('after',logCursors[index]);
+            const result=await api('/logs'+(params.toString()?'?'+params:''));
             if (!current(epoch) || version !== logsVersion) return;
             // An older activity page must never clear the current session alert.
             if(result.alert) alertOwner(result);
@@ -432,7 +476,7 @@ const adminSecurityUI = (() => {
             rows.replaceChildren(...result.logs.map(entry => {
                 const row = document.createElement('tr');
                 if (entry.alert === true) row.className = 'as-alert-row';
-                for (const text of [window.tcmFormatIST(entry.at),entry.uid,entry.event,[entry.path,entry.target].filter(Boolean).join(' · ')]) {
+                for (const text of [window.tcmFormatIST(entry.at),entry.uid,entry.event,[entry.path,entry.target,...(entry.mint||[])].filter(Boolean).join(' · ')]) {
                     const cell = document.createElement('td');
                     cell.textContent = text || '—';
                     row.append(cell);
@@ -475,6 +519,8 @@ const adminSecurityUI = (() => {
     byId('as-refresh').onclick = () => void list();
     byId('as-refresh-logs').onclick = () => void logs();
     byId('as-create').onclick = () => edit(null);
+    byId('as-create-mint').onclick=()=>edit(null,true);
+    byId('as-all-logs').onclick=()=>{logUid='';void logs();};
     byId('as-cancel').onclick = closeEditor;
     editor.onsubmit = event => {
         event.preventDefault();
@@ -483,6 +529,12 @@ const adminSecurityUI = (() => {
             const value = input(field).value;
             if (field !== 'password') payload[field] = value.trim();
             else if (value) payload.password = value;
+        }
+        if(!mintPanel.hidden){
+            payload.permissions=['nft_mint'];
+            if(byId('as-publish').checked)payload.permissions.push('nft_publish');
+            payload.mintAccess={contract:contract.value,tag:byId('as-tag').value.trim().toUpperCase(),
+                wallet:byId('as-wallet').value.trim(),autoPin:byId('as-pin').checked};
         }
         payload.gmail = payload.gmail.toLowerCase();
         input('password').value = '';
@@ -503,7 +555,7 @@ const adminSecurityUI = (() => {
     function leave() {
         ++listVersion;
         ++logsVersion;
-        logPage=0;logCursors.length=1;
+        logUid='';contracts=[];logPage=0;logCursors.length=1;
         previousLogPage.disabled=nextLogPage.disabled=true;
         staff.hidden = true;
         closeEditor();

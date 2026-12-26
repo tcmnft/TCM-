@@ -47,7 +47,139 @@
     },'aria-lang');
     more.setAttribute('aria-expanded',String(moreLanguages));group.append(more);
  }
+ // Local FAQ entries also supply the expanded User Guide. Keys point to all seven language packs.
+ const helpArticles=[
+    ['manpower','salary','helpWho','helpPrincipal'],
+    ['pending','nft','helpWhen','helpCycle'],
+    ['limits','p2p','helpLimits','helpOrdinary','helpVaultRule'],
+    ['analytics','analytics','helpFlow','helpAnalysis'],
+    ['salary','salary','helpPay','helpSalaryRule','helpUpgrade'],
+    ['partners','salary','helpPartner','helpTierRule'],
+    ['deposit','deposit','deposit','depositHelp'],
+    ['withdrawal','withdrawal','withdrawal','withdrawalHelp','withdrawalSteps'],
+    ['security','kyc','kyc','kycHelp','safe'],
+    ['trade','nft','nft','nftHelp'],
+    ['stake','staking','staking','stakingHelp'],
+    ['earn','earn','earn','earnHelp'],
+    ['refer','referral','referral','referralHelp','referralFallback'],
+    ['login','kyc','login','loginHelp'],
+    ['tracking','tracking','tracking','trackingHelp']
+ ];
+ const helpFilters={all:'helpAll',deposit:'deposit',withdrawal:'withdrawal',salary:'helpSalary',
+    p2p:'helpVault',nft:'helpReserve',kyc:'helpSecure',analytics:'helpFlow',staking:'staking',earn:'earn',referral:'referral'};
+ const partnerBases=[
+    ['Emerald',3,10,500,3],['Sapphire',4,20,1000,5],['Crimson',5,30,2500,8],['Apex',6,40,5000,12]
+ ];
+ const salaryBands=[['1,500 – <3,500 USDT','3%'],['3,500 – <8,000 USDT','4%'],['≥8,000 USDT','5%']];
+ function answerLines(row,w){
+    const [id]=row;
+    const lines=row.slice(3).map(key=>w[key]);
+    if(id==='analytics')lines.push('Salary → View Breakdown → Assets → Breakdown → View Salary');
+    return lines;
+ }
+ function showAnswer(parent,row){
+    const [id]=row;
+    for(const line of answerLines(row,words))parent.append(text('p',line,'help-copy'));
+    if(id==='partners'||id==='limits')listFields(parent,partnerBases.map(([name,level,pct,base,count])=>
+        [name+' · L'+level,id==='partners'?pct+'%':base+' USDT · '+count+' ×']));
+    if(id==='salary')listFields(parent,salaryBands);
+ }
+ function helpResults(w,filter,query){
+    const terms=query.normalize('NFKC').toLowerCase().trim().split(/\s+/);
+    return helpArticles.filter(row=>{
+        const [id,category,title]=row;
+        if(filter!=='all'&&category!==filter)return false;
+        const group=helpFilters[category];
+        const content=[id,category,w[title],w[group],...answerLines(row,w),
+            ...(['partners','limits'].includes(id)?partnerBases.flat():[]),
+            ...(id==='salary'?salaryBands.flat():[])].join(' ').normalize('NFKC').toLowerCase();
+        return terms.every(t=>content.includes(t));
+    });
+ }
+ let helpQuery='',helpCategory='all',helpExpanded=false;
+ function privateStatus(){
+    const b=by('helpPrivate');
+    if(!b)return;
+    b.disabled=pendingClosure()||!!window.TCMAppControl?.paused('privateChat')||!!window.TCMMaintenance?.chatPaused?.();
+    b.textContent=words.helpChat+(b.disabled?' · '+words.paused:'');
+ }
+ window.addEventListener('tcm-app-control',privateStatus);
+ window.addEventListener('tcm-maintenance',privateStatus);
+ function privateChat(){
+    privateStatus();
+    if(!active()||by('helpPrivate').disabled)return;
+    // Wait for Supporting Box to unwind its history before Chat creates its own entry.
+    const before=ctx;
+    let done=false;
+    function launch(){
+        if(done)return;
+        done=true;
+        window.removeEventListener('popstate',launch);
+        requestAnimationFrame(()=>{
+            if(window.supportChatOpen||!same(before,context())||window.TCMAppControl?.paused('privateChat')||
+                window.TCMMaintenance?.chatPaused?.())return;
+            window.showChatList();
+            if(!window.DashboardMotion?.chatOpen?.())window.toggleChatWindow();
+        });
+    }
+    window.addEventListener('popstate',launch,{once:true});
+    window.closeSupportChat();
+    setTimeout(launch,450);
+ }
+ function library(){
+    const existing=by('helpLibrary');
+    const open=new Set(Array.from(existing?.querySelectorAll('details[open]')||[],item=>item.dataset.faq));
+    const panel=node('div',{id:'helpLibrary'});
+    if(existing)existing.replaceWith(panel);else by('ariaTopics').before(panel);
+    const search=node('input',{id:'helpSearch',type:'search','aria-label':words.helpFind,
+        placeholder:words.helpFind,maxlength:100,autocomplete:'off',enterkeyhint:'search'});
+    search.value=helpQuery;
+    const filter=node('div',{id:'helpFilters',role:'group','aria-label':words.topic});
+    const actions=node('div',{class:'help-actions'}),tickets=button(words.tickets,()=>openHuman(true),'aria-link');
+    const direct=button(words.helpChat,privateChat,'aria-link');
+    tickets.id='helpTickets';direct.id='helpPrivate';actions.append(tickets,direct);
+    const list=node('div',{id:'helpAnswers'});
+    const status=node('p',{role:'status',class:'help-count'});
+    panel.append(search,filter,actions,status,list);
+    privateStatus();
+    function paint(){
+        for(const pill of filter.children)pill.setAttribute('aria-pressed',String(pill.dataset.helpCategory===helpCategory));
+        const filtered=helpCategory!=='all'||!!helpQuery.trim();
+        const matches=helpResults(words,helpCategory,helpQuery);
+        const rows=helpExpanded||filtered?matches:matches.slice(0,4);
+        status.textContent=matches.length?words.helpQuestions+(filtered?' · '+matches.length:''):words.helpEmpty;
+        list.replaceChildren();
+        for(const row of rows){
+            const [id,category,title]=row;
+            const entry=node('details',{'data-faq':id});
+            entry.append(text('summary',words[title]));
+            showAnswer(entry,row);
+            const target=id==='login'?id:category==='analytics'?'manual':category;
+            const action=button((category==='analytics'?words.userGuide:words[target])+' →',()=>showTopic(target),'aria-link');
+            entry.append(action);
+            entry.open=open.has(id);
+            entry.ontoggle=()=>entry.open?open.add(id):open.delete(id);
+            list.append(entry);
+        }
+        if(!filtered){
+            const more=button(helpExpanded?'− '+words.less:'+ '+words.more,()=>{
+                helpExpanded=!helpExpanded;paint();
+                (helpExpanded?list.children[4]?.querySelector('summary'):list.lastElementChild)?.focus();
+            },'aria-link');
+            more.setAttribute('aria-expanded',String(helpExpanded));list.append(more);
+        }
+        by('ariaTopics').hidden=by('ariaMore').hidden=filtered;
+    }
+    for(const [category,key] of Object.entries(helpFilters)){
+        const pill=button(words[key],()=>{helpCategory=category;paint();},'aria-lang');
+        pill.dataset.helpCategory=category;
+        filter.append(pill);
+    }
+    search.oninput=()=>{helpQuery=search.value;paint();};
+    paint();
+ }
  function home(){
+    library();
     const grid=by('ariaTopics');
     grid.replaceChildren();
     for(const k of expanded?[...catalogue,'login','tracking']:catalogue){
@@ -120,11 +252,17 @@
  }
  let recordsOpen=false;
  const backButton=by('ariaBack');
+ // Hidden tabs can gain accordions while guidance loads. Restore only this page's entries.
+ function pageDetails(){
+    const panel=by(topic==='manual'?'ariaManual':topic?'ariaDetail':'ariaHome');
+    return Array.from(panel.querySelectorAll('details'),(item,i)=>[item.dataset.faq||item.dataset.guide||i,item]);
+ }
  function captureSupport(){
     const human=!chat.hidden;
-    return {topic,recordsOpen,human,expanded,top:human?box.scrollTop:guide.scrollTop,
+    return {topic,recordsOpen,human,expanded,helpQuery,helpCategory,helpExpanded,filterLeft:by('helpFilters')?.scrollLeft||0,
+        top:human?box.scrollTop:guide.scrollTop,
         reference:by('ariaReference').value,earn:earnSearch?.field.value??earnReference,
-        details:Array.from(guide.querySelectorAll('details'),item=>item.open)};
+        details:new Set(pageDetails().filter(([,item])=>item.open).map(([key])=>key))};
  }
  function restoreSupport(page){
     if(!active())return window.closeSupportChat();
@@ -134,11 +272,13 @@
     if(!chat.hidden)stopChat();
     guide.hidden=false;
     topic=page.topic;recordsOpen=page.recordsOpen;expanded=page.expanded;earnReference=page.earn;
+    helpQuery=page.helpQuery;helpCategory=page.helpCategory;helpExpanded=page.helpExpanded;
     const field=by('ariaReference');
     if(field.value!==page.reference){resetLookup();field.value=page.reference;}
     renderGuide();
     if(topic==='earn'&&earnSearch)earnSearch.field.value=page.earn;
-    guide.querySelectorAll('details').forEach((item,i)=>{item.open=!!page.details[i];});
+    for(const [key,item] of pageDetails())item.open=page.details.has(key);
+    if(!topic&&by('helpFilters'))by('helpFilters').scrollLeft=page.filterLeft;
     guide.scrollTop=page.top;
     (topic?backButton:by('ariaTopicsTab')).focus({preventScroll:true});
  }
@@ -572,6 +712,14 @@
     const panel=by('ariaManual');
     const opened=new Set(Array.from(panel.querySelectorAll('details[data-guide][open]'),d=>d.dataset.guide));
     panel.replaceChildren(text('h3',words.userGuide));
+    for(const row of helpArticles.filter(([id])=>['analytics','manpower','partners','pending'].includes(id))){
+        const [id,,label]=row;
+        const item=node('details',{'data-guide':id});
+        item.append(text('summary',words[label]));
+        showAnswer(item,row);
+        item.open=opened.has(id);
+        panel.append(item);
+    }
     const rate=safeAmount(guidance?.referralYieldPercent);
     for(const key of [...catalogue,'iphone']){
         const entry=node('details',{'data-guide':key});
@@ -581,6 +729,7 @@
             words[key+'Steps'].replace('{rate}',rate+'%');
         for(const step of body.replace(/([.।])\s+/g,'$1|').split('|'))steps.append(text('li',step));
         entry.append(text('summary',title),steps);
+        if(key==='salary'||key==='p2p')showAnswer(entry,helpArticles.find(([id])=>id===(key==='salary'?'salary':'limits')));
         if(key!=='iphone'){
             indicators(entry,key);
             entry.append(button(words[key]+' →',()=>showTopic(key),'aria-link'));
@@ -708,7 +857,7 @@
     if(!active()||ticketBar.open||document.querySelector('.s5-image-dialog[open]'))return;
     if(e.key==='Escape'){e.preventDefault();if(navigation.depth())navigation.back();else window.closeSupportChat();return;}
     if(e.key!=='Tab')return;
-    const list=Array.from(modal.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled)')).filter(el=>el.getClientRects().length);
+    const list=Array.from(modal.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),summary,a[href]')).filter(el=>el.getClientRects().length);
     if(!list.includes(document.activeElement)||document.activeElement===(e.shiftKey?list[0]:list.at(-1))){
         e.preventDefault();(e.shiftKey?list.at(-1):list[0])?.focus();
     }
@@ -1201,6 +1350,8 @@
     window.supportChatOpen=false;window.supportChatVersion=(window.supportChatVersion||0)+1;
     ctx=null;topic=null;earnSearch=null;earnReference='';article.replaceChildren();by('ariaBanner').replaceChildren();
     closeButton.style.translate='';expanded=moreLanguages=false;
+    helpQuery='';helpCategory='all';helpExpanded=false;
+    by('helpLibrary')?.remove();by('ariaManual').replaceChildren();
  }
  async function openHuman(tickets,replyTicket,linkedEarn,replyId){
     if(!active()||!chat.hidden||!navigation.push())return;
